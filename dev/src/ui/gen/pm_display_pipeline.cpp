@@ -164,6 +164,11 @@ V C_WorldLayer::m_render(const Args& A) {
     L_sx = (rd(L_size, V(0.0)) / py::float_(callm(L_screen, SY("get_width"), Args{})));
     L_sy = (rd(L_size, V(1.0)) / py::float_(callm(L_screen, SY("get_height"), Args{})));
     L_options = py::dict_of(L_settings);
+    // World previews are drawn on the reduced-resolution surface before upscaling.
+    for(const char* key:{"pointer_pos","rally_drag"}){
+        const V p=py::m_get(L_settings,V(key));
+        if(!p.is_none())pvz::setitem(L_options,V(key),V::tuple({p.idx(0)*L_sx,p.idx(1)*L_sy}));
+    }
     pvz::setitem(L_options, SV("_render_camera"), ((L_camera).truthy() ? V(V::tuple({rd(L_camera, V(0.0)), rd(L_camera, V(1.0)), (rd(L_camera, V(2.0)) * L_sx), callm(a_surface, SY("get_rect"), Args{}), rd(L_camera, V(4.0))})) : V(V::none())));
     { auto fin1_ = py::finally([&]() {
         pvz::setattr(L_world, SY("camera"), L_camera);

@@ -350,7 +350,7 @@ V C_PlayerFeedback33::m_test_new_costs_include_secret_replacement_and_real_charg
     V L_cost;
     V L_error;
     V L_secrets;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({V::tuple({}), V(75.0)}), V::tuple({V::tuple({SV("secret:毒镖")}), V(225.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({V::tuple({}), V(100.0)}), V::tuple({V::tuple({SV("secret:毒镖")}), V(225.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_secrets = ut2_.idx(0); L_cost = ut2_.idx(1); } 
         L_b = m_make(Args{V::list({SV("plant:回旋镖射手")}), L_secrets});

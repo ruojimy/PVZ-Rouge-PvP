@@ -33,10 +33,10 @@ bool ContentZombies::kunkun(const CombatZombie& unit)const {
     return player&&std::find(player->secrets.begin(),player->secrets.end(),"zsecret:坤坤")!=player->secrets.end();
 }
 bool ContentZombies::rally(const CombatZombie& unit)const {
-    return rally_.for_owner(world_.mode,unit.source.seat).has_value();
+    return rally_.for_unit(world_.mode,unit).has_value();
 }
 Point ContentZombies::destination(const CombatZombie& unit) {
-    return paths_.destination(unit.source.seat,terrain_revision_).value();
+    return paths_.destination(rally_.bank(world_.mode,unit),terrain_revision_).value();
 }
 Seat ContentZombies::following_seat(const CombatZombie& unit)const {
     if(unit.source.seat && std::find(present_.begin(),present_.end(),*unit.source.seat)!=present_.end())return *unit.source.seat;
@@ -185,7 +185,7 @@ void ContentZombies::finish_flyer(const ZombieRef& unit,std::string_view name,do
         const auto seat=following_seat(*unit);world_.heroes.proxy(seat);
         ContentTarget goal=CombatTarget::player(seat);
         if(rallying) {
-            const auto flag=rally_.for_owner(world_.mode,unit->source.seat).value();
+            const auto flag=rally_.for_unit(world_.mode,*unit).value();
             auto temporary=std::make_shared<CombatZombie>();
             temporary->body.motion={flag.x,flag.y+world_.runtime.tile,0.,0.};
             goal=CombatTarget::zombie(temporary);
@@ -201,7 +201,7 @@ void ContentZombies::finish_flyer(const ZombieRef& unit,std::string_view name,do
     const double tile=world_.runtime.tile,width=world_.world_width.get();
     double dx=wrap_delta(start.x,aim.x,width),dy=aim.y-start.y;
     if(rallying) {
-        const auto flag=rally_.for_owner(world_.mode,unit->source.seat).value();
+        const auto flag=rally_.for_unit(world_.mode,*unit).value();
         dx=wrap_delta(before.x,flag.x,width);dy=flag.y-start.y;
     }
     unit->content.target.set(world_.heroes.source_id(queries_.source(*target)));

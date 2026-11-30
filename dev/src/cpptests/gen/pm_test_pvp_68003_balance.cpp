@@ -971,14 +971,14 @@ V C_ZombieSecretTuningTests::m_test_crowd_secret_cuts_the_three_plain_zombies_by
     { V it1_ = py::iter_list(V::tuple({SV("zombie:普通僵尸"), SV("zombie:鸭子普通僵尸"), SV("zombie:黑普通僵尸")}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_key = it1_.idx(int64_t(i1_)); 
-        (void)(m_assertEqual(Args{py::max_it(V::list({V(0.0), (rd(pm_catalog::f_actual_card(Args{L_key}), SV("cost")) - V(25.0))}), py::Key(), V()), rd(pm_catalog::f_actual_card(Args{L_key, V::list({pm_zombie_secret_catalog::f_key(Args{SV("三五成群")})})}), SV("cost")), L_key}));
+        (void)(m_assertEqual(Args{rd(pm_catalog::f_actual_card(Args{L_key}), SV("cost")), rd(pm_catalog::f_actual_card(Args{L_key, V::list({pm_zombie_secret_catalog::f_key(Args{SV("三五成群")})})}), SV("cost")), L_key}));
     }}
     (void)(m_assertEqual(Args{rd(pm_catalog::f_actual_card(Args{SV("zombie:路障僵尸")}), SV("cost")), rd(pm_catalog::f_actual_card(Args{SV("zombie:路障僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("三五成群")})})}), SV("cost"))}));
     L_b = m_lane(Args({}, {{SY("zombies"), V::list({SV("zombie:黑普通僵尸"), pm_zombie_secret_catalog::f_key(Args{SV("三五成群")})})}}));
     L_grave = m_zdeploy(Args{L_b, SV("zombie:脑光墓碑"), V(20.0)});
     L_before = rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource"));
     (void)(m_zdeploy(Args({L_b, SV("zombie:黑普通僵尸"), V(20.0)}, {{SY("grave"), rdm(L_grave, &Obj::_pvp_id, SV("_pvp_id"))}})));
-    (void)(m_assertEqual(Args{(rd(pm_catalog::f_actual_card(Args{SV("zombie:黑普通僵尸")}), SV("cost")) - V(25.0)), (L_before - rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource")))}));
+    (void)(m_assertEqual(Args{rd(pm_catalog::f_actual_card(Args{SV("zombie:黑普通僵尸")}), SV("cost")), (L_before - rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource")))}));
     return V::none();
 }
 

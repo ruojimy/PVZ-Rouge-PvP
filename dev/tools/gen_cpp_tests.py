@@ -156,6 +156,14 @@ def main():
             f = stage / ("pm_" + module + ext)
             t = f.read_text(encoding="utf-8")
             n = pat.sub(lambda m: "%s_ui_%s" % (m.group(1), m.group(2)), t)
+            if module == "test_pvp_66_personal_commands" and ext == ".cpp":
+                # This replay runs both recording and playback through the production backend.
+                start = n.index("::m_test_recorded_duo_inputs_replay_both_personal_orders(")
+                line = n.index("    L_b = (L_NativeBattle).call(", start)
+                end = n.index(";\n", line)
+                n = (n[:line] + "    L_b = pvz::typed72app::wrap_battle(" +
+                     n[line:end].split(" = ", 1)[1] + ")" + n[end:])
+                n = '#include "sim/typed72_app/typed_battle.h"\n' + n
             dest = GEN / f.name
             if not dest.exists() or dest.read_text(encoding="utf-8") != n:
                 dest.write_text(n, encoding="utf-8")

@@ -680,6 +680,8 @@ V C_TeamMapsAndHUD::m_test_all_bundled_maps_select_in_duo_and_rotate_in_coop(con
         (void)(m_assertEqual(Args{V::tuple({SV("team"), L_identifier, py_or(V(((L_day % V(4.0)) == V(3.0))), [&]() -> V { return V(py::in(L_day, V::tuple({V(8.0), V(16.0), V(24.0)}))); })}), pm_pve::f_map_for_day(Args{L_day, V(true)})}));
     }}
     (void)(m_assertEqual(Args{rd(rd(L_entries, V(0.0)), SV("id")), rd(pm_pve::f_map_for_day(Args{(py::len(L_entries) + V(1.0)), V(true)}), V(1.0))}));
+    V by_id=V::dict(),visited=V::set();
+    for(const auto& e:L_entries.items())by_id.at(SV("custom:")+rd(e,SV("id")))=rd(e,SV("name"));
     (void)(callm(L_app, SY("action"), Args{V::tuple({SV("room_mode"), pm_teams::COOP})}));
     (void)(callm(L_app, SY("refresh"), Args{}));
     { V it4_ = py::iter_list(L_entries); const double st4_ = (V(1.0)).num();
@@ -687,8 +689,11 @@ V C_TeamMapsAndHUD::m_test_all_bundled_maps_select_in_duo_and_rotate_in_coop(con
         L_day = V(st4_ + double(i4_)); L_entry = it4_.idx(int64_t(i4_)); 
         pvz::setattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("coop_progress")), SY("day"), L_day);
         (void)(callm(L_app, SY("start_pve_day"), Args{}));
-        (void)(m_assertEqual(Args{(SV("custom:") + rd(L_entry, SV("id"))), pvz::getattr(pvz::getattr(L_app, SY("room")), SY("map_id")), V::tuple({rd(L_entry, SV("name")), py::m_get(pvz::getattr(L_app, SY("state")), SV("message"))})}));
-        (void)(m_assertEqual(Args{rd(L_entry, SV("name")), rd(pvz::getattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("map")), SY("environment")), SV("custom_name"))}));
+        const V active_map=pvz::getattr(pvz::getattr(L_app,SY("room")),SY("map_id"));
+        (void)(m_assertIn(Args{active_map,by_id}));
+        (void)(m_assertNotIn(Args{active_map,visited}));
+        callm(visited,SY("add"),Args{active_map});
+        (void)(m_assertEqual(Args{rd(by_id,active_map), rd(pvz::getattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("map")), SY("environment")), SV("custom_name"))}));
         (void)(m_assertEqual(Args{L_day, rd(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("pve")), SV("day"))}));
         (void)(m_assertIn(Args{SV("plant2"), pvz::getattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("map")), SY("spawns"))}));
         (void)(m_assertTrue(Args{rd(pvz::getattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("map")), SY("environment")), SV("zombie_points"))}));

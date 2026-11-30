@@ -39,6 +39,15 @@ std::optional<std::string> ExpansionCombat::worn_black_armor(const ZombieRef& un
     const auto name=text(unit->source.variant);
     return black(name)?std::optional<std::string>(name):std::nullopt;
 }
+std::string ExpansionCombat::equipment_art(const ZombieRef& unit,const std::string& slot){
+    if(!unit)return slot;
+    const auto content=text(unit->source.content),kind=text(unit->content64.hand_kind);
+    if(slot=="梯子" && (kind=="传送带"||(kind.empty()&&content=="传送带僵尸")))return "传送带";
+    if(slot=="钢门" && (kind=="垃圾桶"||(kind.empty()&&content=="垃圾桶僵尸")))return "垃圾桶-手持";
+    if(slot=="弹跳杆" && (kind=="黑弹跳杆"||(kind.empty()&&content=="黑蹦蹦僵尸")))return "黑蹦蹦僵尸-跳跃0-杆";
+    if((slot=="路障"||slot=="铁桶")&&worn_black_armor(unit))return "黑"+slot;
+    return slot;
+}
 void ExpansionCombat::armor_drop(const ZombieRef& unit) {
     if(yes(unit->poison.killed))return;
     const auto name=worn_black_armor(unit);

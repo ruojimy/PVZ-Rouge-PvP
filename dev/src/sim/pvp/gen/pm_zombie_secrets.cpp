@@ -73,11 +73,12 @@ V f_scale_speed(const Args& A) {
     V L_bonuses;
     V L_factor;
     L_bonuses = callm(L_z, SY("setdefault"), Args{SV("_pvp_zs_speed"), py_dict({})});
-    if (py::in(L_tag, L_bonuses)) {
+    if (py::m_get(L_bonuses,L_tag,V(0.))==L_bonus) {
         return V(false);
     }
     L_before = (V(1.0) + py::sum_it(callm(L_bonuses, SY("values"), Args{})));
-    pvz::setitem(L_bonuses, L_tag, L_bonus);
+    if(L_bonus.truthy())pvz::setitem(L_bonuses,L_tag,L_bonus);
+    else callm(L_bonuses,SY("pop"),Args{L_tag,V::none()});
     L_factor = ((V(1.0) + py::sum_it(callm(L_bonuses, SY("values"), Args{}))) / L_before);
     setm(L_z, &Obj::移速, SV("移速"), (py::m_get_slot(L_z, &Obj::移速, SV("移速"), V(0.0)) * L_factor));
     if (py::in(SV("_pvp_base_speed"), L_z)) {
@@ -792,6 +793,13 @@ V C_ZombieSecrets::m__rally_dave_speed(const Args& A) {
     V L_seat;
     V L_spot;
     L_reach = (pm_zombie_secrets::RALLY_RADIUS * pvz::getattr(a_b, SY("tile")));
+    const auto roster=py::iter_list(rd(a_g,V("僵尸")));
+    for(size_t i=0;i<roster.len();++i){
+        const auto unit=roster.idx(i),pos=rd(unit,V("位置")),flag=callm(a_b,SY("rally_for"),Args{unit});
+        const bool near=flag.truthy()&&m__zombie(Args{unit}).truthy()&&m__own(Args{unit}).truthy()&&!py::in(V("魅惑"),unit)&&
+            m__distance(Args{rd(flag,V("x")),rd(flag,V("y")),pos.idx(0),pos.idx(1)}).num()<=L_reach.num();
+        f_scale_speed(Args{unit,V("汇流"),V(near?.25:0.)});
+    }
     { V it1_ = py::iter_list(callm(a_b, SY("team_seats"), Args{SV("zombie")}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_seat = it1_.idx(int64_t(i1_)); 
@@ -1839,7 +1847,7 @@ void init() {
     pm_zombie_secrets::PEA_PERIOD = V(2.0);
     pm_zombie_secrets::PEA_RANGE = V(8.0);
     pm_zombie_secrets::HEAD_ARMOR = V::tuple({SV("路障"), SV("铁桶"), SV("黑路障"), SV("黑铁桶"), SV("橄榄球头盔"), SV("黑橄榄球头盔")});
-    pm_zombie_secrets::BLAST_RADIUS = V(2.4);
+    pm_zombie_secrets::BLAST_RADIUS = V(3.6);
     pm_zombie_secrets::BLAST_SHARE = (V(1.0) / V(25.0));
     pm_zombie_secrets::PRESSURE_RADIUS = V(6.0);
     pm_zombie_secrets::PRESSURE_FACTOR = (V(1.0) / V(1.3));

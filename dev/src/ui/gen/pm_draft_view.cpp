@@ -223,6 +223,13 @@ V f_card_grid(const Args& A) {
     (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{(L_x + V(13.0)), L_search_y, (L_w - V(26.0)), L_search_h}), V::tuple({SV("focus"), SV("search")})})));
     L_terrain = py::m_get(L_view, SV("map"));
     L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY("values"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV("selectable"), V(true))).truthy() && (rd(L_c, SV("side")) == L_side) && (rd(L_c, SV("category")) == L_tab) && py::in(callm(L_search, SY("lower"), Args{}), callm(rd(L_c, SV("name")), SY("lower"), Args{})) && !((py::m_get(L_c, SV("requires_water"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV("id")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();
+    auto& ordered=L_cards.items();
+    const auto find_card=[&](const char* key){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV("id"))==V(key);});};
+    const auto pole=find_card("zombie:黑撑杆僵尸"),pogo=find_card("zombie:黑蹦蹦僵尸");
+    if(pole!=ordered.end()&&pogo!=ordered.end()){
+        if(pole<pogo)std::rotate(pole+1,pogo,pogo+1);
+        else std::rotate(pogo,pogo+1,pole+1);
+    }
     L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));
     L_columns = py::max_it(V::list({V(4.0), py::min_it(V::list({V(10.0), py::int_(floordiv((L_w - V(24.0)), ((L_touch).truthy() ? V(V(77.0)) : V(V(67.0)))))}), py::Key(), V())}), py::Key(), V());
     L_row_pitch = ((L_touch).truthy() ? V(V(92.0)) : V(V(85.0)));

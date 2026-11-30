@@ -83,7 +83,7 @@ std::string NativeRoomCommands::teleport(Seat seat,const NativeCommand& c){
     if(team==Seat::plant&&secret(seat,"secret:闪现")){
         cooldown*=.5;avatar.frame.hp.get()+=4.;RoomActionEvent heal{RoomActionKind::blink_heal,seat};heal.amount=4.;services_.emit(std::move(heal));
     }
-    if(team==Seat::zombie&&rally_.for_owner(world_.mode,seat))cooldown*=.5;
+    if(team==Seat::zombie&&rally_.any(world_.mode,seat))cooldown*=.5;
     player.teleport_ready_at=world_.heroes.time+cooldown;RoomActionEvent event{RoomActionKind::teleport,seat,c.target.value};event.position=*spot;
     services_.emit(std::move(event));services_.sync_public();return {};
 }

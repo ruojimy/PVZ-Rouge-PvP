@@ -179,7 +179,7 @@ bool EntityContacts::strike(size_t l,const std::string& name,double driving) {
     }
     if(name=="黄油") {
         w.sound("黄油",motion(target(z)));
-        set_status(z,HeroStatus::butter,3000.);
+        set_status(z,HeroStatus::butter,1500.);
     }
     if(name=="火豆") {
         // HeroProxy has a write interceptor, but inherits raw delitem.

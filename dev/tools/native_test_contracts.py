@@ -178,6 +178,161 @@ REVISIONS = {
 }
 
 
+# PvP79 card prices, deployment timers, and roster coverage.
+REVISIONS.setdefault('test_pvp_56_zombies', {}).setdefault('test_catalog_and_campaign_boss_are_separate', []).extend([
+    ('(225,40.)', '(175,40.)'),
+])
+REVISIONS.setdefault('test_pvp_56_zombies', {}).setdefault('test_sled_deployment_charges_once_and_creates_four_native_units', []).extend([
+    ('90,before-', '75,before-'),
+])
+REVISIONS.setdefault('test_pvp_57_balance', {}).setdefault('test_card_values_atlas_and_existing_focused_balance', []).extend([
+    ("'zombie:舞王僵尸',225,40", "'zombie:舞王僵尸',175,40"),
+    ("'zombie:黑撑杆僵尸',175,40", "'zombie:黑撑杆僵尸',150,40"),
+])
+REVISIONS.setdefault('test_pvp_58_features', {}).setdefault('test_balance_values', []).extend([
+    ('90, actual_card("zombie:雪橇车小队")', '75, actual_card("zombie:雪橇车小队")'),
+])
+REVISIONS.setdefault('test_pvp_60_features', {}).setdefault('PRICES', []).extend([
+    ("'zombie:雪橇车小队':90", "'zombie:雪橇车小队':75"),
+])
+REVISIONS.setdefault('test_pvp_60_features', {}).setdefault('test_secret_forms_charge_250_and_225_without_changing_base_card', []).extend([
+    ("75,actual_card('plant:回旋镖射手')", "100,actual_card('plant:回旋镖射手')"),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('ZOMBIE_COSTS', []).extend([
+    ('黑撑杆僵尸=175', '黑撑杆僵尸=150'),
+    ('铁桶钢门僵尸=175', '铁桶钢门僵尸=125'),
+    ('橄榄球僵尸=175', '橄榄球僵尸=150'),
+    ('黑橄榄僵尸=350', '黑橄榄僵尸=325'),
+    ('气球僵尸=100', '气球僵尸=50'),
+    ('矿工僵尸=125', '矿工僵尸=75'),
+    ('高坚果僵尸=325', '高坚果僵尸=250'),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('PLANT_COSTS', []).extend([
+    ('三叶草=50', '三叶草=125'),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('test_actual_zombie_deployment_charges_hp_and_cooldown', []).extend([
+    ('b.time+24.', 'b.time+28.'),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('test_prices_descriptions_and_export_are_current', []).extend([
+    ("24.,actual_card('zombie:铁桶钢门僵尸')", "28.,actual_card('zombie:铁桶钢门僵尸')"),
+])
+REVISIONS.setdefault('test_pvp_64_features', {}).setdefault('test_prices_cooldowns_and_health', []).extend([
+    ("'plant:豌豆迫击炮': (225, 20.)", "'plant:豌豆迫击炮': (225, 32.)"),
+    ("'zombie:史莱姆僵尸': (200, 32.)", "'zombie:史莱姆僵尸': (150, 32.)"),
+    ("'zombie:传送带僵尸': (225, 24.)", "'zombie:传送带僵尸': (175, 24.)"),
+])
+REVISIONS.setdefault('test_pvp_64_features', {}).setdefault('test_fast_planting_and_mine_secret_cooldowns', []).extend([
+    ("'plant:豌豆迫击炮', 20.", "'plant:豌豆迫击炮', 32."),
+])
+REVISIONS.setdefault('test_pvp_65_features', {}).setdefault('test_prices_cooldowns_and_health', []).extend([
+    ("'plant:墓碑吞噬者', 90, 24.", "'plant:墓碑吞噬者', 75, 32."),
+])
+REVISIONS.setdefault('test_pvp_66_zombie_secrets', {}).setdefault('test_wild_dance_frees_the_dancers', []).extend([
+    ("300, actual_card('zombie:舞王僵尸'", "250, actual_card('zombie:舞王僵尸'"),
+])
+REVISIONS.setdefault('test_pvp_66_zombie_secrets', {}).setdefault('test_static_prices_cooldowns_and_hero_life', []).extend([
+    ("250, actual_card('zombie:旗帜僵尸'", "200, actual_card('zombie:旗帜僵尸'"),
+])
+REVISIONS.setdefault('test_pvp_68006', {}).setdefault('test_prices_cooldowns_and_real_shotgun_body_health', []).extend([
+    ("'zombie:蹦蹦僵尸',90,32", "'zombie:蹦蹦僵尸',90,28"),
+])
+REVISIONS.setdefault('test_pvp_69002', {}).setdefault('test_prices_cooldowns_and_latest_cactus_health', []).extend([
+    ("'plant:回旋镖射手',75,8", "'plant:回旋镖射手',100,16"),
+])
+REVISIONS.setdefault('test_pvp_69002_balance', {}).setdefault('PRICES', []).extend([
+    ('黑撑杆僵尸=175', '黑撑杆僵尸=150'),
+    ('高坚果僵尸=325', '高坚果僵尸=250'),
+    ('路灯花僵尸=175', '路灯花僵尸=100'),
+    ('吸金磁僵尸=325', '吸金磁僵尸=200'),
+    ('黑橄榄僵尸=350', '黑橄榄僵尸=325'),
+    ('滚桶僵尸=225', '滚桶僵尸=200'),
+    ('舞王僵尸=225', '舞王僵尸=175'),
+    ('大喷菇僵尸=200', '大喷菇僵尸=175'),
+    ('气球僵尸=100', '气球僵尸=50'),
+    ('矿工僵尸=125', '矿工僵尸=75'),
+])
+REVISIONS.setdefault('test_pvp_69002_balance', {}).setdefault('test_all_mobile_cards_keep_charm_and_reciprocal_native_bite_values', []).extend([
+    ('self.assertEqual(64,len(checked))', "self.assertIn('zombie:黑蹦蹦僵尸',checked)\n        self.assertEqual(67,len(checked))"),
+])
+REVISIONS.setdefault('test_pvp_70_balance', {}).setdefault('test_anchor_and_sticky_prices_are_charged_only_to_carriers', []).extend([
+    ('STICKY_SECRET,200,400', 'STICKY_SECRET,150,325'),
+])
+REVISIONS.setdefault('test_pvp_70_balance', {}).setdefault('test_duo_secrets_and_prices_belong_to_the_carrier_seat', []).extend([
+    ("(400 if seat=='zombie' else 200)", "(325 if seat=='zombie' else 150)"),
+])
+REVISIONS.setdefault('test_pvp_70_extra', {}).setdefault('test_cooldowns_and_native_deployment_with_fast_plant', []).extend([
+    ("'甜椒投手',16", "'甜椒投手',20"),
+])
+REVISIONS.setdefault('test_pvp_70_features', {}).setdefault('test_catalog_prices_hp_and_almanac_order', []).extend([
+    ("REAPER,'zombie',150,120", "REAPER,'zombie',125,120"),
+])
+REVISIONS.setdefault('test_pvp_68003_balance', {}).setdefault('test_crowd_secret_cuts_the_three_plain_zombies_by_25', []).extend([
+    ("max(0, actual_card(key)['cost'] - 25)", "actual_card(key)['cost']"),
+    ("actual_card('zombie:黑普通僵尸')['cost'] - 25", "actual_card('zombie:黑普通僵尸')['cost']"),
+])
+REVISIONS.setdefault('test_pvp_balance', {}).setdefault('test_exact_costs_cooldowns_original_evidence_and_protected_lily', []).extend([
+    ('"zombie:路障僵尸":50', '"zombie:路障僵尸":40'),
+    ('"zombie:鸭子路障僵尸":50', '"zombie:鸭子路障僵尸":40'),
+    ('"zombie:高坚果僵尸":325', '"zombie:高坚果僵尸":250'),
+    ('"zombie:旗帜僵尸":175', '"zombie:旗帜僵尸":125'),
+    ('"zombie:气球僵尸":100', '"zombie:气球僵尸":50'),
+    ('"zombie:矿工僵尸":125', '"zombie:矿工僵尸":75'),
+    ('24,actual_card("plant:杨桃")', '28,actual_card("plant:杨桃")'),
+])
+REVISIONS.setdefault('test_pvp_balance', {}).setdefault('test_flag_deploy_summons_one_per_living_grave_and_charges_once', []).extend([
+    ('before-175', 'before-125'),
+])
+REVISIONS.setdefault('test_pvp_balance50', {}).setdefault('test_requested_prices_and_cooldowns', []).extend([
+    ("'zombie:铁桶僵尸':100", "'zombie:铁桶僵尸':75"),
+    ("'zombie:钢门普通僵尸':125", "'zombie:钢门普通僵尸':90"),
+    ("'zombie:铁桶钢门僵尸':175", "'zombie:铁桶钢门僵尸':125"),
+    ("'zombie:矿工僵尸':125", "'zombie:矿工僵尸':75"),
+    ("'zombie:坚果僵尸':150", "'zombie:坚果僵尸':125"),
+    ("'zombie:高坚果僵尸':325", "'zombie:高坚果僵尸':250"),
+    ("'zombie:路灯花僵尸':175", "'zombie:路灯花僵尸':100"),
+    ("'zombie:萝卜伞僵尸':150", "'zombie:萝卜伞僵尸':125"),
+    ("'zombie:吸金磁僵尸':325", "'zombie:吸金磁僵尸':200"),
+    ("'zombie:黑旗帜僵尸':325", "'zombie:黑旗帜僵尸':250"),
+    ("'zombie:黑撑杆僵尸':175", "'zombie:黑撑杆僵尸':150"),
+    ("'zombie:鸭子铁桶僵尸':16", "'zombie:鸭子铁桶僵尸':20"),
+])
+REVISIONS.setdefault('test_pvp_content_acceptance', {}).setdefault('test_dependencies_and_card_order', []).extend([
+    ('cost),cd)', 'cost),{"甜椒投手":20.,"回旋镖射手":16.}.get(name,cd))'),
+])
+REVISIONS.setdefault('test_pvp_expansion', {}).setdefault('test_black_native_records_and_cooldowns', []).extend([
+    ("{'黑撑杆僵尸':175,'黑橄榄僵尸':350}.get(name,cost)", "{'黑撑杆僵尸':150,'黑橄榄僵尸':325,'黑旗帜僵尸':250}.get(name,cost)"),
+    ('(pvp_cost,cd)', '(pvp_cost,60 if name=="黑旗帜僵尸" else cd)'),
+])
+REVISIONS.setdefault('test_pvp_player_feedback33', {}).setdefault('test_new_costs_include_secret_replacement_and_real_charge', []).extend([
+    ('((),75)', '((),100)'),
+])
+REVISIONS.setdefault('test_pvp_september_rules', {}).setdefault('test_prices_cooldowns_and_charm_stack', []).extend([
+    ("'zombie:鸭子铁桶僵尸',100,16", "'zombie:鸭子铁桶僵尸',75,20"),
+])
+
+
+# Co-op terrain uses the shared run and attempt. The server settles the shop once.
+REVISIONS.setdefault('test_pvp_66_pve_ui', {}).setdefault('test_confirmations_do_not_knock_each_other_out', []).extend([
+    ('app.campaign.seed += 1', 'room.coop_progress.terrain_attempt += 1'),
+])
+REVISIONS.setdefault('test_pvp_66_feedback_pve_oct15', {}).setdefault('test_confirmed_restart_clears_local_and_prepared_room_selection', []).extend([
+    ('app.campaign.seed+1, room.pve["seed"]', 'app._pve_wanted()[\'seed\'], room.pve["seed"]'),
+])
+REVISIONS.setdefault('test_pvp_66_feedback_pve_oct15', {}).setdefault('test_tcp_guest_restart_cannot_reset_host_progress_and_does_replace_guest_old_deck', []).extend([
+    ('host_progress = host.campaign.to_dict()', 'day_seed = host.room.pve["seed"]\n        host_progress = host.campaign.to_dict()'),
+    ('self.assertEqual(508, host.room.pve["seed"])', 'self.assertEqual(day_seed, host.room.pve["seed"])'),
+])
+REVISIONS.setdefault('test_pvp_67_coop_pool', {}).setdefault('test_guest_reward_advances_once_and_refreshes_its_own_shop', []).extend([
+    ('expected = Campaign.from_dict(guest.campaign.to_dict()); expected.stock_shop()', 'expected = server'),
+    ('self.assertEqual(expected.shop, guest.campaign.shop)', 'self.assertTrue(expected.shop)\n        self.assertEqual(expected.shop, guest.campaign.shop)'),
+])
+REVISIONS.setdefault('test_pvp_66_ai_maps_gift_oct16', {}).setdefault('test_all_bundled_maps_select_in_duo_and_rotate_in_coop', []).extend([
+    ("app.action(('room_mode',COOP));app.refresh()", "by_id={'custom:'+e['id']:e['name'] for e in entries}\n        visited=set()\n        app.action(('room_mode',COOP));app.refresh()"),
+    ("self.assertEqual('custom:'+entry['id'],app.room.map_id,(entry['name'],app.state.get('message')))", 'self.assertIn(app.room.map_id,by_id)\n            self.assertNotIn(app.room.map_id,visited)\n            visited.add(app.room.map_id)'),
+    ("self.assertEqual(entry['name'],app.room.map.environment['custom_name'])", "self.assertEqual(by_id[app.room.map_id],app.room.map.environment['custom_name'])"),
+])
+
+
 def current_test_source(module, source):
     revisions = REVISIONS.get(module, {})
     if not revisions:
@@ -198,3 +353,39 @@ def current_test_source(module, source):
             method = method.replace(old, new)
         lines[start:end] = method.splitlines(True)
     return ''.join(lines)
+
+# PvP79 r2 card balance and the derived opening/deathmatch cooldowns.
+REVISIONS.setdefault('test_pvp_58_features', {}).setdefault('test_balance_values', []).extend([
+    ('("plant:阳光藤蔓", 25, 6)', '("plant:阳光藤蔓", 15, 6)'),
+    ('(cost, 20., hp)', '(cost, 16. if key=="plant:阳光藤蔓" else 20., hp)'),
+    ('15., actual_card("plant:阳光藤蔓"', '12., actual_card("plant:阳光藤蔓"'),
+])
+REVISIONS.setdefault('test_pvp_58_features', {}).setdefault('test_card_cooldown_masks_opening_and_deathmatch', []).extend([
+    ('self.assertAlmostEqual(10., b.players', 'cd = 16. if key=="plant:阳光藤蔓" else 20.\n            self.assertAlmostEqual(cd/2, b.players'),
+    ('10., cooldown_mask_scale(20., 10., 0.)', 'cd/2, cooldown_mask_scale(cd, cd/2, 0.)'),
+    ('20.*2/3', 'cd*2/3'),
+])
+REVISIONS.setdefault('test_pvp_61_features', {}).setdefault('test_card_numbers_almanac_and_export', []).extend([
+    ("'zombie:稻草人': (40,", "'zombie:稻草人': (25,"),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('ZOMBIE_COSTS', []).extend([
+    ('稻草人=40', '稻草人=25'),
+    ('报纸僵尸=275', '报纸僵尸=250'),
+    ('黑橄榄僵尸=325', '黑橄榄僵尸=300'),
+])
+REVISIONS.setdefault('test_pvp_69002_balance', {}).setdefault('PRICES', []).extend([
+    ('报纸僵尸=275', '报纸僵尸=250'),
+    ('黑橄榄僵尸=325', '黑橄榄僵尸=300'),
+])
+REVISIONS.setdefault('test_pvp_balance50', {}).setdefault('test_requested_prices_and_cooldowns', []).extend([
+    ("'plant:裂荚射手':24", "'plant:裂荚射手':20"),
+])
+REVISIONS.setdefault('test_pvp_expansion', {}).setdefault('test_black_native_records_and_cooldowns', []).extend([
+    ("'黑橄榄僵尸':325", "'黑橄榄僵尸':300"),
+])
+
+REVISIONS.setdefault('test_pvp_tutorial', {}).setdefault('test_zombie_lesson', []).extend([
+    ("self.until(app, lambda: lesson.index > 4, 10, each=lambda: app.input('zombie', 'command'))", "for title in ('蓝旗集结','框选与改编','保留编队','只听调令'):\n            self.assertEqual(lesson.steps[lesson.index].title,title)\n            app.action(('tutorial','next'))\n        self.until(app, lambda: lesson.index > 8, 10, each=lambda: app.input('zombie', 'command'))"),
+    ('lesson.index > 5', 'lesson.index > 9'),
+    ('lesson.index > 6', 'lesson.index > 10'),
+])

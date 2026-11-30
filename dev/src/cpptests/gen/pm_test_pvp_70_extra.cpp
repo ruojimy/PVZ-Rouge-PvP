@@ -198,7 +198,7 @@ V C_ExtraTests::m_test_cooldowns_and_native_deployment_with_fast_plant(const Arg
     V L_name;
     V L_seconds;
     V L_secrets;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("甜椒投手"), V(16.0)}), V::tuple({SV("萝卜伞"), V(32.0)}), V::tuple({SV("路灯花"), V(40.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("甜椒投手"), V(20.0)}), V::tuple({SV("萝卜伞"), V(32.0)}), V::tuple({SV("路灯花"), V(40.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_seconds = ut2_.idx(1); } 
         { V it3_ = py::iter_list(V::tuple({V(false), V(true)}));

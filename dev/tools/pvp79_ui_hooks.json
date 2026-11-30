@@ -1,0 +1,187 @@
+[
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "#include \"ui/hand/texture_pack.h\"\n#include \"ui/gen/pm_app.h\"\n",
+    "after": "#include \"ui/hand/texture_pack.h\"\n#include \"ui/hand/rally79.h\"\n#include \"ui/gen/pm_app.h\"\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "V C_Application::m_release_inputs(const Args& A) {\n    V L_side;\n",
+    "after": "V C_Application::m_release_inputs(const Args& A) {\n    rally79::clear(a_state);\n    V L_side;\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    if ((py::m_get(L_old, SV(\"phase\")) != py::m_get(L_value, SV(\"phase\")))) {\n        pvz::setitem(a_state, SV(\"rally\"), V(false));\n",
+    "after": "    if ((py::m_get(L_old, SV(\"phase\")) != py::m_get(L_value, SV(\"phase\")))) {\n        rally79::reset(a_state);\n        pvz::setitem(a_state, SV(\"rally\"), V(false));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    } else if ((L_kind == SV(\"cancel_action\"))) {\n        (void)(callm(self(), SY(\"cancel_battle_action\"), Args{}));\n",
+    "after": "    } else if ((L_kind == SV(\"cancel_action\"))) {\n    if(rally79::enabled(self())){if(rally79::get(a_state,\"flag_selected\").truthy())rally79::drill(a_state,V(\"deselect\"));rally79::clear(a_state);}\n        (void)(callm(self(), SY(\"cancel_battle_action\"), Args{}));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    } else if ((L_kind == SV(\"command\"))) {\n        L_held_rally = py::m_get(a_state, SV(\"rally\"));\n",
+    "after": "    } else if ((L_kind == SV(\"command\"))) {\n    if(rally79::enabled(self())){rally79::put(a_state,\"rally\",V(false));rally79::put(a_state,\"rally_drag\",V::none());m_input(Args{V(\"zombie\"),V(\"command\")});return V::none();}\n        L_held_rally = py::m_get(a_state, SV(\"rally\"));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    if ((pvz::getattr(L_event, SY(\"key\")) == rd(rd(a_state, SV(\"bindings\")), SV(\"cancel\")))) {\n        (void)(callm(self(), SY(\"cancel_battle_action\"), Args{}));\n",
+    "after": "    if ((pvz::getattr(L_event, SY(\"key\")) == rd(rd(a_state, SV(\"bindings\")), SV(\"cancel\")))) {\n    if(rally79::enabled(self())){if(rally79::get(a_state,\"flag_selected\").truthy())rally79::drill(a_state,V(\"deselect\"));rally79::clear(a_state);}\n        (void)(callm(self(), SY(\"cancel_battle_action\"), Args{}));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    } else if ((pvz::getattr(L_event, SY(\"key\")) == rd(rd(a_state, SV(\"bindings\")), SV(\"copy\")))) {\n        L_player = py::m_get(py::m_get(py_or(py::m_get(a_view, SV(\"battle\")), [&]() -> V { return py_dict({}); }), SV(\"players\"), py_dict({})), rd(a_state, SV(\"active_side\")), py_dict({}));\n",
+    "after": "    } else if ((pvz::getattr(L_event, SY(\"key\")) == rd(rd(a_state, SV(\"bindings\")), SV(\"copy\")))) {\n    if(rally79::enabled(self())){if(!pvz::getattr(L_event,SY(\"repeat\"),V(false)).truthy())rally79::change(self());return V::none();}\n        L_player = py::m_get(py::m_get(py_or(py::m_get(a_view, SV(\"battle\")), [&]() -> V { return py_dict({}); }), SV(\"players\"), py_dict({})), rd(a_state, SV(\"active_side\")), py_dict({}));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    }\n    if ((!py_is(solo77::seat_rally(self(),a_view), V::none()) || (py::m_get(a_state, SV(\"rally\"))).truthy())) {\n",
+    "after": "    }\n    if(rally79::enabled(self())){\n        const auto flag=rally79::color(a_state);\n        const auto flags=rally79::get(rally79::battle(self()),\"rally_points\");\n        const auto placed=rally79::get(flags,flag==V(\"blue\")?\"zombie2\":\"zombie\");\n        if(!placed.is_none()||rally79::get(a_state,\"rally\").truthy()){\n            m_input(Args({V(\"zombie\"),V(\"rally\")},{{SY(\"clear\"),V(true)},{SY(\"color\"),flag}}));\n            m_cancel_battle_action(Args{});m_message(Args{flag==V(\"blue\")?V(\"已清除蓝旗\"):V(\"已清除红旗\")});return V(false);\n        }\n        m_cancel_battle_action(Args{});rally79::put(a_state,\"rally\",V(true));\n        if(!L_position.is_none())rally79::put(a_state,\"rally_drag\",L_position);\n        m_message(Args{rally79::color(a_state)==V(\"red\")?V(\"点击战场放置或移动红旗\"):V(\"点击战场放置或移动蓝旗\")});return V(true);\n    }\n    if ((!py_is(solo77::seat_rally(self(),a_view), V::none()) || (py::m_get(a_state, SV(\"rally\"))).truthy())) {\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    }\n    L_error = callm(self(), SY(\"input\"), Args({SV(\"zombie\"), SV(\"rally\")}, {{SY(\"x\"), rd(L_point, V(0.0))}, {SY(\"y\"), rd(L_point, V(1.0))}}));\n",
+    "after": "    }\n    if(rally79::enabled(self())){\n        const auto flag=rally79::color(a_state);\n        L_error=m_input(Args({V(\"zombie\"),V(\"rally\")},{{SY(\"x\"),L_point.idx(0)},{SY(\"y\"),L_point.idx(1)},{SY(\"color\"),flag}}));\n        if(!L_error.truthy()){rally79::put(a_state,\"rally\",V(false));rally79::drill(a_state,flag==V(\"red\")?V(\"red_flag\"):V(\"blue_flag\"));}return V::none();\n    }\n    L_error = callm(self(), SY(\"input\"), Args({SV(\"zombie\"), SV(\"rally\")}, {{SY(\"x\"), rd(L_point, V(0.0))}, {SY(\"y\"), rd(L_point, V(1.0))}}));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    V L_position = A.get(0, SY(\"position\"), nullptr, \"pointer_motion\");\n    V L_captured;\n",
+    "after": "    V L_position = A.get(0, SY(\"position\"), nullptr, \"pointer_motion\");\n    rally79::motion(a_state,L_position);\n    V L_captured;\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    L_rect = py::next([&]() -> V { V out_ = V::list(); V L_candidate; V L_rect; { V it1_ = py::iter_list(py::reversed(pvz::getattr(a_renderer, SY(\"controls\")))); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_rect = ut2_.idx(0); L_candidate = ut2_.idx(1); } if (!(((L_candidate == L_action) && (callm(L_rect, SY(\"collidepoint\"), Args{L_position})).truthy()))) continue; out_.append(callm(L_rect, SY(\"copy\"), Args{})); }}return out_; }(), V::none());\n    a_pointer_capture = V::tuple({L_button, L_action, L_position, L_rect, py::m_get(a_view, SV(\"revision\")), py::m_get(a_state, SV(\"screen\"))});\n",
+    "after": "    L_rect = py::next([&]() -> V { V out_ = V::list(); V L_candidate; V L_rect; { V it1_ = py::iter_list(py::reversed(pvz::getattr(a_renderer, SY(\"controls\")))); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_rect = ut2_.idx(0); L_candidate = ut2_.idx(1); } if (!(((L_candidate == L_action) && (callm(L_rect, SY(\"collidepoint\"), Args{L_position})).truthy()))) continue; out_.append(callm(L_rect, SY(\"copy\"), Args{})); }}return out_; }(), V::none());\n    if(L_action.is_none())rally79::begin(self(),L_position,int(L_button.num()));\n    a_pointer_capture = V::tuple({L_button, L_action, L_position, L_rect, py::m_get(a_view, SV(\"revision\")), py::m_get(a_state, SV(\"screen\"))});\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    V L_button = A.get(1, SY(\"button\"), nullptr, \"pointer_up\");\n    V L_captured;\n",
+    "after": "    V L_button = A.get(1, SY(\"button\"), nullptr, \"pointer_up\");\n    if(rally79::finish(self(),L_position)){a_pointer_capture=V::none();return V::none();}\n    V L_captured;\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "    }\n    texture74::overlay(self()); // PvP74 host material status\n",
+    "after": "    }\n    rally79::overlay(self());\n    texture74::overlay(self()); // PvP74 host material status\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "#include \"ui/gen/pm_touch.h\"\n#include \"sim/pvp/dynamic_bindings.h\"\n",
+    "after": "#include \"ui/gen/pm_touch.h\"\n#include \"ui/hand/rally79.h\"\n#include \"sim/pvp/dynamic_bindings.h\"\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "            L_slot = ((L_payload == SV(\"escape\")) ? V(SV(\"cancel\")) : V(rd(L_payload, V(0.0))));\n            (void)(py::m_append(L_buttons, V::tuple({rd(L_slots, L_slot), SV(\"tap\"), L_payload, L_label})));\n",
+    "after": "            L_slot = ((L_payload == SV(\"escape\")) ? V(SV(\"cancel\")) : V(rd(L_payload, V(0.0))));\n    if(L_slot==V(\"rally\"))L_slot=V(\"shovel\");\n            (void)(py::m_append(L_buttons, V::tuple({rd(L_slots, L_slot), SV(\"tap\"), L_payload, L_label})));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "                    (void)(py::m_append(L_actions, V::tuple({V::tuple({SV(\"rally\")}), L_label})));\n                }\n",
+    "after": "                    (void)(py::m_append(L_actions, V::tuple({V::tuple({SV(\"rally\")}), L_label})));\n    if(rally79::enabled(a_app)){\n                        auto flag=rally79::color(L_state);L_actions.box->items.back()=V::tuple({V::tuple({V(\"rally\")}),flag==V(\"red\")?V(\"放红旗\"):V(\"放蓝旗\")});\n                        py::m_append(L_actions,V::tuple({V::tuple({V(\"copy_target\")}),flag==V(\"red\")?V(\"旗色·红\"):V(\"旗色·蓝\")}));\n                    }\n                }\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "    V L_role = A.get(1, SY(\"role\"), nullptr, \"_slot\");\n    if (py::in(L_role, V::tuple({SV(\"hold\"), SV(\"stick\")}))) {\n",
+    "after": "    V L_role = A.get(1, SY(\"role\"), nullptr, \"_slot\");\n    if(L_payload.is_list()&&L_payload.len()&&L_payload.idx(0)==V(\"rally\"))return V(\"shovel\");\n    if (py::in(L_role, V::tuple({SV(\"hold\"), SV(\"stick\")}))) {\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "    }\n    L_editor = V((py::m_get(pvz::getattr(a_app, SY(\"state\")), SV(\"screen\")) == SV(\"touch_layout\")));\n",
+    "after": "    }\n    if(rally79::get(rally79::state(a_app),\"flag_box\").truthy())return V::none();\n    if(L_fid!=V(\"mouse\")&&rally79::begin(a_app,L_pos,1,true)){a__hover=L_pos;pvz::setitem(a_fingers,L_fid,V::tuple({V(\"flag_box\"),L_pos}));return V::none();}\n    L_editor = V((py::m_get(pvz::getattr(a_app, SY(\"state\")), SV(\"screen\")) == SV(\"touch_layout\")));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "    L_role = py::m_get(a_fingers, L_fid);\n    if (py_is(L_role, V::none())) {\n",
+    "after": "    L_role = py::m_get(a_fingers, L_fid);\n    if(!L_role.is_none()&&L_role.idx(0)==V(\"flag_box\")){a__hover=L_pos;rally79::motion(rally79::state(a_app),L_pos);return V::none();}\n    if (py_is(L_role, V::none())) {\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "    L_role = callm(a_fingers, SY(\"pop\"), Args{L_fid, V::none()});\n    if (py_is(L_role, V::none())) {\n",
+    "after": "    L_role = callm(a_fingers, SY(\"pop\"), Args{L_fid, V::none()});\n    if(!L_role.is_none()&&L_role.idx(0)==V(\"flag_box\")){\n        if(!rally79::finish(a_app,L_pos)&&rally79::enabled(a_app)){\n            if(callm(a_app,SY(\"world_touch_can_jump\"),Args{L_pos}).truthy()){\n                const auto binding=m__hold_binding(Args{V(\"jump\")}).idx(1);\n                callm(a_app,SY(\"jump_press\"),Args{py::m_get(rally79::get(rally79::state(a_app),\"bindings\"),binding)});\n            }else callm(a_app,SY(\"world_click\"),Args{L_pos,V(false)});\n        }return V::none();\n    }\n    if (py_is(L_role, V::none())) {\n"
+  },
+  {
+    "file": "src/ui/gen/pm_touch.cpp",
+    "before": "    }}\n    L_preview = V::list({V::tuple({SV(\"escape\"), SV(\"取消\")}), V::tuple({V::tuple({SV(\"facing\")}), SV(\"\")}), V::tuple({V::tuple({SV(\"shovel\")}), SV(\"铲子\")}), V::tuple({V::tuple({SV(\"copy_target\")}), SV(\"模仿·目标\")}), V::tuple({V::tuple({SV(\"rally\")}), SV(\"召集\")}), V::tuple({V::tuple({SV(\"command\")}), SV(\"调令\")}), V::tuple({V::tuple({SV(\"teleport\")}), SV(\"传送\")}), V::tuple({V::tuple({SV(\"battle_page\")}), SV(\"翻面\")})});\n    L_options = callm(pm_touch::module_ns(), SY(\"control_options\"), Args{py::m_get(pvz::getattr(L_app, SY(\"state\")), SV(\"touch_options\"))});\n",
+    "after": "    }}\n    L_preview = V::list({V::tuple({SV(\"escape\"), SV(\"取消\")}), V::tuple({V::tuple({SV(\"facing\")}), SV(\"\")}), V::tuple({V::tuple({SV(\"shovel\")}), SV(\"铲子／召集\")}), V::tuple({V::tuple({SV(\"copy_target\")}), SV(\"模仿／旗色\")}), V::tuple({V::tuple({SV(\"command\")}), SV(\"调令\")}), V::tuple({V::tuple({SV(\"teleport\")}), SV(\"传送\")}), V::tuple({V::tuple({SV(\"battle_page\")}), SV(\"翻面\")})});\n    L_options = callm(pm_touch::module_ns(), SY(\"control_options\"), Args{py::m_get(pvz::getattr(L_app, SY(\"state\")), SV(\"touch_options\"))});\n"
+  },
+  {
+    "file": "src/ui/gen/pm_tutorial.cpp",
+    "before": "#include \"ui/gen/pm_tutorial.h\"\n#include \"ui/gen/pm_player_profile.h\"\n",
+    "after": "#include \"ui/gen/pm_tutorial.h\"\n#include \"ui/hand/rally79.h\"\n#include \"ui/gen/pm_player_profile.h\"\n"
+  },
+  {
+    "file": "src/ui/gen/pm_tutorial.cpp",
+    "before": "    V L_k = A.get(0, SY(\"k\"), nullptr, \"zombie_steps\");\n    return V::list({pm_tutorial::new_Step(Args{SV(\"移动与跳跃\"), py::percent(SV(\"按 %s / %s 左右移动，%s 或空格跳跃，空中还能再跳一次。先走几步，再跳起来。\"), V::tuple({rd(L_k, SV(\"L\")), rd(L_k, SV(\"R\")), rd(L_k, SV(\"J\"))})), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py_and(pvz::getattr(L_t, SY(\"moved\")), [&]() -> V { return pvz::getattr(L_t, SY(\"jumped\")); }); })}), pm_tutorial::new_Step(Args{SV(\"放置墓碑\"), SV(\"僵尸方的经济来自墓碑：选脑光墓碑卡，在戴夫附近的地面上点一下放下。墓碑会定时生产脑光，自动入账。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return pm_tutorial::f__units(Args{pvz::getattr(pvz::getattr(L_t, SY(\"app\")), SY(\"view\")), SV(\"zombie\"), V::func(pm_tutorial::f__grave)}); })}), pm_tutorial::new_Step(Args{SV(\"出兵\"), SV(\"僵尸从墓碑里出发：先点一座墓碑，再选普通僵尸卡（也可以先选卡再点墓碑）。脑光不够就等墓碑产一会儿。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return pm_tutorial::f__units(Args{pvz::getattr(pvz::getattr(L_t, SY(\"app\")), SY(\"view\")), SV(\"zombie\"), V::func([=](const Args& A) -> V { V L_u = A.get(0, SY(\"u\"), nullptr); return py::m_get(L_u, SV(\"mobile\")); })}); })}), pm_tutorial::new_Step(Args{SV(\"召集键\"), py::percent(SV(\"按 %s（或点召集按钮），再点战场放下召集旗，僵尸会去旗帜处集结。攒成一波再压上比零散送兵强得多。倒地前已插好旗，倒地第 4 秒旗还在就立刻起身（倒地后才插不算）；有旗时传送冷却也减半。\"), rd(L_k, SV(\"RALLY\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"rally\")); })}), pm_tutorial::new_Step(Args{SV(\"F 键\"), py::percent(SV(\"按 %s：场上有旗时会清除旗帜；没有旗时在“跟随你”和“追击敌人”之间切换。\"), rd(L_k, SV(\"F\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"command\")); })}), pm_tutorial::new_Step(Args{SV(\"墓碑沉睡\"), SV(\"墓碑超过 20 秒没人照看就会打瞌睡：变暗，产量逐渐降到一半。现在你的一座墓碑睡着了——用鼠标划过它，或者让戴夫走过去碰一下，就能叫醒它。稻草人周围的墓碑不会睡着。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return callm(L_t, SY(\"grave_awake\"), Args{}); }), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return callm(L_t, SY(\"put_grave_to_sleep\"), Args{}); })}), pm_tutorial::new_Step(Args{SV(\"传送\"), py::percent(SV(\"按 %s 进入选目标状态，再点一座己方墓碑，戴夫会瞬移到墓碑旁。冷却 20 秒。\"), rd(L_k, SV(\"T\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"teleport\")); })}), pm_tutorial::new_Step(Args{SV(\"获胜目标\"), SV(\"击倒对方戴夫就赢。僵尸方靠墓碑滚经济，记得照看墓碑、用召集旗攒波次，一次压上去打穿植物的防线。去“规则与思路”看禁选和对抗思路。\")})});\n    return V::none();\n",
+    "after": "    V L_k = A.get(0, SY(\"k\"), nullptr, \"zombie_steps\");\n    const auto practice=[](const char* title,const char* body,const char* criterion){\n        return new_Step(Args{V(title),V(body),V::func([criterion](const Args& args){\n            const auto app=getattr(args.pos.at(0),SY(\"app\"));return rally79::get(rally79::get(rally79::state(app),\"flag_drill\"),criterion);\n        })});\n    };\n    return V::list({pm_tutorial::new_Step(Args{SV(\"移动与跳跃\"), py::percent(SV(\"按 %s / %s 左右移动，%s 或空格跳跃，空中还能再跳一次。先走几步，再跳起来。\"), V::tuple({rd(L_k, SV(\"L\")), rd(L_k, SV(\"R\")), rd(L_k, SV(\"J\"))})), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py_and(pvz::getattr(L_t, SY(\"moved\")), [&]() -> V { return pvz::getattr(L_t, SY(\"jumped\")); }); })}), pm_tutorial::new_Step(Args{SV(\"放置墓碑\"), SV(\"僵尸方的经济来自墓碑：选脑光墓碑卡，在戴夫附近的地面上点一下放下。墓碑会定时生产脑光，自动入账。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return pm_tutorial::f__units(Args{pvz::getattr(pvz::getattr(L_t, SY(\"app\")), SY(\"view\")), SV(\"zombie\"), V::func(pm_tutorial::f__grave)}); })}), pm_tutorial::new_Step(Args{SV(\"出兵\"), SV(\"僵尸从墓碑里出发：先点一座墓碑，再选普通僵尸卡（也可以先选卡再点墓碑）。脑光不够就等墓碑产一会儿。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return pm_tutorial::f__units(Args{pvz::getattr(pvz::getattr(L_t, SY(\"app\")), SY(\"view\")), SV(\"zombie\"), V::func([=](const Args& A) -> V { V L_u = A.get(0, SY(\"u\"), nullptr); return py::m_get(L_u, SV(\"mobile\")); })}); })}), pm_tutorial::new_Step(Args{SV(\"召集键\"), py::percent(SV(\"按 %s（或点召集按钮），再点战场放下召集旗，僵尸会去旗帜处集结。攒成一波再压上比零散送兵强得多。倒地前已插好旗，倒地第 4 秒旗还在就立刻起身（倒地后才插不算）；有旗时传送冷却也减半。\"), rd(L_k, SV(\"RALLY\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"rally\")); })}), practice(\"蓝旗集结\",\"新出场的僵尸归红旗。按 V 切到蓝旗，按 R 并点击另一处放旗。触屏用旗色键和放旗键。\",\"blue_flag\"),\n        practice(\"框选与改编\",\"按住鼠标左键 0.3 秒后拖出一个框，松开时给框内僵尸分配当前旗色；选中后按 V 可立即改编。请把一只僵尸编入蓝旗。触屏选择左键，按住战场 0.3 秒再拖动。\",\"blue\"),\n        practice(\"保留编队\",\"按 C 或触屏取消，解除当前选中。单位右上角保留旗标，仍会去对应的旗帜。\",\"deselect\"),\n        practice(\"只听调令\",\"按住鼠标右键 0.3 秒，框住一只僵尸后松开。它将显示 F 标记，只听跟随或追击调令。触屏选择右键；自动档按戴夫朝向区分左右。\",\"command\"),\n        pm_tutorial::new_Step(Args{SV(\"F 键\"), py::percent(SV(\"按 %s 切换跟随或追击。带 F 标记的僵尸立即听令；颜色组在对应旗尚未放下时也听令。同色旗重新放置会替换旧位置。\"), rd(L_k, SV(\"F\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"command\")); })}), pm_tutorial::new_Step(Args{SV(\"墓碑沉睡\"), SV(\"墓碑超过 20 秒没人照看就会打瞌睡：变暗，产量逐渐降到一半。现在你的一座墓碑睡着了——用鼠标划过它，或者让戴夫走过去碰一下，就能叫醒它。稻草人周围的墓碑不会睡着。\"), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return callm(L_t, SY(\"grave_awake\"), Args{}); }), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return callm(L_t, SY(\"put_grave_to_sleep\"), Args{}); })}), pm_tutorial::new_Step(Args{SV(\"传送\"), py::percent(SV(\"按 %s 进入选目标状态，再点一座己方墓碑，戴夫会瞬移到墓碑旁。冷却 20 秒。\"), rd(L_k, SV(\"T\"))), V::func([=](const Args& A) -> V { V L_t = A.get(0, SY(\"t\"), nullptr); return py::m_get(pvz::getattr(L_t, SY(\"accepted\")), SV(\"teleport\")); })}), pm_tutorial::new_Step(Args{SV(\"获胜目标\"), SV(\"击倒对方戴夫就赢。僵尸方靠墓碑滚经济，记得照看墓碑、用召集旗攒波次，一次压上去打穿植物的防线。去“规则与思路”看禁选和对抗思路。\")})});\n    return V::none();\n"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "#include \"ui/gen/pm_world_view.h\"\n#include \"sim/pvp/dynamic_bindings.h\"\n",
+    "after": "#include \"ui/gen/pm_world_view.h\"\n#include \"ui/hand/rally79.h\"\n#include \"sim/pvp/dynamic_bindings.h\"\n"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "        pvz::setitem(a_last_visuals, py::m_get(L_entity, SV(\"id\")), L_visual);\n        if (((py::m_get(L_entity, SV(\"first_soldier_ready\"))).truthy() && !py_is(L_visual, V::none()))) {\n",
+    "after": "        pvz::setitem(a_last_visuals, py::m_get(L_entity, SV(\"id\")), L_visual);\n    rally79::badge(self(),L_screen,L_battle,L_entity,L_visual,L_pixel_tile.num());\n        if (((py::m_get(L_entity, SV(\"first_soldier_ready\"))).truthy() && !py_is(L_visual, V::none()))) {\n"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "        }\n        if (((py::m_get(L_settings, SV(\"show_health\"), V(true))).truthy() && py::in(SV(\"card\"), L_entity) && (py::m_get(L_entity, SV(\"hp\"), V(0.0)) < py::m_get(L_entity, SV(\"max_hp\"), V(1.0))))) {\n            L_w = py::max_it(V::list({V(18.0), (L_pixel_tile * V(0.6))}), py::Key(), V());\n",
+    "after": "        }\n        if (((py::m_get(L_settings, SV(\"show_health\"), V(true))).truthy() && py::in(SV(\"card\"), L_entity) && (py::m_get(L_card,SV(\"name\"))==SV(\"旋转菠萝\") || py::m_get(L_entity, SV(\"hp\"), V(0.0)) < py::m_get(L_entity, SV(\"max_hp\"), V(1.0))))) {\n            L_w = py::max_it(V::list({V(18.0), (L_pixel_tile * V(0.6))}), py::Key(), V());\n"
+  },
+  {
+    "file": "src/ui/gen/pm_draft_view.cpp",
+    "before": "    L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY(\"values\"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV(\"selectable\"), V(true))).truthy() && (rd(L_c, SV(\"side\")) == L_side) && (rd(L_c, SV(\"category\")) == L_tab) && py::in(callm(L_search, SY(\"lower\"), Args{}), callm(rd(L_c, SV(\"name\")), SY(\"lower\"), Args{})) && !((py::m_get(L_c, SV(\"requires_water\"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV(\"id\")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();\n    L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));\n",
+    "after": "    L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY(\"values\"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV(\"selectable\"), V(true))).truthy() && (rd(L_c, SV(\"side\")) == L_side) && (rd(L_c, SV(\"category\")) == L_tab) && py::in(callm(L_search, SY(\"lower\"), Args{}), callm(rd(L_c, SV(\"name\")), SY(\"lower\"), Args{})) && !((py::m_get(L_c, SV(\"requires_water\"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV(\"id\")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();\n    auto& ordered=L_cards.items();\n    const auto find_card=[&](const char* key){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV(\"id\"))==V(key);});};\n    const auto pole=find_card(\"zombie:黑撑杆僵尸\"),pogo=find_card(\"zombie:黑蹦蹦僵尸\");\n    if(pole!=ordered.end()&&pogo!=ordered.end()){\n        if(pole<pogo)std::rotate(pole+1,pogo,pogo+1);\n        else std::rotate(pogo,pogo+1,pole+1);\n    }\n    L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));\n"
+  },
+  {
+    "file": "src/ui/gen/pm_rendering.cpp",
+    "before": "    auto& ordered=L_cards.items();\n    for(const auto& [after,new_card]:{std::pair{\"plant:坚果\",\"plant:旋转菠萝\"},std::pair{\"zombie:蹦蹦僵尸\",\"zombie:黑蹦蹦僵尸\"}}){\n        const auto find=[&](const char* id){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV(\"id\"))==V(id);});};\n",
+    "after": "    auto& ordered=L_cards.items();\n    for(const auto& [after,new_card]:{std::pair{\"plant:坚果\",\"plant:旋转菠萝\"},std::pair{\"zombie:黑撑杆僵尸\",\"zombie:黑蹦蹦僵尸\"}}){\n        const auto find=[&](const char* id){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV(\"id\"))==V(id);});};\n"
+  },
+  {
+    "file": "src/ui/gen/pm_replay.cpp",
+    "before": "    pm_replay::INPUT_FIELDS = V::tuple(",
+    "after": "    // PvP79 input fields preserve squad assignments in recordings.\n    pm_replay::INPUT_FIELDS = V::tuple("
+  },
+  {
+    "file": "src/ui/gen/pm_replay.cpp",
+    "before": "// PvP744 recorded test commands\n",
+    "after": "// PvP744 recorded test commands\n    pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV(\"units\"),SV(\"color\")});\n"
+  },
+  {
+    "file": "src/ui/gen/pm_app.cpp",
+    "before": "if ((pvz::getattr(a_touch, SY(\"active\"))).truthy()) {\n                (void)(callm(a_touch, SY(\"mouse_motion\")",
+    "after": "if (rally79::mouse_box(a_state)) {\n                (void)m_pointer_motion(Args{L_position});\n            } else if ((pvz::getattr(a_touch, SY(\"active\"))).truthy()) {\n                (void)(callm(a_touch, SY(\"mouse_motion\")"
+  },
+  {
+    "file": "src/ui/gen/pm_battle_view.cpp",
+    "before": "#include \"ui/gen/pm_battle_view.h\"",
+    "after": "#include \"ui/gen/pm_battle_view.h\"\n#include \"ui/hand/rally79.h\""
+  },
+  {
+    "file": "src/ui/gen/pm_battle_view.cpp",
+    "before": "(py::m_get(L_game, SV(\"rally_point\"))).truthy()",
+    "after": "rally79::selected_point(L_game,L_state).truthy()"
+  },
+  {
+    "file": "src/ui/gen/pm_battle_view.cpp",
+    "before": "(L_own_rally_seat).call(Args{L_game})",
+    "after": "rally79::preview_seat(L_game,L_state,(L_own_rally_seat).call(Args{L_game}))"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "(L_own_rally_seat).call(Args{L_battle})",
+    "after": "rally79::preview_seat(L_battle,L_settings,(L_own_rally_seat).call(Args{L_battle}))"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "    L_size = py::max_it(V::list({V(12.0), py::round(L_size)}), py::Key(), V());",
+    "after": "    L_size = py::max_it(V::list({V(12.0), py::round(L_size)}), py::Key(), V());\n    if(texture74::rally_flag(L_screen,L_seat==SV(\"zombie2\"),L_x.num(),L_y.num(),L_size.num()))return V::none();"
+  },
+  {
+    "file": "src/ui/gen/pm_display_pipeline.cpp",
+    "before": "    L_options = py::dict_of(L_settings);",
+    "after": "    L_options = py::dict_of(L_settings);\n    // World previews are drawn on the reduced-resolution surface before upscaling.\n    for(const char* key:{\"pointer_pos\",\"rally_drag\"}){\n        const V p=py::m_get(L_settings,V(key));\n        if(!p.is_none())pvz::setitem(L_options,V(key),V::tuple({p.idx(0)*L_sx,p.idx(1)*L_sy}));\n    }"
+  }
+]

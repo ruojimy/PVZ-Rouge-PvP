@@ -48,13 +48,14 @@ const Pools& campaign_pools(){
             const V dep=get(row,"dependency");Card c{k,dep.truthy()?py_str(dep):"",cat=="secret",int(get(row,"cost",V(0)).num())};
             if(k.starts_with("plant:")||k.starts_with("secret:")){
                 if(!has({"plant:石块","plant:模仿者","secret:肆意模仿"},k))p.plants.push_back(c);
+                if(k=="plant:水盆"||k=="plant:阳光藤蔓"||k=="plant:忧郁藤蔓")p.defenders.push_back(k);
                 if(cat=="tool"||c.secret||k=="plant:模仿者"||k=="plant:花盆"||k=="plant:睡莲"||k=="plant:咖啡豆")continue;
                 p.random_plants.push_back(k);
                 if(!has({"plant:激光豆","plant:玉米加农炮","plant:墓碑吞噬者"},k))p.defenders.push_back(k);
             }else if(has(eligible,k)){
                 p.random_zombies.push_back(k);
-                if(k!="zombie:克苏鲁之仆")p.zombies.push_back(c);
-            }else if(k=="zombie:飞贼僵尸"||pvp76r2::coop_secret_allowed(k))p.zombies.push_back(c);
+                if(!has({"zombie:克苏鲁之仆","zombie:海盗鹦鹉","zombie:乌鸦"},k))p.zombies.push_back(c);
+            }else if(k=="zombie:飞贼僵尸"||(k!="zsecret:三五成群"&&pvp76r2::coop_secret_allowed(k)))p.zombies.push_back(c);
         }
         return p;
     }();return data;
@@ -72,6 +73,11 @@ std::string map_label(const Campaign& c){
     return (where==names.end()?c.map:where->second)+(c.rain?" · 雨天":"");
 }
 void migrate_map(Campaign& c,bool coop){
+    if(c.zombie()){
+        const auto removed=[](const std::string& k){return k=="zombie:海盗鹦鹉"||k=="zombie:乌鸦"||k=="zsecret:三五成群";};
+        for(auto* keys:{&c.owned,&c.deck,&c.rewards})std::erase_if(*keys,removed);
+        std::erase_if(c.shop,[&](const Offer& o){return removed(o.key);});
+    }
     c.cooperative=coop;
     if(c.visited_maps.empty()&&!c.map.empty())c.visited_maps.push_back(c.map);
     if(c.zombie()&&!has(c.defenders,"plant:睡莲"))c.defenders.push_back("plant:睡莲");
@@ -267,6 +273,13 @@ V shop_rect(const V& stage,const V& item,const V& x,const V& y){
     const double height=kind==V("secret")?1.2:kind==V("sun")?1.35:1.3125;
     return callm(stage,SY("rect"),Args{x,y,V(width),V(height)});
 }
+void shade_sold(const V& renderer,const V& box){
+    const V pg=getattr(renderer,SY("pg")),rect=callm(pg,SY("Rect"),Args{box});
+    const V veil=callm(pg,SY("Surface"),Args{getattr(rect,SY("size"))});
+    callm(veil,SY("fill"),Args{V::tuple({V(25),V(25),V(25)})});
+    callm(veil,SY("set_alpha"),Args{V(120)});
+    callm(getattr(renderer,SY("screen")),SY("blit"),Args{veil,rect});
+}
 V seat_rally(const V& app,const V& view){
     const auto battle=get(view,"battle"),points=get(battle,"rally_points");
     if(points.is_dict()){
@@ -292,7 +305,7 @@ void draw_shop(const SoloPage& p,V s,const Campaign& c){
         const auto box=shop_rect(p.stage,items.idx(i),V(x),V(y-(hover?.12:0)));
         if(offer.key=="brain")p.image("脑子",p.rect(x,y-(hover?.12:0),1.5,1.5));
         else pm_pve_ui::f_draw_item(Args{p.r,p.stage,items.idx(i),V(x),V(y-(hover?.12:0))});
-        if(offer.sold)p.image("植物卡黑",box,V(120));
+        if(offer.sold)shade_sold(p.r,box);
         p.label(offer.sold?"已售":"$"+std::to_string(offer.price),x,y-.5);
         p.hit(box,act("inspect_buy",offer.key));
     }

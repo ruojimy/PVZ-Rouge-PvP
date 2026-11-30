@@ -409,7 +409,7 @@ V C_CatalogAndDraftTests::m_test_static_prices_cooldowns_and_hero_life(const Arg
     V L_b;
     V L_base;
     V L_grave;
-    (void)(m_assertEqual(Args{V(250.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:旗帜僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("一大波僵尸")})})}), SV("cost"))}));
+    (void)(m_assertEqual(Args{V(200.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:旗帜僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("一大波僵尸")})})}), SV("cost"))}));
     (void)(m_assertEqual(Args{(rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车僵尸")}), SV("cost")) + V(50.0)), rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("大运！小子")})})}), SV("cost"))}));
     L_base = rd(pm_catalog::f_actual_card(Args{SV("zombie:普通僵尸")}), SV("cooldown"));
     (void)(m_assertAlmostEqual(Args{(L_base * V(0.75)), rd(pm_catalog::f_actual_card(Args{SV("zombie:普通僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("加急")})})}), SV("cooldown"))}));
@@ -2079,7 +2079,7 @@ V C_ActiveSecretTests::m_test_wild_dance_frees_the_dancers(const Args& A) {
     V L_dancers;
     V L_z;
     L_b = m_lane(Args({}, {{SY("zombies"), V::list({SV("zombie:舞王僵尸"), pm_zombie_secret_catalog::f_key(Args{SV("狂野舞步")})})}}));
-    (void)(m_assertEqual(Args{V(300.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:舞王僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("狂野舞步")})})}), SV("cost"))}));
+    (void)(m_assertEqual(Args{V(250.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:舞王僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("狂野舞步")})})}), SV("cost"))}));
     L_z = m_zombie(Args({L_b, SV("zombie:舞王僵尸"), V(16.0)}, {{SY("hold"), V(false)}}));
     (void)(callm(pvz::getattr(pvz::getattr(L_b, SY("content")), SY("zombies56")), SY("fill_group"), Args{L_z}));
     L_dancers = [&]() -> V { V out_ = V::list(); V L_o; { V it1_ = py::iter_list(rdm(pvz::getattr(L_b, SY("g")), &Obj::僵尸, SV("僵尸"))); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_o = it1_.idx(int64_t(i1_)); if (!((py::m_get(L_o, SV("_pvp_zs_dance_parent")) == rdm(L_z, &Obj::_pvp_id, SV("_pvp_id"))))) continue; out_.append(L_o); }}return out_; }();

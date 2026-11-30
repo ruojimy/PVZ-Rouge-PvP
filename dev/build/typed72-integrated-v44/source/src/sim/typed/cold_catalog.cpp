@@ -112,7 +112,7 @@ ColdCard ColdCatalog::resolve(const std::string& key,std::span<const std::string
 }
 ColdCard ColdCatalog::player_card(const std::string& key,std::span<const std::string> secrets,std::span<const std::string> bans,bool night,const std::string& copied)const {
     auto card=resolve(key,secrets,bans,night);
-    if(key=="plant:模仿者"&&has(secrets,"secret:肆意模仿")&&!copied.empty())card.cost=resolve(copied,secrets,bans,night).cost-100.;
+    if(key=="plant:模仿者"&&has(secrets,"secret:肆意模仿")&&!copied.empty())card.cost=resolve(copied,secrets,bans,night).cost-50.;
     return card;
 }
 ColdCard ColdCatalog::unit_card(const std::string& key,std::span<const std::string> secrets,std::span<const std::string> bans,bool night,const std::string& copied)const {

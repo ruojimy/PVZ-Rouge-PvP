@@ -68,7 +68,7 @@ void BarrelProjectiles::step() {
             services_.surface_zombie(index,entity->facing,damage);
             if(hit->orphan_barrel&&hit->body.hp>0.) {
                 if(entity->kind=="冰豆")hit->body.ice.set(1200.);
-                else if(entity->kind=="黄油")hit->body.butter.set(3000.);
+                else if(entity->kind=="黄油")hit->body.butter.set(1500.);
                 else if(entity->kind=="火豆"||entity->kind=="蓝火豆")hit->body.ice.erase();
             }
             if(smart(entity->service.smart)&&!yes(entity->bonus.damage_done)) {

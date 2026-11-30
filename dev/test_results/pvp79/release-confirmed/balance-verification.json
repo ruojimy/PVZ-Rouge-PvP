@@ -1,0 +1,173 @@
+{
+  "passed": true,
+  "windows_build": "fafb60732d347b55de7b0ccfa9e5a2da50dad0d5c4374d919410f669eb48a22d",
+  "records": 48,
+  "fields": 64,
+  "checks": [
+    "authoritative Python",
+    "compiled cold catalog source",
+    "staged cards and economic tables"
+  ],
+  "cards": {
+    "plant:旋转菠萝": {
+      "cost": 100,
+      "cooldown": 40,
+      "hp": 54
+    },
+    "plant:缠绕海草": {
+      "cost": 15
+    },
+    "plant:三叶草": {
+      "cost": 125
+    },
+    "plant:墓碑吞噬者": {
+      "cost": 75,
+      "cooldown": 32
+    },
+    "zombie:普通僵尸": {
+      "cost": 15
+    },
+    "zombie:鸭子普通僵尸": {
+      "cost": 15
+    },
+    "zombie:路障僵尸": {
+      "cost": 40
+    },
+    "zombie:鸭子路障僵尸": {
+      "cost": 40
+    },
+    "zombie:铁桶僵尸": {
+      "cost": 75,
+      "cooldown": 20
+    },
+    "zombie:鸭子铁桶僵尸": {
+      "cost": 75,
+      "cooldown": 20
+    },
+    "zombie:气球僵尸": {
+      "cost": 50,
+      "cooldown": 24
+    },
+    "zombie:矿工僵尸": {
+      "cost": 75,
+      "cooldown": 32
+    },
+    "zombie:雪人僵尸": {
+      "cost": 60,
+      "cooldown": 28
+    },
+    "zombie:钢门普通僵尸": {
+      "cost": 90,
+      "cooldown": 24
+    },
+    "zombie:铁桶钢门僵尸": {
+      "cost": 125,
+      "cooldown": 28
+    },
+    "zombie:雪橇车小队": {
+      "cost": 75
+    },
+    "zombie:雪橇车小队僵尸": {
+      "cost": 75
+    },
+    "zombie:旗帜僵尸": {
+      "cost": 125,
+      "cooldown": 48
+    },
+    "zombie:路灯花僵尸": {
+      "cost": 100
+    },
+    "zombie:大喷菇僵尸": {
+      "cost": 175,
+      "cooldown": 24
+    },
+    "zombie:坚果僵尸": {
+      "cost": 125
+    },
+    "zombie:萝卜伞僵尸": {
+      "cost": 125
+    },
+    "zombie:高坚果僵尸": {
+      "cost": 250
+    },
+    "zombie:吸金磁僵尸": {
+      "cost": 200
+    },
+    "zombie:橄榄球僵尸": {
+      "cost": 150
+    },
+    "zombie:黑撑杆僵尸": {
+      "cost": 150
+    },
+    "zombie:黑橄榄僵尸": {
+      "cost": 325
+    },
+    "zombie:黑旗帜僵尸": {
+      "cost": 250,
+      "cooldown": 60
+    },
+    "zombie:小鬼炮": {
+      "cost": 225
+    },
+    "zombie:舞王僵尸": {
+      "cost": 175
+    },
+    "zombie:史莱姆僵尸": {
+      "cost": 150
+    },
+    "zombie:梯子僵尸": {
+      "cost": 125
+    },
+    "zombie:传送带僵尸": {
+      "cost": 175
+    },
+    "zombie:滚桶僵尸": {
+      "cost": 200
+    },
+    "zombie:盾卫僵尸": {
+      "cost": 125
+    },
+    "zombie:死神僵尸": {
+      "cost": 125
+    },
+    "zombie:黑蹦蹦僵尸": {
+      "cost": 150,
+      "cooldown": 36,
+      "hp": 120
+    },
+    "plant:火炬树桩": {
+      "cooldown": 28
+    },
+    "plant:蓝火树桩": {
+      "cooldown": 28
+    },
+    "plant:杨桃": {
+      "cooldown": 28
+    },
+    "plant:玉米投手": {
+      "cooldown": 12
+    },
+    "plant:卷心菜投手": {
+      "cooldown": 12
+    },
+    "plant:甜椒投手": {
+      "cooldown": 20
+    },
+    "plant:机枪射手": {
+      "cooldown": 28
+    },
+    "plant:三向射手": {
+      "cooldown": 24
+    },
+    "plant:豌豆迫击炮": {
+      "cooldown": 32
+    },
+    "plant:回旋镖射手": {
+      "cooldown": 16,
+      "cost": 100
+    },
+    "zombie:蹦蹦僵尸": {
+      "cooldown": 28
+    }
+  }
+}

@@ -224,7 +224,7 @@ V C_BalanceTests::m_test_anchor_and_sticky_prices_are_charged_only_to_carriers(c
     V L_name;
     V L_price;
     V L_secret;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, pm_pvp70_catalog::ANCHOR_SECRET, V(90.0), V(125.0)}), V::tuple({SV("史莱姆僵尸"), pm_pvp70_catalog::STICKY_SECRET, V(200.0), V(400.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, pm_pvp70_catalog::ANCHOR_SECRET, V(90.0), V(125.0)}), V::tuple({SV("史莱姆僵尸"), pm_pvp70_catalog::STICKY_SECRET, V(150.0), V(325.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_secret = ut2_.idx(1); L_base = ut2_.idx(2); L_price = ut2_.idx(3); } 
         L_key = (SV("zombie:") + L_name);
@@ -745,7 +745,7 @@ V C_StickyCoopTests::m_test_duo_secrets_and_prices_belong_to_the_carrier_seat(co
         (void)(m_assertEqual(Args{SV(""), m_cmd(Args({L_b, L_seat, SV("deploy")}, {{SY("card"), SV("zombie:萝卜伞僵尸")}, {SY("x"), (V(20.5) * pvz::getattr(L_b, SY("tile")))}, {SY("y"), (V(9.5) * pvz::getattr(L_b, SY("tile")))}, {SY("grave"), rd(L_grave, SV("id"))}}))}));
         L_umbrella = py::next([&]() -> V { V out_ = V::list(); V L_uid; V L_z; { auto it3_ = py::items_vec(pvz::getattr(L_b, SY("_native_objects"))); for (size_t i3_ = 0; i3_ < it3_.size(); ++i3_) { L_uid = it3_[i3_].first; L_z = it3_[i3_].second; if (!(!py::in(L_uid, L_before))) continue; out_.append(L_z); }}return out_; }());
         (void)(m_assertEqual(Args{((L_seat == SV("zombie")) ? V(V(600.0)) : V(V(300.0))), rdm(L_umbrella, &Obj::血量, SV("血量"))}));
-        (void)(m_assertEqual(Args{(((L_seat == SV("zombie")) ? V(V(400.0)) : V(V(200.0))) + rd(pm_catalog::f_actual_card(Args{SV("zombie:萝卜伞僵尸")}), SV("cost"))), rd(rd(rd(pvz::getattr(L_b, SY("players")), L_seat), SV("stats")), SV("spent"))}));
+        (void)(m_assertEqual(Args{(((L_seat == SV("zombie")) ? V(V(325.0)) : V(V(150.0))) + rd(pm_catalog::f_actual_card(Args{SV("zombie:萝卜伞僵尸")}), SV("cost"))), rd(rd(rd(pvz::getattr(L_b, SY("players")), L_seat), SV("stats")), SV("spent"))}));
     }}
     return V::none();
 }

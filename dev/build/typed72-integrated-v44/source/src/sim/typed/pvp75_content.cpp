@@ -156,6 +156,7 @@ void Pvp75Content::lasers(){
         if(s.clock<pvp75::kLaserPulseTicks)continue;
         s.clock-=pvp75::kLaserPulseTicks;++beam_pulses;
         const auto eye=pvp75::laser_eye(*plant,tile);
+        world_.runtime.sound("激光嗡鸣",{eye.x,eye.y,0.,0.});
         const Point delta{wrap_delta(eye.x,s.target.x,width),s.target.y-eye.y};
         const double cells=std::max(1e-6,std::hypot(delta.x,delta.y)/tile),amount=pvp75::kLaserDamage/cells;
         const auto source=source_ref(plant);

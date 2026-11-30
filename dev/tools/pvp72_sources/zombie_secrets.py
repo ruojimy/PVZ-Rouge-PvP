@@ -67,7 +67,7 @@ PICKUP_REACH = .7                    # tiles, feet to the piece
 PEA_PERIOD = 2.                      # 豌豆: the pea-zombie head's cadence
 PEA_RANGE = 8.                       # tiles ahead of the Dave
 HEAD_ARMOR = ("路障", "铁桶", "黑路障", "黑铁桶", "橄榄球头盔", "黑橄榄球头盔")
-BLAST_RADIUS = 2.4                   # 自爆
+BLAST_RADIUS = 3.6                   # 自爆
 BLAST_SHARE = 1. / 25.
 PRESSURE_RADIUS = 6.                 # 威压
 PRESSURE_FACTOR = 1. / 1.3           # intervals x1.3 -> progress /1.3
@@ -93,12 +93,15 @@ def hand_kind(z):
 
 
 def scale_speed(z, tag, bonus):
-    """Add one additive speed bonus to a native zombie (each tag once)."""
+    """Replace a named additive bonus while preserving the other speed modifiers."""
     bonuses = z.setdefault("_pvp_zs_speed", {})
-    if tag in bonuses:
+    if bonuses.get(tag, 0.) == bonus:
         return False
     before = 1. + sum(bonuses.values())
-    bonuses[tag] = bonus
+    if bonus:
+        bonuses[tag] = bonus
+    else:
+        bonuses.pop(tag, None)
     factor = (1. + sum(bonuses.values())) / before
     z["移速"] = z.get("移速", 0.) * factor
     if "_pvp_base_speed" in z:
@@ -411,8 +414,14 @@ class ZombieSecrets(object):
         self.b._emit("zsecret_heal", side=seat, units=healed)
 
     def _rally_dave_speed(self):
-        """汇流: a zombie Dave inside the rally reach runs 25% faster (native speedmax)."""
+        """Apply the rally bonus to allies inside their own flag radius."""
         reach = RALLY_RADIUS * self.b.tile
+        for unit in self.g["僵尸"]:
+            pos = unit["位置"]
+            flag = self.b.rally_for(unit)
+            near = (flag and self._zombie(unit) and self._own(unit) and "魅惑" not in unit
+                    and self._distance(flag["x"], flag["y"], pos[0], pos[1]) <= reach)
+            scale_speed(unit, "汇流", .25 if near else 0.)
         for seat in self.b.team_seats("zombie"):
             avatar = self.b.hero_states[seat]
             base = avatar.setdefault("_pvp_base_speedmax", avatar.get("speedmax"))
@@ -746,7 +755,7 @@ class ZombieSecrets(object):
         return self._zombie(z) and self._own(z) and "灰烬" not in z and not z.get("_pvp_zs_blasted")
 
     def self_destruct(self, seat, uid):
-        """自爆: ceil(current life / 25) within 2.4 tiles."""
+        """自爆: ceil(current life / 25) within 3.6 tiles."""
         if not self.seat_has(seat, "自爆"):
             return "需要携带自爆秘籍"
         b = self.b

@@ -360,7 +360,7 @@ V C_CatalogTests::m_test_prices_cooldowns_and_health(const Args& A) {
     V L_field;
     V L_key;
     V L_ladder;
-    L_expected = py_dict({{SV("plant:原始土豆地雷"), V::tuple({V(75.0), V(24.0)})}, {SV("plant:甜薯"), V::tuple({V(90.0), V(48.0)})}, {SV("plant:豌豆迫击炮"), V::tuple({V(225.0), V(20.0)})}, {SV("plant:弹簧草"), V::tuple({V(60.0), V(16.0)})}, {SV("zombie:红眼巨人"), V::tuple({V(500.0), V(90.0)})}, {SV("zombie:史莱姆僵尸"), V::tuple({V(200.0), V(32.0)})}, {SV("zombie:传送带僵尸"), V::tuple({V(225.0), V(24.0)})}, {SV("zombie:掷弹兵僵尸"), V::tuple({V(60.0), V(24.0)})}});
+    L_expected = py_dict({{SV("plant:原始土豆地雷"), V::tuple({V(75.0), V(24.0)})}, {SV("plant:甜薯"), V::tuple({V(90.0), V(48.0)})}, {SV("plant:豌豆迫击炮"), V::tuple({V(225.0), V(32.0)})}, {SV("plant:弹簧草"), V::tuple({V(60.0), V(16.0)})}, {SV("zombie:红眼巨人"), V::tuple({V(500.0), V(90.0)})}, {SV("zombie:史莱姆僵尸"), V::tuple({V(150.0), V(32.0)})}, {SV("zombie:传送带僵尸"), V::tuple({V(175.0), V(24.0)})}, {SV("zombie:掷弹兵僵尸"), V::tuple({V(60.0), V(24.0)})}});
     { auto it1_ = py::items_vec(L_expected);
     for (size_t i1_ = 0; i1_ < it1_.size(); ++i1_) {
         L_key = it1_[i1_].first; { V ut2_ = py::as_seq(it1_[i1_].second); L_cost = ut2_.idx(0); L_cooldown = ut2_.idx(1); } 
@@ -4094,7 +4094,7 @@ V C_InteractionTests::m_test_marigold_speeds_and_scarecrow_slows_new_attackers(c
 V C_InteractionTests::m_test_fast_planting_and_mine_secret_cooldowns(const Args& A) {
     V L_base;
     V L_key;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:原始土豆地雷"), V(24.0)}), V::tuple({SV("plant:甜薯"), V(48.0)}), V::tuple({SV("plant:豌豆迫击炮"), V(20.0)}), V::tuple({SV("plant:弹簧草"), V(16.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:原始土豆地雷"), V(24.0)}), V::tuple({SV("plant:甜薯"), V(48.0)}), V::tuple({SV("plant:豌豆迫击炮"), V(32.0)}), V::tuple({SV("plant:弹簧草"), V(16.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_base = ut2_.idx(1); } 
         (void)(m_assertAlmostEqual(Args{(L_base * V(0.75)), rd(pm_catalog::f_actual_card(Args{L_key, V::list({SV("secret:速植")})}), SV("cooldown"))}));

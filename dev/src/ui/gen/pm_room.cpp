@@ -269,7 +269,7 @@ V C_Room::m___init__(const Args& A) {
     a_phase = SV("config");
     a_clock = V(0.0);
     a_map_id = SV("家院");
-    a_seed = V(1.0);
+    a_seed = py::stdlib_call(SV("secrets.randbelow"),Args{V(1<<30)});
     a_map = pm_maps::f_build_snapshot(Args{L_bridge, a_map_id, a_seed});
     a_bans = V::list({});
     a_decks = py_dict({{SV("plant"), V::list({})}, {SV("zombie"), V::list({})}});
@@ -719,6 +719,14 @@ V C_Room::m__forfeit(const Args& A) {
     V L_winner;
     L_side = [&]() -> V { if (V* override_ = this->find_dyn(SY("side_for"))) return override_->call(Args{L_peer_id}); return m_side_for(Args{L_peer_id}); }();
     if (!py::in(L_side, [&]() -> V { if (V* override_ = this->find_dyn(SY("seat_list"))) return override_->call(Args{}); return m_seat_list(Args{}); }())) {
+        return V::none();
+    }
+    if(a_mode==SV("coop")){
+        a_result=py_dict({{SV("winner"),V::none()},{SV("reason"),L_reason},{SV("tick"),a_battle.truthy()?pvz::getattr(a_battle,SY("tick")):V(0)}});
+        a_phase=SV("result");a_status=SV("合作中断");a_disconnect_deadline=V::none();
+        a_paused=V(false);a_pause_votes=py::set_it();a_revision=a_revision+V(1);
+        m__record(Args({SV("interrupted")},{{SY("reason"),L_reason},{SY("peer"),L_peer_id}}));
+        m__save_replay(Args{});
         return V::none();
     }
     L_side = pm_teams::f_team_of(Args{L_side});
@@ -1379,7 +1387,7 @@ V C_Room::m__map_proposal(const Args& A) {
     V L_snapshot_from_document;
     V L_weather;
     L_name = py::m_get(L_payload, SV("map_id"));
-    L_seed = py::m_get(L_payload, SV("seed"), V(1.0));
+    L_seed = py::m_get(L_payload, SV("seed"), a_seed);
     L_fail = V::func([=, this](const Args& A) mutable -> V {
     V L_message = A.get(0, SY("message"), nullptr, "fail");
     return V::tuple({L_message, V::none(), V::none(), V::none()});
@@ -2467,7 +2475,7 @@ V C_Room::m_update(const Args& A) {
         if ((a_clock >= a_disconnect_deadline)) {
             L_gone = py::next([&]() -> V { V out_ = V::list(); V L_p; { V it1_ = py::iter_list(a_members); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_p = it1_.idx(int64_t(i1_)); if (!(((L_p != SV("host")) && !(py::m_get(a_connected, L_p)).truthy()))) continue; out_.append(L_p); }}return out_; }(), V::none());
             (void)([&]() -> V { if (V* override_ = this->find_dyn(SY("_capture_battle_result"))) return override_->call(Args{}); return m__capture_battle_result(Args{}); }());
-            if ((py_is(a_result, V::none()) && (a_phase == SV("battle")) && (L_gone).truthy())) {
+            if ((py_is(a_result, V::none()) && (a_phase == SV("battle")) && a_mode!=SV("coop") && (L_gone).truthy())) {
                 (void)([&]() -> V { if (V* override_ = this->find_dyn(SY("_forfeit"))) return override_->call(Args{L_gone, SV("disconnect")}); return m__forfeit(Args{L_gone, SV("disconnect")}); }());
             } else if (py_is(a_result, V::none())) {
                 a_result = py_dict({{SV("winner"), V::none()}, {SV("reason"), SV("disconnect")}, {SV("tick"), ((a_battle).truthy() ? V(pvz::getattr(a_battle, SY("tick"))) : V(V(0.0)))}});

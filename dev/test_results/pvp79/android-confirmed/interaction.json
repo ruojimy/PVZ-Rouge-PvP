@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "device": "Android API 35 AVD",
+  "size": [
+    2400,
+    1080
+  ],
+  "apk_sha256": "167fd2ba7779d9a3413212c3116a7ee0259cf26391250c105b4ad9fbc30b9b2a",
+  "abi": "arm64-v8a via emulator translation",
+  "version": "1.6.0.79-typed.20261130-r1",
+  "ime": [
+    {
+      "step": "tap search",
+      "input_shown": true
+    },
+    {
+      "step": "Gboard down arrow",
+      "input_shown": false
+    },
+    {
+      "step": "stays closed",
+      "input_shown": false
+    },
+    {
+      "step": "reopen",
+      "input_shown": true
+    },
+    {
+      "step": "Android back",
+      "input_shown": false
+    }
+  ]
+}

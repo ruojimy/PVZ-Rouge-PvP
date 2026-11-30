@@ -61,7 +61,7 @@ double UnitProtection::adjust(DamageTarget target,double amount) {
     amount*=damage_factor(target);
     // Source intentionally resets this clock even for charmed units.
     if(secrets.has(DamageSecret::focus))target.state.hurt_tick.set(double(heroes_.tick));
-    if(secrets.has(DamageSecret::basketball_lock)&&value(target.state.card)=="zombie:投篮车僵尸"&&own(target)&&!target.state.lock_done) {
+    if(secrets.has(DamageSecret::basketball_lock)&&value(target.state.card)=="zombie:吸金磁僵尸"||value(target.state.card)=="zombie:投篮车僵尸"&&own(target)&&!target.state.lock_done) {
         if(target.state.basketball.or_missing(0.)>0&&amount>=target.hp-1.) {
             target.state.locked.set(true);return std::max(0.,target.hp-1.);
         }
@@ -91,7 +91,7 @@ double UnitProtection::amount(DamageTarget target,double amount) {
     if(secrets.enabled)amount=adjust(target,amount);
     amount*=multiplier(target);
     // PvP76 r3: the carts keep the same "last hurt" clock (they stop firing when left alone).
-    if(amount>0&&(value(target.identity.content)=="死神僵尸"||value(target.identity.content)=="海盗船长"||value(target.state.card)=="zombie:投篮车僵尸"||value(target.state.card)=="zombie:小鬼炮"))
+    if(amount>0&&(value(target.identity.content)=="死神僵尸"||value(target.identity.content)=="海盗船长"||value(target.state.card)=="zombie:吸金磁僵尸"||value(target.state.card)=="zombie:投篮车僵尸"||value(target.state.card)=="zombie:小鬼炮"))
         target.state.reaper_hurt.set(double(heroes_.tick));
     return amount;
 }

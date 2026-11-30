@@ -253,6 +253,12 @@ int main(int argc, char** argv) {
                     pvz::setattr(app, Sym("running"), V(false));
                 }
                 if(special){
+                    if(mode=="coop_izombie"&&role=="host"&&std::getenv("PVP79_HELD_SPACE")&&
+                       (phase=="battle"||phase=="result")&&st->result_frames<60){
+                        SDL_Event e{};e.type=SDL_KEYDOWN;e.key.state=SDL_PRESSED;
+                        e.key.keysym.sym=SDLK_SPACE;e.key.keysym.scancode=SDL_SCANCODE_SPACE;
+                        e.key.repeat=st->battle_frames>0;SDL_PushEvent(&e);
+                    }
                     if(phase=="battle"&&++st->battle_frames==120)std::ofstream(tokenfile+"."+role+".battle")<<"ready";
                     std::ifstream own(tokenfile+"."+role+".battle"),other(tokenfile+(role=="host"?".guest.battle":".host.battle"));
                     if(own.good()&&other.good()&&std::getenv("PVP78_RESULT_FLOW")){

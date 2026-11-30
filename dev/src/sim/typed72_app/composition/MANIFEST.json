@@ -1214,8 +1214,8 @@
    "production_changes": []
   },
   "match_probe.cpp": {
-   "source_sha256": "18537232e516eb40bcf92ca44bca54f11820c761cc59b582ec595a17e508dfb8",
-   "generated_sha256": "7dfc0ceb4f4a4d631125082df3c1c1a2109819458ce7b8268edff606ee62affb",
+   "source_sha256": "cf901c137221ca1bf5f9fddf92ace5aabb193534663759165129a230b4151366",
+   "generated_sha256": "aaab29c3df7b64e8f68ac17663adb1ae0ec62e0dfb611c923e15326a41f3c507",
    "removed": [
     "spawn_events.push_back({\"black_armor\",name});",
     "spawn_events.push_back({\"spawn_blocked\",card});"
@@ -1239,15 +1239,15 @@
    ]
   },
   "frame_layer.inc": {
-   "source_sha256": "694f2418e1c2a64c258c35d11922505c137d45e975a20f4d29416a20e3001952",
-   "generated_sha256": "4fa7a6c42a6026e1417157935df7989de42a9743f6d8c0844f57cdd35aa055f5",
+   "source_sha256": "5a8bc996f087857553cd83f8271c7b81ffaec8e7e4a57efc488dd13980592acb",
+   "generated_sha256": "74678de3b153d014cbbae2a1419ac3725c7add0422141989a4cf691e28526563",
    "removed": [],
    "production_observers": [],
    "production_changes": []
   },
   "snapshot_layer.inc": {
-   "source_sha256": "aa768dc1896decd8930afdbc81a97c8871ef65fa68efa18a844029ec4a3aa98e",
-   "generated_sha256": "aa768dc1896decd8930afdbc81a97c8871ef65fa68efa18a844029ec4a3aa98e",
+   "source_sha256": "19c56ea5ea012c86e3469b6688ba459a0af3eb1397cfe854d570b1368c4da049",
+   "generated_sha256": "19c56ea5ea012c86e3469b6688ba459a0af3eb1397cfe854d570b1368c4da049",
    "removed": [],
    "production_observers": [],
    "production_changes": []

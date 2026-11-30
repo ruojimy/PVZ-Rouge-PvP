@@ -30,6 +30,17 @@ static V replay_snapshot(V battle) {
         snapshot = py::dict_of(snapshot);
         pvz::setitem(snapshot, SV("players"), copied_players);
     }
+    if(py::m_get(snapshot,SV("dual_rally")).truthy()){
+        snapshot=py::dict_of(snapshot);
+        const auto points=callm(snapshot,SY("pop"),Args{SV("rally_points")});
+        const auto groups=callm(snapshot,SY("pop"),Args{SV("rally_groups")});
+        callm(snapshot,SY("pop"),Args{SV("dual_rally")});
+        const auto blue=py::m_get(points,SV("zombie2"));
+        if(!blue.is_none())setitem(snapshot,SV("blue_rally_point"),blue);
+        auto assignments=V::dict();
+        for(const auto& [id,group]:py::items_vec(groups))if(group!=SV("red"))setitem(assignments,id,group);
+        if(assignments.truthy())setitem(snapshot,SV("rally_groups"),assignments);
+    }
     return snapshot;
 }
 
@@ -576,8 +587,10 @@ void init() {
     pm_replay::FORMAT = SV("pvz-pvp-replay-1");
     pm_replay::MAX_BYTES = ((V(64.0) * V(1024.0)) * V(1024.0));
     pm_replay::SPEEDS = V::tuple({V(0.25), V(0.5), V(1.0), V(2.0), V(4.0), V(8.0)});
+    // PvP79 input fields preserve squad assignments in recordings.
     pm_replay::INPUT_FIELDS = V::tuple({SV("type"), SV("seq"), SV("move"), SV("jump"), SV("edge"), SV("card"), SV("x"), SV("y"), SV("facing"), SV("grave"), SV("copy"), SV("resource"), SV("right"), SV("target"), SV("clear"), SV("request")});
     pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV("op"),SV("side"),SV("slot"),SV("value"),SV("max"),SV("what"),SV("night"),SV("id"),SV("field")}); // PvP744 recorded test commands
+    pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV("units"),SV("color")});
 }
 static V modattr_(Sym n) {
     init();

@@ -1,4 +1,5 @@
 #include "sim/typed/plant_maintenance.h"
+#include "sim/typed/unburned_impact.h"
 #include <cmath>
 
 namespace pvz::typed72 {
@@ -140,7 +141,10 @@ void PlantMaintenance::mine(size_t index){
             const auto dy=head<=center_y && center_y<=position.y?0.:std::min(std::abs(center_y-position.y),std::abs(center_y-head));
             const auto dx=wrap_delta(center_x,position.x,world_.world_width.get());
             if(std::hypot(dx,dy)<=2.4*tile+1e-9)combat_.ash_zombie(z);
-        }else if(std::abs(position.x-center_x)<=tile*body(z).size.get()/2. && std::abs(position.y-center_y)<=tile*2.)combat_.ash_zombie(z);
+        }else if(std::abs(position.x-center_x)<=tile*body(z).size.get()/2. && std::abs(position.y-center_y)<=tile*2.){
+            if(world_.targets->at(z).is_hero())combat_.ash_zombie(z);
+            else unburned_impact(runtime,world_.targets->at(z).unit->body,[&]{combat_.ash_zombie(z);});
+        }
     }
     const auto facing=runtime.rng.randint(0,1)==0?-1.:1.;const auto cell=plant(index).cell;
     spawn("炸雷",facing,{cell.x*tile,cell.y*tile-tile,0.,0.},800.);

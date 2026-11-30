@@ -119,6 +119,15 @@ void import_image(const std::filesystem::path& path){auto& s=state();if(!s.canva
  V in=callm(pg::image_module(),Sym("load"),Args{V(p8(path))});auto* image=pg::surf(in);if(image->w()>8192||image->h()>8192||size_t(image->w())*image->h()>MAX_PIXELS)throw std::runtime_error("图片尺寸过大");
  V out=pg::new_surface(s.canvas.w,s.canvas.h,true);SDL_Rect dest{0,0,image->w(),image->h()};if(s.import_mode==1){dest.w=s.canvas.w;dest.h=s.canvas.h;}else if(s.import_mode==0){const double ratio=std::min(double(s.canvas.w)/dest.w,double(s.canvas.h)/dest.h);dest.w=std::max(1,int(dest.w*ratio));dest.h=std::max(1,int(dest.h*ratio));}dest.x=(s.canvas.w-dest.w)/2;dest.y=(s.canvas.h-dest.h)/2;SDL_BlitScaled(image->s,nullptr,pg::surf(out)->s,&dest);s.canvas.checkpoint();s.canvas.layers.at(s.canvas.selected).pixels=pixels(out);s.dirty=true;set_notice("图片已导入当前图层，可撤销");}
 void choose_import(const std::filesystem::path& path){if(path.empty())return;try{auto ext=p8(path.extension());for(char& c:ext)if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(ext==".pvptex"||ext==".json"){if(has_unsaved()){state().pending_op="import_file";state().pending_path=p8(path);}else import_pack(path);}else import_image(path);}catch(const std::exception& e){set_notice(std::string("导入失败：")+e.what());}}
+bool rally_flag(const V& screen,bool blue,double x,double y,double size){
+ const V image=artwork(blue?"ui:rally-blue":"ui:rally-red");
+ if(image.is_none())return false;
+ const double scale=size/48.;
+ SDL_Rect dest{int(std::lround(x-3*scale)),int(std::lround(y-51*scale)),
+               int(std::lround(38*scale)),int(std::lround(54*scale))};
+ SDL_BlitScaled(pg::surf(image)->s,nullptr,pg::surf(screen)->s,&dest);
+ return true;
+}
 V artwork(const std::string& name){
  auto& s=state();if(!active())return V::none();
  if(auto it=s.overrides.find(name);it!=s.overrides.end())return it->second;

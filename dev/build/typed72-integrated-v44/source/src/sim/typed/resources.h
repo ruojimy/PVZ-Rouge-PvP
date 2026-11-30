@@ -26,8 +26,6 @@ public:
     const std::list<MatchResource>& records()const{return records_;}
     const std::list<ResourceMotion>& motions()const{return motions_;}
     MatchResource* find(const std::string& id);
-    // PvP76 r2: 阳光 secret, first 80 s: every automatic sun pickup chills the collecting Dave 2 s.
-    void sun_secret_chill(Seat,const MatchResource&);
     NativeSun* motion(const std::string& id);
     std::string create(Seat,double,Point,std::string source);
     void admit(MatchResource); // Validated save/room boundary preserves order.

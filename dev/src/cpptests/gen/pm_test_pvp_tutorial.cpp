@@ -386,14 +386,21 @@ V C_TutorialTests::m_test_zombie_lesson(const Args& A) {
     (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(2.0))); }), V(40.0)}, {{SY("each"), L_spawn}})));
     L_me = m_me(Args{L_app, SV("zombie")});
     (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(3.0))); }), V(10.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return callm(L_app, SY("input"), Args({SV("zombie"), SV("rally")}, {{SY("x"), (rdm(L_me, &Obj::x, SV("x")) + V(200.0))}, {SY("y"), rdm(L_me, &Obj::y, SV("y"))}})); })}})));
-    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(4.0))); }), V(10.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return callm(L_app, SY("input"), Args{SV("zombie"), SV("command")}); })}})));
+    // Exercise the tutorial's skip action for the four added drills. Their live
+    // mouse/touch gestures are independently covered in pvp79r2.tutorial_controls.
+    for(const char* title:{"蓝旗集结","框选与改编","保留编队","只听调令"}){
+        const auto step=rd(pvz::getattr(L_lesson,SY("steps")),pvz::getattr(L_lesson,SY("index")));
+        m_assertEqual(Args{pvz::getattr(step,SY("title")),V(title)});
+        callm(L_app,SY("action"),Args{V::tuple({V("tutorial"),V("next")})});
+    }
+    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(8.0))); }), V(10.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return callm(L_app, SY("input"), Args{SV("zombie"), SV("command")}); })}})));
     (void)(m_steps(Args{L_app, V(3.0)}));
     L_drowsy = V::func(pm_pvp59_graves::f_drowsy);
     L_sleeping = rd(pvz::getattr(pvz::getattr(pvz::getattr(L_app, SY("room")), SY("battle")), SY("_native_objects")), pvz::getattr(L_lesson, SY("sleeping")));
     (void)(m_assertTrue(Args{(L_drowsy).call(Args{L_sleeping})}));
     (void)(m_assertTrue(Args{[&]() -> V { V L_u; { V it2_ = py::iter_list(rd(rd(pvz::getattr(L_app, SY("view")), SV("battle")), SV("units"))); for (size_t i2_ = 0; i2_ < it2_.len(); ++i2_) { L_u = it2_.idx(int64_t(i2_)); if (((rd(L_u, SV("id")) == pvz::getattr(L_lesson, SY("sleeping"))) && (py::m_get(L_u, SV("drowsy"))).truthy())) return V(true); }}return V(false); }()}));
-    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(5.0))); }), V(10.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return callm(L_app, SY("input"), Args({SV("zombie"), SV("wake")}, {{SY("grave"), pvz::getattr(L_lesson, SY("sleeping"))}})); })}})));
-    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(6.0))); }), V(40.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return [&]() -> V { V out_ = V::list(); V L_g; { V it3_ = py::iter_list(py::slice((L_graves).call(Args{}), V::none(), V(1.0))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { L_g = it3_.idx(int64_t(i3_)); out_.append(callm(L_app, SY("input"), Args({SV("zombie"), SV("teleport")}, {{SY("target"), rd(L_g, SV("id"))}}))); }}return out_; }(); })}})));
+    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(9.0))); }), V(10.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return callm(L_app, SY("input"), Args({SV("zombie"), SV("wake")}, {{SY("grave"), pvz::getattr(L_lesson, SY("sleeping"))}})); })}})));
+    (void)(m_until(Args({L_app, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_lesson, SY("index")) > V(10.0))); }), V(40.0)}, {{SY("each"), V::func([=, this](const Args& A) -> V { return [&]() -> V { V out_ = V::list(); V L_g; { V it3_ = py::iter_list(py::slice((L_graves).call(Args{}), V::none(), V(1.0))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { L_g = it3_.idx(int64_t(i3_)); out_.append(callm(L_app, SY("input"), Args({SV("zombie"), SV("teleport")}, {{SY("target"), rd(L_g, SV("id"))}}))); }}return out_; }(); })}})));
     (void)(callm(L_app, SY("action"), Args{V::tuple({SV("tutorial"), SV("next")})}));
     (void)(m_assertIsNone(Args{pvz::getattr(L_app, SY("room"))}));
     return V::none();

@@ -140,7 +140,7 @@ V C_Rules::m_test_prices_cooldowns_and_latest_cactus_health(const Args& A) {
     V L_cd;
     V L_cost;
     V L_key;
-    { V it1_ = py::iter_list(V::list({V::tuple({SV("plant:大嘴花"), V(100.0), V(16.0)}), V::tuple({SV("plant:回旋镖射手"), V(75.0), V(8.0)}), V::tuple({SV("plant:大喷菇"), V(50.0), V(8.0)}), V::tuple({SV("zombie:小丑僵尸"), V(100.0), V(32.0)})}));
+    { V it1_ = py::iter_list(V::list({V::tuple({SV("plant:大嘴花"), V(100.0), V(16.0)}), V::tuple({SV("plant:回旋镖射手"), V(100.0), V(16.0)}), V::tuple({SV("plant:大喷菇"), V(50.0), V(8.0)}), V::tuple({SV("zombie:小丑僵尸"), V(100.0), V(32.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         L_c = pm_catalog::f_actual_card(Args{L_key});

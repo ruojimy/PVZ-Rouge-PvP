@@ -67,6 +67,8 @@ struct CombatZombie {
     ContentZombie70State content70;
     Pvp75ZombieState pvp75;
     ZombiePoisonState poison;
+    enum class Orders { red,blue,command };
+    Orders orders=Orders::red;
     bool orphan_barrel=false;
     Field<std::shared_ptr<Motion>> barrel_position;
     Field<Point> head_point;

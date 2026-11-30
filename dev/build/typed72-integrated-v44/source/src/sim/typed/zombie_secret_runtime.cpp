@@ -21,6 +21,7 @@ std::string text(const Field<std::string>& f){return f.present()&&!f.is_null()?f
 // zombie_secrets.hand_kind
 std::string hand_kind(const CombatZombie& z){
     const auto kind=text(z.content64.hand_kind);if(!kind.empty())return kind;const auto content=text(z.source.content);
+    if(content=="黑蹦蹦僵尸" && z.body.kind=="蹦蹦僵尸")return "黑弹跳杆";
     if(content=="垃圾桶僵尸")return "垃圾桶";if(content=="传送带僵尸")return "传送带";return z.body.hand;
 }
 }
@@ -103,11 +104,22 @@ void ZombieSecretRuntime::slow_charmed(){
 // _rally_dave_speed
 void ZombieSecretRuntime::rally_dave_speed(){
     const double reach=RALLY_RADIUS*world_.runtime.tile;
+    for(const auto& target:*world_.targets){
+        if(!target.unit||target.is_hero()||target.unit->protection.grave)continue;
+        const auto& unit=target.unit;
+        const auto& flag=rally_.for_owner(world_.mode,unit->source.seat.value_or(Seat::zombie));
+        const auto& pos=unit->body.motion.get();
+        const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,pos.x,pos.y)<=reach;};
+        const bool near=zombie(*unit)&&own(unit)&&!unit->source.charmed.present()&&
+            (inside(flag)||(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))));
+        ColdZombieSecrets::scale_speed(unit,"汇流",near?.25:0.);
+    }
     for(const auto seat:present){
         if(team_of(seat)!=Seat::zombie)continue;auto& h=world_.heroes.hero(seat);auto& base=h.secret.base_speedmax;
         if(!base.present())base=h.frame.speed_max;if(!base.present()||base.is_null())continue;
         const auto& point=rally_.for_owner(world_.mode,seat);const auto& spot=*h.frame.position.get();
-        const bool near=point&&h.frame.hp.or_missing(0.)>0.&&distance(point->x,point->y,spot.x,spot.y)<=reach;
+        const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,spot.x,spot.y)<=reach;};
+        const bool near=h.frame.hp.or_missing(0.)>0.&&(inside(point)||(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))));
         h.frame.speed_max.set(near?base.get()*RALLY_DAVE_SPEED:base.get());
     }
 }
@@ -282,9 +294,11 @@ void ZombieSecretRuntime::pay(Seat seat,double amount,Point point,const std::str
 void ZombieSecretRuntime::on_unit_gone(const NativeObject& object){
     if(!secrets_.enabled()||!secrets_.has("汇流"))return;const auto* zp=std::get_if<ZombieRef>(&object);if(!zp)return;const auto& z=**zp;
     const auto seat=z.source.seat.value_or(Seat::zombie);const auto& point=rally_.for_owner(world_.mode,seat);
-    if(!point||z.protection.grave||z.protection.hero)return;
+    if(z.protection.grave||z.protection.hero)return;
     if(z.source.owner.or_missing("")!="zombie"||z.source.charmed.present()||z.body.hp>0.)return;
-    const auto& m=z.body.motion.get();if(distance(point->x,point->y,m.x,m.y)>RALLY_RADIUS*world_.runtime.tile)return;
+    const auto& m=z.body.motion.get();
+    const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,m.x,m.y)<=RALLY_RADIUS*world_.runtime.tile;};
+    if(!inside(point)&&!(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))))return;
     const auto payer=world_.heroes.players.at(seat_index(seat))?seat:Seat::zombie;
     pay(payer,RALLY_REFUND,{m.x,m.y},"zsecret_rally");
 }

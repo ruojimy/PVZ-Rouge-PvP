@@ -30,6 +30,8 @@ for atlas,rows in index.items():
     for name,row in rows.items():
         if isinstance(row,list) and len(row)==3 and isinstance(row[0],str) and row[0].endswith('.png'):
             add(prefixes.get(atlas,atlas)+':'+name,name,'extract/assets/_png/'+row[0],int(row[1]),int(row[2]),prefixes.get(atlas,atlas))
+for color,name in [('red','红色召集旗帜'),('blue','蓝色召集旗帜')]:
+    add('ui:rally-'+color,name,'extract/assets/_png/pvp79-rally-'+color+'.png',38,54,'ui')
 # Runtime NPC recipes use these exact keys, including every summon, arm and
 # death/transform fragment. Their sheets remain outside the simulation atlas.
 for p in sorted((ROOT/'extract/assets/terraria').glob('*.png')):
@@ -88,6 +90,7 @@ for e in entries:
     root=root_name(e)
     e['heroes']=['hero:plant'] if root in ('疯狂戴夫','大佬戴夫') else ['hero:zombie'] if root=='僵尸戴夫' else []
     if e['heroes']:e['category']='英雄'
+    if e['key'] in ('ui:rally-red','ui:rally-blue'):e['heroes']=['hero:zombie']
 entries.sort(key=lambda x:(x['name'],x['key']))
 campaign_art={'选块','主界面','抽奖模式','我是僵尸','选卡板','商店','向日葵','豌豆射手','疯狂戴夫','僵尸戴夫','钱袋','脑子','黄金脑子','金杯','银杯','新游戏','植物卡黑','发光1','发光2','发光3','走啦','返回菜单','开始干','种子栏','阳光','增加卡槽'}
 for e in entries:

@@ -73,6 +73,21 @@ NativeArt NativeCanvas::resize(const NativeArt& image,double width,double height
     // pg transform and convert_alpha both keep the source's surface alpha.
     return out;
 }
+Point NativeCanvas::butter_crown(const NativeArt& head,const std::string& key,bool mirrored)const{
+    static const std::map<std::string,Point> anchors{
+#include "sim/typed/butter_crowns.inc"
+    };
+    auto it=anchors.find(key);
+    if(it==anchors.end()&&head->recipe)it=anchors.find(head->recipe->key);
+    const Point anchor=it==anchors.end()?Point{.5,.28}:it->second;
+    return {(mirrored?1.-anchor.x:anchor.x)*head->width,anchor.y*head->height};
+}
+NativeArt NativeCanvas::butter_layer(const NativeArt& head,Point crown){
+    const auto butter=unaliased("黄油砸");
+    auto layer=surface(head->width,head->height);
+    NativeArtStore::blit(layer,butter,{std::round(crown.x-butter->width*25./48.),std::round(crown.y-butter->height*.5)});
+    return layer;
+}
 void NativeCanvas::display(const NativeArt& image,Point position){
     if(!frames.enabled)return;
     for(const auto& layer:expansion.seated(image,position))

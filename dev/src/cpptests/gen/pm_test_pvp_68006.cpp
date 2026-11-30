@@ -241,7 +241,7 @@ V C_BattleBalance::m_test_prices_cooldowns_and_real_shotgun_body_health(const Ar
     V L_cost;
     V L_key;
     V L_z;
-    { V it1_ = py::iter_list(V::list({V::tuple({SV("plant:甜薯"), V(90.0), V(48.0)}), V::tuple({SV("zombie:蹦蹦僵尸"), V(90.0), V(32.0)}), V::tuple({SV("zombie:巨人僵尸"), V(300.0), V(60.0)}), V::tuple({SV("zombie:角斗士巨人"), V(450.0), V(80.0)})}));
+    { V it1_ = py::iter_list(V::list({V::tuple({SV("plant:甜薯"), V(90.0), V(48.0)}), V::tuple({SV("zombie:蹦蹦僵尸"), V(90.0), V(28.0)}), V::tuple({SV("zombie:巨人僵尸"), V(300.0), V(60.0)}), V::tuple({SV("zombie:角斗士巨人"), V(450.0), V(80.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         L_c = callm(pm_test_pvp_68006::module_ns(), SY("actual_card"), Args{L_key});

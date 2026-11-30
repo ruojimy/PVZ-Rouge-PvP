@@ -84,9 +84,10 @@ struct Fixture {
     double hero_x(Seat seat){return match->battle.heroes.hero(seat).frame.position.get()->x;}
 };
 template<class F> J scenario(const std::string& id,F run){
+    std::cerr<<"CASE "<<id<<std::endl;
     J row={{"id",id}};
     try{row.update(run());row["passed"]=true;}
-    catch(const std::exception& e){row["passed"]=false;row["error"]=e.what();}
+    catch(const std::exception& e){row["passed"]=false;row["error"]=e.what();std::cerr<<id<<" "<<e.what()<<std::endl;}
     return row;
 }
 
@@ -106,7 +107,7 @@ J catalog(){
     J rows=J::array();
     rows.push_back(scenario("cold.numbers",[](){
         Fixture f(decks({"plant:三叶草"},{"zombie:脑光墓碑","zombie:倭瓜僵尸"}));auto& m=*f.match;J out;
-        near(m.catalog.resolve("plant:三叶草",{},{},false).cost,50.,"三叶草 cost");
+        near(m.catalog.resolve("plant:三叶草",{},{},false).cost,125.,"三叶草 cost");
         near(m.catalog.resolve("zombie:倭瓜僵尸",{},{},false).cost,75.,"倭瓜僵尸 cost");
         near(m.catalog.resolve("zombie:克苏鲁之仆",{},{},false).cooldown,32.,"servant cooldown");
         for(const char* k:{"zombie:成长脑光墓碑","zombie:水上成长脑光墓碑"}) {
@@ -117,7 +118,7 @@ J catalog(){
             near(rd(card,V("mature_hp")).num(),200.,std::string(k)+" V mature hp");
         }
         for(const char* k:{"plant:三叶草","zombie:倭瓜僵尸","zombie:克苏鲁之仆"}){const V c=rd(pm_catalog::CARDS,V(k));out[k]={rd(c,V("cost")).num(),rd(c,V("cooldown")).num()};}
-        near(out["plant:三叶草"][0].get<double>(),50.,"V 三叶草");near(out["zombie:倭瓜僵尸"][0].get<double>(),75.,"V 倭瓜");near(out["zombie:克苏鲁之仆"][1].get<double>(),32.,"V servant cd");
+        near(out["plant:三叶草"][0].get<double>(),125.,"V 三叶草");near(out["zombie:倭瓜僵尸"][0].get<double>(),75.,"V 倭瓜");near(out["zombie:克苏鲁之仆"][1].get<double>(),32.,"V servant cd");
         const std::string thief=py_str(rd(rd(pm_catalog::CARDS,V("zsecret:空输")),V("description")));expect(thief.find("75提高到100")!=std::string::npos,"空输 text");
         const std::string rally=py_str(rd(rd(pm_catalog::CARDS,V("zsecret:汇流")),V("description")));expect(rally.find("25 脑光")!=std::string::npos,"汇流 text");
         return out;
@@ -168,7 +169,7 @@ J heroes(){
         f.hero_at(Seat::plant,1512.);const auto e=deploy(f,Seat::plant,"plant:黄金蓓蕾",1512.+8.*tile+tile*.5,960.-tile*.5,1);
         auto& hero=m.battle.heroes.hero(Seat::plant);const double left=hero.cold_until.or_missing(0.)-double(m.battle.heroes.tick);
         J out={{"deploy",e},{"cold_ticks",left},{"collect_lock",m.room.players[seat_index(Seat::plant)].collect_locked_until-m.battle.heroes.time}};
-        expect(e.empty(),"bloom deploy "+out.dump());expect(left>2990.&&left<=3000.,"no 12 s cold "+out.dump());
+        expect(e.empty(),"bloom deploy "+out.dump());expect(left<=0.,"ranked bloom chilled Dave "+out.dump());
         Fixture g(d);auto& n=*g.match;g.hero_at(Seat::plant,1512.);deploy(g,Seat::plant,"plant:黄金蓓蕾",1512.+8.*tile+tile*.5,960.-tile*.5,1);
         out["unranked_cold"]=n.battle.heroes.hero(Seat::plant).cold_until.or_missing(0.)-double(n.battle.heroes.tick);
         expect(out["unranked_cold"].get<double>()<=0.,"unranked bloom chilled "+out.dump());return out;
@@ -1474,6 +1475,7 @@ J campaign78_checks(){
     return rows;
 }
 #include "pvp78_ai_checks.inc"
+#include "pvp79_checks.inc"
 int main(int argc,char** argv){
     using namespace pvz;
     if(argc!=2)return 2;
@@ -1482,7 +1484,7 @@ int main(int argc,char** argv){
     SDL_SetMainReady();gil::init();data::set_data_dir("extract/data");pg::install_pygame();init_pvp_modules();
     J result={{"checks",J::array()},{"failures",0}};int failures=0;
     const char* only=std::getenv("PVP76R3_AUDIT_CASE");
-    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks}}){
+    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks}}){
         if(only&&name!=only)continue;
         std::cerr<<"RUN "<<name<<std::endl;J check={{"name",name}};try{
             auto evidence=fn();bool passed=true;

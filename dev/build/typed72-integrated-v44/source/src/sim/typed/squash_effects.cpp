@@ -94,7 +94,7 @@ bool SquashEffects::raw_spawn(const ZombieRef& u,const std::optional<NativeAimTa
         auto& p=e->motion.get();p.vx=direction*speed*.35;p.vy=-speed*.85;e->gravity.set(2.*world_.runtime.plk);q.big_sit.set(18.);
         if(!q.lock.present())q.lock.set(SquashLock{});if(!q.lock.is_null()){auto& lock=q.lock.get();lock.target_index.set(std::holds_alternative<std::monostate>(target->object)?-1:int64_t(target->index));
             lock.target_id=q.target.get().identity;lock.initial_speed.set(speed);lock.hit_time.set(18.);lock.direction.set(direction);lock.late_armed.set(true);}
-    }}world_.runtime.sound("窝瓜",{start.x,start.y,0.,0.});return true;
+    }}world_.runtime.sound("窝瓜1",{start.x,start.y,0.,0.});return true;
 }
 bool SquashEffects::spawn(const ZombieRef& u,const std::optional<NativeAimTarget>& t,Point o,const PlantZombieConfig& c){SourcedContext scope(world_,source_ref(u),CombatPhase::zombies,SourcedCall::spawn);const bool result=raw_spawn(u,t,o,c);scope.finish();return result;}
 void SquashEffects::raw_update(const ZombieRef& u,const PlantZombieConfig& c) {
@@ -132,7 +132,7 @@ void SquashEffects::kill_plant(const PlantRef& p){p->hurt.set(1.);p->hp.set(0.);
 void SquashEffects::damage_charmed(size_t index,CombatTarget target,double direction){try{callbacks_.ash_zombie(index);return;}catch(const std::exception&){}try{callbacks_.damage_zombie(index,direction,99999.);return;}catch(const std::exception&){}if(!target.is_hero())target.unit->body.hp=0.;}
 bool SquashEffects::damage_player(const EntityRef& e,double impact_x,double direction) {
     if(i_zombie())return false;auto& g=world_.heroes.globals;const auto before=g.hp;
-    const double amount=world_.native_plant_zombies_installed?16.:10.;
+    const double amount=10.;
     try{callbacks_.player_damage(amount);}catch(const std::exception&){}
     if(before.present()&&!before.is_null()&&g.hp.present()&&!g.hp.is_null()&&g.hp.get()==before.get()){g.hp.set(before.get()-amount);g.hurt.set(1.);}
     if(g.position.present()&&!g.position.is_null()){auto& p=*g.position.get();const double knock=direction?direction:(p.x>=impact_x?1.:-1.);p.vx+=knock*500.*world_.runtime.plk;p.vy-=500.*world_.runtime.plk;}

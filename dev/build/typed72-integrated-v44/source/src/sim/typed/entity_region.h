@@ -10,6 +10,7 @@ struct EntityDraw {
     bool mirrored=false;
     std::optional<double> rotation;
     std::optional<Point> dimensions;
+    std::optional<EntitySprite> butter_head;
 };
 // Interface to per-match targeting gates and the platform's sprite atlas.
 // Each call is synchronous. Even a hidden draw still advances native rotation.

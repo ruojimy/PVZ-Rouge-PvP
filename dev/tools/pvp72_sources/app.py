@@ -737,12 +737,12 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
 
     def opponent_quit_battle(self):
         """Guest view: the host vanished mid-battle, or already ruled that it forfeited."""
-        if self.view.get('host_spectating'):return False
+        if self.view.get('mode')=='coop' or self.view.get('host_spectating'):return False
         sides = self.local_sides()
         battle = self.view.get("battle") or {}
         result = battle.get("result") or self.view.get("result")
         if self.view.get("phase") == "battle" and not result:
-            return bool(sides)
+            return False
         return (isinstance(result, dict) and result.get("forfeit") in ("plant", "zombie")
                 and bool(sides) and result.get("forfeit") not in sides)
 

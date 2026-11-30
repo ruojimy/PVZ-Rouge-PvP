@@ -376,7 +376,7 @@ bool Plant14::place_air(Ctx& c,const std::string& key,const PlanDict&,double,dou
     std::string name=card.name;if(name.empty()){const auto a=key.find(':');const auto b2=key.find(':',a+1);name=key.substr(a+1,b2==std::string::npos?std::string::npos:b2-a-1);}
     std::string kind;
     if(name=="幽灵辣椒"||card.behavior=="ghost")return false;
-    if(name=="旋转芜菁")kind="turnip";else if(name=="芦笋战机")kind="asparagus";else if(name=="海蘑菇"&&flag(card.allow_air))kind="sea";else return false;
+    if(name=="旋转菠萝")kind="pineapple";else if(name=="旋转芜菁")kind="turnip";else if(name=="芦笋战机")kind="asparagus";else if(name=="海蘑菇"&&flag(card.allow_air))kind="sea";else return false;
     const auto& tiles=tiles_of(c);if(tiles.empty())return false;
     {auto f=air_retry.find(key);if((f==air_retry.end()?-1.:f->second)>c.t)return false;}
     const auto cols=int64_t(tiles[0].size());
@@ -391,7 +391,7 @@ bool Plant14::place_air(Ctx& c,const std::string& key,const PlanDict&,double,dou
     for(const auto* group:{&c.own,&c.enemy})for(const auto* u:*group)if(!u->mobile)
         occupied.insert({int64_t(pmod(std::floor(u->x/c.tile),double(cols))),int64_t(std::floor((u->y-c.tile*.5)/c.tile))});
     const auto hero_col=int64_t(std::floor(c.me.x/c.tile)),hero_row=int64_t(std::floor(c.me.y/c.tile));
-    const int max_height=kind=="turnip"?6:kind=="asparagus"?5:0;
+    const int max_height=kind=="pineapple"?3:kind=="turnip"?6:kind=="asparagus"?5:0;
     const auto clear_line=[&](double x0,double y0,double x1,double y1){
         const double dx=wrap_delta(x0,x1,c.width),dy=y1-y0;
         const int64_t steps=std::max<int64_t>(1,int64_t(std::hypot(dx,dy)/(c.tile*.25)));
@@ -420,6 +420,16 @@ bool Plant14::place_air(Ctx& c,const std::string& key,const PlanDict&,double,dou
                 const double angle=std::atan2(std::abs(dy),std::abs(dx))/(3.141592653589793/180.);if(angle>40.)continue;
             }else if(std::abs(dy)>c.tile*.6||std::abs(dx)>4.*c.tile)continue;
             if(clear_line(x,y,px,py))total+=w*(kind!="asparagus"?1.:1.+.02*(16.-d));
+        }
+        if(kind=="pineapple"){
+            total=0.;
+            for(const auto* enemy:c.enemy){
+                if(enemy->card_id!="zombie:机枪僵尸"&&enemy->card_id!="zombie:豌豆僵尸")continue;
+                if(std::abs(enemy->y-c.tile*.7-y)>2.*c.tile)continue;
+                total+=4./(1.+std::abs(wrap_delta(x,enemy->x,c.width))/c.tile*.1);
+            }
+            for(const auto* ally:c.own)if(ally->side==Seat::plant&&ally->card_id!=key&&std::hypot(wrap_delta(x,ally->x,c.width),y-ally->y+c.tile*.5)<2.*c.tile)total+=1.;
+            if(std::hypot(wrap_delta(x,c.me.x,c.width),y-c.me.y+c.tile*.6)<2.*c.tile)total+=1.;
         }
         double s=total;if(s<=0)continue;
         s+=kind!="sea"?.3*std::min(3,height):0.;
@@ -1098,6 +1108,14 @@ void Plant19::step(const View& v,const typed72::AiObservation& o,const PlanDict&
 }
 void Plant19::deploy_logic(Ctx& c,const PlanDict& plan){
     lane_blocked=false;
+    const std::string pineapple="plant:旋转菠萝";
+    if(c.me.in_deck(pineapple)&&c.ready(pineapple,0.)){
+        const bool pea_lane=std::any_of(c.enemy.begin(),c.enemy.end(),[&](const Unit* unit){
+            return (unit->card_id=="zombie:豌豆僵尸"||unit->card_id=="zombie:机枪僵尸")&&
+                std::abs(wrap_delta(c.me.x,unit->x,c.width))<=18.*c.tile;
+        });
+        if(pea_lane&&place_air(c,pineapple,plan,c.me.x,c.me.y,along(c,c.me.x)))return;
+    }
     const double before0=deploy_count(log);
     if(!assisting()){
         if((!c.b.mode||one_of(*c.b.mode,{"duo","coop"}))&&(place_croton(c)||place_laser(c)))return;
@@ -1125,7 +1143,90 @@ void Plant19::deploy_logic(Ctx& c,const PlanDict& plan){
 }
 
 // ================================================================= Zombie19
+bool Zombie19::command_squads(Ctx& c){
+    if(c.t<next_squad_review)return dual_attack;
+    next_squad_review=c.t+3.;
+    std::vector<const Unit*> troops;
+    for(const Unit* u:c.own)if(u->rally_group&&*u->rally_group!="command")troops.push_back(u);
+    auto regroup=[&](){
+        if(!dual_attack)return false;
+        std::vector<std::string> blue;
+        for(const Unit* unit:troops)if(*unit->rally_group=="blue")blue.push_back(unit->id);
+        if(!blue.empty()&&!send_("rally_group",{{"color",std::string("red")},{"units",blue}}).empty())return true;
+        if(c.b.blue_rally&&!send_("rally",{{"color",std::string("blue")},{"clear",true}}).empty())return true;
+        if(c.b.rally_point&&!send_("rally",{{"color",std::string("red")},{"clear",true}}).empty())return true;
+        rally.reset();dual_attack=false;log["dual_rally_regroup"]+=1;return false;
+    };
+    if(troops.size()<4||c.me.hp<.3*c.me.max_hp)return regroup();
+
+    // Only published plants and standing spots are available to the controller.
+    struct Objective{double x,y,score;};
+    std::vector<Objective> targets;
+    auto distance=[&](double x,double y,double xx,double yy){
+        return std::hypot(wrap_delta(x,xx,c.width),y-yy)/c.tile;
+    };
+    for(const Unit* plant:c.enemy){
+        if(plant->mobile||plant->flying||!plant->card)continue;
+        double approach=1e9,guard=0.;
+        for(const auto* z:troops)approach=std::min(approach,distance(z->x,z->y,plant->x,plant->y));
+        for(const auto* guard_plant:c.enemy){
+            if(guard_plant!=plant && guard_plant->card && guard_plant->card->damage>0.
+               && distance(guard_plant->x,guard_plant->y,plant->x,plant->y)<=3.)guard+=1.;
+        }
+        const double value=(plant->card->producer?4.:0.)+(plant->card_id=="plant:脑子"||plant->card_id=="plant:黄金脑子"?8.:0.)
+            +2.*(1.-plant->hp/std::max(1.,plant->max_hp))-1.5*guard-.15*approach;
+        targets.push_back({plant->x,plant->y,value});
+    }
+    if(targets.empty())return regroup();
+    std::stable_sort(targets.begin(),targets.end(),[](const auto& a,const auto& b){return a.score>b.score;});
+    Objective red=targets.front(),blue=red;
+    const auto other=std::find_if(targets.begin()+1,targets.end(),[&](const Objective& objective){
+        return objective.score>=red.score-4. && distance(red.x,red.y,objective.x,objective.y)>=6.;
+    });
+    const bool pincer=other==targets.end();
+    if(!pincer)blue=*other;
+    else{
+        // Envelop a single position only with troops already on both approaches.
+        size_t left=0,right=0;
+        for(const Unit* z:troops){
+            const double dx=wrap_delta(red.x,z->x,c.width)/c.tile;
+            if(std::abs(dx)>12.)continue;
+            if(dx<-.5)++left;else if(dx>.5)++right;
+        }
+        if(left<2||right<2)return regroup();
+        red.x=pmod(red.x-c.tile,c.width);blue.x=pmod(blue.x+c.tile,c.width);
+    }
+    auto stand=[&](Objective& objective){
+        const Spot* best=nullptr;double closest=2.75;
+        for(const auto& zone:c.field.spots)for(const auto& spot:zone){
+            const double d=distance(spot.x,spot.y,objective.x,objective.y-c.tile*.5);
+            if(d<closest){closest=d;best=&spot;}
+        }
+        if(best){objective.x=best->x;objective.y=best->y;}return best!=nullptr;
+    };
+    if(!stand(red)||!stand(blue)||distance(red.x,red.y,blue.x,blue.y)<1.5)return regroup();
+    const auto bias=[&](const Unit* z){return distance(z->x,z->y,blue.x,blue.y)-distance(z->x,z->y,red.x,red.y)
+        -(*z->rally_group=="blue"?.75:0.);};
+    std::stable_sort(troops.begin(),troops.end(),[&](auto* a,auto* b){return bias(a)<bias(b);});
+    const auto post=[&](const std::string& color,const auto& current,const Objective& goal){
+        if(current&&distance(current->first,current->second,goal.x,goal.y)<.8)return true;
+        return send_("rally",{{"color",color},{"x",goal.x},{"y",goal.y}}).empty();
+    };
+    if(!post("red",c.b.rally_point,red))return regroup();
+    dual_attack=true;rally=red.x;
+    if(!post("blue",c.b.blue_rally,blue))return regroup();
+    std::vector<std::string> to_blue,to_red;
+    for(size_t i=0;i<troops.size();++i){
+        const bool flank=i<troops.size()/2;
+        if(*troops[i]->rally_group!=(flank?"blue":"red"))(flank?to_blue:to_red).push_back(troops[i]->id);
+    }
+    if(!to_blue.empty())send_("rally_group",{{"color",std::string("blue")},{"units",to_blue}});
+    if(!to_red.empty())send_("rally_group",{{"color",std::string("red")},{"units",to_red}});
+    log[pincer?"dual_rally_pincer":"dual_rally_two_targets"]+=1;return true;
+}
+
 void Zombie19::command_logic(Ctx& c,const PlanDict& plan,double foe_home_d,int foe_dir){
+    if(c.b.dual_rally && command_squads(c))return;
     if(!assisting()){
         if(support_rally){
             if(!send_("rally",{{"clear",true}}).empty())return;
@@ -1141,6 +1242,20 @@ void Zombie19::command_logic(Ctx& c,const PlanDict& plan,double foe_home_d,int f
     }
 }
 void Zombie19::deploy_logic(Ctx& c,const PlanDict& plan,const std::vector<const Unit*>& graves,double foe_home_d){
+    const std::string pogo="zombie:黑蹦蹦僵尸";
+    if(!assisting() && c.me.in_deck(pogo) && c.ready(pogo,0.)){
+        const auto owner=c.b.local_seat.value_or(c.side_name);
+        for(const auto* grave:graves){
+            if(grave->seat.value_or(c.side_name)!=owner)continue;
+            const auto rooted=std::find_if(c.enemy.begin(),c.enemy.end(),[&](const Unit* plant){
+                return !plant->mobile && std::abs(plant->y-grave->y)<2*c.tile &&
+                       std::abs(wrap_delta(grave->x,plant->x,c.width))<9*c.tile;
+            });
+            if(rooted==c.enemy.end())continue;
+            const int facing=wrap_delta(grave->x,(*rooted)->x,c.width)<0?-1:1;
+            if(deploy_(c,pogo,grave->x,grave->y-24,grave->id,facing).empty()){log["black_pogo"]+=1;return;}
+        }
+    }
     if(!assisting()){TeamSupportMixin<Zombie18>::deploy_logic(c,plan,graves,foe_home_d);return;}
     const auto& decision=*support_decision;
     const std::string seat=c.b.local_seat.value_or(c.side_name);

@@ -1345,6 +1345,15 @@ V C_Renderer::m_almanac(const Args& A) {
     L_category = rd(L_state, SV("almanac_category"));
     L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY("values"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((rd(L_c, SV("category")) == ((L_category == SV("zsecret")) ? V(SV("secret")) : V(L_category))) && ((rd(L_c, SV("category")) != SV("secret")) || (rd(L_c, SV("side")) == ((L_category == SV("zsecret")) ? V(SV("zombie")) : V(SV("plant"))))) && py::in(py::m_get(L_state, SV("search"), SV("")), rd(L_c, SV("name")))))) continue; out_.append(L_c); }}return out_; }();
     L_rows = py::max_it(V::list({V(3.0), py::min_it(V::list({V(7.0), floordiv((L_height - V(308.0)), V(51.0))}), py::Key(), V())}), py::Key(), V());
+    auto& ordered=L_cards.items();
+    for(const auto& [after,new_card]:{std::pair{"plant:坚果","plant:旋转菠萝"},std::pair{"zombie:黑撑杆僵尸","zombie:黑蹦蹦僵尸"}}){
+        const auto find=[&](const char* id){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV("id"))==V(id);});};
+        const auto parent=find(after), child=find(new_card);
+        if(parent!=ordered.end()&&child!=ordered.end()){
+            if(parent<child)std::rotate(parent+1,child,child+1);
+            else std::rotate(child,child+1,parent+1);
+        }
+    }
     L_page_size = (L_rows * V(2.0));
     L_page = py::min_it(V::list({rd(L_state, SV("almanac_page")), py::max_it(V::list({V(0.0), floordiv((py::len(L_cards) - V(1.0)), L_page_size)}), py::Key(), V())}), py::Key(), V());
     pvz::setitem(L_state, SV("almanac_page"), L_page);

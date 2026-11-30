@@ -49,6 +49,12 @@ void init() {
     py::note_module_loaded("pvp.almanac_text");
     py::init_deps_almanac_text();
     pm_almanac_text::NOTES = py_dict({{SV("plant:香蒲"), SV("追踪最近目标；英雄须有标记且在视野内。对僵尸戴夫2伤害，命中不刷新标记。标记：僵尸戴夫受伤后3秒内，或在路灯花、站立的植物戴夫约4.6格（标准地图）内且可见。")}, {SV("secret:猫尾"), SV("满120秒启动，追踪最近目标；英雄须有标记。对僵尸戴夫2伤害，命中不刷新标记。标记：僵尸戴夫受伤后3秒内，或在路灯花、站立的植物戴夫约4.6格（标准地图）内且可见。")}, {SV("plant:路灯花"), SV("治疗7×7范围内的己方植物（不治疗大蒜）。照亮约4.6格（标准地图）内可见的僵尸戴夫，使其被标记，香蒲与猫尾秘籍可以锁定；站立的植物戴夫靠近僵尸戴夫时同样会标记他。")}, {SV("zombie:史莱姆僵尸"), SV("死亡时分裂成2只中型史莱姆，中型死亡再分裂成2只小型；化灰（灰烬类击杀）或被吞噬无法分裂。")}, {SV("secret:肆意模仿"), SV("模仿者部署冷却减半（80秒→40秒）；复制规则与变身时间不变，复制出的植物仍是灰色。")}, {SV("secret:水兵"), SV("海蘑菇可在空中种植，无法选中；费用+50，种植冷却翻倍。")}, {SV("zsecret:自爆"), SV("引爆己方僵尸，半径2.4格；对植物／戴夫伤害=当前生命÷25向上取整，对敌对僵尸为该值10倍。")}, {SV("secret:电疗"), SV("芦苇直接命中附加0.75秒眩晕；闪电传导与超载路径接触不触发。")}, {SV("zombie:钩索僵尸"), SV("每6秒钩12格内最远的植物（优先甜薯），命中3伤害并把自己拉过去；萝卜伞可反弹。魅惑后改钩最远的敌方僵尸，命中30伤害。")}, {SV("zombie:死神僵尸"), SV("每6秒向12格内空地投骨生成普通墓碑，连续20秒未受伤便停投，再受伤后恢复。萝卜伞可反弹，三叶草可吹动。魅惑后骨头命中墓碑生成墓碑吞噬者，同样受停投规则限制。")}, {SV("plant:水盆"), SV("工具，放置条件同花盆；本格视为水，可种水生植物与缠绕海草，无水图携带后解锁水生卡。左键铲除消失，右键原地变全新花盆；触屏支持自动／左／右，长按可执行右键。")}, {SV("plant:抓人草"), SV("种下生成1根54生命触手，每2秒回缩突进，路径16伤害并击退（僵尸戴夫4）；优先当前生命最高的目标。触手可被攻击，缺失时40秒恢复。")}, {SV("plant:冰冻生菜"), SV("僵尸接触即消散：冰冻5秒，解冻后减速4秒。放入水盆或水中立即冻结连通水域内所有敌人。")}, {SV("secret:触手"), SV("单棵抓人草触手上限+2（共3根），费用+50阳光，优先分别锁定不同目标；种下仍只1根，其余每40秒恢复1根。")}, {SV("zsecret:船锚"), SV("钩索僵尸费用提高至125脑光；钩索命中后无敌3秒，发射时对路径上的敌人额外造成3伤害（锁定目标共6）。")}, {SV("zsecret:黏糊糊"), SV("史莱姆僵尸费用提高至400脑光；大型死亡分裂4只中型，中型死亡分裂4只小型，左右各2只，额外分体弹得更远。灰烬或吞噬仍不分裂。")}, {SV("zsecret:萝卜伞"), SV("萝卜伞僵尸生命翻倍，技能冷却变为原来的25%；魅惑后仍保留强化。")}, {SV("zsecret:手雷"), SV("掷弹兵僵尸冷却减半，手雷在落点周围3×3格秒杀敌方普通单位；戴夫仍受秒杀伤害保护。魅惑后保留强化，仍可反弹、吹动。")}, {SV("zsecret:空输"), SV("飞贼僵尸（蹦极僵尸）部署冷却减半，下降到目标后原地召唤1只路障僵尸，每只只触发一次；路障被禁也可召唤，继承调令、席位与魅惑归属。")}, {SV("secret:光疗"), SV("路灯花生命、治疗效果翻倍；每次生效唤醒横纵3格内沉睡的己方植物，并对范围内敌方单位造成12伤害。")}});
+    pvz::setitem(pm_almanac_text::NOTES, SV("zombie:报纸僵尸"), SV("报纸先替本体承伤。三叶草的风会持续损伤报纸，报纸破损后僵尸狂怒加速。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("plant:旋转菠萝"), SV("飞行植物。半径2格内出现敌方僵尸豌豆就旋转4秒，将普通、红火、蓝火豌豆反向转换成对应植物弹。随后休息8秒。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zombie:黑蹦蹦僵尸"), SV("弹跳杆起跳初速为普通蹦蹦的1.5倍。踩踏植物造成3伤害，对石果子有效。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zombie:三叶草僵尸"), SV("周期吹风，可吹飞前方目标、气球和雨。被三叶草吹动的弹幕命中后会突进。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zombie:吸金磁僵尸"), SV("每10秒赠送一只铁桶给附近的其他合资格僵尸。连续45秒未受伤时停发，受伤后恢复。魅惑后改为吸取金属。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("secret:阳光"), SV("开局满120秒自动收集阳光，同时解除黄金蓓蕾的鼠标拾取限制。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:模仿者"), SV("PvP复制上次种植的合资格植物，可切换携带目标。抽奖模式冷却2秒，随机变为合资格的植物或敌方僵尸，Boss关只出植物。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:海盗船长"), SV("每8秒召唤海盗鹦鹉。连续25秒未受伤便暂停召唤，再次受伤后恢复。啃咬植物或戴夫造成4伤害。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:三叶草"), SV("吹飞前方敌人，飞贼立即撤回。僵尸戴夫可连续越过一格障碍并能上岸；在梯子、传送带或水中，每株每0.4秒造成5伤害，不击倒。")); // PvP75 almanac notes
@@ -57,9 +63,9 @@ void init() {
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:猫尾"), SV("满120秒启动，追踪最近目标；英雄须有标记。对僵尸戴夫2伤害，命中不刷新标记。标记：僵尸戴夫受伤后3秒内，或在路灯花、站立的植物戴夫约4.6格（标准地图）内且可见。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:路灯花"), SV("治疗7×7范围内的己方植物（不治疗大蒜）。照亮约4.6格（标准地图）内可见的僵尸戴夫，使其被标记，香蒲与猫尾秘籍可以锁定；站立的植物戴夫靠近僵尸戴夫时同样会标记他。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:史莱姆僵尸"), SV("死亡时分裂成2只中型史莱姆，中型死亡再分裂成2只小型；化灰（灰烬类击杀）或被吞噬无法分裂。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("secret:肆意模仿"), SV("模仿者部署冷却减半（80秒→40秒）；复制规则与变身时间不变，复制出的植物仍是灰色。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("secret:肆意模仿"), SV("模仿者部署冷却减半（80秒→40秒），费用为目标实际费用减50；复制规则与变身时间不变，复制出的植物仍是灰色。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:水兵"), SV("海蘑菇可在空中种植，无法选中；费用+50，种植冷却翻倍。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:自爆"), SV("引爆己方僵尸，半径2.4格；对植物／戴夫伤害=当前生命÷25向上取整，对敌对僵尸为该值10倍。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:自爆"), SV("引爆己方僵尸，半径3.6格；对植物／戴夫伤害=当前生命÷25向上取整，对敌对僵尸为该值10倍。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:电疗"), SV("芦苇直接命中附加0.75秒眩晕；闪电传导与超载路径接触不触发。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:钩索僵尸"), SV("每6秒钩12格内最远的植物（优先甜薯），命中3伤害并把自己拉过去；萝卜伞可反弹。魅惑后改钩最远的敌方僵尸，命中30伤害。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:死神僵尸"), SV("每6秒向12格内空地投骨生成普通墓碑，连续20秒未受伤便停投，再受伤后恢复。萝卜伞可反弹，三叶草可吹动。魅惑后骨头命中墓碑生成墓碑吞噬者，同样受停投规则限制。")); // PvP75 almanac notes
@@ -68,7 +74,7 @@ void init() {
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:冰冻生菜"), SV("陆地接触敌人即消散，冰冻5秒再减速4秒。水中冻结连通水域；我是僵尸中须先被啃。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:触手"), SV("单棵抓人草触手上限+2（共3根），费用+50阳光，优先分别锁定不同目标；种下仍只1根，其余每40秒恢复1根。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:船锚"), SV("钩索僵尸费用升至125脑光。成功钩中才无敌3秒，并对沿途敌人额外造成3伤害（锁定植物累计6）；萝卜伞挡下时无伤害。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:黏糊糊"), SV("史莱姆僵尸费用提高至400脑光；大型死亡分裂4只中型，中型死亡分裂4只小型，左右各2只，额外分体弹得更远。灰烬或吞噬仍不分裂。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:黏糊糊"), SV("史莱姆僵尸费用提高至325脑光；大型死亡分裂4只中型，中型死亡分裂4只小型，左右各2只，额外分体弹得更远。灰烬或吞噬仍不分裂。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:萝卜伞"), SV("萝卜伞僵尸生命翻倍，技能冷却变为原来的25%；魅惑后仍保留强化。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:手雷"), SV("掷弹兵僵尸冷却减半，手雷在落点周围3×3格秒杀敌方普通单位；戴夫仍受秒杀伤害保护。魅惑后保留强化，仍可反弹、吹动。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:空输"), SV("飞贼僵尸费用升至100脑光，部署冷却减半。落地召唤1只路障僵尸，路障被禁也可召唤，继承指挥和阵营。")); // PvP75 almanac notes

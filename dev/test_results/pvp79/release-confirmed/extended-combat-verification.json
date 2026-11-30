@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "executable_sha256": "97c9f1c85fde45c69a90118fb1781a87a7578521f4abc7b4432aa7453f96bb70",
+  "checks": [
+    {
+      "id": "bucket interval and damage restart",
+      "gifts": 3,
+      "idle_ticks": 11250,
+      "passed": true
+    },
+    {
+      "id": "native reflection",
+      "actual_damage": 70.0,
+      "passed": true
+    },
+    {
+      "id": "zombie:普通僵尸",
+      "before": [
+        0.17759999999999998,
+        15.0
+      ],
+      "after": [
+        0.35519999999999996,
+        15.0
+      ],
+      "passed": true
+    },
+    {
+      "id": "zombie:鸭子普通僵尸",
+      "before": [
+        0.17759999999999998,
+        15.0
+      ],
+      "after": [
+        0.35519999999999996,
+        15.0
+      ],
+      "passed": true
+    },
+    {
+      "id": "zombie:黑普通僵尸",
+      "before": [
+        0.1848,
+        50.0
+      ],
+      "after": [
+        0.3696,
+        50.0
+      ],
+      "passed": true
+    }
+  ]
+}

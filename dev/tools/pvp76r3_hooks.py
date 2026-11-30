@@ -35,8 +35,9 @@ patched = '''            // PvP76 r3 bloom click: a guest queues input before th
             const V seat = callm(self(), SY("local_seat"), Args{L_side});
             const V players = py::m_get(L_battle, SV("players"), V::dict());
             const V player = py::m_get(players, seat, V::dict());
-            const bool pickup_locked = py::m_get(player, SV("collect_locked_until"), V(0.0))
-                                     > py::m_get(L_battle, SV("time"), V(0.0));
+            const bool automatic=py::m_get(L_battle,SV("time"),V(0))>=V(120)&&py::in(SV("secret:阳光"),py::m_get(player,SV("secrets"),V::list()));
+            const bool pickup_locked=!py::m_get(L_resource,SV("coin")).truthy()&&!automatic&&
+                py::in(SV("plant:黄金蓓蕾"),py::m_get(player,SV("deck"),V::list()));
             if (!pickup_locked || !py::m_get(a_state, SV("selected_card")).truthy()) {
                 (void)callm(self(), SY("input"), Args({L_side, SV("collect")}, {{SY("resource"), rd(L_resource, SV("id"))}}));
                 return V::none();

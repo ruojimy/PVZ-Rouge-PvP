@@ -39,6 +39,17 @@ std::string RoomCommands::dispatch(Seat seat,const CommandAttempt& a){
         if(c->kind==NativeCommandKind::deploy&&!c->facing.absent()&&(!c->facing.valid()||(c->facing.value!=-1&&c->facing.value!=1)))return "部署方向无效";
         return services_.native_command(seat,*c);
     }
+    if(const auto* c=std::get_if<RallyGroupCommand>(&a.payload)){
+        if(!double_rally(world_.mode)||seat!=Seat::zombie)return "当前模式不能编队";
+        if(c->color!="red"&&c->color!="blue"&&c->color!="command")return "无效的编队";
+        const auto orders=c->color=="red"?CombatZombie::Orders::red:c->color=="blue"?CombatZombie::Orders::blue:CombatZombie::Orders::command;
+        for(const auto& id:c->units){
+            const auto object=world_.native_objects.get(id);if(!object)continue;
+            const auto* ref=std::get_if<ZombieRef>(&*object);if(!ref||!*ref)continue;
+            if(RallyPoints::can_group(world_,*ref))(*ref)->orders=orders;
+        }
+        return {};
+    }
     if(const auto* c=std::get_if<RallyCommand>(&a.payload)){
         if(team_of(seat)!=Seat::zombie)return "只有僵尸方可召集";
         std::optional<Point> point;
@@ -47,13 +58,18 @@ std::string RoomCommands::dispatch(Seat seat,const CommandAttempt& a){
             point=Point{(std::trunc(py::floordiv(c->x.value,world_.runtime.tile))+.5)*world_.runtime.tile,
                         (std::trunc(py::floordiv(c->y.value,world_.runtime.tile))+.5)*world_.runtime.tile};
         }
+        if(!c->color.empty()&&(!double_rally(world_.mode)||(c->color!="red"&&c->color!="blue")))return "无效的旗色";
+        if(double_rally(world_.mode)&&c->color=="blue"){
+            rally_.by_seat[seat_index(Seat::zombie2)]=point;
+            services_.emit(RoomRallyEvent{seat,point});return {};
+        }
         if(separate_zombie_commands(world_.mode))rally_.by_seat[seat_index(seat)]=point;
         if(seat==Seat::zombie||!separate_zombie_commands(world_.mode))rally_.shared=point;
         services_.emit(RoomRallyEvent{seat,rally_.for_owner(world_.mode,seat)});return {};
     }
     if(std::holds_alternative<ToggleCommand>(a.payload)){
         if(team_of(seat)!=Seat::zombie)return "只有僵尸方可指挥";
-        if(rally_.for_owner(world_.mode,seat)){
+        if(!double_rally(world_.mode)&&rally_.for_owner(world_.mode,seat)){
             if(separate_zombie_commands(world_.mode))rally_.by_seat[seat_index(seat)].reset();
             if(!separate_zombie_commands(world_.mode)||seat==Seat::zombie)rally_.shared.reset();
             services_.emit(RoomRallyEvent{seat,{}});
@@ -71,10 +87,9 @@ std::string RoomCommands::dispatch(Seat seat,const CommandAttempt& a){
         const bool shared=resource&&resource->shared.present()&&!resource->shared.is_null()&&resource->shared.get()&&team_of(resource->side)==Seat::plant;
         if(!resource||(resource->side!=seat&&!shared))return "资源已收集或不存在";
         if(is_team(world_.mode)&&p.hp<=0.)return "戴夫已阵亡，等待队友复活";
-        if(world_.heroes.time<input.collect_locked_until){
-            char value[64];std::snprintf(value,sizeof(value),"%.1f",input.collect_locked_until-world_.heroes.time);
-            return std::string("黄金蓓蕾放置后")+value+"秒内只能由戴夫肉身拾取阳光";
-        }
+        const bool automatic=world_.heroes.time>=120.&&std::find(p.secrets.begin(),p.secrets.end(),"secret:阳光")!=p.secrets.end();
+        if(!resource->coin.present()&&services_.carries_bloom(seat)&&!automatic)
+            return "携带黄金蓓蕾时只能由戴夫接触拾取阳光";
         resources_.collect(c->resource.value,shared?std::optional<Seat>(seat):std::nullopt);return {};
     }
     if(std::holds_alternative<MarkCommand>(a.payload)){

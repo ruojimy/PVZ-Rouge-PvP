@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "cases": 6,
+  "game_sha256": "fafb60732d347b55de7b0ccfa9e5a2da50dad0d5c4374d919410f669eb48a22d",
+  "transport": "TCP 127.0.0.1, separate host and guest processes, immediate process exit after both entered battle, actual reconnection timeout",
+  "results": [
+    {
+      "awarded_victory": false,
+      "departing": "guest",
+      "message": "",
+      "mode": "coop",
+      "passed": true,
+      "phase": "result",
+      "remaining": "host",
+      "result": "{\"winner\":null,\"reason\":\"disconnect\",\"tick\":18}",
+      "screen": "room",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed-adventure\\coop-guest\\disconnect-evidence.json",
+      "host_log_sha256": "66c8ca79473de42e39ae9ccc6616d36d8fddf746fe4e4082d9fc10b40040e814",
+      "guest_log_sha256": "d6f81e6ac8f928b286ea413b86ea1e32806fa8eb966e600b9c78ea71cdc8d0fa"
+    },
+    {
+      "awarded_victory": false,
+      "departing": "host",
+      "message": "重连等待已超时，可重新连接或取消。",
+      "mode": "coop",
+      "passed": true,
+      "phase": "",
+      "remaining": "guest",
+      "result": "null",
+      "screen": "join",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed-adventure\\coop-host\\disconnect-evidence.json",
+      "host_log_sha256": "9993c1e480368f8453fd43c49111258f4a71394101bbfab141ffc7ae29d2956a",
+      "guest_log_sha256": "89ab3cd66edc70331e53a4589e34b433a86394370387e53ea8bd69ac34d38558"
+    },
+    {
+      "awarded_victory": false,
+      "departing": "guest",
+      "message": "",
+      "mode": "coop_lottery",
+      "passed": true,
+      "phase": "result",
+      "remaining": "host",
+      "result": "{\"winner\":null,\"reason\":\"disconnect\",\"tick\":16}",
+      "screen": "room",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed\\coop_lottery-guest\\disconnect-evidence.json",
+      "host_log_sha256": "a98b6e6d1f5390168854e741daffda7ec39362cb41ad6a64c06fc5cba42ed2e0",
+      "guest_log_sha256": "00cddf9c47372e9f0969f53e23cd51fa8286832f4aee11a04fbe2252f566317a"
+    },
+    {
+      "awarded_victory": false,
+      "departing": "host",
+      "message": "重连等待已超时，可重新连接或取消。",
+      "mode": "coop_lottery",
+      "passed": true,
+      "phase": "",
+      "remaining": "guest",
+      "result": "null",
+      "screen": "join",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed\\coop_lottery-host\\disconnect-evidence.json",
+      "host_log_sha256": "c38aae73be1438710c7577800e6704d9e1c0c0202d2f2d325b39aa48be5dd575",
+      "guest_log_sha256": "c57f6133744128cddf51390275cbf2fefc64f44652bebf7558fa94281dfc9108"
+    },
+    {
+      "awarded_victory": false,
+      "departing": "guest",
+      "message": "",
+      "mode": "coop_izombie",
+      "passed": true,
+      "phase": "result",
+      "remaining": "host",
+      "result": "{\"winner\":null,\"reason\":\"disconnect\",\"tick\":20}",
+      "screen": "room",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed\\coop_izombie-guest\\disconnect-evidence.json",
+      "host_log_sha256": "f38834466e0e86fb43d03c53ad646d3c01a7c803f157dcf0002f6506342092d7",
+      "guest_log_sha256": "bec401b30b0190371fc876ad588d9d481fc339b8b64467929774435efc2c1a47"
+    },
+    {
+      "awarded_victory": false,
+      "departing": "host",
+      "message": "重连等待已超时，可重新连接或取消。",
+      "mode": "coop_izombie",
+      "passed": true,
+      "phase": "",
+      "remaining": "guest",
+      "result": "null",
+      "screen": "join",
+      "evidence": "test_results\\pvp79\\disconnect-confirmed\\coop_izombie-host\\disconnect-evidence.json",
+      "host_log_sha256": "9e6505146322758a392a45380aec162362a63e31fce5cd10a3d2414234d61a66",
+      "guest_log_sha256": "d8f04eea3403ecfbe0f3d84441a9e79f9bfcf747246b0f90d0c57bdfc22db5c1"
+    }
+  ]
+}

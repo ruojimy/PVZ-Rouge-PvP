@@ -1,0 +1,163 @@
+{
+  "passed": true,
+  "game_sha256": "199b471dec370815d90678ee9d6171dd4a0bb0b6af5064883ba33c25254c1826",
+  "native_accepted_orders": {
+    "id": "pvp79r2.r22_squad_tactics",
+    "red": 2,
+    "blue": 2,
+    "native_orders": [
+      {
+        "type": "rally",
+        "seq": 2,
+        "color": "red",
+        "x": 984,
+        "y": 958
+      },
+      {
+        "type": "rally",
+        "seq": 3,
+        "color": "blue",
+        "x": 1848,
+        "y": 958
+      },
+      {
+        "type": "rally_group",
+        "seq": 4,
+        "color": "blue",
+        "units": [
+          "u6",
+          "u5"
+        ]
+      },
+      {
+        "type": "rally_group",
+        "seq": 94,
+        "color": "red",
+        "units": [
+          "u5",
+          "u6"
+        ]
+      },
+      {
+        "type": "rally",
+        "seq": 95,
+        "color": "blue",
+        "clear": true
+      },
+      {
+        "type": "rally",
+        "seq": 96,
+        "color": "red",
+        "clear": true
+      },
+      {
+        "type": "rally",
+        "seq": 99,
+        "x": 2608,
+        "y": 912
+      },
+      {
+        "type": "rally",
+        "seq": 190,
+        "color": "red",
+        "x": 936,
+        "y": 958
+      },
+      {
+        "type": "rally",
+        "seq": 191,
+        "color": "blue",
+        "x": 1032,
+        "y": 958
+      },
+      {
+        "type": "rally_group",
+        "seq": 192,
+        "color": "blue",
+        "units": [
+          "u6",
+          "u5"
+        ]
+      },
+      {
+        "type": "rally_group",
+        "seq": 283,
+        "color": "red",
+        "units": [
+          "u5",
+          "u6"
+        ]
+      },
+      {
+        "type": "rally",
+        "seq": 284,
+        "color": "blue",
+        "clear": true
+      },
+      {
+        "type": "rally",
+        "seq": 285,
+        "color": "red",
+        "clear": true
+      },
+      {
+        "type": "rally",
+        "seq": 286,
+        "x": 2608,
+        "y": 912
+      }
+    ],
+    "single_target_pincer": true,
+    "regrouped": true,
+    "passed": true
+  },
+  "mode_matrix": [
+    {
+      "mode": "duel",
+      "dual": true
+    },
+    {
+      "mode": "izombie",
+      "dual": true
+    },
+    {
+      "mode": "duo",
+      "dual": false
+    },
+    {
+      "mode": "coop_adventure",
+      "dual": false
+    },
+    {
+      "mode": "coop_lottery",
+      "dual": false
+    },
+    {
+      "mode": "coop_izombie",
+      "dual": false
+    }
+  ],
+  "replay": {
+    "id": "pvp79r2.dual_replay",
+    "independent_flags": 2,
+    "group_input_roundtrip": true,
+    "verified": true,
+    "passed": true
+  },
+  "touch_tutorial": {
+    "id": "pvp79r2.tutorial_controls",
+    "tutorial_steps": 12,
+    "mouse_groups": 2,
+    "touch_groups": 2,
+    "both_flags": true,
+    "C_preserves_group": true,
+    "passed": true
+  },
+  "android_dual_flag_screenshot": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r2\\android\\r2-two-flags.png",
+  "android_flag_pixels": [
+    1627,
+    1586
+  ],
+  "android_test_device": "Android API 35 emulator",
+  "test_report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r2\\release\\packaged-gift-pvp79\\results.json"
+}

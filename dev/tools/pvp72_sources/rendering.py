@@ -677,6 +677,11 @@ class Renderer:
         cards = [c for c in CARDS.values() if c['category'] == ('secret' if category == 'zsecret' else category)
                  and (c['category'] != 'secret' or c['side'] == ('zombie' if category == 'zsecret' else 'plant'))
                  and state.get("search", "") in c["name"]]
+        for after, new in (("plant:坚果","plant:旋转菠萝"),("zombie:黑撑杆僵尸","zombie:黑蹦蹦僵尸")):
+            ids = [card["id"] for card in cards]
+            if after in ids and new in ids:
+                child = cards.pop(ids.index(new))
+                cards.insert(next(i for i,card in enumerate(cards) if card["id"] == after)+1,child)
         rows = max(3, min(7, (height - 308) // 51));page_size = rows * 2
         page = min(state["almanac_page"], max(0, (len(cards) - 1) // page_size));state["almanac_page"] = page
         bw = (left_width - 57) // 2

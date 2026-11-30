@@ -281,7 +281,7 @@ V C_PvP58Tests::m_test_balance_values(const Args& A) {
     V L_key;
     (void)(m_assertEqual(Args{V::tuple({V(75.0), V(30.0)}), V::tuple({rd(pm_catalog::f_actual_card(Args{SV("zombie:双生脑光墓碑")}), SV("cost")), rd(pm_catalog::f_actual_card(Args{SV("zombie:双生脑光墓碑")}), SV("hp"))})}));
     (void)(m_assertEqual(Args{V::tuple({V(75.0), V(30.0)}), V::tuple({rd(pm_catalog::f_actual_card(Args{SV("zombie:水上双生脑光墓碑")}), SV("cost")), rd(pm_catalog::f_actual_card(Args{SV("zombie:水上双生脑光墓碑")}), SV("hp"))})}));
-    (void)(m_assertEqual(Args{V(90.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车小队")}), SV("cost"))}));
+    (void)(m_assertEqual(Args{V(75.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车小队")}), SV("cost"))}));
     { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:伴舞僵尸"), V(75.0), V(8.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
@@ -294,13 +294,13 @@ V C_PvP58Tests::m_test_balance_values(const Args& A) {
         L_card = pm_catalog::f_actual_card(Args{L_key});
         (void)(m_assertEqual(Args{V::tuple({V(20.0), V(40.0)}), V::tuple({rd(L_card, SV("yield_amount")), rd(L_card, SV("mature_yield"))})}));
     }}
-    { V it4_ = py::iter_list(V::tuple({V::tuple({SV("plant:阳光藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("plant:忧郁藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("zombie:石化藤蔓"), V(25.0), V(30.0)})}));
+    { V it4_ = py::iter_list(V::tuple({V::tuple({SV("plant:阳光藤蔓"), V(15.0), V(6.0)}), V::tuple({SV("plant:忧郁藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("zombie:石化藤蔓"), V(25.0), V(30.0)})}));
     for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) {
         { V ut5_ = py::as_seq(it4_.idx(int64_t(i4_))); L_key = ut5_.idx(0); L_cost = ut5_.idx(1); L_hp = ut5_.idx(2); } 
         L_card = pm_catalog::f_actual_card(Args{L_key});
-        (void)(m_assertEqual(Args{V::tuple({L_cost, V(20.0), L_hp}), V::tuple({rd(L_card, SV("cost")), rd(L_card, SV("cooldown")), rd(L_card, SV("hp"))})}));
+        (void)(m_assertEqual(Args{V::tuple({L_cost, (L_key==SV("plant:阳光藤蔓")?V(16.0):V(20.0)), L_hp}), V::tuple({rd(L_card, SV("cost")), rd(L_card, SV("cooldown")), rd(L_card, SV("hp"))})}));
     }}
-    (void)(m_assertEqual(Args{V(15.0), rd(pm_catalog::f_actual_card(Args{SV("plant:阳光藤蔓"), V::list({SV("secret:速植")})}), SV("cooldown"))}));
+    (void)(m_assertEqual(Args{V(12.0), rd(pm_catalog::f_actual_card(Args{SV("plant:阳光藤蔓"), V::list({SV("secret:速植")})}), SV("cooldown"))}));
     (void)(m_assertTrue(Args{pm_catalog::f_starter_grave(Args{SV("zombie:石化藤蔓")})}));
     { V it6_ = py::iter_list(V::tuple({SV("secret:密植"), SV("secret:抖M")}));
     for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) {
@@ -912,9 +912,10 @@ V C_PvP58Tests::m_test_card_cooldown_masks_opening_and_deathmatch(const Args& A)
     { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant"), SV("plant:阳光藤蔓")}), V::tuple({SV("plant"), SV("plant:忧郁藤蔓")}), V::tuple({SV("zombie"), SV("zombie:石化藤蔓")})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_side = ut2_.idx(0); L_key = ut2_.idx(1); } 
-        (void)(m_assertAlmostEqual(Args{V(10.0), rd(rd(rd(pvz::getattr(L_b, SY("players")), L_side), SV("cooldowns")), L_key)}));
-        (void)(m_assertAlmostEqual(Args{V(10.0), (L_cooldown_mask_scale).call(Args{V(20.0), V(10.0), V(0.0)})}));
-        (void)(m_assertAlmostEqual(Args{((V(20.0) * V(2.0)) / V(3.0)), (L_deployment_cooldown).call(Args{callm(L_b, SY("_card"), Args{L_side, L_key}), V(true)})}));
+        const V cd = (L_key==SV("plant:阳光藤蔓")?V(16.0):V(20.0));
+        (void)(m_assertAlmostEqual(Args{cd/V(2.0), rd(rd(rd(pvz::getattr(L_b, SY("players")), L_side), SV("cooldowns")), L_key)}));
+        (void)(m_assertAlmostEqual(Args{cd/V(2.0), (L_cooldown_mask_scale).call(Args{cd, cd/V(2.0), V(0.0)})}));
+        (void)(m_assertAlmostEqual(Args{((cd * V(2.0)) / V(3.0)), (L_deployment_cooldown).call(Args{callm(L_b, SY("_card"), Args{L_side, L_key}), V(true)})}));
     }}
     return V::none();
 }

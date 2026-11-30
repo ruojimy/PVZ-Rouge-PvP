@@ -532,7 +532,7 @@ class WorldView:
                 if not settings.get('low_effects'):
                     self.pg.draw.lines(screen,(255,218,70),False,
                                        [(px-pixel_tile*.28,py-pixel_tile*.25),(px,py-pixel_tile*.45),(px+pixel_tile*.28,py-pixel_tile*.25)],2)
-            if settings.get("show_health", True) and "card" in entity and entity.get("hp",0)<entity.get("max_hp",1):
+            if settings.get("show_health", True) and "card" in entity and (card.get("name")=="旋转菠萝" or entity.get("hp",0)<entity.get("max_hp",1)):
                 w = max(18, pixel_tile*.6)
                 health_y = visual.top-5 if visual is not None else py-pixel_tile-5
                 self.pg.draw.rect(screen,(24,18,12),(px-w/2,health_y,w,4))

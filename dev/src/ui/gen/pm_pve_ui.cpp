@@ -1825,9 +1825,7 @@ V C_PveUI::m_draw_pve_shop(const Args& A) {
         L_lift = ((L_i == L_focus) ? V(V(-0.2)) : V(V(0.0)));
         (void)(callm(pm_pve_ui::module_ns(), SY("draw_item"), Args{L_r, L_st, L_item, L_x, (L_y + L_lift)}));
         if ((rd(L_item, SV("sold"))).truthy()) {
-            if ((rd(L_item, SV("kind")) != SV("secret"))) {
-                (void)(callm(pm_pve_ui::module_ns(), SY("native_image"), Args({L_r, SV("植物卡黑"), callm(L_st, SY("rect"), Args{L_x, L_y, V(1.5), V(1.5)})}, {{SY("alpha"), V(100.0)}})));
-            }
+            solo77::shade_sold(L_r,solo77::shop_rect(L_st,L_item,L_x,L_y+L_lift));
             (void)(callm(pm_pve_ui::module_ns(), SY("label"), Args{L_r, SV("已售"), callm(L_st, SY("pos"), Args{(L_x + V(0.15)), (L_y + V(0.5))}), pm_pve_ui::RED, L_fs, pm_pve_ui::BLACK}));
             continue;
         }

@@ -24,7 +24,7 @@ class Room:
     def __init__(self,bridge,rules=None):
         self.bridge=bridge;self.rules=deepcopy(rules or RULES);self.members={"host":"plant"}
         self.connected={"host":True};self.revision=1;self.phase="config";self.clock=0.
-        self.map_id="家院";self.seed=1;self.map=build_snapshot(bridge,self.map_id,self.seed)
+        self.map_id="家院";self.seed=random.SystemRandom().randrange(1<<30);self.map=build_snapshot(bridge,self.map_id,self.seed)
         self.bans=[];self.decks={"plant":[],"zombie":[]};self.ready={"plant":False,"zombie":False}
         self.confirmed={"plant":False,"zombie":False};self.ban_schedule=[];self.ban_index=0
         self.draft_schedule=[];self.draft_index=0;self.draft_history=[];self.draft_stage=""
@@ -275,6 +275,13 @@ class Room:
         side=self.side_for(peer_id)
         if side not in self.seat_list():return
         side=team_of(side)
+        if self.mode=="coop":
+            self.result=dict(winner=None,reason=reason,tick=self.battle.tick if self.battle else 0)
+            self.phase="result";self.status="合作中断";self.disconnect_deadline=None
+            self.paused=False;self.pause_votes=set();self.revision+=1
+            self._record("interrupted",reason=reason,peer=peer_id)
+            self._save_replay()
+            return
         winner="zombie" if side=="plant" else "plant"
         self.result=dict(winner=winner,reason=reason,tick=self.battle.tick if self.battle else 0,forfeit=side)
         self.phase="result";self.status="对方退出对局，判负";self.disconnect_deadline=None
@@ -595,7 +602,7 @@ class Room:
         return ""
 
     def _map_proposal(self,payload):
-        name=payload.get('map_id');seed=payload.get('seed',1)
+        name=payload.get('map_id');seed=payload.get('seed',self.seed)
         def fail(message):return message,None,None,None
         if not isinstance(name,str) or type(seed) is not int or not 0<=seed<2**31:return fail('地图或种子无效')
         custom=payload.get('custom_map') or {}
@@ -1138,7 +1145,7 @@ class Room:
             if self.clock>=self.disconnect_deadline:
                 gone=next((p for p in self.members if p!="host" and not self.connected.get(p)),None)
                 self._capture_battle_result()
-                if self.result is None and self.phase=="battle" and gone:
+                if self.result is None and self.phase=="battle" and gone and self.mode!="coop":
                     # 对局中断线且重连窗口内没回来（直接关游戏 / 杀进程）= 断线方判负。
                     self._forfeit(gone,"disconnect")
                 elif self.result is None:

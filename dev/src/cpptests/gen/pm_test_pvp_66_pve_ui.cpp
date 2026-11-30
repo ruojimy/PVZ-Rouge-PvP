@@ -1194,7 +1194,7 @@ V C_CoopPages::m_test_confirmations_do_not_knock_each_other_out(const Args& A) {
     (void)(callm(self(), SY("assertEqual"), Args{SV("loading"), pvz::getattr(L_room, SY("phase"))}));
     { V ut3_ = py::as_seq(callm(self(), SY("coop_host"), Args{})); L_app = ut3_.idx(0); L_room = ut3_.idx(1); } 
     (void)(callm(L_app, SY("action"), Args{V::tuple({SV("pve_start")})}));
-    { V ao4_ = pvz::getattr(L_app, SY("campaign")); pvz::setattr(ao4_, SY("seed"), py::iadd(pvz::getattr(ao4_, SY("seed")), V(1.0))); }
+    { V ao4_ = pvz::getattr(L_room, SY("coop_progress")); pvz::setattr(ao4_, SY("terrain_attempt"), py::iadd(pvz::getattr(ao4_, SY("terrain_attempt")), V(1.0))); }
     (void)(callm(self(), SY("assertFalse"), Args{callm(L_app, SY("pve_setup_current"), Args{})}));
     pvz::setitem(pvz::getattr(L_app, SY("state")), SV("screen"), SV("room"));
     (void)(callm(L_app, SY("refresh"), Args{}));

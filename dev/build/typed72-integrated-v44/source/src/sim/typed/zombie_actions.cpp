@@ -1,6 +1,9 @@
 // Mobile zombie wordcode 79050..97986 and its installed PvP call sites.
 #include "sim/typed/zombie_actions.h"
+#include "sim/typed/unburned_impact.h"
 #include "sim/typed/plant_lookup.h"
+#include "sim/typed/native_content_draw.h"
+#include "sim/typed/expansion_combat.h"
 #include "core/pymath.h"
 #include <algorithm>
 #include <cmath>
@@ -94,6 +97,11 @@ bool ZombieActions::crush(Cell c){
     const auto get=[&]{return world_.plant_roster->at(*index);};
     const auto original=get();auto& heroes=world_.heroes;auto& w=world_.runtime;
     const auto source=heroes.source();
+    if(world_.solo.izombie()&&(original->kind=="脑子"||original->kind=="黄金脑子")){
+        if(source&&heroes.owner(source)==Seat::plant)return false;
+        original->hp.set(0.);original->hurt.set(1.);
+        return true;
+    }
     if(source && source->has_zombie_name() && heroes.owner(source)==heroes.owner(source_ref(original)))return false;
     if(named(original->source.content,"抓人草"))original->crushed.set(true);
     auto& atlas=w.presentation.source_art;
@@ -123,7 +131,7 @@ bool ZombieActions::crush(Cell c){
     if(p->kind=="香蒲")y-=w.tile*.9;
     move_.add_entity(p->kind,p->facing,{c.x*w.tile+w.tile*.8,c.y*w.tile+w.tile*.1+y,0.,0.});
     const auto e=w.entities.list()->back();
-    const auto sprite=p->kind+(p->monochrome.present()?"-黑白":(p->kind=="巴豆"||p->kind=="激光豆")?"-压扁":""); // PvP75 crush art
+    const auto sprite=p->kind+(p->monochrome.present()?"-黑白":(p->kind=="巴豆"||p->kind=="激光豆"||p->kind=="旋转菠萝")?"-压扁":""); // PvP75 crush art
     e->flat_sprite.set(actions_.flat_sprite(w.presentation.sprite_name(sprite),{w.tile*1.4,w.tile*.3},get()->facing==-1.));
     e->expires.set(800.);return true;
 }
@@ -198,12 +206,34 @@ void ZombieActions::locomotion(const ZombieMotionFrame& f){
             if(b.hp>0. && !b.ash.present()){
                 if(b.kind=="雪人僵尸")p.vy=-w.plk*400.;
                 if(b.hand=="弹跳杆"){
-                    p.vy=-w.plk*500.;
+                    const bool black=named(u->source.content,"黑蹦蹦僵尸");
+                    p.vy=-w.plk*(black?750.:500.);
+                    if(black&&n.entry.get()==500.){
+                        const bool charmed=u->source.charmed.present();
+                        bool hit=false;
+                        for(size_t j=0;j<world_.targets->size();++j){
+                            const auto& enemy=world_.targets->at(j).unit;
+                            if(!enemy||enemy==u||enemy->body.hp<=0.||enemy->source.charmed.present()==charmed)continue;
+                            if(player_flood_seed(point(enemy->body.motion.get()),w.tile)!=f.cell)continue;
+                            move_.ordinary(j,b.facing,30.);hit=true;break;
+                        }
+                        if(!hit&&!charmed){
+                        if(const auto i=lookup_pvp_plant(world_,f.cell,false)){
+                            const auto& plant=world_.plant_roster->at(*i);
+                            if(plant->hp.or_missing(0.)>0.){
+                                auto& hp=plant->hp.get();
+                                hp-=world_.protection.amount({hp,"",plant->source,plant->protection},3.);
+                                plant->hurt.set(1.);
+                            }
+                        }
+                        }
+                    }
                     if(n.entry.get()==500. && !b.in_water.get() && n.explosion_sound.get()==0.){n.explosion_sound.set(20.);w.sound("蹦蹦",p);}
                 }
             }
         }
-        if(b.hp>0. && !b.ash.present() && n.jump_cd.get()==0. && f.can_bite && !world_.terrain.outside(f.cell.y,f.cell.x) &&
+        if(!(f.collision==1 && b.hand=="弹跳杆" && named(u->source.content,"黑蹦蹦僵尸")) &&
+           b.hp>0. && !b.ash.present() && n.jump_cd.get()==0. && f.can_bite && !world_.terrain.outside(f.cell.y,f.cell.x) &&
            (f.original_heading==2 || (p.vx==0. && (b.kind=="潜水僵尸" || u->source.charmed.present())))){
             p.vy=-w.plk*(n.red_eye.present()?420.:300.);n.jump_cd.set(200.+w.rng.randint(-20,20));
         }
@@ -347,7 +377,10 @@ void ZombieActions::miner(const ZombieMotionFrame& f,Art& art){
     if(const auto target=lookup_pvp_plant(world_,{row,x},true)){
         auto plant=plants.at(*target);
         if(plant->kind=="土豆地雷" && plant->buried.get()==0.){
-            plant->dead.set(DeathMarker(0.));actions_.ash_zombie(f.index);emerge=true;
+            plant->dead.set(DeathMarker(0.));
+            if(named(plant->source.content,"原始土豆地雷"))actions_.ash_zombie(f.index);
+            else unburned_impact(w,b,[&]{actions_.ash_zombie(f.index);});
+            emerge=true;
         }
     }
     if(emerge || n.emerged.get()){
@@ -424,8 +457,19 @@ void ZombieActions::render(const ZombieRef& u,const Art& art){
         base.x+=jitter(amplitude);base.y+=jitter(amplitude);
     }
     const bool mirror=b.facing!=1.;
+    std::optional<EntityDraw> butter;
     for(size_t i=0;i<art.size;++i){
-        const auto& [sprite,layer]=art.layers[i];
+        const auto& [original_sprite,layer]=art.layers[i];
+        std::string sprite=original_sprite;
+        const bool black=named(u->source.content,"黑蹦蹦僵尸")&&!b.ash.present();
+        if(black){
+            const int phase=m.vy < -w.plk*300.?1:m.vy<0.?2:m.vy>w.plk*140.?3:0;
+            const auto frame="黑蹦蹦僵尸-跳跃"+std::to_string(phase);
+            if(layer==Layer::body)sprite=b.hand=="弹跳杆"?frame+"-身":"黑蹦蹦僵尸-身";
+            if(layer==Layer::head)sprite=b.hand=="弹跳杆"?frame+"-首":"黑蹦蹦僵尸-首";
+            if(layer==Layer::hand&&b.hand=="弹跳杆")continue;
+            if(layer==Layer::head&&b.hand=="弹跳杆")draw(frame+"-杆",base,mirror,angle);
+        }
         const bool head=layer==Layer::head || layer==Layer::ice_head || layer==Layer::charm_head;
         const bool armor=layer==Layer::armor || layer==Layer::ice_armor;
         x=base.x;y=base.y;
@@ -433,6 +477,7 @@ void ZombieActions::render(const ZombieRef& u,const Art& art){
         if(armor)y-=m.vy/w.plk*w.tile/3000.;
         double rotation=angle;
         if(layer==Layer::hand){
+            if(b.hand=="弹跳杆" && u->content64.hand_kind.or_missing("")=="黑弹跳杆")sprite=ExpansionCombat::equipment_art(u,b.hand);
             x+=m.vx/w.plk*w.tile/1000.;y-=m.vy/w.plk*w.tile/2000.;
             if(sprite.starts_with("锤")){
                 x+=b.facing*w.tile/3.;y+=w.tile/3.;const auto& anim=n.hand_animation.get();
@@ -445,6 +490,10 @@ void ZombieActions::render(const ZombieRef& u,const Art& art){
             if(b.kind!="飞贼僵尸")x+=bob*b.facing;
             y+=bob*2.;angle+=phase;
         }
+        if(active(b.butter)&&b.hp>0. && (layer==Layer::head || (layer==Layer::body&&!butter))){
+            const auto head_sprite=w.presentation.sprite_name(sprite);
+            butter=EntityDraw{w.presentation.sprite_name("黄油砸"),{x,y},mirror,rotation,{},head_sprite};
+        }
         alpha(sprite,b.hp<-1000.?(1025.+b.hp)*10.:255.);
         if(layer==Layer::ice || layer==Layer::ice_head || layer==Layer::ice_armor || layer==Layer::charm || layer==Layer::charm_head)alpha(sprite,100.);
         if(layer==Layer::ash_body)actions_.crop(w.presentation.sprite_name(sprite),{x,y},mirror,{w.tile*b.size.get(),art.ash_height});
@@ -456,10 +505,7 @@ void ZombieActions::render(const ZombieRef& u,const Art& art){
             const auto hurt=sprite+"-受伤";alpha(hurt,std::sin(pi*(b.hurt/50.))*150.);draw(hurt,{x,y},mirror,angle);
         }
     }
-    if(active(b.butter)){
-        const auto extra=b.size.get()>2.?w.tile/2.:0.;
-        draw("黄油砸",{x+b.facing*w.tile/4.+extra+w.tile/2.,y+w.tile/5.+extra});
-    }
+    if(butter&&!u->patch.plant_zombie.or_missing(false) && !NativeContentDraw::has_frame_headgear(u->source.content.or_missing("")))renderer_.draw(*butter);
     if(b.kind=="雪橇车僵尸" && !b.ash.present()){
         angle=n.wheel.get()*b.facing;
         for(const auto offset:b.facing==-1.?std::array{-.35,.75}:std::array{.75,1.85})

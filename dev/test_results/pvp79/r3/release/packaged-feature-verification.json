@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "pvp79",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "ba0894f8d880ca6d9113154304481e8d23540b66e6fb171788fe554589adcff0",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r3\\release\\packaged-gift-pvp79\\results.json"
+    }
+  ]
+}

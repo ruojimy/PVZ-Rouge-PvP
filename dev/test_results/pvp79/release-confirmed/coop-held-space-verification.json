@@ -1,0 +1,66 @@
+{
+  "passed": true,
+  "mode": "coop_izombie",
+  "transport": "TCP loopback, two independent players",
+  "setup": "three ordinary zombies positioned at the three one-HP brains, native bite damage, host SDL space key repeats into result",
+  "observed": [
+    "curtain",
+    "reward selection",
+    "claim",
+    "prep on both peers"
+  ],
+  "results": {
+    "host": {
+      "coins": 30,
+      "reason": "waves_cleared",
+      "seat_coins": {
+        "zombie": 30,
+        "zombie2": 0
+      },
+      "seat_diamonds": {
+        "zombie": 0,
+        "zombie2": 0
+      },
+      "tick": 158,
+      "winner": "zombie",
+      "pve_day": 1,
+      "campaign78": {
+        "mode": "coop_izombie",
+        "run": "16722451",
+        "match": "1867e879b5154b5ab0b1058055ab43f1",
+        "members": {
+          "host": "zombie",
+          "peer-f5fac6c486ea": "zombie2"
+        },
+        "factor": 1,
+        "seconds": 5.298999999999995
+      }
+    },
+    "guest": {
+      "campaign78": {
+        "factor": 1,
+        "match": "1867e879b5154b5ab0b1058055ab43f1",
+        "members": {
+          "host": "zombie",
+          "peer-f5fac6c486ea": "zombie2"
+        },
+        "mode": "coop_izombie",
+        "run": "16722451",
+        "seconds": 5.298999999999995
+      },
+      "coins": 30,
+      "pve_day": 1,
+      "reason": "waves_cleared",
+      "seat_coins": {
+        "zombie": 30,
+        "zombie2": 0
+      },
+      "seat_diamonds": {
+        "zombie": 0,
+        "zombie2": 0
+      },
+      "tick": 158,
+      "winner": "zombie"
+    }
+  }
+}

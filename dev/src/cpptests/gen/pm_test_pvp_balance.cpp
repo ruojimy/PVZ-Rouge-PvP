@@ -182,7 +182,7 @@ V C_BalanceTests::m_test_exact_costs_cooldowns_original_evidence_and_protected_l
         L_key = it2_[i2_].first; L_value = it2_[i2_].second; 
         (void)(m_assertEqual(Args{L_value, rd(pm_catalog::f_actual_card(Args{L_key}), SV("cooldown")), L_key}));
     }}
-    L_expected_costs = py_dict({{SV("plant:火爆辣椒"), V(175.0)}, {SV("plant:仙人掌"), V(175.0)}, {SV("plant:杨桃"), V(300.0) /* PvP75 */}, {SV("zombie:路障僵尸"), V(50.0)}, {SV("zombie:潜水僵尸"), V(50.0)}, {SV("zombie:鸭子路障僵尸"), V(50.0)}, {SV("zombie:豌豆僵尸"), V(75.0)}, {SV("zombie:蹦蹦僵尸"), V(90.0)}, {SV("zombie:雪橇车僵尸"), V(350.0)}, {SV("zombie:投篮车僵尸"), V(275.0)}, {SV("zombie:高坚果僵尸"), V(325.0)}, {SV("zombie:旗帜僵尸"), V(175.0)}, {SV("zombie:气球僵尸"), V(100.0)}, {SV("zombie:矿工僵尸"), V(125.0)}});
+    L_expected_costs = py_dict({{SV("plant:火爆辣椒"), V(175.0)}, {SV("plant:仙人掌"), V(175.0)}, {SV("plant:杨桃"), V(300.0) /* PvP75 */}, {SV("zombie:路障僵尸"), V(40.0)}, {SV("zombie:潜水僵尸"), V(50.0)}, {SV("zombie:鸭子路障僵尸"), V(40.0)}, {SV("zombie:豌豆僵尸"), V(75.0)}, {SV("zombie:蹦蹦僵尸"), V(90.0)}, {SV("zombie:雪橇车僵尸"), V(350.0)}, {SV("zombie:投篮车僵尸"), V(275.0)}, {SV("zombie:高坚果僵尸"), V(250.0)}, {SV("zombie:旗帜僵尸"), V(125.0)}, {SV("zombie:气球僵尸"), V(50.0)}, {SV("zombie:矿工僵尸"), V(75.0)}});
     { auto it3_ = py::items_vec(L_expected_costs);
     for (size_t i3_ = 0; i3_ < it3_.size(); ++i3_) {
         L_key = it3_[i3_].first; L_value = it3_[i3_].second; 
@@ -192,7 +192,7 @@ V C_BalanceTests::m_test_exact_costs_cooldowns_original_evidence_and_protected_l
     (void)(m_assertEqual(Args{V(60.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:高坚果僵尸")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(36.0), rd(pm_catalog::f_actual_card(Args{SV("plant:窝瓜")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(36.0), rd(pm_catalog::f_actual_card(Args{SV("plant:魅惑菇")}), SV("cooldown"))}));
-    (void)(m_assertEqual(Args{V(24.0), rd(pm_catalog::f_actual_card(Args{SV("plant:杨桃")}), SV("cooldown"))}));
+    (void)(m_assertEqual(Args{V(28.0), rd(pm_catalog::f_actual_card(Args{SV("plant:杨桃")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(40.0), rd(pm_catalog::f_actual_card(Args{SV("plant:仙人掌")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(120.0), rd(pm_catalog::RULES, SV("tail_activation_seconds"))}));
     (void)(m_assertEqual(Args{V(200.0), rd(pm_catalog::f_actual_card(Args{SV("plant:火炬树桩"), V::list({SV("secret:蓝火")})}), SV("cost"))}));
@@ -516,7 +516,7 @@ V C_BalanceTests::m_test_flag_deploy_summons_one_per_living_grave_and_charges_on
     L_graves = [&]() -> V { V out_ = V::list(); V L_x; { V it1_ = py::iter_list(V::tuple({V(850.0), V(1200.0)})); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_x = it1_.idx(int64_t(i1_)); out_.append(callm(L_b, SY("spawn"), Args{SV("zombie:脑光墓碑"), SV("zombie"), L_x, V(480.0)})); }}return out_; }();
     L_before = rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource"));
     (void)(m_assertEqual(Args{SV(""), m_cmd(Args({L_b, SV("zombie"), SV("deploy")}, {{SY("card"), SV("zombie:旗帜僵尸")}, {SY("x"), V(850.0)}, {SY("y"), V(456.0)}, {SY("grave"), rd(rd(L_graves, V(0.0)), SV("id"))}}))}));
-    (void)(m_assertEqual(Args{(L_before - V(175.0)), rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource"))}));
+    (void)(m_assertEqual(Args{(L_before - V(125.0)), rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource"))}));
     L_children = [&]() -> V { V out_ = V::list(); V L_u; { V it2_ = py::iter_list(callm(pvz::getattr(L_b, SY("units")), SY("values"), Args{})); for (size_t i2_ = 0; i2_ < it2_.len(); ++i2_) { L_u = it2_.idx(int64_t(i2_)); if (!((rd(L_u, SV("card_id")) == SV("zombie:普通僵尸")))) continue; out_.append(L_u); }}return out_; }();
     (void)(m_assertEqual(Args{V(2.0), py::len(L_children)}));
     { V it3_ = py::iter_list(L_children);

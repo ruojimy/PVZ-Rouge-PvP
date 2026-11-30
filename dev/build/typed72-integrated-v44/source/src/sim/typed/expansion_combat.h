@@ -27,6 +27,7 @@ public:
     ZombieRef last_zombie;
     void configure_locked_secrets();
     void configure(const ZombieRef&,const ExpansionVariantSetup&);
+    static std::string equipment_art(const ZombieRef&,const std::string&);
     static std::optional<std::string> worn_black_armor(const ZombieRef&);
     void armor_drop(const ZombieRef&);
     void black_armor_blast(const ZombieRef&,const std::string&);

@@ -187,6 +187,10 @@ void NativePatchDraw::plant_zombie_heads(){
                 canvas_.rotated(surface,{tx-visible_x,ty-visible_y},local);
             }
         }
+        if(b.butter.or_missing(0.)>0.&&b.hp>0.){
+            const auto crown=canvas_.butter_crown(head,head_key,direction<0.);
+            canvas_.rotated(canvas_.butter_layer(head,crown),{center.x-head_w*.5,center.y-head_h*.5},local);
+        }
         // __pvz_sb_draw_umbrella_zombie_leaf
         if(name=="萝卜伞僵尸"&&anim>0.){
             const auto* umbrella=native_plant_zombie_config("萝卜伞僵尸");

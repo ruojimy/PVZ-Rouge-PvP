@@ -52,7 +52,7 @@ void CartLifecycle::draw(const ZombieRef& unit,CartDrawing& drawing) {
         load=progress;lift=py::round0((1.-progress)*tile*.13);
         drawing.alpha(imp,int(py::round0(255.*progress)));drawing.blit(image,imp,{0.,lift});
     }
-    if(alive&&body.armor_hp>0.)image=drawing.headgear(image,load,lift);
+    if(alive&&(body.armor_hp>0.||body.butter.or_missing(0.)>0.))image=drawing.headgear(image,load,lift);
     const auto overlay=[&](int r,int g,int b,CartBlend blend,int alpha) {
         const auto copy=drawing.copy(image);drawing.fill(copy,r,g,b,blend);drawing.alpha(copy,alpha);drawing.blit(image,copy,{0.,0.});
     };
@@ -70,9 +70,6 @@ void CartLifecycle::draw(const ZombieRef& unit,CartDrawing& drawing) {
     if(body.facing<0.)image=drawing.mirror(image);
     const auto dimensions=drawing.dimensions(image);const auto position=body.motion.get();
     drawing.display(image,{position.x-dimensions.x/2.-body.facing*recoil*tile*.12,position.y-dimensions.y+bob});
-    if(alive && body.butter.or_missing(0.)>0.) {
-        const auto butter=drawing.saved_art("黄油砸",drawing.art("黄油砸"));const auto size=drawing.dimensions(butter);
-        drawing.display(butter,{position.x-size.x/2.,position.y-tile*1.9-size.y/2.});
-    }
+
 }
 } // namespace pvz::typed72

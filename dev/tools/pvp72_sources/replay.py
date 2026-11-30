@@ -17,7 +17,7 @@ MAX_BYTES = 64 * 1024 * 1024
 SPEEDS = (.25, .5, 1., 2., 4., 8.)
 INPUT_FIELDS = ('type', 'seq', 'move', 'jump', 'edge', 'card', 'x', 'y',
                 'facing', 'grave', 'copy', 'resource', 'right', 'target', 'clear', 'request',
-                'op', 'side', 'slot', 'value', 'max', 'what', 'night', 'id', 'field')
+                'op', 'side', 'slot', 'value', 'max', 'what', 'night', 'id', 'field', 'units', 'color')
 
 
 def _replay_snapshot(battle):
@@ -31,6 +31,15 @@ def _replay_snapshot(battle):
             players[seat] = dict(players[seat])
             del players[seat]['passive_mark']
         snapshot = dict(snapshot, players=players)
+    if snapshot.get('dual_rally'):
+        snapshot = dict(snapshot)
+        del snapshot['dual_rally']
+        blue = snapshot.pop('rally_points').get('zombie2')
+        groups = {key: color for key, color in snapshot.pop('rally_groups').items() if color != 'red'}
+        if blue is not None:
+            snapshot['blue_rally_point'] = blue
+        if groups:
+            snapshot['rally_groups'] = groups
     return snapshot
 
 

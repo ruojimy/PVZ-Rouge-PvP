@@ -11,6 +11,8 @@ if '--generate' in sys.argv:
     if p.returncode or 'total TODO 0' not in p.stdout:raise RuntimeError(p.stdout+p.stderr)
     for ext in ('cpp','h'):
         (ROOT/f'src/ui/gen/pm_touch.{ext}').write_bytes((target/f'pm_touch.{ext}').read_bytes())
+    from pvp79_ui_hooks import apply as apply_rally_hooks
+    apply_rally_hooks(only="pm_touch.cpp")
     MANIFEST.write_text(json.dumps({f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in files},indent=2)+'\n','utf-8')
 
 path=ROOT/'src/ui/gen/pm_app.cpp'

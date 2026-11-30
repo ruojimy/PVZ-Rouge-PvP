@@ -32,7 +32,8 @@ template<class T>void write_field(J& out,const char* name,const InputField<T>& f
 }
 nlohmann::json encode_generated_command(int64_t sequence,const CommandPayload& payload){J out={{"seq",sequence}};std::visit([&](const auto& c){using T=std::decay_t<decltype(c)>;
     if constexpr(std::is_same_v<T,MoveCommand>){out["type"]="move";write_field(out,"move",c.move);write_field(out,"jump",c.jump);out["edge"]=c.edge;}
-    else if constexpr(std::is_same_v<T,RallyCommand>){out["type"]="rally";out["clear"]=c.clear;write_field(out,"x",c.x);write_field(out,"y",c.y);}
+    else if constexpr(std::is_same_v<T,RallyGroupCommand>){out["type"]="rally_group";out["color"]=c.color;out["units"]=c.units;}
+    else if constexpr(std::is_same_v<T,RallyCommand>){out["type"]="rally";if(!c.color.empty())out["color"]=c.color;out["clear"]=c.clear;write_field(out,"x",c.x);write_field(out,"y",c.y);}
     else if constexpr(std::is_same_v<T,ToggleCommand>)out["type"]="command";
     else if constexpr(std::is_same_v<T,CollectCommand>){out["type"]="collect";write_field(out,"resource",c.resource);}
     else if constexpr(std::is_same_v<T,MarkCommand>)out["type"]="mark";
@@ -45,7 +46,14 @@ CommandAttempt decode_command(const nlohmann::json& j){
     a.sequence=field<int64_t>(j,"seq");const auto kind=field<std::string>(j,"type");if(!kind.valid())return a;
     const auto& name=kind.value;
     if(name=="move")a.payload=MoveCommand{field<int64_t>(j,"move"),field<bool>(j,"jump"),truth(j,"edge")};
-    else if(name=="rally")a.payload=RallyCommand{field<bool>(j,"clear").valid()&&field<bool>(j,"clear").value,field<double>(j,"x"),field<double>(j,"y")};
+    else if(name=="rally")a.payload=RallyCommand{field<bool>(j,"clear").valid()&&field<bool>(j,"clear").value,field<double>(j,"x"),field<double>(j,"y"),field<std::string>(j,"color").valid()?field<std::string>(j,"color").value:""};
+    else if(name=="rally_group"){
+        if(!j.contains("units")||!j.at("units").is_array()||j.at("units").size()>8192)return a;
+        const auto color=field<std::string>(j,"color");if(!color.valid())return a;
+        RallyGroupCommand group;group.color=color.value;
+        for(const auto& id:j.at("units")){if(!id.is_string())return a;group.units.push_back(id.get<std::string>());}
+        a.payload=std::move(group);
+    }
     else if(name=="command")a.payload=ToggleCommand{};
     else if(name=="collect")a.payload=CollectCommand{field<std::string>(j,"resource")};
     else if(name=="mark")a.payload=MarkCommand{};

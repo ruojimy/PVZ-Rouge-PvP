@@ -327,7 +327,7 @@ NATIVE_DESCRIPTIONS = {'花盆': '要是没有花盆，我只能老老实实地�
  '大嘴花': '一口一个僵尸。',
  '裂荚射手': '前后各有一个豌豆头；后方连发两颗。携带豌豆杂交时，两头分别向各自前方上下45度瞄准，镜像朝向也适用。',
  '萝卜伞': '萝卜伞可以弹飞3格范围的僵尸，能保护周围植物，免受蹦极僵尸啃咬。弹飞不分敌我：己方魅惑僵尸与己方戴夫同样会被弹；不弹弹幕。',
- '模仿者': '默认复制上一次种下的植物，可切换已携带目标；不能模仿花盆、睡莲、咖啡豆或墓碑吞噬者。携带肆意模仿时费用为当前目标实际费用减100，可为负值。部分强大植物无法模仿太久，比如玉米加农炮。',
+ '模仿者': '默认复制上一次种下的植物，可切换已携带目标；不能模仿花盆、睡莲、咖啡豆或墓碑吞噬者。携带肆意模仿时费用为当前目标实际费用减50，可为负值。部分强大植物无法模仿太久，比如玉米加农炮。',
  '南瓜头': '保护同格植物，可与输出植物叠种；南瓜头害怕机枪僵尸。',
  '辣椒僵尸': '死亡时按新版火爆辣椒生成贴地火焰，敌方自爆只改伤害对象：植物、戴夫与魅惑僵尸。被魅惑后完全套用新版火爆辣椒打僵尸。',
  '三向射手': '三个豌豆头各自瞄准僵尸，优先攻击不同目标，并沿头部方向直射。',
@@ -350,7 +350,7 @@ PVP_ZOMBIE_DESCRIPTIONS = {
  '铁桶僵尸': '铁桶提供更厚的金属头部防具。磁力类植物能针对其装备，普通火力则需先打穿铁桶。',
  '钢门普通僵尸': '手持钢门推进，前方防护很强；磁力类植物可拆除金属手持物，侧后方火力也更容易绕开它。',
  '铁桶钢门僵尸': '同时具备铁桶与钢门，是最重的基础防护组合；成本和部署间隔也相应更高。',
- '报纸僵尸': '报纸会先替本体承伤；报纸被破坏后会进入狂怒状态并加速，是中距离压迫与诱导火力的单位。',
+ '报纸僵尸': '报纸先替本体承伤。三叶草的风会持续损伤报纸，报纸破损后僵尸狂怒加速。',
  '橄榄球僵尸': '高速重甲突进单位。适合抢节奏、穿过开阔地带；面对磁力拆甲或密集控制时风险较高。',
  '撑杆跳僵尸': '可用撑杆完成一次越障跳跃，适合跨过前排阻挡；落地后转为普通近战推进。',
  '梯子僵尸': '携带可部署的梯子，可为后续僵尸处理高坚果等高墙阻挡；梯子属于金属装备，注意磁力反制。',
@@ -376,7 +376,7 @@ PVP_ZOMBIE_DESCRIPTIONS = {
  '坚果僵尸': '高生命移动肉盾，没有复杂位移或远程能力；适合顶在射手与服务型僵尸前面吸收火力。',
  '高坚果僵尸': '极高生命的重型移动壁垒。冷却和费用都很重，适合作为一次关键推进或保护核心输出。',
  '毁灭菇僵尸': '爆炸型植物僵尸，死亡会触发毁灭菇爆炸；PvP 会按当前阵营过滤友伤，且不继承植物方核平。',
- '辣椒僵尸': '死亡时沿地面生成贴地火焰，烧尽范围内敌方植物与魅惑僵尸，并对敌方戴夫造成一次 10 点伤害（与小丑自爆相同，不会秒杀）；我方戴夫踏入火焰会被辣飞天击飞，同一爆炸不会重复判定，贴图范围即伤害范围。',
+ '辣椒僵尸': '死亡时沿地面生成贴地火焰，烧尽范围内敌方植物与魅惑僵尸，并对植物戴夫造成一次 12 点伤害；我方戴夫踏入火焰会被辣飞天击飞，同一爆炸不会重复判定，贴图范围即伤害范围。',
  '倭瓜僵尸': '发现近距离目标后会掷出倭瓜砸击，投出后本体死亡；适合处理关键前排或创造一次爆发窗口。',
  '墓碑吞噬者僵尸': '厚血近战单位，高于半血每口 3 伤害，半血及以下每口 6 伤害（植物与戴夫相同，魅惑互咬为 10 倍）；正常死亡在原地释放骨头，落地可放墓碑时生成可攻击、可出兵但不产脑光的骨头墓碑；灰烬和吞噬不会触发。',
  '三叶草僵尸': '周期吹风干扰单位，可按原三叶草逻辑吹飞前方目标、气球与雨；更适合拆解空中或密集推进。',
@@ -782,6 +782,81 @@ for _key, _note in {
         CARDS[_key]['description'] = CARDS[_key].get('native_description','')
     _pvp762_note(_key,_note)
 
+# PvP79 deployment values are shared by the card UI and the compiled match catalog.
+PVP79_COSTS = {
+    'plant:阳光藤蔓': 15, 'zombie:垃圾桶僵尸': 25, 'zombie:稻草人': 25, 'zombie:报纸僵尸': 250,
+    'plant:旋转菠萝': 100, 'plant:回旋镖射手': 100, 'plant:缠绕海草': 15, 'plant:三叶草': 125, 'plant:墓碑吞噬者': 75,
+    'zombie:普通僵尸': 15, 'zombie:鸭子普通僵尸': 15, 'zombie:路障僵尸': 40, 'zombie:鸭子路障僵尸': 40,
+    'zombie:铁桶僵尸': 75, 'zombie:鸭子铁桶僵尸': 75, 'zombie:气球僵尸': 50, 'zombie:矿工僵尸': 75,
+    'zombie:雪人僵尸': 60, 'zombie:钢门普通僵尸': 90, 'zombie:铁桶钢门僵尸': 125,
+    'zombie:雪橇车小队': 75, 'zombie:雪橇车小队僵尸': 75, 'zombie:旗帜僵尸': 125,
+    'zombie:路灯花僵尸': 100, 'zombie:大喷菇僵尸': 175, 'zombie:坚果僵尸': 125,
+    'zombie:萝卜伞僵尸': 125, 'zombie:高坚果僵尸': 250, 'zombie:吸金磁僵尸': 200,
+    'zombie:橄榄球僵尸': 150, 'zombie:黑撑杆僵尸': 150, 'zombie:黑橄榄僵尸': 300,
+    'zombie:黑旗帜僵尸': 250, 'zombie:小鬼炮': 225, 'zombie:舞王僵尸': 175, 'zombie:史莱姆僵尸': 150,
+    'zombie:梯子僵尸': 125, 'zombie:传送带僵尸': 175, 'zombie:滚桶僵尸': 200, 'zombie:盾卫僵尸': 125,
+    'zombie:死神僵尸': 125, 'zombie:黑蹦蹦僵尸': 150,
+}
+PVP79_PLANT_COOLDOWNS = {'plant:' + name: seconds for name, seconds in {
+    '裂荚射手': 20, '阳光藤蔓': 16,
+    '旋转菠萝': 40, '墓碑吞噬者': 32, '火炬树桩': 28, '蓝火树桩': 28, '杨桃': 28, '玉米投手': 12,
+    '卷心菜投手': 12, '甜椒投手': 20, '机枪射手': 28, '三向射手': 24, '豌豆迫击炮': 32, '回旋镖射手': 16,
+}.items()}
+PVP79_ZOMBIE_COOLDOWNS = {'zombie:' + name: seconds for name, seconds in {
+    '黑蹦蹦僵尸': 36, '蹦蹦僵尸': 28, '铁桶僵尸': 20, '鸭子铁桶僵尸': 20, '气球僵尸': 24,
+    '矿工僵尸': 32, '雪人僵尸': 28, '钢门普通僵尸': 24, '铁桶钢门僵尸': 28, '旗帜僵尸': 48,
+    '大喷菇僵尸': 24, '黑旗帜僵尸': 60,
+}.items()}
+PVP79_HEALTH = {'plant:旋转菠萝': 54, 'zombie:黑蹦蹦僵尸': 120}
+PVP75_TEXT.update({
+    'plant:旋转菠萝': '飞行植物，可在空中种植。半径2格内出现敌方僵尸豌豆时旋转4秒，期间将范围内的普通、红火和蓝火僵尸豌豆转成对应植物豌豆，速度方向反转。旋转结束后休息8秒。',
+    'zombie:黑蹦蹦僵尸': '携带弹跳杆时以普通蹦蹦的1.5倍初速度起跳。落地踩踏植物造成3点伤害，可伤害石果子。',
+})
+_pvp75_card('plant:旋转菠萝', 'plant:旋转芜菁', hp=54, native_hp=54, behavior='reflect_peas',
+            allow_air=True, star=False, damage=0, native_input_name='杨桃')
+_pvp75_card('zombie:黑蹦蹦僵尸', 'zombie:蹦蹦僵尸', hp=120, native_hp=120, native_izombie_hp=120,
+            native_hard_hp=240, native_input_name='蹦蹦僵尸')
+_pogo_card = CARDS.pop('zombie:黑蹦蹦僵尸')
+_ordered_cards = {}
+for _key, _card_entry in CARDS.items():
+    _ordered_cards[_key] = _card_entry
+    if _key == 'zombie:黑撑杆僵尸':
+        _ordered_cards['zombie:黑蹦蹦僵尸'] = _pogo_card
+CARDS.clear()
+CARDS.update(_ordered_cards)
+for _key, _cost in PVP79_COSTS.items():
+    CARDS[_key]['cost'] = COSTS[_key] = _cost
+for _table, _updates in ((PLANT_COOLDOWNS, PVP79_PLANT_COOLDOWNS), (ZOMBIE_COOLDOWNS, PVP79_ZOMBIE_COOLDOWNS)):
+    _table.update(_updates)
+    for _key, _seconds in _updates.items():
+        CARDS[_key].update(cooldown=_seconds, native_cd=_seconds * 250, native_deploy_cd=_seconds * 250)
+HEALTH.update(PVP79_HEALTH)
+for _key in PVP79_HEALTH:
+    CARDS[_key]['native_cost'] = PVP79_COSTS[_key]
+for _field in ('description','native_description'):
+    CARDS['zombie:稻草人'][_field] = CARDS['zombie:稻草人'][_field].replace('40脑光','25脑光')
+    CARDS['plant:阳光藤蔓'][_field] = CARDS['plant:阳光藤蔓'][_field].replace('25阳光，20秒冷却','15阳光，16秒冷却')
+for _key in ('plant:巴豆','plant:毒镖射手','plant:忧郁藤蔓','secret:毒镖','secret:毒气'):
+    _pvp762_note(_key, '一级和二级中毒每秒分别扣除戴夫1和2点生命，毒发不会击倒戴夫。')
+_pvp762_note('plant:仙人掌', '尖刺对僵尸戴夫每次命中造成6点伤害。')
+for _field in ('description','native_description'):
+    CARDS['zombie:辣椒僵尸'][_field] = CARDS['zombie:辣椒僵尸'][_field].replace('16点','12点').replace('16伤害','12伤害')
+    CARDS['zombie:倭瓜僵尸'][_field] = CARDS['zombie:倭瓜僵尸'][_field].replace('16点','10点').replace('16伤害','10伤害')
+_pvp762_note('zombie:辣椒僵尸', '一次火焰攻击对植物戴夫造成12点伤害。')
+_pvp762_note('zombie:倭瓜僵尸', '砸中植物戴夫造成10点伤害。')
+_pvp762_note('plant:回旋镖射手', '回旋镖对僵尸戴夫每次命中造成2点伤害，不会击倒。')
+_pvp762_note('plant:毒镖射手', '毒镖对僵尸戴夫每次直接命中或溅射造成4点伤害，不会击倒。')
+_pvp762_note('secret:毒镖', '毒镖命中僵尸戴夫造成4点伤害，不会击倒。')
+_pvp762_note('zombie:三叶草僵尸', '被三叶草吹动的弹幕命中三叶草僵尸时，会使它突进。')
+_pvp762_note('zombie:吸金磁僵尸', '每10秒为附近自己以外的合资格僵尸赠桶，连续45秒未受伤时暂停赠桶，再受伤后恢复。')
+CARDS['zombie:吸金磁僵尸']['interval'] = 10.
+for _key in ('zsecret:黏糊糊','zombie:史莱姆僵尸'):
+    for _field in ('description','native_description'):
+        CARDS[_key][_field] = CARDS[_key].get(_field,'').replace('提高至400','提高至325')
+for _field in ('description', 'native_description'):
+    CARDS['secret:阳光'][_field] = '开局满120秒后启用自动收集，并解除黄金蓓蕾的鼠标拾取限制。'
+    CARDS['plant:黄金蓓蕾'][_field] = CARDS['plant:黄金蓓蕾'][_field].replace('计入胜率对局：放置后12秒内植物戴夫感冒（移速减半）。', '携带时全局只能由戴夫接触拾取阳光，阳光秘籍生效后解除限制。')
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1118,7 +1193,6 @@ def describe(card_id, secrets=(), night=False, detailed=True):
     if c["base_id"]=="zombie:雪橇车僵尸":
         lines.append("出场80秒后自爆。")
     if c["side"]=="zombie" and c["behavior"]!="grave":
-        lines.append("与敌对僵尸互相攻击时，普通数值伤害为对应植物伤害的10倍，魅惑前后对称；吞噬、碾压和灰烬等特殊消灭沿用各自机制。")
         if c["base_id"] in ("zombie:豌豆僵尸","zombie:机枪僵尸"):
             lines.append("豌豆对植物普通/红火/蓝火直击2/4/6，对敌对僵尸20/40/60；火焰溅射为直击的1/3。")
         if c["base_id"]=="zombie:投篮车僵尸":

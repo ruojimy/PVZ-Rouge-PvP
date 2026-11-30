@@ -68,6 +68,7 @@ struct Unit {
     std::optional<std::string> seat,copy_card_id;
     double x=0.,y=0.,hp=0.,max_hp=0.,w=0.,h=0.,facing=1.,drowsy_level=0.;
     bool mobile=false,flying=false,awake=true,mature=false,drowsy=false;
+    std::optional<std::string> rally_group;
     const ColdCard* card=nullptr;          // u['card'] (owner-resolved); nullptr when V held the bare id
 };
 // One players[...] row (seat key after local_perspective).
@@ -95,6 +96,8 @@ struct View {
     std::optional<std::string> mode,local_seat;     // b.get('mode'), b.get('local_seat')
     std::string command="follow";
     std::optional<std::pair<double,double>> rally_point;
+    bool dual_rally=false;
+    std::optional<std::pair<double,double>> blue_rally;
     bool has_team=false;std::vector<std::string> fallen;
     std::vector<Player> players;                    // snapshot dict order
     std::vector<Unit> units;

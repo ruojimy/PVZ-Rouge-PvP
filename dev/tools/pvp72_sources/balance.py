@@ -86,7 +86,7 @@ for seconds, names in (
 ZOMBIE_COOLDOWNS["zombie:铁桶钢门僵尸"] = 24.
 ZOMBIE_COOLDOWNS.update({"zombie:蹦蹦僵尸":32.,"zombie:巨人僵尸":60.,"zombie:角斗士巨人":80.})
 COSTS.update({"plant:甜薯":90,"zombie:蹦蹦僵尸":90})
-COSTS.update({"plant:大嘴花":100, "plant:回旋镖射手":75,
+COSTS.update({"plant:大嘴花":100, "plant:回旋镖射手":100,
               "plant:大喷菇":50, "zombie:小丑僵尸":100})
 COSTS.update({"zombie:"+name: cost for name, cost in (
     ("黑撑杆僵尸",175), ("报纸僵尸",250), ("墓碑吞噬者僵尸",300),

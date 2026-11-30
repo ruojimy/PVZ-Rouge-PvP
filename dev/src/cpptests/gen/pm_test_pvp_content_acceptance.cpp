@@ -199,7 +199,7 @@ V C_ContentAcceptance::m_test_dependencies_and_card_order(const Args& A) {
         { V ut2_ = py::as_seq(L_values); L_template_ = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); L_interval = ut2_.idx(3); L_damage = ut2_.idx(4); L_art = ut2_.idx(5); L_anchor = ut2_.idx(6); L_after = ut2_.idx(7); } 
         L_c = rd(pm_catalog::CARDS, (SV("plant:") + L_name));
         L_COSTS = pm_balance::COSTS;
-        (void)(m_assertEqual(Args{V::tuple({py::m_get(L_COSTS, (SV("plant:") + L_name), L_cost), L_cd}), V::tuple({rd(L_c, SV("cost")), rd(L_c, SV("cooldown"))})}));
+        (void)(m_assertEqual(Args{V::tuple({py::m_get(L_COSTS, (SV("plant:") + L_name), L_cost), py::m_get(py_dict({{SV("甜椒投手"), V(20.0)}, {SV("回旋镖射手"), V(16.0)}}), L_name, L_cd)}), V::tuple({rd(L_c, SV("cost")), rd(L_c, SV("cooldown"))})}));
         if ((L_name == SV("毒镖射手"))) {
             continue;
         }

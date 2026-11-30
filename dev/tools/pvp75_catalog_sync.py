@@ -123,6 +123,7 @@ def balance_table(catalog, name):
             'ZOMBIE_COOLDOWNS': ['zombie:小鬼僵尸', 'zombie:盾卫僵尸', 'zombie:克苏鲁之仆', 'zombie:潜水僵尸'],
             'PLANT_COOLDOWNS': ['plant:巴豆', 'plant:激光豆'],
             'HEALTH': ['zombie:投篮车僵尸', 'zombie:小鬼炮']}[name]
+    keys = dict.fromkeys([*keys, *getattr(catalog, 'PVP79_' + name)])
     table = getattr(catalog, name)
     return {k: table[k] for k in keys}
 
@@ -175,6 +176,9 @@ def v_render(text, catalog):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
     catalog, balance = load()
+    NEW.extend(k for k in catalog.PVP79_HEALTH if k not in NEW)
+    PATCH_CARDS.extend(sorted((catalog.PVP79_COSTS.keys() | catalog.PVP79_PLANT_COOLDOWNS.keys() | catalog.PVP79_ZOMBIE_COOLDOWNS.keys() | {'zombie:报纸僵尸','zsecret:自爆','zsecret:汇流','plant:仙人掌','zombie:辣椒僵尸','zombie:倭瓜僵尸','plant:模仿者', 'plant:毒镖射手', 'secret:毒镖', 'plant:忧郁藤蔓', 'secret:毒气', 'secret:肆意模仿', 'zsecret:三五成群', 'zsecret:一大波僵尸', 'zsecret:黏糊糊', 'zsecret:狂野舞步'}) - set(NEW) - set(PATCH_CARDS)))
+    PATCH_EXTRA['zombie:吸金磁僵尸'] = ('interval',)
     text = DATA.read_text(encoding='utf8')
     out = render(text, catalog, balance)
     v_text = V_CATALOG.read_bytes().decode('utf8')
@@ -190,7 +194,9 @@ def main():
         if path.read_text(encoding='utf8') != rendered:
             if a.check: raise SystemExit('Stale packaged ' + name + ' fields')
             path.write_bytes(rendered.encode('utf8'))
-    export_fields('catalog', {'CARDS': {k: catalog.CARDS[k] for k in set(PATCH_CARDS) | set(NEW)}})
+    tables = {name: balance_table(catalog, name) for name in ('COSTS', 'PLANT_COOLDOWNS', 'ZOMBIE_COOLDOWNS', 'HEALTH')}
+    tables['CARDS'] = {k: catalog.CARDS[k] for k in set(PATCH_CARDS) | set(NEW)}
+    export_fields('catalog', tables)
     export_fields('almanac_text', {'NOTES': NOTES})
     if a.check:
         if out != text: raise SystemExit('cold_catalog_data.cpp is not in sync with the PvP75 Python catalog')

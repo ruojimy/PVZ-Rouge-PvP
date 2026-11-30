@@ -159,7 +159,11 @@ class NativeContent:
         name=card.get('content')
         if not name:return
         obj['_pvp_content']=name
-        if name in ('巴豆','激光豆','盾卫僵尸','克苏鲁之仆'):
+        if name=='旋转菠萝':
+            obj['植物血']=card['hp']
+            obj['植物血上限']=card['hp']
+            return
+        if name in ('巴豆','激光豆','盾卫僵尸','克苏鲁之仆','黑蹦蹦僵尸'):
             # PvP75 cards: rules live in the typed kernel; the V reference keeps an inert native body.
             if card['side']=='plant':obj['植物']=name
             else:obj['血量']=card['hp'];obj['_pvp_max_hp']=card['hp']

@@ -217,9 +217,13 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
     auto& a=hero(side).frame;if(a.hp.get()<=0)return 0.;
     if(kind==HeroHit::ash || kind==HeroHit::swallow) {
         auto key=attack_key(side,kind);double cap=hero(side).max_hp.or_missing(20.)*.4;
-        if(s&&(name(s->plant)=="火爆辣椒" || s->zombie_name()=="辣椒僵尸" || name(s->projectile)=="火"))cap=std::min(cap,16.);
+        if(s&&(name(s->plant)=="火爆辣椒" || s->zombie_name()=="辣椒僵尸" || name(s->projectile)=="火"))cap=std::min(cap,team_of(side)==Seat::plant&&s->zombie_name()=="辣椒僵尸"?12.:16.);
         amount=cap_damage(std::move(key),amount,cap);
     }
+    const auto projectile=s?name(s->projectile):std::string_view{};
+    const bool dart_hit=kind==HeroHit::content && team_of(side)==Seat::zombie &&
+                        (projectile=="回旋镖弹" || projectile=="毒镖弹");
+    if(dart_hit)amount=projectile=="毒镖弹"?4.:2.;
     if(damage_factors_enabled)amount*=damage_factor(side);
     if(last_stand_enabled)amount=last_stand_amount(side,amount);
     amount=std::min(amount,a.hp.get());if(amount<=0)return 0.;
@@ -227,7 +231,9 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
     HeroFrame saved=globals;
     try {
         globals.overlay(a,true);if(!globals.skin.present())globals.skin.set("普通戴夫");
-        hurt(amount,true);copy_hurt(a,globals);
+        hurt(amount,true);
+        if(dart_hit || kind==HeroHit::poison)globals.down=a.down;
+        copy_hurt(a,globals);
     } catch(...) {globals=std::move(saved);throw;}
     globals=std::move(saved);
     if(active->target==side)copy_hurt(globals,a);
@@ -341,9 +347,11 @@ std::optional<double> balanced_hero_amount(const AttackSource* s, Seat side, con
         if(zombie&&content=="原始豌豆射手")return color=="blue"?4.:3.;
         return color=="blue"?2.:1.5;
     }
+    if(!zombie && projectile=="窝瓜x")return 10.;
     if(!zombie)return std::nullopt;
     if(content=="甜椒投手")return 10.;
     if(content=="原始豌豆射手")return color=="blue"?16.:!color.empty()?12.:8.;
+    if(plant=="仙人掌" || (projectile=="尖刺"&&!flag(s->cattail)))return 6.;
     if(plant=="胆小菇"||plant=="胆小鬼")return 2.5;
     if(plant=="海蘑菇"||plant=="小喷菇")return 2.5;  // PvP76: 忧郁藤蔓 also 2.5 against Zombie Dave
     if(plant=="大喷菇"||plant=="雷蘑菇")return 5.;

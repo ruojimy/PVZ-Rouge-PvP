@@ -1,0 +1,648 @@
+#include "ui/gen/pm_pve_ui.h"
+#include "ui/gen/pm_tutorial.h"
+#include "ui/gen/pm_replay.h"
+#include "ui/hand/rally79.h"
+// Production composition checks for both new cards and campaign rules.
+J pvp79_checks(){
+    J rows=J::array();
+    rows.push_back(scenario("pvp79.darts",[](){
+        Fixture f(decks({"plant:回旋镖射手"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
+        auto& m=*f.match;
+        near(m.placement_view.player_card(Seat::plant,"plant:回旋镖射手").cost,100.,"boomerang deployment cost");
+        auto& hero=m.battle.heroes.hero(Seat::zombie).frame;
+        f.hero_at(Seat::zombie,3000.);
+        m.battle.heroes.sync_proxies();
+        const auto center=m.target_dispatch.point(CombatTarget::player(Seat::zombie));
+        auto shoot=[&](bool poison,Point point){
+            auto e=std::make_shared<Entity>("豌豆",1.,Motion{point.x-1.,point.y,1.,0.});
+            e->source.content.set(poison?"毒镖射手":"回旋镖射手");
+            m.battle.heroes.tag_entity(source_ref(e),&e->motion.get(),e->flight,Seat::plant);
+            ContentDarts::prepare(e);
+            m.darts.pending->push_back(e);m.darts.projectiles();return e;
+        };
+        for(bool poison:{false,true}){
+            hero.hp.set(40.);hero.down.set(0.);
+            auto e=shoot(poison,center);const double damage=poison?4.:2.;
+            near(40.-hero.hp.get(),damage,"outbound hero damage");
+            near(hero.down.get(),0.,"outbound knockdown");
+            m.darts.separate();m.darts.projectiles();
+            near(40.-hero.hp.get(),damage,"duplicate hit on same leg");
+            f.hero_at(Seat::zombie,center.x,center.y+f.tile());
+            hero.down.set(7.);
+            e->content_state.returning.set(true);e->motion.get().vx=0.;
+            m.darts.separate();m.darts.projectiles();
+            near(40.-hero.hp.get(),2.*damage,"return hero damage");
+            near(hero.down.get(),7.,"existing knockdown timer");
+            m.battle.runtime.entities.replace(std::make_shared<EntityRoster>());
+        }
+        // Only the zombie is on the flight line. Dave is within the poison splash.
+        auto unit=f.zombie("普通僵尸",center.x+f.tile());
+        const auto body=m.target_dispatch.point(CombatTarget::zombie(unit));
+        hero.hp.set(40.);hero.down.set(0.);
+        double hp=unit->body.hp;
+        shoot(false,body);near(hp-unit->body.hp,4.,"ordinary target boomerang");near(hero.hp.get(),40.,"ordinary splash");
+        hp=unit->body.hp;
+        shoot(true,body);near(hp-unit->body.hp,8.,"ordinary target poison dart");
+        near(40.-hero.hp.get(),4.,"poison splash hero damage");near(hero.down.get(),0.,"splash knockdown");
+        return J{{"sun",100},{"hero_outbound_and_return",{2,4}},{"ordinary_target",{4,8}},{"poison_splash_hero",4}};
+    }));
+    rows.push_back(scenario("pvp79.poison",[](){
+        Fixture f(decks({"plant:巴豆"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        const std::array seats{Seat::plant,Seat::zombie};
+        for(const auto target:seats){
+            m.battle.heroes.proxy(target);
+            auto& avatar=m.battle.heroes.hero(target).frame;
+            const auto enemy=target==Seat::plant?Seat::zombie:Seat::plant;
+            for(int level:{1,2}){
+                avatar.hp.set(40.);avatar.down.set(0.);m.battle.heroes.sync_proxies();
+                m.poison.apply(CombatTarget::player(target),level,4.,enemy);
+                for(int tick=1;tick<=4;++tick){
+                    const double down=tick==4?17.:0.;
+                    avatar.down.set(down);m.battle.heroes.tick+=250;m.poison.tick(seats);
+                    near(avatar.hp.get(),40.-tick*level,"poison pulse damage");
+                    near(avatar.down.get(),down,"poison changed knockdown timer");
+                }
+            }
+        }
+        return J{{"levels",{1,2}},{"seats",2},{"pulses_checked",16},{"existing_knockdown_preserved",true}};
+    }));
+    rows.push_back(scenario("pvp79r3.pineapple_health_bar",[](){
+        J readings=J::array();
+        auto handle=battle_from_scenario({{"fixture_flat",true},{"seed",7933}});
+        const auto pgm=pg::pygame_module(),canvas=pg::new_surface(960,640,true);
+        const auto world=pm_world_view::new_WorldView(Args{pgm,handle.bridge});
+        const auto terrain=getattr(handle.battle,SY("map"));
+        const auto full=callm(canvas,SY("get_rect"),Args{});
+        for(const bool hard:{false,true}){
+            J plants={"plant:旋转菠萝"};if(hard)plants.push_back("secret:硬化");
+            Fixture f(decks(plants,{"zombie:脑光墓碑"}));
+            auto p=f.plant("旋转菠萝");const double max=hard?67.5:54.;
+            int last_width=1000;
+            for(double hp:{max,max-3.,max/2.,10.,5.}){
+                p->hp.set(hp);f.run(1);f.match->publish(false);
+                const J units=f.match->snapshot_json(false).at("units");bool seen=false;
+                for(const auto& u:units)if(u.at("card_id")=="plant:旋转菠萝"){
+                    near(u.at("max_hp").get<double>(),max,"bar maximum");
+                    near(u.at("hp").get<double>(),hp,"current hit points");
+                    const V scene=py::json_loads(V(f.match->snapshot_json(false).dump()));
+                    const auto settings=py_dict({{V("outro_camera"),V::tuple({V(u.at("x").get<double>()),V(u.at("y").get<double>())})},{V("zoom"),V(1.5)}});
+                    callm(world,SY("render"),Args{canvas,scene,full,V("plant"),settings,terrain});
+                    const auto visual=py::m_get(getattr(world,SY("last_visuals")),V(u.at("id").get<std::string>()));
+                    expect(!visual.is_none(),"missing pineapple visual");
+                    const int bar_y=pg::rect_of(visual).y-4;
+                    int pixels=0;
+                    for(int x=440;x<=520;++x){
+                        const auto rgb=callm(canvas,SY("get_at"),Args{V::tuple({V(x),V(bar_y)})});
+                        if(rgb.idx(0)==V(113)&&rgb.idx(1)==V(224)&&rgb.idx(2)==V(70))++pixels;
+                    }
+                    expect(pixels>0&&pixels<last_width,"bar width at "+std::to_string(hp)+": "+std::to_string(pixels));
+                    last_width=pixels;readings.push_back({{"hp",hp},{"max",max},{"green_pixels",pixels}});seen=true;
+                }
+                expect(seen,"pineapple absent from public units");
+            }
+        }
+        return J{{"public_hp_and_max",readings}};
+    }));
+    rows.push_back(scenario("pvp79.reflect",[](){
+        Fixture f(decks({"plant:旋转菠萝"},{"zombie:脑光墓碑","zombie:黑蹦蹦僵尸"}));
+        auto& m=*f.match;
+        auto p=f.plant("旋转菠萝");
+        near(p->hp.get(),54,"deployed pineapple HP");
+        expect(std::find(m.plant_rules.flying_plants.begin(),m.plant_rules.flying_plants.end(),p->kind)!=m.plant_rules.flying_plants.end(),"air support rule");
+        const Point center=m.target_dispatch.point(p);
+        auto shot=[&](std::string fire,double tiles){
+            auto e=std::make_shared<Entity>("僵尸豌豆",-1.,Motion{center.x+tiles*f.tile(),center.y,-3.,1.});
+            e->pea.zombie_pea.set(true);e->source.zombie_projectile=true;
+            if(!fire.empty())e->source.zombie_fire.set(fire);
+            m.battle.heroes.tag_entity(source_ref(e),&e->motion.get(),e->flight,Seat::zombie);
+            m.battle.runtime.entities.emplace(e);return e;
+        };
+        auto beyond=shot("",2.01);m.flying.advance(p);
+        expect(p->flying.mode.get()=="idle","out-of-range pea activated skill");
+        auto a=shot("",2.),b=shot("fire",1.),c=shot("blue",0.);
+        m.flying.advance(p);
+        for(auto pair:{std::pair{a,"豌豆"},std::pair{b,"火豆"},std::pair{c,"蓝火豆"}}){
+            expect(pair.first->kind==pair.second,"projectile form "+pair.first->kind);
+            near(pair.first->motion.get().vx,3,"reflected vx");near(pair.first->motion.get().vy,-1,"reflected vy");
+            expect(m.battle.heroes.owner(source_ref(pair.first))==Seat::plant,"reflected allegiance");
+        }
+        for(int i=1;i<999;++i)m.flying.advance(p);
+        expect(p->flying.mode.get()=="spin","spin ended early");
+        auto last=shot("blue",.5);m.flying.advance(p);expect(last->kind=="蓝火豆","final active tick");
+        auto waiting=shot("",1.);
+        for(int i=0;i<2000;++i)m.flying.advance(p);
+        expect(waiting->kind=="僵尸豌豆","cooldown reflected a pea");
+        m.flying.advance(p);expect(waiting->kind=="豌豆"&&beyond->kind=="僵尸豌豆","reactivation");
+        return J{{"hp",p->hp.get()},{"active_ticks",1000},{"cooldown_ticks",2000},{"forms",3}};
+    }));
+    rows.push_back(scenario("pvp79.pogo",[](){
+        Fixture f(decks({"plant:高坚果","secret:石果"},{"zombie:脑光墓碑","zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"}));auto& m=*f.match;
+        auto stone=f.plant("石果子");auto black=f.zombie("黑蹦蹦僵尸"),ordinary=f.zombie("蹦蹦僵尸",1800.);
+        near(black->body.hp,120.,"black pogo HP");
+        auto land=[&](ZombieRef z,Cell c){
+            auto& targets=*m.battle.targets;
+            auto found=std::find_if(targets.begin(),targets.end(),[&](const CombatTarget& t){return t.unit==z;});
+            expect(found!=targets.end(),"unregistered pogo");
+            ZombieMotionFrame frame;frame.index=size_t(found-targets.begin());frame.cell=c;frame.collision=1;frame.can_bite=false;
+            m.zombies.finish(frame);return z->body.motion.get().vy;
+        };
+        double old=stone->hp.get();double v=land(black,stone->cell);double base=land(ordinary,stone->cell);
+        near(v,1.5*base,"initial pogo jump");near(old-stone->hp.get(),3.,"stonefruit stomp");
+        return J{{"black_jump",v},{"ordinary_jump",base},{"stomp",old-stone->hp.get()}};
+    }));
+    rows.push_back(scenario("pvp79.catalog_and_pools",[](){
+        Fixture f(decks({"plant:向日葵","plant:墓碑吞噬者"},{"zombie:脑光墓碑","zombie:蹦蹦僵尸"}));auto& m=*f.match;
+        const auto& pools=solo77::campaign_pools();
+        auto in=[](const auto& values,const char* k){return std::find(values.begin(),values.end(),k)!=values.end();};
+        for(auto key:{"plant:旋转菠萝","plant:水盆","plant:阳光藤蔓","plant:忧郁藤蔓","plant:抓人草"})
+            expect(in(pools.defenders,key),std::string("defender ")+key);
+        expect(in(pools.random_plants,"plant:旋转菠萝")&&in(pools.random_zombies,"zombie:黑蹦蹦僵尸"),"lottery");
+        bool black=false;
+        for(const auto& c:pools.zombies){black|=c.key=="zombie:黑蹦蹦僵尸";
+            expect(c.key!="zombie:乌鸦"&&c.key!="zombie:海盗鹦鹉"&&c.key!="zsecret:三五成群","commander pool "+c.key);}
+        expect(black,"commander black pogo");
+        for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
+            {"zombie:垃圾桶僵尸",25,16},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
+            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",150,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
+            {"zombie:鸭子铁桶僵尸",75,20},{"zombie:钢门普通僵尸",90,24}}){
+            const auto c=m.catalog.resolve(id,{},{},false);
+            near(c.cost,cost,id+" deployment cost");near(c.cooldown,cd,id+" deployment cooldown");
+            auto row=rd(pm_catalog::CARDS,V(id));near(rd(row,V("cost")).num(),cost,id+" display cost");near(rd(row,V("cooldown")).num(),cd,id+" display cooldown");
+        }
+        return J{{"defenders",pools.defenders.size()},{"zombie_cards",pools.zombies.size()}};
+    }));
+    rows.push_back(scenario("pvp79r2.deployment_prices",[](){
+        const std::vector<std::pair<std::string,int>> cards={{"zombie:垃圾桶僵尸",25},{"zombie:稻草人",25},{"zombie:报纸僵尸",250},{"zombie:黑橄榄僵尸",300}};
+        J hand={"zombie:脑光墓碑"};for(const auto& [card,cost]:cards)hand.push_back(card);
+        auto h=battle_from_scenario({{"fixture_flat",true},{"clear_cooldowns",true},{"decks",decks({"plant:坚果"},hand)}});
+        auto session=typed72app::Session::create(typed72app::export_cold(h.battle,791),"性能固定场景");
+        session->fixture_player("zombie",{{"resource",2000.}});
+        auto grave=session->spawn("zombie:脑光墓碑","zombie",1704.,936.,-1,false);
+        expect(grave.has_value(),"missing deployment grave");
+        auto balance=[&](){session->sync_public();auto view=session->ai_control_view(Seat::zombie);return view.player("zombie")->resource;};
+        int seq=0;J payments=J::object();
+        for(const auto& [card,cost]:cards){
+            const auto before=balance();const auto error=session->command("zombie",{{"type","deploy"},{"seq",++seq},{"card",card},{"grave",*grave},{"x",1704},{"y",936},{"facing",-1}});
+            expect(error.empty(),card+" deployment rejected "+error);
+            const auto debit=before-balance();near(debit,cost,card+" actual debit");payments[card]=debit;
+        }
+        return J{{"charged",payments}};
+    }));
+    rows.push_back(scenario("pvp79.brains",[](){
+        Fixture f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:滚桶僵尸"}));auto& m=*f.match;
+        m.battle.solo.mode=SoloMode::izombie;
+        for(const char* name:{"脑子","黄金脑子"}){
+            auto brain=m.factory.plant({10,24},name,1.);
+            expect(brain&&brain->hp.get()>0.,std::string("brain spawn ")+name);
+            expect(m.zombies.flatten_plant(brain->cell)&&brain->hp.get()==0.,std::string("brain crush ")+name);
+            std::erase(*m.battle.plant_roster,brain);
+        }
+        return J{{"objective_forms",2}};
+    }));
+    rows.push_back(scenario("pvp79.sun",[](){
+        Fixture f(decks({"plant:黄金蓓蕾","secret:阳光"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        auto& h=m.battle.heroes;const auto id=m.resources.create(Seat::plant,25.,{f.hero_x(Seat::plant)+8*f.tile(),100.},"plant");
+        CommandAttempt cmd;cmd.sequence={InputFieldState::value,1};cmd.payload=CollectCommand{sval(id)};
+        h.time=119.999;m.resources.settle(999.);
+        expect(m.resources.find(id)!=nullptr,"auto collected before two minutes");
+        auto error=m.inputs.apply(Seat::plant,cmd);expect(error.find("黄金蓓蕾")!=std::string::npos,"mouse collect: "+error);
+        h.time=120.;m.resources.settle(999.);expect(m.resources.find(id)==nullptr,"two-minute auto collection");
+        expect(m.resources.sun_chills==0,"sun collection caused a cold");
+        return J{{"auto_start_seconds",120},{"chills",0}};
+    }));
+    rows.push_back(scenario("pvp79.basin_layout",[](){
+        Fixture f(decks({"plant:向日葵"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        auto& solo=m.battle.solo;solo.mode=SoloMode::izombie;solo.stage=9;
+        solo.defenders={"plant:水盆","plant:海蘑菇","plant:缠绕海草"};
+        advance_solo_board(m);
+        int basins=0,paired=0;
+        for(const auto& p:*m.battle.plant_roster)if(p->kind=="水盆"||p->source.content.or_missing("")=="水盆"){
+            ++basins;
+            for(const auto& q:*m.battle.plant_roster)if(q->cell==p->cell&&(q->kind=="海蘑菇"||q->kind=="缠绕海草")){++paired;break;}
+        }
+        expect(basins>0&&paired==basins,"aquatic defenders on basin "+std::to_string(paired)+"/"+std::to_string(basins));
+        return J{{"basins",basins},{"aquatic_occupants",paired}};
+    }));
+    rows.push_back(scenario("pvp79.rooms",[](){
+        auto h=battle_from_scenario({{"seed",91}});
+        auto screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(1024),V(640)})});
+        std::set<int> seeds;
+        for(const char* mode:{"coop","coop","duel"}){
+            auto app=pm_app::new_Application(Args{pg::pygame_module(),screen,h.bridge});
+            callm(app,SY("create_offline_host"),Args{});auto room=getattr(app,SY("room"));
+            seeds.insert(int(getattr(room,SY("seed")).num()));
+            callm(room,SY("set_mode"),Args{V(mode)});
+            setitem(getattr(room,SY("members")),V("peer"),V(std::string(mode)=="coop"?"plant2":"zombie"));
+            setattr(room,SY("phase"),V("battle"));
+            callm(room,SY("_forfeit"),Args{V("peer"),V("disconnect")});
+            const auto result=getattr(room,SY("result"));
+            expect(result.is_dict()&&(std::string(mode)=="coop"?py_is(rd(result,V("winner")),V::none()):rd(result,V("winner"))==V("plant")),"wrong disconnect winner");
+            callm(room,SY("close"),Args{});
+        }
+        expect(seeds.size()>1,"identical seeds across rooms");
+        return J{{"independent_seeds",seeds}};
+    }));
+    rows.push_back(scenario("pvp79.shop_pixels",[](){
+        auto h=battle_from_scenario({{"seed",79}});
+        auto screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(540)})});
+        auto app=pm_app::new_Application(Args{pg::pygame_module(),screen,h.bridge});
+        auto renderer=getattr(app,SY("renderer"));screen=getattr(renderer,SY("screen"));auto stage=pm_pve_ui::new_Stage(Args{renderer,V(true)});
+        callm(screen,SY("fill"),Args{V::tuple({V(255),V(255),V(255)})});
+        for(auto [kind,key,x]:std::vector<std::tuple<std::string,std::string,double>>{
+            {"plant","zombie:黑蹦蹦僵尸",3.},{"plant","plant:旋转菠萝",7.},{"secret","zsecret:黏糊糊",11.}}){
+            auto offer=py_dict({{V("kind"),V(kind)},{V("key"),V(key)}});
+            auto box=solo77::shop_rect(stage,offer,V(x),V(3.25));
+            auto copy=callm(screen,SY("copy"),Args{});
+            pm_pve_ui::f_draw_item(Args{renderer,stage,offer,V(x),V(3.25)});
+            auto left=int(box.idx(0).num()),top=int(box.idx(1).num()),w=int(box.idx(2).num()),height=int(box.idx(3).num());
+            solo77::shade_sold(renderer,box);
+            auto px=[&](const V& canvas,int a,int b){return callm(canvas,SY("get_at"),Args{V::tuple({V(a),V(b)})}).idx(0).num();};
+            callm(pg::image_module(),SY("save"),Args{screen,V(p8(armor_output/"shop-pixels.png"))});
+            for(int a:{left,left+w-1})for(int b:{top,top+height-1})expect(px(screen,a,b)<185,"sold shade misses corner "+key+" at "+std::to_string(a)+","+std::to_string(b)+" intensity "+std::to_string(px(screen,a,b))+" box "+py_str(box));
+            for(int a:{left-1,left+w})expect(px(screen,a,top)==px(copy,a,top),"shade exceeds box "+key);
+        }
+        callm(pg::image_module(),SY("save"),Args{screen,V(p8(armor_output/"shop-pixels.png"))});
+        return J{{"checked_cards",3},{"image","shop-pixels.png"}};
+    }));
+    rows.push_back(scenario("pvp79r2.secret_ranges",[](){
+        Fixture f(decks({"plant:甜薯","plant:坚果"},{"zombie:脑光墓碑","zombie:普通僵尸","zsecret:远离诱惑","zsecret:汇流","zsecret:自爆"}));
+        auto& m=*f.match;
+        auto sweet=f.plant("甜薯");auto unit=f.zombie("普通僵尸");
+        const double tile=f.tile(),px=(sweet->cell.x+.5)*tile,py=(sweet->cell.y+1.5)*tile;
+        auto& pos=unit->body.motion.get();pos={px+3.*tile,py,0.,0.};
+        m.taunts.mark_dirty();
+        expect(bool(m.taunts.taunting(CombatTarget::zombie(unit))),"sweet potato misses at 3 tiles");
+        pos.x+=.1;expect(!m.taunts.taunting(CombatTarget::zombie(unit)),"sweet potato attracts beyond 3 tiles");
+        const double speed=unit->native.move_speed.get();
+        ColdZombieSecrets::scale_speed(unit,"其他",.5);
+        auto& avatar=m.world.hero(Seat::zombie).frame;const double base=avatar.speed_max.get();
+        m.hero_flags.shared=Point{pos.x,pos.y};f.hero_at(Seat::zombie,pos.x,pos.y);
+        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.75,"rally additive");near(avatar.speed_max.get(),base*1.25,"Dave rally");
+        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.75,"rally double counted");
+        m.hero_flags.shared=Point{pos.x+tile*6.01,pos.y};
+        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.5,"rally left");near(avatar.speed_max.get(),base,"Dave left");
+        auto target=f.plant("坚果",2300.);const double x=(target->cell.x+.5)*tile,y=(target->cell.y+1.)*tile;
+        const double hp=target->hp.get();
+        for(double distance:{3.601,3.599}){
+            auto z=f.zombie("普通僵尸",x+distance*tile,-1.,y);
+            expect(m.self_destruct(Seat::zombie,z->source.id.get()).empty(),"self destruct rejected");
+            if(distance>3.6)near(target->hp.get(),hp,"outside blast");else expect(target->hp.get()<hp,"inside blast");
+        }
+        return J{{"taunt_tiles",3},{"blast_tiles",3.6},{"additive_factor",1.75},{"dave_factor",1.25}};
+    }));
+    rows.push_back(scenario("pvp79r2.lethal_animations",[](){
+        for(bool ice:{false,true}){
+            Fixture f(decks({"plant:土豆地雷","plant:寒冰菇"},{"zombie:脑光墓碑","zombie:普通僵尸"}));auto& m=*f.match;
+            auto p=f.plant(ice?"寒冰菇":"土豆地雷");auto z=f.zombie("普通僵尸",(p->cell.x+.5)*f.tile(),-1.,(p->cell.y+1.)*f.tile());
+            z->body.hp=5.;
+            if(ice){p->expires.set(199.);p->sleep.erase();}
+            else{p->buried.set(0.);p->dead.set(DeathMarker(0.));}
+            for(int i=0;i<10 && z->body.hp>0.&&!z->body.ash.present();++i)f.run(1);
+            expect(z->body.hp<=0.&&!z->body.ash.present(),std::string(ice?"ice":"mine")+" kill "+std::to_string(z->body.hp));
+        }return J{{"normal_deaths",2}};
+    }));
+    rows.push_back(scenario("pvp79r2.hero_hits",[](){
+        Fixture f(decks({"plant:仙人掌"},{"zombie:脑光墓碑","zombie:倭瓜僵尸","zombie:辣椒僵尸"}));auto& m=*f.match;
+        auto reset=[&](Seat side){auto& a=m.world.hero(side).frame;a.hp.set(40.);a.down.set(0.);};
+        auto e=std::make_shared<Entity>("尖刺",1.,Motion{});
+        m.world.tag_entity(source_ref(e),&e->motion.get(),e->flight,Seat::plant);
+        reset(Seat::zombie);{HeroContext scope(m.world,{Seat::zombie,Seat::plant,CombatPhase::entities,source_ref(e),{}});
+            m.chain.damage.ordinary(CombatTarget::player(Seat::zombie),1.,10.);}
+        near(m.world.hero(Seat::zombie).frame.hp.get(),34.,"cactus direct damage");
+        for(bool pepper:{false,true}){
+            auto z=f.zombie(pepper?"辣椒僵尸":"倭瓜僵尸");
+            reset(Seat::plant);
+            {HeroContext scope(m.world,{Seat::plant,Seat::zombie,CombatPhase::entities,source_ref(z),{}});
+             auto pos=m.world.globals.position.get();
+             if(pepper)m.chili.damage_player(pos->x,{pos->x-50,pos->x+50,pos->y-50,pos->y+50},f.tile(),ChiliKey::number(1.),{});
+             else m.squash.damage_player(std::make_shared<Entity>("窝瓜x",1.,Motion{}),pos->x,1.);
+            }
+            near(m.world.hero(Seat::plant).frame.hp.get(),pepper?28.:30.,pepper?"chili damage":"squash damage");
+        }
+        return J{{"cactus",6},{"squash_zombie",10},{"jalapeno_zombie",12}};
+    }));
+    rows.push_back(scenario("pvp79r2.equipment",[](){
+        Fixture f(decks({"plant:磁力菇"},{"zombie:脑光墓碑","zsecret:二手"}));auto& m=*f.match;int checked=0;
+        for(const auto& [name,hand,art]:std::vector<std::tuple<std::string,std::string,std::string>>{
+             {"黑蹦蹦僵尸","弹跳杆","黑蹦蹦僵尸-跳跃0-杆"},{"传送带僵尸","梯子","传送带"},{"垃圾桶僵尸","钢门","垃圾桶-手持"}}){
+            auto z=f.zombie(name);expect(ExpansionCombat::equipment_art(z,hand)==art,name+" equipped art");
+            z->body.hand=hand;z->body.hand_hp=1.;const auto first=m.battle.runtime.entities.list()->size();
+            m.chain.damage.surface(CombatTarget::zombie(z),1.,10.);
+            bool seen=false;const auto entities=m.battle.runtime.entities.list();
+            for(size_t i=first;i<entities->size();++i)if(entities->at(i)->kind==hand&&entities->at(i)->art_name.or_missing("")==art)seen=true;
+            expect(seen,name+" physical drop");
+            expect(!m.zruntime.pickups.empty(),name+" second-hand pickup");++checked;
+        }
+        return J{{"variant_drops",checked}};
+    }));
+    rows.push_back(scenario("pvp79r2.butter_frames",[](){
+        Fixture f(decks({"plant:玉米投手"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        J frames=J::array();
+        auto handle=battle_from_scenario({{"seed",792}});auto worldview=pm_world_view::new_WorldView(Args{pg::pygame_module(),handle.bridge});
+        auto replay=callm(worldview,SY("_ensure_native_replay"),Args{getattr(handle.battle,SY("map")),V(48)});
+        for(const std::string name:{"普通僵尸","黑蹦蹦僵尸","豌豆僵尸","乌鸦","史莱姆僵尸","小鬼炮"}){
+            auto z=f.zombie(name);
+            for(double direction:{1.,-1.}){
+                z->body.facing=direction;z->body.butter.set(999.);m.driver.run(true);
+                const auto frame=m.canvas.frame_json(m.canvas.frames.frame());int count=0;
+                for(const auto& cmd:frame.at("commands"))
+                    if(cmd.value("entity",std::string{})==z->source.id.get()&&cmd.dump().find("黄油砸")!=std::string::npos){
+                        ++count;frames.push_back({{"zombie",name},{"facing",direction},{"command",cmd}});
+                    }
+                expect(count==1,name+" butter layers "+std::to_string(count));
+                auto crop=frame;std::erase_if(crop["commands"].get_ref<decltype(crop)::array_t&>(),[&](const auto& cmd){return cmd.value("entity",std::string{})!=z->source.id.get();});
+                const auto pos=z->body.motion.get();auto screen=pg::new_surface(190,180,true);
+                const auto offset=V::func([pos](const Args& a){return V::tuple({a.pos[0]-V(pos.x-95.),a.pos[1]-V(pos.y-155.)});});
+                callm(replay,SY("render"),Args{screen,py::json_loads(V(crop.dump())),offset});
+                const auto pixels=texture74::pixels(screen);
+                expect(std::count_if(pixels.begin(),pixels.end(),[](auto pixel){return (pixel&255)>128;})>60,name+" empty raster");
+                callm(pg::image_module(),SY("save"),Args{screen,V(p8(armor_output/u8p(name+(direction>0?"-right.png":"-left.png"))))});
+            }
+        }
+        std::ofstream(armor_output/"butter-frames.json")<<frames.dump();
+        return J{{"rendered_poses",frames.size()}};
+    }));
+    rows.push_back(scenario("pvp79r2.rally_groups",[](){
+        J tested=J::array();
+        for(const std::string mode:{"duel","izombie","duo","coop_adventure","coop_lottery","coop_izombie"}){
+            const bool izombie=mode=="izombie"||mode=="coop_izombie";
+            const bool co_op=mode.starts_with("coop_");
+            const std::string protocol=mode=="coop_izombie"?"duo":co_op?"coop":izombie?"pve":mode;
+            J d=decks({"plant:坚果"},{"zombie:脑光墓碑","zombie:普通僵尸"});
+            if(izombie)d["plant"]=J::array();
+            if(protocol=="duo"){d["zombie2"]=d["zombie"];d["plant2"]=d["plant"];}
+            if(protocol=="coop")d["plant2"]=d["plant"];
+            const J rules={{"pvp77_mode",izombie?"izombie":mode=="coop_lottery"?"lottery":""},{"pvp78_coop_campaign",co_op}};
+            Fixture f(d,{{"mode",protocol},{"rules",rules}});auto& m=*f.match;int sequence=100;
+            const auto send=[&](J cmd){cmd["seq"]=++sequence;return m.inputs.apply(Seat::zombie,decode_command(cmd));};
+            auto a=f.zombie("普通僵尸"),b=f.zombie("普通僵尸",1720.);
+            const bool dual=double_rally(m.battle.mode);expect(dual==(mode=="duel"||mode=="izombie"),"unexpected dual flags in "+mode);
+            auto err=send({{"type","rally_group"},{"units",{a->source.id.get()}},{"color","blue"}});
+            if(dual){
+                expect(err.empty(),"group rejected "+mode);
+                expect(!m.rally_destination(a),"blue group has premature destination");
+                expect(send({{"type","rally"},{"color","red"},{"x",850},{"y",930}}).empty(),"red flag");
+                expect(!m.rally_destination(a)&&m.rally_destination(b).has_value(),"red default group");
+                expect(send({{"type","rally"},{"color","blue"},{"x",1900},{"y",930}}).empty(),"blue flag");
+                auto blue=m.rally_destination(a),red=m.rally_destination(b);expect(blue&&red&&blue->x!=red->x,"independent routes");
+                expect(send({{"type","rally"},{"color","blue"},{"x",2120},{"y",930}}).empty(),"move blue");
+                expect(m.rally_destination(a)->x!=blue->x && m.rally_destination(b)->x==red->x,"move only blue");
+                expect(send({{"type","rally_group"},{"color","command"},{"units",{b->source.id.get()}}}).empty(),"F group");
+                auto order=m.commands.shared;expect(send({{"type","command"}}).empty()&&order!=m.commands.shared,"F not toggled");
+                expect(!m.rally_destination(b)&&m.rally_destination(a).has_value(),"command overwrote flags");
+                auto snap=m.snapshot_json(false);
+                expect(snap["dual_rally"]==true&&snap["rally_groups"][a->source.id.get()]=="blue"&&snap["rally_groups"][b->source.id.get()]=="command","lost public groups");
+            }else expect(!err.empty()&&!m.snapshot_json(false).contains("dual_rally"),"co-op/duo group leak");
+            tested.push_back({{"mode",mode},{"dual",dual}});
+        }return J{{"modes",tested}};
+    }));
+    rows.push_back(scenario("pvp79r2.r22_cards",[](){
+        const auto& model=ranked_fast_heads::configured();expect(model.has_value(),"missing draft bundle");
+        const std::string pineapple="plant:旋转菠萝",pogo="zombie:黑蹦蹦僵尸";
+        for(const auto& key:{pineapple,pogo}){
+            const auto side=key.substr(0,key.find(':'));size_t id=model->id(key);
+            const auto choice=ranked_fast_heads::rank(*model,side,"pick",false,V::list(),V::list(),V::list(),{id},false);
+            expect(choice&&*choice==V(key),"new card missing in candidate scores");
+        }
+        const auto d=decks({pineapple},{"zombie:脑光墓碑",pogo});
+        auto h=battle_from_scenario({{"seed",792},{"fixture_flat",true},{"decks",d},{"clear_cooldowns",true}});
+        auto session=typed72app::Session::create(typed72app::export_cold(h.battle,792),"性能固定场景");
+        for(const char* seat:{"plant","zombie"})session->fixture_player(seat,{{"resource",3000.}});
+        session->fixture_set_avatar("plant",{{"玩家位置",{1420.,960.,0.,0.}}});
+        session->fixture_set_avatar("zombie",{{"玩家位置",{1860.,960.,0.,0.}}});
+        session->spawn("zombie:脑光墓碑","zombie",1848.,936.,-1,false);
+        session->spawn("plant:坚果","plant",1656.,936.,1,false);
+        session->spawn("zombie:豌豆僵尸","zombie",1740.,960.,-1,false);session->sync_public();
+        std::set<std::string> deployed;int seq=0;J attempts=J::object();
+        for(int t=0;t<500&&deployed.size()<2;++t){
+            for(Seat owner:{Seat::plant,Seat::zombie}){
+                const std::string seat(seat_name(owner));session->ai_observe(owner);session->ai_plan(owner,false);
+                session->ai_control(owner,"r22",[&](const std::string& kind,const typed72app::ai::Args& args){
+                    J cmd={{"type",kind},{"seq",++seq}};
+                    for(const auto& [k,v]:args)std::visit([&](const auto& val){
+                        using T=std::decay_t<decltype(val)>;
+                        if constexpr(std::is_same_v<T,double>){if(std::trunc(val)==val)cmd[k]=int64_t(val);else cmd[k]=val;}
+                        else if constexpr(!std::is_same_v<T,std::monostate>)cmd[k]=val;
+                    },v);
+                    const auto error=session->command(seat,cmd);auto card=cmd.value("card",std::string{});
+                    if(kind=="deploy"){attempts[card+":"+error]=true;if(error.empty()&&(card==pineapple||card==pogo))deployed.insert(card);}
+                    return error;
+                });
+            }session->step();
+        }
+        expect(deployed.size()==2,"r22 did not deploy both cards "+attempts.dump());
+        return J{{"draft_keys",model->keys.size()},{"accepted_deployments",deployed}};
+    }));
+    rows.push_back(scenario("pvp79r2.r22_squad_tactics",[](){
+        const auto hand=decks({"plant:向日葵","plant:坚果"},{"zombie:脑光墓碑","zombie:普通僵尸"});
+        auto h=battle_from_scenario({{"seed",799},{"fixture_flat",true},{"decks",hand}});
+        auto session=typed72app::Session::create(typed72app::export_cold(h.battle,799),"性能固定场景");
+        session->fixture_player("zombie",{{"resource",0.}});
+        const auto a=session->spawn("plant:向日葵","plant",984.,936.,1.,false);
+        const auto b=session->spawn("plant:向日葵","plant",1848.,936.,1.,false);
+        expect(a&&b,"two exposed producers required");
+        std::vector<std::string> army;
+        for(double x:{888.,936.,1920.,1968.}){
+            auto unit=session->spawn("zombie:普通僵尸","zombie",x,936.,-1.,false);
+            expect(unit.has_value(),"zombie spawn");army.push_back(*unit);
+            session->fixture_place_zombie(*unit,x,960.,-1.);
+        }
+        session->sync_public();int seq=0;J accepted=J::array();
+        auto control=[&](){
+            session->ai_observe(Seat::zombie);session->ai_plan(Seat::zombie,false);
+            return session->ai_control(Seat::zombie,"r22",[&](const std::string& k,const typed72app::ai::Args& args){
+                J command={{"type",k},{"seq",++seq}};
+                for(const auto& [key,v]:args)std::visit([&](const auto& val){
+                    using T=std::decay_t<decltype(val)>;
+                    if constexpr(std::is_same_v<T,double>){if(std::trunc(val)==val)command[key]=int64_t(val);else command[key]=val;}
+                    else if constexpr(!std::is_same_v<T,std::monostate>)command[key]=val;
+                },v);
+                const auto error=session->command("zombie",command);
+                if((k=="rally_group"||k=="rally")&&error.empty())accepted.push_back(command);
+                return error;
+            });
+        };
+        for(int i=0;i<18;++i){control();session->step();}
+        const auto view=session->ai_control_view(Seat::zombie);
+        expect(view.rally_point&&view.blue_rally,"r22 missing two flags "+accepted.dump());
+        int reds=0,blues=0;
+        for(const auto& unit:view.units)if(unit.rally_group){
+            const bool blue=*unit.rally_group=="blue";blue?++blues:++reds;
+            const double dest=(blue?view.blue_rally:view.rally_point)->first;
+            expect(std::abs(unit.x-dest)<6*view.tile,"r22 sends a squad past its nearer exposed flank");
+        }
+        expect(reds==2&&blues==2,"r22 squad sizes "+accepted.dump());
+        expect(std::abs(view.rally_point->first-view.blue_rally->first)>10*view.tile,"r22 identical attack objectives");
+        session->native_set(false,*a,{{"植物血",3000.}});
+        while(session->ai_control_view(Seat::zombie).time<2.98){session->step();control();}
+        session->native_set(false,*b,{{"植物血",0.}});
+        for(int i=0;i<4;++i){
+            const double x=984.+(i<2?-1.:1.)*(i%2+4)*48.;
+            session->fixture_place_zombie(army[i],x,960.,i<2?1.:-1.);
+        }
+        session->sync_public();bool pinched=false;
+        for(int i=0;i<240&&!pinched;++i){auto log=control();pinched=log["dual_rally_pincer"]>0.;session->step();}
+        expect(pinched,"r22 missed single-objective pincer "+accepted.dump());
+        const auto pinch=session->ai_control_view(Seat::zombie);
+        expect(pinch.rally_point&&pinch.blue_rally&&pinch.rally_point->first<984.&&pinch.blue_rally->first>984.,"flags do not bracket the plant");
+        auto prior_log=control();const auto previous_regroups=prior_log["dual_rally_regroup"];
+        for(int i=0;i<2;++i)session->native_set(false,army[i],{{"血量",0.}});
+        session->sync_public();
+        bool regrouped=false;
+        for(int i=0;i<240&&!regrouped;++i){session->step();auto log=control();regrouped=log["dual_rally_regroup"]>previous_regroups&&!session->ai_control_view(Seat::zombie).blue_rally;}
+        expect(regrouped&&!session->ai_control_view(Seat::zombie).blue_rally,"r22 did not regroup surviving troops: "+accepted.dump());
+        return J{{"red",reds},{"blue",blues},{"native_orders",accepted},{"single_target_pincer",pinched},{"regrouped",regrouped}};
+    }));
+    rows.push_back(scenario("pvp79r2.dual_replay",[](){
+        auto h=battle_from_scenario({{"seed",7991}});
+        const V battle=typed72app::wrap_battle(h.battle);
+        typed72app::start_battle_session(battle);
+        auto decks=V::dict();for(const auto& [seat,player]:py::items_vec(getattr(battle,SY("players"))))setitem(decks,seat,rd(player,V("deck")));
+        const auto original_map=pm_maps::f_build_snapshot(Args({h.bridge,V("家院"),V(7991)},{{SY("weather"),V("clear")}}));
+        const auto rec=pm_replay::new_Recording(Args{battle,V(7991),decks,V::list(),callm(original_map,SY("to_dict"),Args{})});
+        int seq=0;
+        auto send=[&](V input){setitem(input,V("seq"),V(++seq));const auto error=callm(battle,SY("command_input"),Args{V("zombie"),input});
+            expect(!error.truthy(),"replay input rejected "+error.str());callm(battle,SY("step"),Args{V(2)});};
+        for(const char* color:{"red","blue"})send(py_dict({{V("type"),V("rally")},{V("color"),V(color)},{V("x"),V(seq?1800:900)},{V("y"),V(425)}}));
+        send(py_dict({{V("type"),V("rally_group")},{V("units"),V::list({V("u1")})},{V("color"),V("blue")}}));
+        const auto path=V(p8(armor_output/"two-flags-replay.json"));
+        callm(rec,SY("export"),Args{path});
+        const auto data=pm_replay::f_read_recording(Args{path});
+        bool group=false;for(const auto& op:rd(data,V("operations")).items()){
+            const auto cmd=rally79::get(op,"payload");if(rally79::get(cmd,"type")==V("rally_group"))
+                group=rally79::get(cmd,"units")==V::list({V("u1")})&&rally79::get(cmd,"color")==V("blue");
+        }
+        expect(group,"recording lost group or color");
+        const auto replay=pm_replay::new_Playback(Args{data,h.bridge,pg::pygame_module()});
+        callm(replay,SY("seek"),Args{getattr(battle,SY("tick"))});
+        for(int i=0;i<32&&!getattr(replay,SY("target")).is_none();++i)callm(replay,SY("update"),Args({V(0)},{{SY("max_steps"),V(60)},{SY("budget"),V(1.)}}));
+        expect(getattr(replay,SY("verified")).truthy(),"dual replay end hash: "+getattr(replay,SY("error")).str());
+        const auto flags=rally79::get(callm(getattr(replay,SY("battle")),SY("snapshot"),Args{}),"rally_points");
+        expect(!rally79::get(flags,"zombie").is_none()&&!rally79::get(flags,"zombie2").is_none(),"replay flag state");
+        callm(replay,SY("close"),Args{});callm(battle,SY("close"),Args{});
+        return J{{"independent_flags",2},{"group_input_roundtrip",true},{"verified",true}};
+    }));
+    rows.push_back(scenario("pvp79r2.tutorial_controls",[](){
+        auto h=battle_from_scenario({{"seed",7922}});
+        const V pgm=pg::pygame_module(),screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(640)})});
+        const V app=pm_app::new_Application(Args{pgm,screen,h.bridge});
+        const V lesson=pm_tutorial::new_Lesson(Args{app,V("zombie")});callm(lesson,SY("start"),Args{});
+        const auto room=getattr(app,SY("room"));
+        for(int i=0;i<16&&getattr(room,SY("phase"))!=V("battle");++i){
+            callm(lesson,SY("tick"),Args{V(.1)});callm(app,SY("refresh"),Args{});
+            if(getattr(room,SY("phase"))==V("loading")){
+                auto cmd=py_dict({{V("type"),V("loaded")},{V("loading_id"),getattr(room,SY("loading_id"))},
+                    {V("terrain_hash"),getattr(getattr(room,SY("map")),SY("terrain_hash"))},{V("revision"),getattr(room,SY("revision"))}});
+                callm(room,SY("command"),Args{V("host"),cmd});
+            }
+        }
+        expect(getattr(room,SY("phase"))==V("battle"),"tutorial did not start");
+        const auto b=getattr(room,SY("battle")),s=getattr(app,SY("state")),renderer=getattr(app,SY("renderer"));
+        const auto spawned=callm(b,SY("spawn"),Args{V("zombie:普通僵尸"),V("zombie"),V(1440.),V(960.),V(1.)});
+        const auto id=spawned.is_dict()?rd(spawned,V("id")):spawned;
+        callm(b,SY("_sync_public"),Args{});callm(app,SY("refresh"),Args{});
+        setitem(s,V("active_side"),V("zombie"));expect(rally79::enabled(app),"tutorial did not expose dual flag controls");
+        setattr(renderer,SY("world"),pm_world_view::new_WorldView(Args{pgm,h.bridge}));
+        const auto R=[&](int x,int y,int w,int h){return callm(pgm,SY("Rect"),Args{V(x),V(y),V(w),V(h)});};
+        auto setup=[&](){
+            setattr(renderer,SY("camera"),V::tuple({V(1000),V(600),V(1),R(0,0,960,640),V(4800)}));
+            setattr(renderer,SY("controls"),V::list());
+            setattr(getattr(renderer,SY("world")),SY("last_visuals"),py_dict({{id,R(420,260,40,80)}}));
+        };
+        auto pos=[](int x,int y){return V::tuple({V(x),V(y)});};
+        auto flags=[&](){return rd(callm(b,SY("snapshot"),Args{}),V("rally_points"));};
+        auto group=[&](){return rd(rd(callm(b,SY("snapshot"),Args{}),V("rally_groups")),id);};
+        auto key=[&](const char* name){const auto keys=getattr(pgm,SY("event"));auto event=callm(keys,SY("Event"),Args({getattr(pgm,SY("KEYDOWN"))},{{SY("key"),rd(rd(s,V("bindings")),V(name))},{SY("mod"),V(0)}}));callm(app,SY("keyboard"),Args{event});};
+        setup();callm(app,SY("action"),Args{V::tuple({V("rally")})});callm(app,SY("place_rally"),Args{pos(250,285)});
+        expect(!rd(flags(),V("zombie")).is_none(),"R did not place red");
+        auto mousebox=[&](int button){
+            setup();callm(app,SY("pointer_down"),Args{pos(399,240),V(button)});
+            auto box=rally79::get(s,"flag_box");expect(box.truthy(),"no mouse candidate");
+            setitem(box,V(2),V(rally79::now()-.6));
+            callm(app,SY("pointer_motion"),Args{pos(480,350)});callm(app,SY("pointer_up"),Args{pos(480,350),V(button)});
+        };
+        // Route real mouse events through handle_events, including the motion after click capture is lost.
+        // Exercise world zoom, the display pipeline's render size, and window-to-logical conversion independently.
+        const V world=getattr(renderer,SY("world")),canvas=getattr(renderer,SY("screen"));
+        const auto scene=rally79::battle(app),terrain=rally79::get(getattr(app,SY("view")),"map");
+        const auto full=callm(canvas,SY("get_rect"),Args{}),events=getattr(pgm,SY("event"));
+        auto post=[&](const char* type,const V& logical,int button,double ratio){
+            const V raw=V::tuple({logical.idx(0)/V(ratio),logical.idx(1)/V(ratio)});
+            auto ev=callm(events,SY("Event"),Args({getattr(pgm,Sym(type))},{{SY("pos"),raw},{SY("button"),V(button)}}));
+            callm(events,SY("post"),Args{ev});callm(app,SY("handle_events"),Args{});
+        };
+        callm(events,SY("get"),Args{});
+        J drag_cases=J::array();
+        for(double zoom:{.65,1.,1.5})for(const char* quality:{"native","performance"}){
+            setup();rally79::clear(s);
+            setitem(s,V("outro_camera"),pos(1440,960));setitem(s,V("zoom"),V(zoom));setitem(s,V("world_quality"),V(quality));
+            setattr(renderer,SY("camera"),callm(world,SY("render"),Args{canvas,scene,full,V("zombie"),s,terrain}));
+            const V bounds=py::m_get(getattr(world,SY("last_visuals")),id);
+            expect(!bounds.is_none(),"zoomed unit bounds missing");
+            const auto r=pg::rect_of(bounds);
+            const V lt=pos(r.x-9,r.y-8),rb=pos(r.x+r.w+9,r.y+r.h+8);
+            const bool reverse=std::string(quality)=="performance";
+            const double ratio=reverse?.75:1.;const int button=reverse?3:1;
+            setattr(app,SY("scale_x"),V(ratio));setattr(app,SY("scale_y"),V(ratio));
+            const V start=reverse?rb:lt,end=reverse?lt:rb;
+            post("MOUSEBUTTONDOWN",start,button,ratio);
+            auto box=rally79::get(s,"flag_box");expect(box.truthy(),"mouse event not captured");
+            setitem(box,V(2),V(rally79::now()-.20));expect(!rally79::held(box),"premature drag");
+            setitem(box,V(2),V(rally79::now()-.31));
+            post("MOUSEMOTION",pos(r.x+r.w/2,r.y+r.h/2),button,ratio);
+            post("MOUSEMOTION",end,button,ratio);
+            near(box.idx(1).idx(0).num(),end.idx(0).num(),"drag x");near(box.idx(1).idx(1).num(),end.idx(1).num(),"drag y");
+            rally79::overlay(app);
+            const auto edge=callm(canvas,SY("get_at"),Args{end});
+            expect(edge.idx(0)==V(251)&&edge.idx(1)==V(232)&&edge.idx(2)==V(151),"rectangle pixel at cursor");
+            post("MOUSEBUTTONUP",end,button,ratio);
+            expect(py::in(id,rally79::get(s,"flag_selected"))&&group()==V(reverse?"command":"red"),"selection diverged from rectangle");
+            drag_cases.push_back({{"zoom",zoom},{"quality",quality},{"window_scale",ratio},{"rect",{r.x,r.y,r.w,r.h}}});
+        }
+        setattr(app,SY("scale_x"),V(1));setattr(app,SY("scale_y"),V(1));
+        mousebox(1);expect(group()==V("red")&&rally79::get(s,"flag_selected").len()==1,"left select");
+        key("copy");expect(group()==V("blue"),"V did not reassign selected zombie");
+        setup();key("rally");callm(app,SY("place_rally"),Args{pos(650,285)});
+        expect(!rd(flags(),V("zombie2")).is_none()&&!rd(flags(),V("zombie")).is_none(),"second flag replaced first");
+        key("cancel");expect(rally79::get(s,"flag_selected").len()==0&&group()==V("blue"),"C forgot group");
+        mousebox(3);expect(group()==V("command"),"right select");
+        const auto touch=getattr(app,SY("touch"));
+        auto touchbox=[&](int facing,const char* expected){
+            setup();setitem(s,V("touch_facing"),V(facing));callm(touch,SY("_down"),Args{V(91),pos(399,240)});
+            auto box=rally79::get(s,"flag_box");expect(box.truthy(),"missing touch box");setitem(box,V(2),V(rally79::now()-.20));
+            expect(!rally79::held(box),"early touch selection");setitem(box,V(2),V(rally79::now()-.31));
+            callm(touch,SY("_motion"),Args{V(91),pos(480,350)});callm(touch,SY("_up"),Args{V(91),pos(480,350)});
+            expect(group()==V(expected),"touch box direction");
+        };
+        touchbox(-1,"blue");touchbox(1,"command");
+        namespace tx=pvz::texture74;
+        auto& material=tx::state();const auto saved_doc=material.document;
+        auto restore=py::finally([&](){tx::activate(saved_doc);material.document=saved_doc;material.selected_key.clear();material.canvas={};material.dirty=false;});
+        J flag_pack={{"format","pvz-texture-pack-v1"},{"name","flag test"},{"entries",J::object()}};
+        for(const bool blue:{false,true}){
+            const std::string key=blue?"ui:rally-blue":"ui:rally-red";
+            const auto* res=tx::resource(key);expect(res&&res->heroes==std::vector<std::string>{"hero:zombie"},"workshop flag lookup");
+            tx::open_resource(key);auto& layer=material.canvas.layers.front().pixels;
+            expect(layer.size()==38*54&&std::find(layer.begin(),layer.end(),blue?0x499bffffu:0xe33530ffu)!=layer.end(),"wrong flag original");
+            std::fill(layer.begin(),layer.end(),blue?0xff00ffffu:0x00ff00ffu);
+            material.dirty=true;tx::commit_canvas();flag_pack["entries"][key]=material.document.at("entries").at(key);
+        }
+        tx::activate(flag_pack);
+        for(const char* quality:{"native","performance"})for(bool blue:{false,true}){
+            setitem(s,V("world_quality"),V(quality));setitem(s,V("zoom"),V(1));setitem(s,V("flag_color"),V(blue?"blue":"red"));
+            setitem(s,V("rally"),V(true));setitem(s,V("rally_drag"),pos(315,280));
+            callm(world,SY("render"),Args{canvas,scene,full,V("zombie"),s,terrain});
+            const auto pixel=callm(canvas,SY("get_at"),Args{pos(318,266)});
+            expect(pixel.idx(0)==V(blue?255:0)&&pixel.idx(1)==V(blue?0:255)&&pixel.idx(2)==V(blue?255:0),"preview marker color or scale");
+        }
+        setitem(s,V("rally"),V(false));setitem(s,V("rally_drag"),V::none());
+        expect(rally79::preview_seat(V::dict(),s,V("zombie2"))==V("zombie2"),"2v2 owner color");
+        const auto controls=callm(touch,SY("layout"),Args{});V rally_pos,copy_pos;
+        for(size_t i=0;i<controls.len();++i){const auto item=controls.idx(i),payload=item.idx(2);
+            if(payload==V::tuple({V("rally")}))rally_pos=item.idx(0);
+            if(payload==V::tuple({V("copy_target")}))copy_pos=item.idx(0);}
+        expect(!rally_pos.is_none()&&!copy_pos.is_none(),"missing zombie buttons");
+        return J{{"tutorial_steps",getattr(lesson,SY("steps")).len()},{"mouse_groups",2},{"touch_groups",2},{"both_flags",true},{"C_preserves_group",true},{"workshop_preview_colors_and_qualities",4},{"mouse_zoom_cases",drag_cases},{"mouse_touch_hold_seconds",rally79::box_hold_seconds}};
+    }));
+    return rows;
+}

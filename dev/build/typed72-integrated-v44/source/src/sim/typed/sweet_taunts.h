@@ -11,6 +11,7 @@ public:
         :world_(world),navigation_(navigation),banks_(banks),paths_(world,navigation,rules),
          radius_(resist?3.:6.){}
     std::vector<PlantRef> potatoes()const;
+    void set_resist(bool enabled){radius_=enabled?3.:6.;}
     void mark_dirty(){dirty_=true;}
     void update();
     PlantRef taunting(const ContentTarget&)const;

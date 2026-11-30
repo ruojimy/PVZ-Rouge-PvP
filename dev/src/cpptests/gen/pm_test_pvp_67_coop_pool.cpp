@@ -321,8 +321,8 @@ V C_CoopPool67::m_test_guest_reward_advances_once_and_refreshes_its_own_shop(con
     (void)(m_tcp_until(Args{L_host, L_guest, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("day")) == V(2.0))); })}));
     (void)(m_assertFalse(Args{pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("rewards"))}));
     (void)(m_assertTrue(Args{[&]() -> V { V L_item; { V it3_ = py::iter_list(pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("shop"))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { L_item = it3_.idx(int64_t(i3_)); if (!(!(rd(L_item, SV("sold"))).truthy())) return V(false); }}return V(true); }()}));
-    L_expected = pm_pve::C_Campaign::m_from_dict(Args{callm(pvz::getattr(L_guest, SY("campaign")), SY("to_dict"), Args{})});
-    (void)(callm(L_expected, SY("stock_shop"), Args{}));
+    L_expected = L_server;
+    (void)(m_assertTrue(Args{pvz::getattr(L_expected,SY("shop"))}));
     (void)(m_assertEqual(Args{pvz::getattr(L_expected, SY("shop")), pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("shop"))}));
     (void)(m_assertEqual(Args{L_earned, pvz::getattr(L_server, SY("coins"))}));
     (void)(callm(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("coop_progress")), SY("finish"), Args{pvz::getattr(L_host, SY("room")), pvz::getattr(pvz::getattr(L_host, SY("room")), SY("result"))}));

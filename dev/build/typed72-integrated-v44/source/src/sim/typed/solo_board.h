@@ -74,6 +74,7 @@ template<class Match> void advance_solo_board(Match& match){
         const auto& floor=world.terrain.native_at(c.y+1,c.x).block.get();
         const bool water=world.terrain.water(c.y+1,c.x);
         std::string key;
+        const bool basin=std::find(solo.defenders.begin(),solo.defenders.end(),"plant:水盆")!=solo.defenders.end();
         if(objective){
             if(water)++c.y;
             auto p=match.factory.plant(c,solo.boss()?"黄金脑子":"脑子",facing);
@@ -84,9 +85,9 @@ template<class Match> void advance_solo_board(Match& match){
             else{
                 std::vector<std::string> choices;
                 for(const auto& k:solo.defenders){
-                    if(k=="plant:睡莲"||k=="plant:向日葵"||k=="plant:金盏花"||k=="plant:墓碑吞噬者")continue;
+                    if(k=="plant:水盆"||k=="plant:睡莲"||k=="plant:向日葵"||k=="plant:金盏花"||k=="plant:墓碑吞噬者")continue;
                     if((k=="plant:地刺"||k=="plant:地刺王")&&floor!="草"&&floor!="土")continue;
-                    if(!water&&(k=="plant:海蘑菇"||k=="plant:香蒲"||k=="plant:缠绕海草"))continue;
+                    if(!water&&!basin&&(k=="plant:海蘑菇"||k=="plant:香蒲"||k=="plant:缠绕海草"))continue;
                     if((k=="plant:杨桃"&&solo.stars_left==0)||(k=="plant:香蒲"&&solo.cattails_left==0))continue;
                     if(water&&(k=="plant:磁力菇"||k=="plant:吸金磁")&&!solo.magnets_left)continue;
                     if(k=="plant:南瓜头"&&2*solo.pumpkins>=int(world.plant_roster->size()))continue;
@@ -114,6 +115,8 @@ template<class Match> void advance_solo_board(Match& match){
                         const auto& base=floats.size()==1?floats.front():floats[size_t(rng.randrange(floats.size()))];
                         call(base,base=="plant:睡莲"?Cell{c.y+1,c.x}:c);
                     }
+                }else if(basin&&(key=="plant:海蘑菇"||key=="plant:香蒲"||key=="plant:缠绕海草")){
+                    call("plant:水盆",c);
                 }else if(floor!="草"&&floor!="土"){
                     call("plant:花盆",c);--c.y;
                 }

@@ -206,6 +206,11 @@
         auto image=frame_image(d.sprite);
         if(const auto* n=std::get_if<std::string>(&d.sprite))fdbg("draw "+*n);
         if(const auto* n=std::get_if<std::string>(&d.sprite);n&&skip_plant_zombie_armor(*n))return;
+        if(d.butter_head){
+            const auto head=frame_image(*d.butter_head);
+            const auto* key=std::get_if<std::string>(&*d.butter_head);
+            image=canvas.butter_layer(head,canvas.butter_crown(head,key?*key:std::string{}));
+        }
         if(d.dimensions)image=canvas.resize(image,d.dimensions->x,d.dimensions->y);
         if(d.mirrored)image=NativeCanvas::flip(image);
         if(d.rotation)canvas.rotated(image,d.position,*d.rotation);else canvas.display(image,d.position);

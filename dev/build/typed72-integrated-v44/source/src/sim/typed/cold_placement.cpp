@@ -126,7 +126,7 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
         if(copied->category=="secret"||copied->category=="tool"||copied->behavior=="gravebuster")return "不能复制工具、秘籍或墓碑吞噬者";
     }else if(copied_id)return "仅模仿者可以指定复制目标";
     if(room_.deathmatch&&(card.producer||(copied&&copied->producer)))return "死斗期间不能新增生产单位";
-    double charge=card.cost;if(copied&&has(secrets(seat),"secret:肆意模仿"))charge=copied->cost-100.;
+    double charge=card.cost;if(copied&&has(secrets(seat),"secret:肆意模仿"))charge=copied->cost-50.;
     if(card.native_input_name=="地刺")charge=native.spike_cost;
     if(!std::isfinite(balance(seat)))return "等待本方资源状态";
     if(balance(seat)<charge)return "阳光不足";

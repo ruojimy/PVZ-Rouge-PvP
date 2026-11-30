@@ -5,6 +5,7 @@ bool action(const V& app,const V& action);
 bool draw(const V& app);
 bool result(const V& app,const V& result);
 V seat_rally(const V& app,const V& view);
+void shade_sold(const V& renderer,const V& box);
 V shop_rect(const V& stage,const V& item,const V& x,const V& y);
 bool draw_coop(const V& app,const V& renderer,const V& view);
 void init_coop(const V& app);

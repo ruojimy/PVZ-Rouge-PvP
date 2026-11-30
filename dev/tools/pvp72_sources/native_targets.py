@@ -407,6 +407,10 @@ class NativeTargets:
         if avatar["玩家血量"] <= 0:
             return 0.
         amount = float(amount)
+        projectile = source.get("名") if isinstance(source, dict) else None
+        dart_hit = kind == "content" and side.startswith("zombie") and projectile in ("回旋镖弹", "毒镖弹")
+        if dart_hit:
+            amount = 4. if projectile == "毒镖弹" else 2.
         if kind in ("ash", "swallow"):
             key, tick = self._attack_key(side, kind)
             used = self.budgets.get(key, (tick, 0.))[1]
@@ -445,6 +449,8 @@ class NativeTargets:
                     return original_particles(name, position, int(math.ceil(count)), *args, **kwargs)
                 self.g["增粒子"] = blood_particles
             self.native_hurt(amount)
+            if dart_hit or kind == "poison":
+                self.g["玩家倒地"] = avatar["玩家倒地"]
             for key in ("玩家血量", "玩家恢复", "玩家受伤", "玩家倒地"):
                 avatar[key] = self.g[key]
         finally:

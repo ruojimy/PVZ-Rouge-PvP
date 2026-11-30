@@ -28,7 +28,16 @@ Crown frame_crown(std::string_view name,int frame,bool attacking){
 }
 NativeArt equip_frame(NativeCanvas& canvas,const ZombieRef& unit,NativeArt body,Crown crown,bool apply_status=true){
     const auto& b=unit->body;
-    if(b.hp<=0.||b.ash.present()||b.armor_hp<=0.||!NativeContentDraw::is_headgear(b.armor))return body;
+    if(b.hp<=0.||b.ash.present())return body;
+    const Point forehead{body->width*crown.x,body->height*crown.y};
+    const auto with_butter=[&](NativeArt image,Point offset){
+        if(b.butter.or_missing(0.)>0.){
+            image=NativeArtStore::copy(image);
+            NativeArtStore::blit(image,canvas.butter_layer(image,{forehead.x+offset.x,forehead.y+offset.y}),{0.,0.});
+        }
+        return image;
+    };
+    if(b.armor_hp<=0.||!NativeContentDraw::is_headgear(b.armor))return with_butter(body,{0.,0.});
     std::string key=b.armor;
     if((key=="路障"||key=="铁桶")&&!text(unit->expansion.black_armor).empty())key="黑"+key;
     const bool football=key=="橄榄球头盔"||key=="黑橄榄球头盔",pumpkin=key=="南瓜头防具";
@@ -50,7 +59,7 @@ NativeArt equip_frame(NativeCanvas& canvas,const ZombieRef& unit,NativeArt body,
     auto out=NativeCanvas::surface(body->width+2*side,body->height+top);
     NativeArtStore::blit(out,body,{double(side),double(top)});
     NativeArtStore::blit(out,plate,{double(x+side),double(y+top)});
-    return out;
+    return with_butter(out,{double(side),double(top)});
 }
 // CartDrawing over the native canvas: handles index the images of one cart draw.
 class CanvasCartDrawing final:public CartDrawing {
@@ -219,6 +228,20 @@ bool NativeContentDraw::draw_plant(const CombatPlant& p){
         return true;
     }
     if(name=="抓人草触手"){draw_head(p);return true;}
+    if(name=="旋转菠萝"){
+        if(!canvas_.drawing())return true;
+        std::string pose=name;
+        const int age=int(num(p.flying.clock));
+        if(p.sleep.present())pose+="-睡眠"+itext(int(now/100.)%2);
+        else if(text(p.flying.mode)=="rest")pose+="-休息"+itext(int(now/100.)%2);
+        else if(text(p.flying.mode)=="spin"){
+            if(age<100)pose+="-膨胀"+itext(age/50);
+            else if(age<900)pose+="-旋转"+itext((age-100)/25%8);
+            else if(age<950)pose+="-膨胀0";
+        }
+        draw_custom_plant(p,pose,(col+.5)*tile,(row+.45)*tile+std::sin(now/40.)*tile*.035);
+        return true;
+    }
     if(name=="旋转芜菁"||name=="芦笋战机"){
         // pvp56 FlyingPlants.draw_plant.
         if(!canvas_.drawing())return true;
@@ -403,10 +426,6 @@ static void place_frame(NativeCanvas& c,const ZombieRef& u,const NativeArt& imag
     const auto& b=u->body;const auto& m=b.motion.get();
     const double w=double(image->width),h=double(image->height);
     c.display(image,{m.x-w/2.,m.y-h});
-    if(b.butter.present()&&!b.butter.is_null()&&b.butter.get()>0.&&b.hp>0.){
-        const auto butter=c.unaliased("黄油砸");
-        c.display(butter,{m.x-double(butter->width)/2.,(m.y-h)-double(butter->height)/2.});
-    }
 }
 void NativeContentDraw::draw_zombie64(const ZombieRef& u){
     const auto name=text(u->source.content);
@@ -489,10 +508,6 @@ void NativeContentDraw::draw_zombie(const ZombieRef& u){
     }
     const double w=double(image->width),h=double(image->height);
     canvas_.display(image,{m.x-w/2.,m.y-h});
-    if(b.butter.present()&&!b.butter.is_null()&&b.butter.get()>0.&&b.hp>0.){
-        const auto butter=canvas_.unaliased("黄油砸");
-        canvas_.display(butter,{m.x-double(butter->width)/2.,m.y-h-double(butter->height)/2.});
-    }
     if(name=="滚桶僵尸"&&b.hand_hp>0.&&carried_barrel)carried_barrel(u);
 }
 namespace {

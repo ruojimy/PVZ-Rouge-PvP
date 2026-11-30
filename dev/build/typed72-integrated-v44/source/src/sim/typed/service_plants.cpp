@@ -1,4 +1,5 @@
 #include "sim/typed/service_plants.h"
+#include "sim/typed/expansion_combat.h"
 #include <cstdio>
 #include <cstdlib>
 #include "sim/typed/mortar_plants.h"
@@ -164,11 +165,19 @@ EntityRef ServicePlants::attract(std::string name,Point start,Point end) {
 }
 bool ServicePlants::absorb(const CombatTarget& t,Point target,Point center,bool handheld) {
     auto& b=body(t);auto& slot=handheld?b.hand:b.armor;auto& hp=handheld?b.hand_hp:b.armor_hp;
-    if(!metal(slot)||hp<=0.)return false;const std::string name=slot;if(!t.is_hero()){slot="";hp=0.;}b.hurt=1.;attract(name,target,center);
+    if(!metal(slot)||hp<=0.)return false;const std::string name=slot;const auto appearance=ExpansionCombat::equipment_art(t.unit,name);
+    if(!t.is_hero()){slot="";hp=0.;}b.hurt=1.;
+    if(const auto item=attract(name,target,center);item&&appearance!=name)item->art_name.set(appearance);
     world_.runtime.sound("磁力",{center.x,center.y,0.,0.});return true;
 }
 void ServicePlants::raw_magnet(const ZombieRef& u,const PlantZombieConfig& c) {
     animate(u,c,28.);auto& p=u->patch;
+    if(!u->source.charmed.present()){
+        auto& hurt=u->protection.reaper_hurt;
+        if(!hurt.present())hurt.set(double(world_.heroes.tick));
+        if(double(world_.heroes.tick)-hurt.get()>=11250.)return;
+        if(!p.magnet_cooldown.present())p.magnet_cooldown.set(2499.);
+    }
     const auto cd=p.magnet_cooldown.present()&&!p.magnet_cooldown.is_null()?int64_t(p.magnet_cooldown.get()):world_.runtime.rng.randint(0,25);
     if(cd>0){p.magnet_cooldown.set(double(cd-1));return;}
     const auto center=native_plant_zombie_head_center(*u,world_.runtime.tile,catalog_);bool fired=false;
@@ -177,7 +186,7 @@ void ServicePlants::raw_magnet(const ZombieRef& u,const PlantZombieConfig& c) {
     }else if(auto t=bucket_target(u,center,number(c.radius,5.))){fired=gift(t->target,center);if(fired)++magnet_gifts;}
     if(!fired){p.magnet_cooldown.set(15.);return;}
     p.fire_animation.set(double(std::max<int64_t>(1,int64_t(number(c.fire_anim,90.)))));p.aim_angle.set(native_direction_angle(sign(u->body.facing)));p.shoot.set(1.);
-    p.magnet_cooldown.set(double(std::max<int64_t>(1,int64_t(number(c.cooldown,500.)))));
+    p.magnet_cooldown.set(u->source.charmed.present()?double(std::max<int64_t>(1,int64_t(number(c.cooldown,500.)))):2499.);
 }
 void ServicePlants::magnet(const ZombieRef& u,const PlantZombieConfig& c) {
     SourcedContext scope(world_,source_ref(u),CombatPhase::zombies);raw_magnet(u,c);scope.finish();

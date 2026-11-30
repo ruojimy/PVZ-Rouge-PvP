@@ -16,6 +16,7 @@ bool sync_text_input(const V& app);
 void update(const V& app,double dt);
 void close_connection(const V& app);
 bool receive(const V& app,const V& peer,const V& payload);
+bool rally_flag(const V& screen,bool blue,double x,double y,double size);
 V artwork(const std::string& name);
 bool icon(const V& screen,const std::string& name,const V& rect,bool flip);
 void sync_art(const V& art);

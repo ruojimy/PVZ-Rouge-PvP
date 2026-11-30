@@ -33,8 +33,15 @@ void ColdZombieSecrets::configure_locked(){
 }
 void ColdZombieSecrets::scale_hp(const ZombieRef& z,double factor){z->body.hp*=factor;z->max_hp.set(z->max_hp.or_missing(z->body.hp)*factor);}
 bool ColdZombieSecrets::scale_speed(const ZombieRef& z,std::string tag,double bonus){
-    auto& values=z->patch.speed_factors;double before=1.;for(const auto& [key,value]:values){if(key==tag)return false;before+=value;}
-    values.emplace_back(std::move(tag),bonus);double after=1.;for(const auto& pair:values)after+=pair.second;
+    auto& values=z->patch.speed_factors;
+    const auto found=std::find_if(values.begin(),values.end(),[&](const auto& pair){return pair.first==tag;});
+    const double old=found==values.end()?0.:found->second;
+    if(old==bonus)return false;
+    double before=1.;for(const auto& pair:values)before+=pair.second;
+    if(bonus==0.)values.erase(found);
+    else if(found==values.end())values.emplace_back(std::move(tag),bonus);
+    else found->second=bonus;
+    const double after=before-old+bonus;
     if(before==0.)throw std::domain_error("zero zombie speed bonus denominator");const double factor=after/before;
     z->native.move_speed.set(z->native.move_speed.or_missing(0.)*factor);if(z->base_speed.present())z->base_speed.get()*=factor;return true;
 }
@@ -52,7 +59,11 @@ void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const C
     if(one(z->body.hand,{"报纸","钢门","梯子","铁栅门","传送带"})){z->registration.secret_hand.set(z->body.hand);z->hand_max.set(z->body.hand_hp);}
     if(has("立棍！小子")&&one(key,{"zombie:撑杆跳僵尸","zombie:黑撑杆僵尸"}))z->registration.secret_pole.set(z->body.hand=="撑杆");
     if(trinity_[seat_index(seat)]&&(water(key)||air_zombie_card(key))){scale_hp(z,1.5);scale_speed(z,"海陆空",.25);}
-    if(has("三五成群")&&one(key,{"zombie:普通僵尸","zombie:鸭子普通僵尸","zombie:黑普通僵尸"}))z->registration.secret_crowd.set(!(parent&&parent->card&&one(*parent->card,{"zombie:旗帜僵尸","zombie:黑旗帜僵尸"})));
+    if(has("三五成群")&&one(key,{"zombie:普通僵尸","zombie:鸭子普通僵尸","zombie:黑普通僵尸"})){
+        const bool native=!(parent&&parent->card&&one(*parent->card,{"zombie:旗帜僵尸","zombie:黑旗帜僵尸"}));
+        z->registration.secret_crowd.set(native);
+        if(native)scale_speed(z,"三五成群",1.);
+    }
 }
 void ColdZombieSecrets::on_deployed(const std::string& entity,const std::optional<std::string>& grave){
     if(!has("头兵")||!grave||grave->empty())return;const auto g=world_.native_objects.get(*grave),u=world_.native_objects.get(entity);if(!g||!u)return;

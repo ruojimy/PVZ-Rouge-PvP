@@ -30,7 +30,7 @@ void HeroPhase::initialize(Seat side,Point p,double rule_hp,const std::vector<st
     heroes.heroes.at(seat_index(side))=std::move(avatar);player.max_hp=player.hp=hp;
 }
 void HeroPhase::rally_rise(HeroState& a){
-    const auto flag=[&]{return rally_.for_owner(world_.mode,a.actual_seat).has_value();};
+    const auto flag=[&]{return rally_.any(world_.mode,a.actual_seat);};
     if(a.frame.down.or_missing(0.)<=0.){
         a.rally_eligible.erase();a.rally_checked.erase();
         if(flag())a.rally_before.set(true);else a.rally_before.erase();

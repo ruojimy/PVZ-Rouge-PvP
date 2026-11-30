@@ -96,8 +96,8 @@ void ChiliEffects::damage_player(double center_x,FlameBox b,double scale,const C
     if(!overlaps(px-scale*.38,px+scale*.38,b.left,b.right))return;
     if(row_mode(rows)){if(!row_hit(*rows,chili_lane_row(world_.terrain,{px,py},scale)))return;}else if(!overlaps(py-scale*.95,py+scale*.20,b.top,b.bottom))return;
     if(ids){ids->push_back(explosion_id);if(ids->size()>256)ids->erase(ids->begin(),ids->begin()+128);}
-    const auto before=g.hp;try{services_.damage_player(10.);}catch(const std::exception&){}
-    if(before.present()&&!before.is_null()&&g.hp.present()&&!g.hp.is_null()&&g.hp.get()==before.get()){g.hp.set(before.get()-10.);g.hurt.set(1.);}
+    const auto before=g.hp;try{services_.damage_player(12.);}catch(const std::exception&){}
+    if(before.present()&&!before.is_null()&&g.hp.present()&&!g.hp.is_null()&&g.hp.get()==before.get()){g.hp.set(before.get()-12.);g.hurt.set(1.);}
     p->vx+=(px>=center_x?1.:-1.)*500.*world_.runtime.plk;p->vy-=500.*world_.runtime.plk;g.hurt.set(1.);++counters.player_damage;
 }
 void ChiliEffects::hit_plants(const EntityRef& e,FlameBox b,double scale,const std::optional<FireRows>& rows) {

@@ -239,7 +239,7 @@ V C_PvP60Tests::m_test_secret_forms_charge_250_and_225_without_changing_base_car
         }
     }}
     (void)(m_assertEqual(Args{V(175.0), rd(pm_catalog::f_actual_card(Args{SV("plant:三向射手")}), SV("cost"))}));
-    (void)(m_assertEqual(Args{V(75.0), rd(pm_catalog::f_actual_card(Args{SV("plant:回旋镖射手")}), SV("cost"))}));
+    (void)(m_assertEqual(Args{V(100.0), rd(pm_catalog::f_actual_card(Args{SV("plant:回旋镖射手")}), SV("cost"))}));
     return V::none();
 }
 
@@ -845,7 +845,7 @@ void init() {
     inited_ = true;
     py::note_module_loaded("pvp.test_pvp_60_features");
     py::init_deps_test_pvp_60_features();
-    pm_test_pvp_60_features::PRICES = py_dict({{SV("plant:豌豆射手"), V(60.0)}, {SV("plant:寒冰射手"), V(90.0)}, {SV("plant:双发射手"), V(100.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("zombie:雪橇车小队"), V(90.0)}, {SV("zombie:成长脑光墓碑"), V(60.0)}, {SV("zombie:水上成长脑光墓碑"), V(60.0)}});
+    pm_test_pvp_60_features::PRICES = py_dict({{SV("plant:豌豆射手"), V(60.0)}, {SV("plant:寒冰射手"), V(90.0)}, {SV("plant:双发射手"), V(100.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("zombie:雪橇车小队"), V(75.0)}, {SV("zombie:成长脑光墓碑"), V(60.0)}, {SV("zombie:水上成长脑光墓碑"), V(60.0)}});
     pm_test_pvp_60_features::GRAVES = [&]() -> V { V out_ = V::list(); V L_n; { V it1_ = py::iter_list(V::tuple({SV("脑光墓碑"), SV("双生脑光墓碑"), SV("成长脑光墓碑"), SV("坚固脑光墓碑"), SV("水上脑光墓碑"), SV("水上双生脑光墓碑"), SV("水上成长脑光墓碑"), SV("石化藤蔓")})); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_n = it1_.idx(int64_t(i1_)); out_.append((SV("zombie:") + L_n)); }}return out_; }();
     pm_test_pvp_60_features::ROOT = rd(pvz::getattr(callm(py::stdlib_call(SV("pathlib.Path"), Args{py::module_file(SV("test_pvp_60_features"))}), SY("resolve"), Args{}), SY("parents")), V(1.0));
     if ((SV("pvp.test_pvp_60_features") == SV("__main__"))) {

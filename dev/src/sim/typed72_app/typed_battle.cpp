@@ -576,7 +576,9 @@ struct TypedBattle:PyObj {
                 else if(const auto* d=std::get_if<double>(&v))value=V(*d);
                 else if(const auto* b=std::get_if<bool>(&v))value=V(*b);
                 else if(const auto* t=std::get_if<std::string>(&v))value=V(*t);
-                else throw PyError("TypeError","unsupported controller argument "+k);
+                else if(const auto* ids=std::get_if<std::vector<std::string>>(&v)){
+                    value=V::list();for(const auto& id:*ids)value.append(V(id));
+                }else throw PyError("TypeError","unsupported controller argument "+k);
                 call.kw.emplace_back(Sym(k),value);
             }
             const V error=send.call(call);

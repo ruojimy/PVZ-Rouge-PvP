@@ -200,6 +200,11 @@ public:
         v.tile=m.battle.runtime.tile;v.deathmatch=m.room.deathmatch;v.map_night=initial_map_night_;
         if(m.battle.mode!=MatchMode::duel)v.mode=m.battle.mode==MatchMode::duo?"duo":m.battle.mode==MatchMode::coop?"coop":"pve";
         v.command=m.commands.shared==PathMode::follow_hero?"follow":"attack";
+        v.dual_rally=team==Seat::zombie&&double_rally(m.battle.mode);
+        if(v.dual_rally){
+            const auto& blue=m.hero_flags.for_owner(m.battle.mode,Seat::zombie2);
+            if(blue)v.blue_rally=std::pair{blue->x,blue->y};
+        }
         if(m.hero_flags.shared)v.rally_point=std::pair<double,double>{m.hero_flags.shared->x,m.hero_flags.shared->y};
         if(m.battle.mode!=MatchMode::duel){
             v.has_team=true;
@@ -226,6 +231,14 @@ public:
             if(u.copy_card)out.copy_card_id=*u.copy_card;
             out.x=u.position.x;out.y=u.position.y;out.hp=u.hp;out.max_hp=u.max_hp;out.w=u.w;out.h=u.h;out.facing=double(u.facing);
             out.drowsy_level=double(u.drowsy_level);out.mobile=u.mobile;out.flying=bool(u.card->flying);out.awake=u.awake;out.mature=u.mature;out.drowsy=u.drowsy;
+            if(v.dual_rally&&u.side==Seat::zombie){
+                const auto object=m.battle.native_objects.get(u.id);
+                const auto* z=object?std::get_if<ZombieRef>(&*object):nullptr;
+                if(z&&RallyPoints::can_group(m.battle,*z)){
+                    const auto group=(*z)->orders;
+                    out.rally_group=group==CombatZombie::Orders::red?"red":group==CombatZombie::Orders::blue?"blue":"command";
+                }
+            }
             out.card=unit_card(u.original_owner,u.card->id);
             v.units.push_back(std::move(out));
         }

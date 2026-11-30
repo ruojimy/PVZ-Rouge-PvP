@@ -271,7 +271,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         log_event({{"event","zsecret_wake"},{"side",seat_name(seat)},{"graves",woken}});
     }
     // native_battle.py native_detonate: a non-clown own unit with the 自爆 secret goes to
-    // zombie_secrets.py self_destruct (ceil(life/25) within 2.4 tiles).
+    // zombie_secrets.py self_destruct (ceil(life/25) within 3.6 tiles).
     bool has_self_destruct(Seat seat)const override{return zsecrets.seat_has(seat,"自爆");}
     std::string self_destruct(Seat seat,const std::string& uid)override{
         if(!zsecrets.seat_has(seat,"自爆"))return "需要携带自爆秘籍";
@@ -286,7 +286,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         const auto z=*zp;if(z->source.seat&&*z->source.seat!=seat)return "只能引爆自己的僵尸（队友的单位不能引爆）";
         z->secret.blasted.set(true);
         const double amount=std::ceil(std::max(0.,z->body.hp)*(1./25.));const double tile=battle.runtime.tile,width=battle.world_width.get();
-        const auto& m=z->body.motion.get();const double x=m.x,y=m.y-tile*.5,reach=2.4*tile;int64_t hit=0;static const std::string no_hand;
+        const auto& m=z->body.motion.get();const double x=m.x,y=m.y-tile*.5,reach=3.6*tile;int64_t hit=0;static const std::string no_hand;
         for(const auto& plant:*battle.plant_roster){
             if(plant->hp.or_missing(0.)<=0.||world.owner(source_ref(plant))!=Seat::plant)continue;
             if(zs_distance(x,y,(plant->cell.x+.5)*tile,(plant->cell.y+.5)*tile,width)<=reach){
@@ -670,6 +670,10 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         if(row<0)return false;if(row>=int64_t(tiles.size()))return true;
         const auto& line=tiles[size_t(row)];return line[size_t(pvz::py::mod(double(col),double(line.size())))].solid;
     }
+    bool carries_bloom(Seat seat)const override{
+        const auto& deck=deployment.players[seat_index(seat)].deck;
+        return std::find(deck.begin(),deck.end(),"plant:黄金蓓蕾")!=deck.end();
+    }
     bool mark_line_of_sight(Seat from,Seat to)const override{
         const auto& a=*world.players[seat_index(from)];const auto& b=*world.players[seat_index(to)];
         const double dx=wrap_delta(a.position.x,b.position.x,battle.world_width.get()),dy=(b.position.y-b.height/2.)-(a.position.y-a.height/2.);
@@ -845,7 +849,20 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         if(!separate_zombie_commands(battle.mode)&&battle.mode!=MatchMode::coop)return nullptr;
         J out=J::object();for(const auto seat:tick_state.present)if(team_of(seat)==Seat::zombie)out[seat_name(seat)]=commands.by_seat[seat_index(seat)]==PathMode::follow_hero?"follow":"attack";return out;
     }
+    std::optional<Point> rally_destination(const ZombieRef& unit)override{
+        if(!double_rally(battle.mode))return ContentPhaseProbe::rally_destination(unit);
+        if(!RallyPoints::can_group(battle,unit)||!hero_flags.for_unit(battle.mode,*unit))return {};
+        return path_banks.destination(hero_flags.bank(battle.mode,*unit),published.terrain.revision);
+    }
     J seat_rallies()const{
+        if(double_rally(battle.mode)){
+            J flags=J::object();
+            for(Seat color:{Seat::zombie,Seat::zombie2}){
+                const auto& p=hero_flags.for_owner(battle.mode,color);
+                flags[seat_name(color)]=p?J{{"x",p->x},{"y",p->y}}:J(nullptr);
+            }
+            return flags;
+        }
         if(!separate_zombie_commands(battle.mode)&&battle.mode!=MatchMode::coop)return nullptr;
         J out=J::object();for(const auto seat:tick_state.present)if(team_of(seat)==Seat::zombie){const auto& flag=hero_flags.by_seat[seat_index(seat)];out[seat_name(seat)]=flag?J{{"x",flag->x},{"y",flag->y}}:J(nullptr);}return out;
     }
@@ -861,7 +878,8 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
             if(behavior=="copy")row["copy"]=payload.value("copy",J(nullptr));
         }
         else if(kind=="command")row["mode"]=(separate_zombie_commands(battle.mode)?commands.by_seat[seat_index(seat)]:commands.shared)==PathMode::follow_hero?"follow":"attack";
-        else if(kind=="rally"){const auto& flag=hero_flags.for_owner(battle.mode,seat);row["point"]=flag?J{{"x",flag->x},{"y",flag->y}}:J(nullptr);}
+        else if(kind=="rally_group"){row["color"]=payload.at("color");row["units"]=payload.at("units");}
+        else if(kind=="rally"){const auto color=payload.value("color",std::string{});if(!color.empty())row["color"]=color;const auto& flag=hero_flags.for_owner(battle.mode,color=="blue"?Seat::zombie2:seat);row["point"]=flag?J{{"x",flag->x},{"y",flag->y}}:J(nullptr);}
         else if(kind=="collect")row["resource"]=payload.at("resource");
         else if(kind=="mark")row["target"]="zombie";
         // simulation.command_input: only these accepted, validated fields enter the audit log; gift and others carry none.
@@ -1147,7 +1165,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
             aliases64.clear();draws64.clear();events64.clear();spawns64.clear();
             cost_calls.clear();grenade_events.clear();poison_events.clear();}}
     void configure_deck_effects(const std::vector<std::string>& plant_team){
-        garden.configure_locked_secrets();expansion.configure_locked_secrets();zsecrets.configure_locked();
+        garden.configure_locked_secrets();expansion.configure_locked_secrets();zsecrets.configure_locked();taunts.set_resist(zsecrets.has("远离诱惑"));
         // Lock-time secret switches, each from the same team set the source reads.
         const auto plant_has=[&](const char* key){return std::find(plant_team.begin(),plant_team.end(),std::string(key))!=plant_team.end();};
         battle.dense_planting=plant_has("secret:密植");
@@ -1347,7 +1365,8 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
             grave_rules.idle_seconds=num("GRAVE_IDLE_SECONDS",grave_rules.idle_seconds);grave_rules.doze_seconds=num("GRAVE_DOZE_SECONDS",grave_rules.doze_seconds);
             grave_rules.sleep_rate=num("DROWSY_RATE",grave_rules.sleep_rate);grave_rules.scarecrow_radius=num("SCARECROW_RADIUS",grave_rules.scarecrow_radius);
         }
-        plant_rules.air_plants=constants.at("air_plants").get<std::vector<std::string>>();plant_rules.flying_plants=plant_rules.air_plants;std::erase(plant_rules.flying_plants,std::string("幽灵辣椒"));
+        plant_rules.air_plants=constants.at("air_plants").get<std::vector<std::string>>();if(std::find(plant_rules.air_plants.begin(),plant_rules.air_plants.end(),"旋转菠萝")==plant_rules.air_plants.end())plant_rules.air_plants.push_back("旋转菠萝");
+        plant_rules.flying_plants=plant_rules.air_plants;std::erase(plant_rules.flying_plants,std::string("幽灵辣椒"));
         plant_rules.metal=g.at("金属").get<std::vector<std::string>>();plant_rules.bosses=g.at("boss").get<std::vector<std::string>>();plant_rules.thrown=rules.thrown;
         battle.wind_environment.zombie_speed_max=g.at("zbspeedmax");
         action_state.large_zombies.clear();for(const auto& [name,size]:g.at("大尸").items())action_state.large_zombies.push_back(name);
@@ -1386,7 +1405,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
             if(battle.solo.lottery())c.coop=true;
             if(!battle.solo.lottery()&&d.contains("cycle")){c.cycle=true;c.initial_night=d.at("cycle").at("initial_night");c.cycle_rng=state(d.at("cycle").at("rng"));}
             for(const auto& item:c.pool)zsecrets.scripted_roster.push_back(item.key);
-            zsecrets.configure_locked();
+            zsecrets.configure_locked();taunts.set_resist(zsecrets.has("远离诱惑"));
             director.bind(c);
             // A diagnostic start_wave exports a later next_wave; its queue and wave members are still empty.
             director.next_wave=d.at("next_wave").get<int64_t>();room.director=true;room.director_cycle=c.cycle;

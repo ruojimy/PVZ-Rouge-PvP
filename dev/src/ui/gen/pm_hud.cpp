@@ -59,7 +59,7 @@ V f_battle_card(const Args& A) {
     if (((L_key == SV("plant:模仿者")) && py::in(SV("secret:肆意模仿"), py::m_get(L_player, SV("secrets"), V::tuple({}))))) {
         L_target = py_or(L_copy_id, [&]() -> V { return py::m_get(L_player, SV("last_copy_card")); });
         if ((py::in(L_target, py::m_get(L_player, SV("deck"), V::tuple({}))) && py::in(L_target, pm_catalog::CARDS) && (L_target != L_key))) {
-            pvz::setitem(L_card, SV("cost"), (rd(callm(pm_hud::module_ns(), SY("actual_card"), Args{L_target, py::m_get(L_player, SV("secrets"), V::tuple({})), L_night}), SV("cost")) - V(100.0)));
+            pvz::setitem(L_card, SV("cost"), (rd(callm(pm_hud::module_ns(), SY("actual_card"), Args{L_target, py::m_get(L_player, SV("secrets"), V::tuple({})), L_night}), SV("cost")) - V(50.0)));
         }
     }
     if (((L_key == SV("zombie:乌鸦")) && py::in(SV("zsecret:鸦群"), py::m_get(L_player, SV("secrets"), V::tuple({}))))) {

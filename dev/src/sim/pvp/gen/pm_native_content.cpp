@@ -453,7 +453,12 @@ V C_NativeContent::m_configure(const Args& A) {
     }
     setm(L_obj, &Obj::_pvp_content, SV("_pvp_content"), L_name);
     // PvP75 cards: rules live in the typed kernel; the V reference keeps an inert native body.
-    if (py::in(L_name, V::tuple({SV("巴豆"), SV("激光豆"), SV("盾卫僵尸"), SV("克苏鲁之仆")}))) {
+    if (L_name == SV("旋转菠萝")) {
+        pvz::setitem(L_obj, SV("植物血"), rd(L_card, SV("hp")));
+        pvz::setitem(L_obj, SV("植物血上限"), rd(L_card, SV("hp")));
+        return V::none();
+    }
+    if (py::in(L_name, V::tuple({SV("巴豆"), SV("激光豆"), SV("盾卫僵尸"), SV("克苏鲁之仆"), SV("黑蹦蹦僵尸")}))) {
         if (rd(L_card, SV("side")) == SV("plant")) { pvz::setitem(L_obj, SV("植物"), L_name); }
         else { setm(L_obj, &Obj::血量, SV("血量"), rd(L_card, SV("hp"))); setm(L_obj, &Obj::_pvp_max_hp, SV("_pvp_max_hp"), rd(L_card, SV("hp"))); }
         return V::none();

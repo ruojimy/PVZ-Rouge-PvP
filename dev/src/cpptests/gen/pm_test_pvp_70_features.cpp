@@ -323,7 +323,7 @@ V C_PvP70Tests::m_test_catalog_prices_hp_and_almanac_order(const Args& A) {
     V L_keys;
     V L_name;
     V L_side;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, SV("zombie"), V(90.0), V(120.0), V(24.0)}), V::tuple({pm_pvp70_catalog::REAPER, SV("zombie"), V(150.0), V(120.0), V(36.0)}), V::tuple({pm_pvp70_catalog::BASIN, SV("plant"), V(40.0), V(18.0), V(6.0)}), V::tuple({pm_pvp70_catalog::GRABBER, SV("plant"), V(200.0), V(6.0), V(40.0)}), V::tuple({pm_pvp70_catalog::LETTUCE, SV("plant"), V(0.0), V(6.0), V(20.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, SV("zombie"), V(90.0), V(120.0), V(24.0)}), V::tuple({pm_pvp70_catalog::REAPER, SV("zombie"), V(125.0), V(120.0), V(36.0)}), V::tuple({pm_pvp70_catalog::BASIN, SV("plant"), V(40.0), V(18.0), V(6.0)}), V::tuple({pm_pvp70_catalog::GRABBER, SV("plant"), V(200.0), V(6.0), V(40.0)}), V::tuple({pm_pvp70_catalog::LETTUCE, SV("plant"), V(0.0), V(6.0), V(20.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_side = ut2_.idx(1); L_cost = ut2_.idx(2); L_hp = ut2_.idx(3); L_cd = ut2_.idx(4); } 
         L_c = pm_catalog::f_actual_card(Args{((L_side + SV(":")) + L_name)});

@@ -927,8 +927,12 @@ class PveUI:
             lift = -.2 if i == focus else 0.
             draw_item(r, st, item, x, y + lift)
             if item["sold"]:
-                if item["kind"] != "secret":
-                    native_image(r, "植物卡黑", st.rect(x, y, 1.5, 1.5), alpha=100)
+                size = (CARD_W, CARD_H) if item["kind"] == "plant" else ((1.1625, 1.2) if item["kind"] == "secret" else (.975, 1.35))
+                area = r.pg.Rect(st.rect(x, y + lift, *size))
+                shade = r.pg.Surface(area.size)
+                shade.fill((25, 25, 25))
+                shade.set_alpha(120)
+                r.screen.blit(shade, area)
                 label(r, "已售", st.pos(x + .15, y + .5), RED, fs, BLACK)
                 continue
             color = WHITE if i == focus else BLACK

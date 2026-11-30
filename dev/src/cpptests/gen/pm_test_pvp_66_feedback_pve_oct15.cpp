@@ -669,7 +669,7 @@ V C_PveResetAndRoomFeedback::m_test_confirmed_restart_clears_local_and_prepared_
     (void)(m_assertEqual(Args{V(1.0), rd(pvz::getattr(L_room, SY("pve")), SV("day"))}));
     (void)(m_assertEqual(Args{pvz::getattr(pm_pve::new_Campaign(Args({}, {{SY("seed"), V(1.0)}})), SY("deck")), rd(pvz::getattr(L_room, SY("pve")), SV("deck"))}));
     (void)(m_assertNotIn(Args{SV("plant:寒冰射手"), rd(pvz::getattr(L_room, SY("pve")), SV("deck"))}));
-    (void)(m_assertEqual(Args{(pvz::getattr(pvz::getattr(L_app, SY("campaign")), SY("seed")) + V(1.0)), rd(pvz::getattr(L_room, SY("pve")), SV("seed"))}));
+    (void)(m_assertEqual(Args{rd(callm(L_app,SY("_pve_wanted"),Args{}),SV("seed")), rd(pvz::getattr(L_room, SY("pve")), SV("seed"))}));
     return V::none();
 }
 
@@ -898,6 +898,7 @@ V C_PveResetAndRoomFeedback::m_test_tcp_guest_restart_cannot_reset_host_progress
     { V ao2_ = pvz::getattr(L_host, SY("room")); pvz::setattr(ao2_, SY("revision"), py::iadd(pvz::getattr(ao2_, SY("revision")), V(1.0))); }
     (void)(callm(L_host, SY("refresh"), Args{}));
     (void)(m_tcp_until(Args{L_host, L_guest, V::func([=, this](const Args& A) -> V { return py_and(V((rd(rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("decks")), SV("plant2")) == pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("deck")))), [&]() -> V { return V((py::m_get(pvz::getattr(L_guest, SY("view")), SV("revision")) == pvz::getattr(pvz::getattr(L_host, SY("room")), SY("revision")))); }); })}));
+    const V day_seed=rd(pvz::getattr(pvz::getattr(L_host,SY("room")),SY("pve")),SV("seed"));
     L_host_progress = callm(pvz::getattr(L_host, SY("campaign")), SY("to_dict"), Args{});
     (void)(callm(L_guest, SY("action"), Args{V::tuple({SV("pve_open")})}));
     (void)(callm(L_guest, SY("action"), Args{V::tuple({SV("pve_reset")})}));
@@ -908,7 +909,7 @@ V C_PveResetAndRoomFeedback::m_test_tcp_guest_restart_cannot_reset_host_progress
     (void)(m_tcp_until(Args{L_host, L_guest, V::func([=, this](const Args& A) -> V { return py_and(V((rd(rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("decks")), SV("plant2")) == pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("deck")))), [&]() -> V { return V((py::slice(pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("deck")), V::none(), V(5.0)) == pvz::getattr(pm_pve::new_Campaign(Args({}, {{SY("seed"), V(1.0)}})), SY("deck")))); }); })}));
     (void)(m_assertEqual(Args{L_host_progress, callm(pvz::getattr(L_host, SY("campaign")), SY("to_dict"), Args{})}));
     (void)(m_assertEqual(Args{V(8.0), rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("day"))}));
-    (void)(m_assertEqual(Args{V(508.0), rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("seed"))}));
+    (void)(m_assertEqual(Args{day_seed, rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("seed"))}));
     (void)(m_assertEqual(Args{V::tuple({V(6.0), V(777.0), V(999.0), V(1.0)}), V::tuple({pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("day")), pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("seed")), pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("coins")), pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("coin_half"))})}));
     (void)(m_assertIn(Args{SV("plant:寒冰射手"), pvz::getattr(pvz::getattr(L_guest, SY("campaign")), SY("unlocked"))}));
     (void)(m_assertEqual(Args{pvz::getattr(pm_pve::new_Campaign(Args({}, {{SY("seed"), V(1.0)}})), SY("deck")), py::slice(rd(rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("pve")), SV("decks")), SV("plant2")), V::none(), V(5.0))}));

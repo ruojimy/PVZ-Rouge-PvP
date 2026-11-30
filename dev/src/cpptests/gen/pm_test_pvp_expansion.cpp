@@ -182,8 +182,8 @@ V C_ExpansionTests::m_test_black_native_records_and_cooldowns(const Args& A) {
     for (size_t i2_ = 0; i2_ < it2_.size(); ++i2_) {
         L_name = it2_[i2_].first; { V ut3_ = py::as_seq(it2_[i2_].second); L__ = ut3_.idx(0); L_hp = ut3_.idx(1); L_armor = ut3_.idx(2); L_armor_hp = ut3_.idx(3); L_cost = ut3_.idx(4); L_cd = ut3_.idx(5); } 
         L_card = pm_catalog::f_actual_card(Args{(SV("zombie:") + L_name)});
-        L_pvp_cost = py::m_get(py_dict({{SV("黑撑杆僵尸"), V(175.0)}, {SV("黑橄榄僵尸"), V(350.0)}}), L_name, L_cost);
-        (void)(m_assertEqual(Args{V::tuple({L_pvp_cost, L_cd}), V::tuple({rd(L_card, SV("cost")), rd(L_card, SV("cooldown"))})}));
+        L_pvp_cost = py::m_get(py_dict({{SV("黑撑杆僵尸"), V(150.0)}, {SV("黑橄榄僵尸"), V(300.0)}, {SV("黑旗帜僵尸"), V(250.0)}}), L_name, L_cost);
+        (void)(m_assertEqual(Args{V::tuple({L_pvp_cost, ((L_name == SV("黑旗帜僵尸")) ? V(V(60.0)) : V(L_cd))}), V::tuple({rd(L_card, SV("cost")), rd(L_card, SV("cooldown"))})}));
         L_unit = callm(L_b, SY("spawn"), Args{L_card, SV("zombie"), V(800.0), V(480.0)});
         L_obj = rd(pvz::getattr(L_b, SY("_native_objects")), rd(L_unit, SV("id")));
         (void)(m_assertEqual(Args{V::tuple({L_hp, L_armor, L_armor_hp}), V::tuple({rdm(L_obj, &Obj::血量, SV("血量")), rdm(L_obj, &Obj::防具, SV("防具")), rdm(L_obj, &Obj::防具血量, SV("防具血量"))})}));

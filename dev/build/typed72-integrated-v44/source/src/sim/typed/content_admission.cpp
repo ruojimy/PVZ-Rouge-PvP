@@ -47,6 +47,12 @@ void ContentAdmission::configure(const ZombieRef& unit,const ColdCard& card) {
         if(!systems_.zombies64.configure(unit,content,card.hp.get(),true))throw std::logic_error("zombie64 catalog/controller mismatch");return;
     }
     if(content=="稻草人"||content=="乌鸦"){systems_.scarecrows.configure(unit,content,card.hp.get());return;}
+    if(content=="黑蹦蹦僵尸"){
+        unit->source.content.set("黑蹦蹦僵尸");
+        unit->body.hp=card.hp.get();unit->max_hp.set(unit->body.hp);
+        unit->body.hand="弹跳杆";
+        return;
+    }
     if(content=="盾卫僵尸"){
         unit->body.hp=card.native_hp.get();unit->max_hp.set(unit->body.hp);unit->patch.observed_max_hp.set(unit->body.hp);
         systems_.pvp75.configure(unit,content);return;

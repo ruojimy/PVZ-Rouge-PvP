@@ -14,6 +14,8 @@ namespace pvz::typed72 {
 class NativeCanvas {
 public:
     using Json=nlohmann::json;
+    Point butter_crown(const NativeArt&,const std::string&,bool mirrored=false)const;
+    NativeArt butter_layer(const NativeArt& head,Point crown);
     NativeCanvas():expansion(atlas){}
     NativeCanvas(const NativeCanvas&)=delete;
     NativeCanvas& operator=(const NativeCanvas&)=delete;

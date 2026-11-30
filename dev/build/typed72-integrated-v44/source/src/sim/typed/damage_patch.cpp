@@ -1,4 +1,5 @@
 #include "sim/typed/damage_patch.h"
+#include "sim/typed/expansion_combat.h"
 #include "sim/typed/pvp75_content.h"
 #include <algorithm>
 #include <cmath>
@@ -46,7 +47,14 @@ HitResult DamagePatch::ordinary_from(const ZombieRef& unit,double facing,double 
         if(origin.entity->enemy_squash){++counters.squash_skipped;return HitResult::flag(false);}
         if(origin.entity->blue_tripea&&amount<30.){amount=30.;++counters.blue_damage;}
     }
+    const auto head=unit->body.armor;
+    const auto art=ExpansionCombat::equipment_art(unit,head);
+    const auto first=runtime_.entities.list()->size();
     remember_max_hp(*unit);pumpkin_sound(unit,amount);damage_zombie(runtime_,unit->body,facing,amount);
+    if(art!=head){
+        const auto drops=runtime_.entities.list();
+        for(size_t i=first;i<drops->size();++i)if(drops->at(i)->kind==head)drops->at(i)->art_name.set(art);
+    }
     try{effects_.plant_zombie_deaths(unit);}catch(const std::exception&){}return {};
 }
 HitResult DamagePatch::surface_from(const ZombieRef& unit,double facing,double amount,const NativeDamageOrigin& origin) {
@@ -64,7 +72,14 @@ HitResult DamagePatch::surface_from(const ZombieRef& unit,double facing,double a
             }else if(boosted!=amount){amount=boosted;++counters.blue_surface;}
         }
     }
+    const auto hand=unit->body.hand;
+    const auto appearance=ExpansionCombat::equipment_art(unit,hand);
+    const auto first=runtime_.entities.list()->size();
     remember_max_hp(*unit);const auto result=surface_hand_damage(runtime_,unit->body,facing,amount);
+    if(appearance!=hand){
+        const auto drops=runtime_.entities.list();
+        for(size_t i=first;i<drops->size();++i)if(drops->at(i)->kind==hand)drops->at(i)->art_name.set(appearance);
+    }
     if(result==SurfaceDamageResult::armorless)nested_ordinary(unit,facing,amount);
     try{effects_.plant_zombie_deaths(unit);}catch(const std::exception&){}return HitResult::flag(result==SurfaceDamageResult::hand_hit);
 }

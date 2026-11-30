@@ -147,6 +147,9 @@ private:
 class Zombie19:public TeamSupportMixin<Zombie18> {
 public:
     bool support_rally=false;
+    bool dual_attack=false;
+    double next_squad_review=0.;
+    bool command_squads(Ctx&);
     void command_logic(Ctx&,const PlanDict&,double,int)override;
     void deploy_logic(Ctx&,const PlanDict&,const std::vector<const Unit*>&,double)override;
 };

@@ -11,7 +11,8 @@ template<class T>struct InputField {
     bool absent()const{return state==InputFieldState::missing;}
 };
 struct MoveCommand {InputField<int64_t> move;InputField<bool> jump;bool edge=false;};
-struct RallyCommand {bool clear=false;InputField<double> x,y;};
+struct RallyCommand {bool clear=false;InputField<double> x,y;std::string color;};
+struct RallyGroupCommand {std::string color;std::vector<std::string> units;};
 struct ToggleCommand {};
 struct CollectCommand {InputField<std::string> resource;};
 struct MarkCommand {};
@@ -27,7 +28,7 @@ struct NativeCommand {
     InputField<bool> right;
 };
 struct UnknownCommand {};
-using CommandPayload=std::variant<MoveCommand,RallyCommand,ToggleCommand,CollectCommand,
+using CommandPayload=std::variant<MoveCommand,RallyCommand,RallyGroupCommand,ToggleCommand,CollectCommand,
     MarkCommand,GiftCommand,SurrenderCommand,NativeCommand,UnknownCommand>;
 struct CommandAttempt {
     bool dictionary=true;
@@ -37,6 +38,7 @@ struct CommandAttempt {
 class CommandServices : public RoomEventSink {
 public:
     virtual std::string native_command(Seat,const NativeCommand&)=0;
+    virtual bool carries_bloom(Seat)const{return false;}
     virtual bool mark_line_of_sight(Seat source,Seat target)const=0;
     // The one ordered journal receives rejected attempts too; accepted input
     // audit records remain separate from the bounded display event queue.

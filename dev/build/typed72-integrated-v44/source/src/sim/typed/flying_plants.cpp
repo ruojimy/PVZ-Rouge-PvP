@@ -9,7 +9,7 @@
 namespace pvz::typed72 {
 namespace {
 constexpr double pi=0x1.921fb54442d18p+1;
-bool flying_kind(std::string_view name){return name=="旋转芜菁" || name=="芦笋战机";}
+bool flying_kind(std::string_view name){return name=="旋转菠萝" || name=="旋转芜菁" || name=="芦笋战机";}
 bool yes(const Field<bool>& field){return field.present() && !field.is_null() && field.get();}
 }
 bool FlyingPlants::configure(const PlantRef& plant,std::string_view name) {
@@ -84,6 +84,37 @@ void FlyingPlants::advance(const PlantRef& plant) {
     ++plant->content_age.get();
     const double advance=1./std::max(.01,plant->aura_factor.or_missing(1.));
     auto& state=plant->flying;
+    if(content.get()=="旋转菠萝"){
+        if(state.rest.get()>0.){
+            state.rest.get()=std::max(0.,state.rest.get()-advance);
+            if(state.rest.get()==0.)state.mode.set("idle");
+            return;
+        }
+        const auto origin=targets_.point(plant);
+        for(const auto& shot:*world_.runtime.entities.list()){
+            if(!yes(shot->pea.zombie_pea)&&shot->kind!="僵尸豌豆")continue;
+            if(world_.heroes.owner(source_ref(shot))==Seat::plant)continue;
+            auto& pos=shot->motion.get();
+            if(std::hypot(wrap_delta(origin.x,pos.x,world_.world_width.get()),pos.y-origin.y)>2.*world_.runtime.tile)continue;
+            if(state.mode.get()=="idle"){state.mode.set("spin");state.clock.set(0.);}
+            const auto color=shot->source.zombie_fire.or_missing("");
+            shot->kind=color=="blue"?"蓝火豆":color=="fire"?"火豆":"豌豆";
+            shot->pea={};
+            shot->native_source_zombie.erase();
+            pos.vx=-pos.vx;pos.vy=-pos.vy;shot->facing=-shot->facing;
+            auto& source=shot->source;
+            source.zombie_fire.erase();source.zombie_projectile=false;source.attention_origin.reset();
+            source.owner.erase();source.original_owner.erase();source.source_entity.erase();source.root_source.erase();
+            source.instant_attack.reset();source.seat=plant->source.seat;source.plant_kind.set(plant->kind);
+            if(!color.empty()){source.fire_color.set(color);source.fire_lit.set(0.);}
+            shot->flight={};
+            world_.heroes.tag_entity(source_ref(shot),&pos,shot->flight,Seat::plant,source_ref(plant));
+        }
+        if(state.mode.get()=="spin"&&++state.clock.get()>=1000.){
+            state.mode.set("rest");state.rest.set(2000.);
+        }
+        return;
+    }
     if(content.get()=="旋转芜菁") {
         state.clock.set(std::min(250.,state.clock.get()+advance));
         if(state.clock.get()+1e-8>=250. && turnip_target(plant)) {

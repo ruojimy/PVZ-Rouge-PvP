@@ -99,6 +99,8 @@ void ColdRegistration::hardening(const PlantRef& plant,std::span<const std::stri
     plant->content_state.hardening_form.set(plant->kind);
 }
 void ColdRegistration::configure_plant(const PlantRef& plant,const ColdCard& card,std::span<const std::string> secrets)const{
+    // The flying prototype carries six HP until its card identity is applied.
+    if(plant && card.base_id=="plant:旋转菠萝")plant->kind="旋转菠萝";
     health(plant,secrets);hardening(plant,secrets);
     if(card.base_id=="plant:原始土豆地雷"){plant->hp=card.hp;plant->max_hp=card.hp;}
     if(card.base_id=="plant:土豆地雷"||card.base_id=="plant:原始土豆地雷"){

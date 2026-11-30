@@ -1,4 +1,5 @@
 #include "sim/typed/plant_region.h"
+#include "sim/typed/expansion_combat.h"
 #include "sim/typed/air_zombies.h"
 #include "sim/typed/shooter.h"
 #include "sim/typed/plant_queries.h"
@@ -479,7 +480,9 @@ void PlantRegion::magnet(const Frame& frame) {
         kind=fields.armor;
         if(!world_.targets->at(target).is_hero()){fields.armor.clear();fields.armor_hp=0.;}
     }
-    auto& entity=spawn(std::move(kind),body(target).facing,position(target));
+    const auto appearance=carried_imp?kind:ExpansionCombat::equipment_art(world_.targets->at(target).unit,kind);
+    auto& entity=spawn(kind,body(target).facing,position(target));
+    if(appearance!=kind)entity.art_name.set(appearance);
     entity.expires.set(-12000.);entity.service.attract.set(0.);entity.service.attract_is_boolean=false;
     entity.service.attract_start.set({position(target).x,position(target).y-tile*1.5});
     entity.service.attract_end.set({globals.xx.get(),globals.yy.get()});plant(index).magnet.set(13000.);

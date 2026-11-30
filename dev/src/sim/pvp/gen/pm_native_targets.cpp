@@ -551,6 +551,10 @@ V C_NativeTargets::m_damage_hero(const Args& A) {
         return V(0.0);
     }
     L_amount = py::float_(L_amount);
+    const V projectile = isinstance(L_source, "dict") ? py::m_get(L_source, SV("名")) : V::none();
+    const bool dart_hit = L_kind == SV("content") && callm(L_side, SY("startswith"), Args{SV("zombie")}).truthy() &&
+                          (projectile == SV("回旋镖弹") || projectile == SV("毒镖弹"));
+    if (dart_hit) L_amount = V(projectile == SV("毒镖弹") ? 4. : 2.);
     if (py::in(L_kind, V::tuple({SV("ash"), SV("swallow")}))) {
         { V ut1_ = py::as_seq([&]() -> V { if (V* replacement = this->find_dyn(SY("_attack_key"))) return replacement->call(Args{L_side, L_kind}); return m__attack_key(Args{L_side, L_kind}); }()); L_key = ut1_.idx(0); L_tick = ut1_.idx(1); } 
         L_used = rd(py::m_get(a_budgets, L_key, V::tuple({L_tick, V(0.0)})), V(1.0));
@@ -611,6 +615,7 @@ V C_NativeTargets::m_damage_hero(const Args& A) {
           pvz::setitem(a_g, SV("增粒子"), L_blood_particles);
       }
       (void)(a_native_hurt.call(Args{L_amount}));
+      if (dart_hit || L_kind == SV("poison")) pvz::setitem(a_g, SV("玩家倒地"), py::m_get(L_avatar, SV("玩家倒地")));
       { V it7_ = py::iter_list(V::tuple({SV("玩家血量"), SV("玩家恢复"), SV("玩家受伤"), SV("玩家倒地")}));
       for (size_t i7_ = 0; i7_ < it7_.len(); ++i7_) {
           L_key = it7_.idx(int64_t(i7_)); 

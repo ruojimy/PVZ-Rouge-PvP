@@ -1,0 +1,207 @@
+{
+  "scope": "生产内核 sound 与 play_sound 的具名及带数字后缀音效，与出包音效目录交叉核对",
+  "shipped_audio_files": 123,
+  "resolved_cues": {
+    "groan": [
+      "plant_region.cpp"
+    ],
+    "splat": [
+      "entity_contacts.cpp",
+      "entity_region.cpp",
+      "fume_effects.cpp",
+      "plant_region.cpp",
+      "zombie_pea.cpp"
+    ],
+    "三叶草": [
+      "plant_region.cpp",
+      "wind_effects.cpp"
+    ],
+    "入水": [
+      "entity_region.cpp",
+      "hero_physics.cpp",
+      "zombie_motion.cpp"
+    ],
+    "冰冻": [
+      "entity_contacts.cpp",
+      "plant_region.cpp"
+    ],
+    "出坟墓": [
+      "plant_region.cpp",
+      "terrain_effects.cpp",
+      "zombie_actions.cpp",
+      "zombie_motion.cpp"
+    ],
+    "加农炮": [
+      "plant_region.cpp"
+    ],
+    "取走": [
+      "plant_maintenance.cpp"
+    ],
+    "吃": [
+      "zombie_actions.cpp"
+    ],
+    "吃坟墓": [
+      "plant_region.cpp"
+    ],
+    "吃掉": [
+      "pvp75_content.cpp",
+      "zombie_motion.cpp"
+    ],
+    "土豆地雷": [
+      "grenadiers.cpp",
+      "plant_maintenance.cpp"
+    ],
+    "大喷菇": [
+      "fume_effects.cpp",
+      "plant_region.cpp"
+    ],
+    "大嘴": [
+      "plant_region.cpp"
+    ],
+    "射豆": [
+      "flying_plants.cpp",
+      "mortar_plants.cpp",
+      "reed_plants.cpp"
+    ],
+    "小丑音乐": [
+      "zombie_spawn.cpp"
+    ],
+    "小鬼": [
+      "zombie_actions.cpp"
+    ],
+    "小鬼1": [
+      "content_zombies64.cpp"
+    ],
+    "巨人": [
+      "zombie_actions.cpp"
+    ],
+    "巨人之死": [
+      "damage.cpp"
+    ],
+    "巨锤": [
+      "entity_region.cpp",
+      "zombie_actions.cpp"
+    ],
+    "弹飞": [
+      "plant_region.cpp",
+      "service_plants.cpp"
+    ],
+    "戴夫疯狂": [
+      "chili_effects.cpp",
+      "hero.cpp"
+    ],
+    "打雷": [
+      "reed_plants.cpp"
+    ],
+    "投掷": [
+      "flying_plants.cpp",
+      "plant_region.cpp"
+    ],
+    "投篮": [
+      "zombie_actions.cpp"
+    ],
+    "报纸": [
+      "damage.cpp"
+    ],
+    "掉头": [
+      "damage.cpp"
+    ],
+    "撑杆跳": [
+      "zombie_actions.cpp"
+    ],
+    "方块": [
+      "plant_spawn.cpp"
+    ],
+    "樱桃炸弹": [
+      "plant_maintenance.cpp",
+      "zombie_actions.cpp"
+    ],
+    "毁灭菇": [
+      "doom_effects.cpp",
+      "entity_region.cpp",
+      "plant_maintenance.cpp"
+    ],
+    "气球": [
+      "hero_physics.cpp",
+      "zombie_spawn.cpp"
+    ],
+    "气球爆炸": [
+      "damage.cpp",
+      "hero_physics.cpp"
+    ],
+    "治疗": [
+      "lantern_effects.cpp",
+      "plant_region.cpp"
+    ],
+    "泡泡": [
+      "plant_region.cpp"
+    ],
+    "海豚": [
+      "zombie_spawn.cpp"
+    ],
+    "海豚跳跃": [
+      "zombie_motion.cpp"
+    ],
+    "激光嗡鸣": [
+      "pvp75_content.cpp"
+    ],
+    "火豆": [
+      "entity_contacts.cpp"
+    ],
+    "电击": [
+      "fume_effects.cpp",
+      "plant_region.cpp"
+    ],
+    "磁力": [
+      "plant_region.cpp",
+      "service_plants.cpp"
+    ],
+    "窝瓜": [
+      "plant_region.cpp"
+    ],
+    "窝瓜1": [
+      "squash_effects.cpp"
+    ],
+    "西瓜": [
+      "entity_region.cpp"
+    ],
+    "路障": [
+      "damage_patch.cpp"
+    ],
+    "蹦极": [
+      "zombie_motion.cpp"
+    ],
+    "蹦蹦": [
+      "zombie_actions.cpp"
+    ],
+    "辣椒": [
+      "chili_effects.cpp",
+      "plant_maintenance.cpp"
+    ],
+    "铁桶2": [
+      "zombie_motion.cpp"
+    ],
+    "阳光菇": [
+      "plant_region.cpp",
+      "resources.cpp"
+    ],
+    "雪": [
+      "world_regions.cpp",
+      "zombie_actions.cpp"
+    ],
+    "雪橇车": [
+      "zombie_spawn.cpp"
+    ],
+    "魅惑": [
+      "zombie_motion.cpp"
+    ],
+    "黄油": [
+      "entity_contacts.cpp"
+    ]
+  },
+  "fixed": {
+    "窝瓜": "窝瓜1",
+    "激光豆": "激光嗡鸣"
+  },
+  "missing": {}
+}

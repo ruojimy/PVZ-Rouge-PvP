@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "bundle_sha256": "558c5dc18fcfddb8b848dac53ede9d4c3713c0b6a6f89bc01b754388ddb21b50",
+  "vocabulary": 240,
+  "models": {
+    "plant": {
+      "checkpoint": "plant-draft-wave08.pt",
+      "sha256": "ee8b0851b692518e0a1fc848869022a0e371f1692510e49532e5be8645260e63",
+      "old_rows_unchanged": 238,
+      "new_embeddings_verified": 2
+    },
+    "zombie": {
+      "checkpoint": "zombie-draft-wave08.pt",
+      "sha256": "82200b49297bff8a3069bf9f05a484a2867cb3a8e1ae3bfb2bcc359623d235a4",
+      "old_rows_unchanged": 238,
+      "new_embeddings_verified": 2
+    }
+  },
+  "transfer": {
+    "plant:旋转菠萝": {
+      "plant:旋转芜菁": 0.55,
+      "plant:萝卜伞": 0.45
+    },
+    "zombie:黑蹦蹦僵尸": {
+      "zombie:蹦蹦僵尸": 0.75,
+      "zombie:黑撑杆僵尸": 0.25
+    }
+  },
+  "combat_policy": "r22"
+}

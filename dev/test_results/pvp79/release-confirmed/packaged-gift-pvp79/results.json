@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "name": "pvp79",
+      "evidence": [
+        {
+          "id": "pvp79.darts",
+          "sun": 100,
+          "hero_outbound_and_return": [
+            2,
+            4
+          ],
+          "ordinary_target": [
+            4,
+            8
+          ],
+          "poison_splash_hero": 4,
+          "passed": true
+        },
+        {
+          "id": "pvp79.poison",
+          "levels": [
+            1,
+            2
+          ],
+          "seats": 2,
+          "pulses_checked": 16,
+          "existing_knockdown_preserved": true,
+          "passed": true
+        },
+        {
+          "id": "pvp79.reflect",
+          "hp": 54.0,
+          "active_ticks": 1000,
+          "cooldown_ticks": 2000,
+          "forms": 3,
+          "passed": true
+        },
+        {
+          "id": "pvp79.pogo",
+          "black_jump": -3.5999999999999996,
+          "ordinary_jump": -2.4,
+          "stomp": 3.0,
+          "passed": true
+        },
+        {
+          "id": "pvp79.catalog_and_pools",
+          "defenders": 63,
+          "zombie_cards": 76,
+          "passed": true
+        },
+        {
+          "id": "pvp79.brains",
+          "objective_forms": 2,
+          "passed": true
+        },
+        {
+          "id": "pvp79.sun",
+          "auto_start_seconds": 120,
+          "chills": 0,
+          "passed": true
+        },
+        {
+          "id": "pvp79.basin_layout",
+          "basins": 29,
+          "aquatic_occupants": 29,
+          "passed": true
+        },
+        {
+          "id": "pvp79.rooms",
+          "independent_seeds": [
+            195621010,
+            730325130,
+            771484635
+          ],
+          "passed": true
+        },
+        {
+          "id": "pvp79.shop_pixels",
+          "checked_cards": 3,
+          "image": "shop-pixels.png",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

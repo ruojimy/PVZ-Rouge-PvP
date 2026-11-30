@@ -108,7 +108,8 @@
         J pickups=J::array();
         for(const auto& i:zruntime.pickups){
             const std::string name=i.kind.empty()?i.name:i.kind;
-            std::string asset=name;if(i.black)if(const auto a=art.find(*i.black);a!=art.end())asset=a->second;
+            std::string asset=name=="黑弹跳杆"?"黑蹦蹦僵尸-跳跃0-杆":name=="垃圾桶"?"垃圾桶-手持":name;
+            if(i.black)if(const auto a=art.find(*i.black);a!=art.end())asset=a->second;
             pickups.push_back({{"id",i.id},{"name",name},{"asset",asset},{"x",i.position.x},{"y",i.position.y}});
         }
         J effects=J::array();
@@ -229,6 +230,16 @@
                 if(director.coop_cycle())team["daylight"]=director.daylight_snapshot(now,battle.placement.day=="黑天");
             }
             out["team"]=team;
+        }
+        if(double_rally(battle.mode)){
+            out["dual_rally"]=true;out["rally_points"]=seat_rallies();
+            J groups=J::object();
+            for(const auto& t:*battle.targets){
+                const auto& z=t.unit;
+                if(!RallyPoints::can_group(battle,z)||!z->source.id.present())continue;
+                groups[z->source.id.get()]=z->orders==CombatZombie::Orders::red?"red":z->orders==CombatZombie::Orders::blue?"blue":"command";
+            }
+            out["rally_groups"]=std::move(groups);
         }
         if(separate_zombie_commands(battle.mode)){out["commands"]=seat_commands();out["rally_points"]=seat_rallies();}
         return out;

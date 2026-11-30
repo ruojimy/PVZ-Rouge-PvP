@@ -1,0 +1,85 @@
+{
+  "baseline": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\dist\\PvZ-PvP-Native-20261130-pvp79-r2-Developer-Package.zip",
+  "files": {
+    "src/uitools/pvp79_checks.inc": {
+      "before": "31a27d928c7bcd9ddf2277c0fa8e4d8bb81f5e2a172d7b0f0489bbdb10c89ea8",
+      "after": "03e7f1c548795b154e0f5f98d087c8045b18b12de3fa0fdd45407dd4bfe26f19"
+    },
+    "src/ui/gen/pm_app.cpp": {
+      "before": "f378591f2089dfbe0bf2b7facf432d049bab2d02e26f9d7c1c11efa8327c14af",
+      "after": "8e7df95e4f31f52f400ea6d9383d7ae2bbba677861315719efc307be4bea0d7b"
+    },
+    "src/ui/gen/pm_battle_view.cpp": {
+      "before": "2533c759b7e052d2f273f734f1a92e619f9cff0e8c5233c4c080cc9cacb03a3f",
+      "after": "b25f1f07d08c3a158840cf82d8b1eb2f438308bcc125105eaaa7b017dd01851a"
+    },
+    "src/ui/gen/pm_display_pipeline.cpp": {
+      "before": "9b77dd586a30a00c981e3dbd2234f35b4039c7a14d4c6273349d92a9c806dc3b",
+      "after": "31aeca32823940b9fd978ffeb464545b0d8a5b1346d0955ebc011c1ef7df8275"
+    },
+    "src/ui/gen/pm_tutorial.cpp": {
+      "before": "cf8437ac7d7f557550646a0a66a89cfb1e5d0212f90f73ce960b328f8c729bc2",
+      "after": "75510e48000aeb4588a952801a689e9bbc93bf54672c5f5bf67ca2267bbb01d8"
+    },
+    "src/ui/gen/pm_world_view.cpp": {
+      "before": "f42b407d2e4c3a8ec745534b682952d8c56ba288ad7c9ec86901e5d1b866bf69",
+      "after": "424a2fe236a7132261dc67f72ed2280f70f56f851542820248658ff482d2ac94"
+    },
+    "src/ui/hand/rally79.h": {
+      "before": "4d84719ed9e9422cc2b817a8d47e2475ef88f361cc2293db8604908cc75783b7",
+      "after": "0e06ecaee0fd00673a8f17fec60076978c9e5407bafc5a0a0caffd82b5cd771a"
+    },
+    "src/ui/hand/texture74_model.cpp": {
+      "before": "63a9d573c14dce23923f379c03023fa80abc56356a8c738c309b55e07b8e85db",
+      "after": "7a8bc2f8eb63bd42ef5a82abf1e267d0459f21f2a37b377a8a07f77879cb2b5d"
+    },
+    "src/ui/hand/texture_pack.h": {
+      "before": "4912d841d7e36d91471037fb91e7a58992e2cc8e82ffcab18ea05a1b40c52fc9",
+      "after": "8139e54271a62834ea9c592470e8203abf506488f52d8fe6f2237d716cf50f35"
+    },
+    "tools/pvp74_resource_catalog.py": {
+      "before": "81397ca9a31b18554c09b52f9b54908a84cd0fa9b864d6b490ae1a13f99bf0a3",
+      "after": "6b45af2410aa0bd0604c7adb15396676de722f11d190414c981591749ff8b68b"
+    },
+    "tools/pvp79_release.py": {
+      "before": "589a18c93303a41bcb05ca167ed5f1431004fe1cb10f98e5ce56c2df4ff800c4",
+      "after": "941ca5d835b0b7427dc47ba6e01f9e6e1bc02c191c930fed0aec8403ac8ebc80"
+    },
+    "tools/pvp79_ui_hooks.json": {
+      "before": "e352f9220e4dc395a8fbc1e11e9ff417b4b5e0443f88fb38a45d69e03f5f44ea",
+      "after": "bb7514f96e26d495135451181ff896e7bc6e64c82dd06d11eac0272acebbafac"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_registration.cpp": {
+      "before": "09e3510449d8fd809c359d8c4f0addffc0a40b3fee182fd8c5aec65bb98b490a",
+      "after": "3d4544488de59af1f9b92b90d16528967b83acd2bfaa5b96b4f325efe6e2a116"
+    },
+    "build/typed72-match-v1/build/cmake_install.cmake": {
+      "before": null,
+      "after": "0c7db5671b996426983506aa8f76b93a0bb745ec037058902feae38787093c0c"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeCXXCompiler.cmake": {
+      "before": null,
+      "after": "a6750cd8e71d2c337eef2aab626dc0fa3f8c43ab8da446f0da6e261fdea9b584"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeRCCompiler.cmake": {
+      "before": null,
+      "after": "85223e3627ab66035651f1bc87d7ab01c67bccd4c1132ea0ebcf6fd87de0c7d1"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeSystem.cmake": {
+      "before": null,
+      "after": "cb655f074177502b26612fa979ee72c606731a0b59f300e936ebba161d8cce09"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "before": null,
+      "after": "9a626dbff6d2a66fd7a8ea916abbd361129799867015ff02f1c53e6de16fe89c"
+    },
+    "extract/data/texture_resources74.json": {
+      "before": "9d28c0a0dde2a9c26cc8c0f841aefde62ce5356d534141b2afcc27dd4650b530",
+      "after": "79065a56884d12d4ec8f085176fdee577ea147ff596037bd78daaa6f3446fefd"
+    },
+    "extract/data/__init__.json": {
+      "before": "0a323081a0b3420a26603f7bc8df3b56bb94b78c7bb917bd29d41e9e1aa7dd52",
+      "after": "f837c6ed53984255f6e399391730549e7757f32310b6f7160a69622fe0c6feb0"
+    }
+  }
+}

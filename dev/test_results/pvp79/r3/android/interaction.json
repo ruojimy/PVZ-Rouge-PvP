@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "device_model": "sdk_gphone64_x86_64",
+  "sdk": "35",
+  "physical_device": false,
+  "version_name": "1.6.0.79-typed.20261130-r3",
+  "version_code": 1130089,
+  "apk_sha256": "3497aec64607b98131b23128835e0a98d95c79ea772d741c610ce66bebfee4e3",
+  "screenshots": [
+    {
+      "file": "touch-drag.png",
+      "sha256": "56d2aa7a7171adb97bb149bf31f60ea313b7d310a29a365debd8f0968f511286",
+      "region_at_850x383": [
+        140,
+        250,
+        275,
+        303
+      ],
+      "color_pixel_counts": {
+        "(251, 232, 151)": 2514
+      }
+    },
+    {
+      "file": "blue-button-drag-preview.png",
+      "sha256": "b93809c0b329df5c0da05d1deb7a1d1286506d219536d7d1a94c5f4ad8689dcc",
+      "region_at_850x383": [
+        600,
+        184,
+        697,
+        263
+      ],
+      "color_pixel_counts": {
+        "(73, 155, 255)": 1634,
+        "(255, 220, 97)": 1299
+      }
+    },
+    {
+      "file": "blue-placed.png",
+      "sha256": "bdc23a8fd5946361ca5702c08df26f4120e3af5cc1b1e4e54b957f8e356afd6e",
+      "region_at_850x383": [
+        595,
+        180,
+        685,
+        246
+      ],
+      "color_pixel_counts": {
+        "(73, 155, 255)": 1586
+      }
+    }
+  ],
+  "actions": [
+    "Zombie tutorial on API 35 emulator",
+    "tap V touch control, arm blue flag and place it",
+    "drag on the battlefield with Android input swipe",
+    "drag blue flag from the rally control to preview it in transit"
+  ]
+}
