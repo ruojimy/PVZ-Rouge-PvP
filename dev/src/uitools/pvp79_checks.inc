@@ -838,23 +838,11 @@ J pvp79_followup_checks(){
             auto hp=[&](int expected){for(const auto seat:seats)near(m.battle.heroes.hero(seat).frame.hp.get(),expected,"terrain pulse "+surface+" "+std::string(seat_name(seat)));};
             auto sample=[&](double now,double elapsed){m.battle.heroes.time=now;recovery.water_damage(seats,elapsed,true);};
             setup("土");sample(599.,1.);hp(10);expect(!m.snapshot_json(false).contains("adjudication_since"),"early banner");
-            sample(600.,1.);hp(10);expect(m.snapshot_json(false).at("adjudication_since")==600,"missing banner state");
-            sample(600.99,.99);hp(10);sample(601.,.01);hp(9);sample(602.,1.);hp(8);
-            for(const auto* safe:{"草","空"}){setup(safe);sample(604.,2.);hp(10);}
-            for(const auto* hazard:{"水","梯子块","石","土"}){setup(hazard);sample(604.,2.);hp(8);}
-            setup("土");const int col=9;auto& terrain=m.battle.terrain;
-            terrain.native_at(20,col+1).block.set("草");
-            f.hero_at(Seat::plant,(col+.95)*f.tile(),20*f.tile());
-            sample(604.,1.);near(m.battle.heroes.hero(Seat::plant).frame.hp.get(),10.,"grass at one foot");
-            // Normal room stepping must resolve a simultaneous lethal terrain pulse.
-            setup("土");for(auto seat:seats){auto& hero=m.battle.heroes.hero(seat);hero.frame.hp.set(1.);hero.water_damage_clock.set(.999);}
-            m.room.tick=601*m.room_rules.tick_rate;m.scheduler.step();
-            expect(m.room.result.has_value()&&m.room.result->winner==RoomWinner::draw,"simultaneous adjudication knockout");
+            sample(600.,1.);sample(601.,1.);hp(10);expect(!m.snapshot_json(false).contains("adjudication_since"),"unexpected judgment banner");
+            for(const auto* safe:{"草","空","石","土"}){setup(safe);sample(604.,2.);hp(10);}
+            for(const auto* hazard:{"水","梯子块"}){setup(hazard);sample(604.,2.);hp(8);}
             by_mode[duo?"2v2":"1v1"]=seats.size();
         }
-        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));auto& w=f.match->battle;w.heroes.time=700.;
-        for(auto mode:{MatchMode::pve,MatchMode::coop,MatchMode::izombie,MatchMode::coop_izombie}){w.mode=mode;expect(!deathmatch_adjudication(w),"campaign adjudication");}
-        w.mode=MatchMode::duo;w.solo.mode=SoloMode::izombie;expect(!deathmatch_adjudication(w),"coop izombie protocol");
         return by_mode;
     }));
     rows.push_back(scenario("postr3.visuals",[](){
@@ -863,10 +851,7 @@ J pvp79_followup_checks(){
         const auto app=pm_app::new_Application(Args{pgm,screen,h.bridge}),r=getattr(app,SY("renderer"));
         auto v=py_dict({{V("phase"),V("battle")},{V("battle"),py_dict({{V("time"),V(600.)},{V("deathmatch"),V(true)},{V("adjudication_since"),V(600)}})}});
         callm(screen,SY("fill"),Args{V::tuple({V(0),V(0),V(0)})});
-        expect(pm_deathmatch_presentation::f_draw_notice(Args{r,v}).truthy(),"missing judgment text");
-        auto pixels=texture74::pixels(getattr(r,SY("screen")));
-        expect(std::count_if(pixels.begin(),pixels.end(),[](uint32_t px){return (px>>24)>180&&((px>>16)&255)<85&&(px>>8&255)<85;})>40,"red text missing");
-        setitem(rd(v,V("battle")),V("time"),V(606.));expect(!pm_deathmatch_presentation::f_draw_notice(Args{r,v}).truthy(),"stale judgment text");
+        expect(!pm_deathmatch_presentation::f_draw_notice(Args{r,v}).truthy(),"legacy judgment banner at 600s");
         auto world=pm_world_view::new_WorldView(Args{pgm,h.bridge});auto scene=callm(h.battle,SY("snapshot"),Args{});
         const auto terrain=getattr(h.battle,SY("map")),hero=rd(rd(scene,V("players")),V("zombie"));
         const auto p=py_dict({{V("x"),V(1512)},{V("y"),V(936)}});
@@ -886,7 +871,7 @@ J pvp79_followup_checks(){
                 expect(changed>5,"torch preview did not switch from red to blue");counts.push_back(changed);
             }
         }
-        return J{{"red_to_blue_preview_pixels",counts},{"red_banner",true}};
+        return J{{"red_to_blue_preview_pixels",counts},{"judgment_banner_removed",true}};
     }));
     return rows;
 }
@@ -960,6 +945,163 @@ J pvp79_crowd_checks(){
         else expect(peak_particles>30,"crowd ash debris");
         auto stats=[](std::vector<double> v){std::sort(v.begin(),v.end());return J{{"median_ms",v[v.size()/2]},{"p95_ms",v[size_t(.95*(v.size()-1))]},{"max_ms",v.back()}};};
         return J{{"units",crowd.size()},{"command_hashes",command_hashes},{"draw_hashes",draw_hashes},{"ash_raster",draw_times.empty()?J(nullptr):stats(draw_times)},{"trigger_ms",onset},{"step",stats(frames)},{"encode",stats(encodes)},{"steps_ms",frames},{"encoding_ms",encodes},{"states",states},{"peak_poison",peak_poison},{"peak_particles",peak_particles}};
+    }));
+    return rows;
+}
+
+J pvp79_r5_checks(){
+    J rows=J::array();
+    rows.push_back(scenario("r5.charmed_pogo",[](){
+        Fixture f(decks({"plant:高坚果","secret:石果"},{"zombie:脑光墓碑","zombie:黑蹦蹦僵尸"}));auto& m=*f.match;
+        auto pogo=f.zombie("黑蹦蹦僵尸",1400.);
+        ZombieMotionFrame land;land.index=size_t(m.chain.zombie_index(pogo));land.collision=1;land.can_bite=false;
+        auto plant=f.plant("石果子",1512.);land.cell=plant->cell;const double plant_hp=plant->hp.get();m.zombies.finish(land);
+        near(plant_hp-plant->hp.get(),3.,"stonefruit stomp");
+        pogo->source.charmed.set(0.);auto& heroes=m.battle.heroes;f.hero_at(Seat::zombie,2000.,960.);
+        auto& target=heroes.hero(Seat::zombie).frame;target.hp.set(40.);heroes.sync_proxies();
+        land.cell=player_flood_seed({2000.,960.},f.tile());m.zombies.finish(land);near(target.hp.get(),37.,"charmed stomp on zombie Dave");
+        f.hero_at(Seat::zombie,2200.,960.);auto enemy=f.zombie("普通僵尸",2000.,-1.,960.);
+        const double hp=enemy->body.hp;m.zombies.finish(land);near(hp-enemy->body.hp,30.,"charmed stomp on zombie");near(target.hp.get(),37.,"off-cell Dave");
+        pogo->body.hand.clear();land.cell=player_flood_seed({2200.,960.},f.tile());m.zombies.finish(land);
+        near(target.hp.get(),37.,"no pogo stick");
+        J unit_hits=J::array();
+        for(bool black:{false,true})for(bool charmed:{false,true}){
+            const double x=2500.+(black?320.:0.)+(charmed?130.:0.);
+            auto attacker=f.zombie(black?"黑蹦蹦僵尸":"蹦蹦僵尸",x);
+            auto friend_unit=f.zombie("普通僵尸",x);auto victim=f.zombie("普通僵尸",x);
+            if(charmed){attacker->source.charmed.set(0.);friend_unit->source.charmed.set(0.);}
+            else victim->source.charmed.set(0.);
+            land.index=size_t(m.chain.zombie_index(attacker));land.cell=player_flood_seed({x,960.},f.tile());
+            const auto friend_hp=friend_unit->body.hp,old_hp=victim->body.hp;
+            const auto owner=charmed?Seat::plant:Seat::zombie;
+            HeroContext action(heroes,{charmed?Seat::zombie:Seat::plant,owner,CombatPhase::zombies,source_ref(attacker),{}});
+            m.zombies.finish(land);
+            near(friend_unit->body.hp,friend_hp,"friendly stomp");
+            near(old_hp-victim->body.hp,black?30.:10.,"opposing zombie stomp");
+            unit_hits.push_back({{"black",black},{"charmed",charmed},{"damage",old_hp-victim->body.hp}});
+        }
+        return J{{"hero",3},{"stonefruit",3},{"opposing_zombies",unit_hits}};
+    }));
+    rows.push_back(scenario("r5.card_values",[](){
+        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        auto card=[&](std::string key,std::vector<std::string> secrets,double cost,double cd){
+            const auto actual=m.catalog.resolve(key,secrets);
+            V chosen=V::list();for(const auto& s:secrets)chosen.append(V(s));
+            const auto shown=pm_catalog::f_actual_card(Args{V(key),chosen});
+            near(actual.cost,cost,key+" runtime cost");near(rd(shown,V("cost")).num(),cost,key+" displayed cost");
+            near(actual.cooldown,cd,key+" runtime CD");near(rd(shown,V("cooldown")).num(),cd,key+" displayed CD");
+        };
+        card("plant:火炬树桩",{},100,28);card("plant:火炬树桩",{"secret:蓝火"},150,28);
+        card("zombie:钩索僵尸",{},100,24);card("zombie:钩索僵尸",{"zsecret:船锚","zsecret:加急"},150,19.2);
+        card("plant:石块",{},0,24);card("plant:草坪",{},25,28);card("plant:咖啡豆",{"secret:咖啡"},0,3);
+        for(const auto& [key,secret]:std::vector<std::pair<std::string,std::string>>{{"plant:窝瓜","secret:压顶"},{"plant:毁灭菇","secret:核平"}}){
+            const auto base=m.catalog.resolve(key,std::vector<std::string>{"secret:速植"});
+            card(key,{secret,"secret:速植"},base.cost,base.cooldown*.75);
+        }
+        card("zombie:蹦蹦僵尸",{"zsecret:加急","zsecret:蹦蹦"},m.catalog.resolve("zombie:蹦蹦僵尸").cost,28*.8*.75);
+        const auto old_cd=m.catalog.resolve("zombie:脑光墓碑").cooldown;
+        near(m.catalog.resolve("zombie:脑光墓碑",std::vector<std::string>{"zsecret:加急"}).cooldown,old_cd,"grave unaffected by rush");
+        return J{{"catalog_and_runtime",10},{"grave_exception",true}};
+    }));
+    rows.push_back(scenario("r5.hidden_soilless",[](){
+        for(bool duo:{false,true})for(bool carried:{false,true}){
+            J d=decks({"plant:坚果"},{"zombie:脑光墓碑"});if(carried)d["plant"].push_back("secret:无土栽培");
+            if(duo){d["plant2"]=d["plant"];d["zombie2"]=d["zombie"];}
+            Fixture f(d,{{"mode",duo?"duo":"duel"}});auto& m=*f.match;
+            for(auto side:{Seat::plant,Seat::plant2}){
+                if(!duo&&side==Seat::plant2)continue;
+                int col=12+seat_index(side)*4;
+                m.battle.terrain.native_at(18,col).block.set("空");m.battle.terrain.native_at(19,col).block.set("石");
+            }
+            m.sync_terrain();
+            if(!carried)expect(!deploy(f,Seat::plant,"plant:坚果",12.5*f.tile(),18.5*f.tile(),1).empty(),"stone before deathmatch");
+            m.room_rules.deathmatch_seconds=0.;m.scheduler.step();expect(m.room.deathmatch,"entered deathmatch");
+            const auto& effective=*m.tick_state.native_secrets;
+            expect(std::count(effective.begin(),effective.end(),"无土栽培")==1,"effective once");
+            for(auto side:{Seat::plant,Seat::plant2}){
+                if(!duo&&side==Seat::plant2)continue;
+                const auto& deck=m.deployment.players[seat_index(side)].deck;
+                expect(std::count(deck.begin(),deck.end(),"secret:无土栽培")==int(carried),"hidden grant changed slots");
+                const int col=12+seat_index(side)*4;
+                const auto err=deploy(f,side,"plant:坚果",(col+.5)*f.tile(),18.5*f.tile(),1);
+                expect(err.empty(),"stone placement "+err);
+            }
+        }
+        return J{{"modes",2},{"carried_and_absent",true}};
+    }));
+    rows.push_back(scenario("r5.hero_defences",[](){
+        Fixture f(decks({"plant:咖啡豆","secret:咖啡","secret:转向","secret:抖M"},{"zombie:脑光墓碑"}));auto& m=*f.match;
+        auto& h=m.battle.heroes;auto& hero=h.hero(Seat::plant);auto& p=*h.players[seat_index(Seat::plant)];
+        auto hostile=std::make_shared<AttackSource>();hostile->owner.set("zombie");
+        auto hit=[&](double hp,double damage,double down){hero.frame.hp.set(hp);hero.frame.down.set(0.);
+            HeroContext context(h,{Seat::plant,Seat::zombie,CombatPhase::content,hostile,{}});
+            near(h.damage(Seat::plant,damage,HeroHit::content),damage,"incoming damage");near(hero.frame.down.get(),down,"knockdown");};
+        hit(21,1,1);hit(20,1,0);
+        hero.frame.hp.set(40.);hero.frame.down.set(0.);hero.frame.facing.set(1.);hero.frame.position.get()->vx=-2.;p.move=-1;
+        const std::array plant_only{Seat::plant};m.hero_phase.advance(plant_only);
+        near(hero.frame.facing.get(),-1.,"Dave turned left");const auto expiry=hero.turn_guard_until_tick;expect(expiry==h.tick+500,"turn expiry");
+        ++h.tick;m.hero_phase.advance(plant_only);expect(hero.turn_guard_until_tick==expiry,"same facing refreshed");
+        h.tick=expiry-1;hit(40,2,0);h.tick=expiry;hit(40,2,1);
+        HeroRecovery recovery(m.battle,m.resources,m.sight);auto& money=m.resources.accounts[seat_index(Seat::plant)];
+        for(double start:{10.,130.}){
+            hero.previous_hp.set(40.);hero.frame.hp.set(39.);h.time=start;const auto old=money.balance;
+            recovery.masochist(Seat::plant);near(money.balance-old,20.,"hurt sunlight");
+            h.time=start+1.99;recovery.masochist(Seat::plant);near(money.balance-old,20.,"reward cooldown");
+            h.time=start+2.;recovery.masochist(Seat::plant);near(money.balance-old,40.,"reward ready");
+        }
+        return J{{"turn_ticks",500},{"coffee_hp_boundary",20},{"sun_per_hit",20}};
+    }));
+    rows.push_back(scenario("r5.last_stand_and_graves",[](){
+        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑","zsecret:遗骸","zsecret:最后攻势"}));auto& m=*f.match;auto& h=m.battle.heroes;
+        auto lock=[&](double seconds){auto z=m.spawn_remnant({1260.,960.});const auto before=z->body.hp;
+            auto hit=m.battle.protection.amount(z->damage_target(),before+20.);near(before-hit,.01,"relic floor");
+            near(z->protection.relic_until.get()-h.tick,seconds*250.,"relic duration");};
+        lock(3.);m.battle.protection.deathmatch=true;lock(60.);m.battle.protection.deathmatch=false;
+        auto source=std::make_shared<AttackSource>();source->owner.set("plant");
+        h.hero(Seat::zombie).frame.hp.set(40.);
+        {HeroContext scope(h,{Seat::zombie,Seat::plant,CombatPhase::content,source,{}});
+         h.damage(Seat::zombie,999.,HeroHit::content);}
+        auto& frame=h.hero(Seat::zombie).frame;near(frame.hp.get(),1.,"last stand floor");
+        const double start=h.time;lock(60.);h.time=start+59.999;h.step_last_stand();near(frame.hp.get(),1.,"premature expiry");
+        h.time=start+60.;h.step_last_stand();near(frame.hp.get(),0.,"last stand expiry");
+        return J{{"normal_relic_seconds",3},{"deathmatch_and_last_stand_seconds",60}};
+    }));
+    rows.push_back(scenario("r5.phototherapy",[](){
+        Fixture f(decks({"plant:路灯花","secret:光疗"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
+        auto& m=*f.match;auto& h=m.battle.heroes;const double tile=f.tile();
+        expect(m.placement_view.player_card(Seat::plant,"plant:路灯花").allow_air.or_missing(false),"air card");
+        const double x=20.5*tile,y=12.5*tile;const auto err=deploy(f,Seat::plant,"plant:路灯花",x,y,1);
+        expect(err.empty(),"air placement "+err);
+        auto it=std::find_if(m.battle.plant_roster->begin(),m.battle.plant_roster->end(),[](const auto& p){return p->kind=="路灯花";});
+        expect(it!=m.battle.plant_roster->end(),"light source");auto lamp=*it;near(lamp->hp.get(),36.,"lantern health");
+        auto a=f.zombie("普通僵尸",x,-1.,y+tile),b=f.zombie("普通僵尸",x+3.*tile,-1.,y+tile),out=f.zombie("普通僵尸",x+4.*tile,-1.,y+tile);
+        auto ally=f.zombie("普通僵尸",x,-1.,y+tile);ally->source.charmed.set(true);ally->source.owner.set("plant");
+        const double hp=a->body.hp,ally_hp=ally->body.hp;f.hero_at(Seat::zombie,x,y+tile);h.hero(Seat::zombie).frame.hp.set(40.);h.sync_proxies();
+        const auto t=h.tick;m.content_lantern.pulses();h.tick=t+249;m.content_lantern.pulses();near(a->body.hp,hp,"early aura");
+        for(int n=1;n<=2;++n){
+            h.tick=t+250*n;m.content_lantern.pulses();m.content_lantern.pulses();
+            near(a->body.hp,hp-2*n,"center");near(b->body.hp,hp-2*n,"edge");near(out->body.hp,hp,"outside");
+            near(ally->body.hp,ally_hp,"friendly");near(h.hero(Seat::zombie).frame.hp.get(),40.-2*n,"full hero damage");
+        }
+        return J{{"period_ticks",250},{"damage",2},{"healthy_allies_only",true}};
+    }));
+    rows.push_back(scenario("r5.hybrid_and_cactus",[](){
+        Fixture f(decks({"plant:仙人掌","secret:尖刺","secret:硬化","secret:豌豆杂交"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
+        auto& m=*f.match;auto& h=m.battle.heroes;
+        const auto plain=m.catalog.resolve("plant:仙人掌",std::vector<std::string>{"secret:硬化"}).hp.get();
+        auto cactus=f.plant("仙人掌");near(cactus->hp.get(),plain*2.,"spawn health");near(m.placement_view.player_card(Seat::plant,"plant:仙人掌").hp.get(),cactus->hp.get(),"shown health");
+        for(auto kind:{"豌豆射手","寒冰射手","双发射手","机枪射手","裂荚射手","原始豌豆射手","三向射手"}){
+            bool enhanced=std::string(kind)!="三向射手";
+            auto target=f.zombie("普通僵尸");
+            auto e=std::make_shared<Entity>("豌豆",1.,Motion{});
+            e->source.plant_kind.set(kind);e->source.owner.set("plant");if(std::string(kind)=="原始豌豆射手")e->source.content.set(kind);
+            const auto src=source_ref(e);HeroContext context(h,{Seat::zombie,Seat::plant,CombatPhase::entities,src,{}});
+            const double base=std::string(kind)=="原始豌豆射手"?30.:10.;const auto hp=target->body.hp;
+            m.content_damage.hit(size_t(m.chain.zombie_index(target)),1.,10.);near(hp-target->body.hp,base*(enhanced?1.25:1.),kind);
+            h.hero(Seat::zombie).frame.hp.set(40.);
+            near(h.damage(Seat::zombie,4.,HeroHit::content),enhanced?5.:4.,"hero bonus");
+        }
+        return J{{"precursors",6},{"cactus_hp",cactus->hp.get()}};
     }));
     return rows;
 }

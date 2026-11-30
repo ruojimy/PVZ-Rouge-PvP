@@ -195,11 +195,6 @@
     "after": "            (void)(callm(a_art, SY(\"entity\"), Args({L_screen, py_dict({{SV(\"card\"), L_card}, {SV(\"side\"), L_side}, {SV(\"facing\"), py::m_get(L_hero, SV(\"facing\"), V(1.0))}, {SV(\"floating\"), py::m_get(L_preview, SV(\"floating\"), V(false))}, {SV(\"torch_blue\"), V(py::m_get(L_card, SV(\"asset\"))==SV(\"石化火炬-蓝火\"))}}), L_px, L_py, L_pixel_tile}, {{SY(\"alpha\"), V(120.0)}})));"
   },
   {
-    "file": "src/ui/gen/pm_deathmatch_presentation.cpp",
-    "before": "    L_age = pm_deathmatch_presentation::f_notice_age(Args{L_view});",
-    "after": "    const V battle=py::m_get(L_view,SV(\"battle\"));\n    if(battle.is_dict()&&py::m_get(L_view,SV(\"phase\"))==SV(\"battle\")){\n        const V start=py::m_get(battle,SV(\"adjudication_since\"));\n        if(!start.is_none()){\n            const double age=py::m_get(battle,SV(\"time\"),V(0)).num()-start.num();\n            if(age>=0.&&age<pm_deathmatch_presentation::NOTICE_SECONDS.num()){\n                const V screen=pvz::getattr(L_renderer,SY(\"screen\")),size=callm(screen,SY(\"get_size\"),Args{});\n                const int points=std::clamp(int(size.idx(0).num()/14),28,90);\n                const V font=callm(L_renderer,SY(\"font\"),Args{V(points)});\n                const V image=callm(font,SY(\"render\"),Args{SV(\"死斗裁决\"),V(true),V::tuple({V(237),V(41),V(36)})});\n                const double remaining=pm_deathmatch_presentation::NOTICE_SECONDS.num()-age;\n                if(remaining<pm_deathmatch_presentation::FADE_SECONDS.num())\n                    callm(image,SY(\"set_alpha\"),Args{V(int(255*remaining/pm_deathmatch_presentation::FADE_SECONDS.num()))});\n                const V bounds=callm(image,SY(\"get_rect\"),Args({},{{SY(\"center\"),V::tuple({size.idx(0)/V(2),size.idx(1)/V(2)})}}));\n                callm(screen,SY(\"blit\"),Args{image,bounds});\n                return V(true);\n            }\n        }\n    }\n    L_age = pm_deathmatch_presentation::f_notice_age(Args{L_view});"
-  },
-  {
     "file": "src/ui/gen/pm_draft_view.cpp",
     "before": "((rd(L_detail, SV(\"behavior\")) == SV(\"grave\")) ? V(rd(L_detail, SV(\"name\"))) : V(rd(L_detail, SV(\"asset\"))))",
     "after": "pm_rendering::f_card_art_name(Args{L_detail})"
@@ -243,5 +238,65 @@
     "file": "src/sim/pvp/gen/pm_native_animation.cpp",
     "before": "    L_name = rd(L_command, SV(\"primitive\"));",
     "after": "    L_name = rd(L_command, SV(\"primitive\"));\n    if(L_name==SV(\"rect\")){\n        const V args=rd(L_command,SV(\"args\"));\n        const V kwargs=rd(L_command,SV(\"kwargs\"));\n        if((args.t==V::LIST || args.t==V::TUPLE) && args.len()==3 &&\n           args.idx(2)==V(0.) && kwargs.is_dict() && !kwargs.truthy()){\n            V rect=args.idx(1);\n            if((rect.t==V::LIST || rect.t==V::TUPLE) && rect.len()==4){\n                // Filled particle rectangles only transform the origin and size.\n                if(!L_point.is_none() || L_scale!=V(1.)){\n                    V x=rect.idx(0),y=rect.idx(1);\n                    if(L_point.truthy()){\n                        const auto xy=L_point.call(Args{x,y});\n                        x=xy.idx(0);y=xy.idx(1);\n                    }else{x=x*L_scale;y=y*L_scale;}\n                    rect=V::tuple({x,y,rect.idx(2)*L_scale,rect.idx(3)*L_scale});\n                }\n                return callm(pvz::getattr(a_pg,SY(\"draw\")),SY(\"rect\"),Args{L_screen,args.idx(0),rect,args.idx(2)});\n            }\n        }\n    }"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "{SY(\"cost\"), V(50.0)}, {SY(\"native_cost\"), V(50.0)}, {SY(\"native_cd\"), V(750.0)}",
+    "after": "{SY(\"cost\"), V(0.0)}, {SY(\"native_cost\"), V(0.0)}, {SY(\"native_cd\"), V(750.0)}"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "    if (((L_base_id == SV(\"plant:胆小菇\"))",
+    "after": "    if(L_base_id==SV(\"plant:咖啡豆\") && py::in(SV(\"secret:咖啡\"),L_s))pvz::setitem(L_c,SV(\"cost\"),V(0.));\n    if(L_base_id==SV(\"plant:路灯花\") && py::in(SV(\"secret:光疗\"),L_s))pvz::setitem(L_c,SV(\"allow_air\"),V(true));\n    if(L_base_id==SV(\"plant:仙人掌\") && py::in(SV(\"secret:尖刺\"),L_s))pvz::setitem(L_c,SV(\"hp\"),rd(L_c,SV(\"hp\"))*V(2.));\n    if (((L_base_id == SV(\"plant:胆小菇\"))"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "    if (((L_base_id == SV(\"plant:魅惑菇\"))",
+    "after": "    if((L_base_id==SV(\"plant:窝瓜\") && py::in(SV(\"secret:压顶\"),L_s)) || (L_base_id==SV(\"plant:毁灭菇\") && py::in(SV(\"secret:核平\"),L_s)))\n        pvz::setitem(L_c,SV(\"cooldown\"),rd(L_c,SV(\"cooldown\"))*V(.75));\n    if (((L_base_id == SV(\"plant:魅惑菇\"))"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_zombie_secret_catalog.cpp",
+    "before": "pm_zombie_secret_catalog::RUSH_COOLDOWN = V(0.75);",
+    "after": "pm_zombie_secret_catalog::RUSH_COOLDOWN = V(0.8);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_zombie_secret_catalog.cpp",
+    "before": "{SV(\"船锚\"), py_dict({{SV(\"zombie:钩索僵尸\"), V(125.0)}})}",
+    "after": "{SV(\"船锚\"), py_dict({{SV(\"zombie:钩索僵尸\"), V(150.0)}})}"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_pvp58_catalog.cpp",
+    "before": "pm_pvp58_catalog::MASOCHIST_EARLY_SUN = V(15.0);",
+    "after": "pm_pvp58_catalog::MASOCHIST_EARLY_SUN = V(20.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_pvp58_catalog.cpp",
+    "before": "pm_pvp58_catalog::MASOCHIST_LATE_SUN = V(25.0);",
+    "after": "pm_pvp58_catalog::MASOCHIST_LATE_SUN = V(20.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_pvp58_catalog.cpp",
+    "before": "pm_pvp58_catalog::MASOCHIST_COOLDOWN = V(3.0);",
+    "after": "pm_pvp58_catalog::MASOCHIST_COOLDOWN = V(2.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_zombie_secrets.cpp",
+    "before": "pm_zombie_secrets::RELIC_DEATHMATCH_SECONDS = V(36.0);",
+    "after": "pm_zombie_secrets::RELIC_DEATHMATCH_SECONDS = V(60.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_zombie_secrets.cpp",
+    "before": "pm_zombie_secrets::LAST_STAND_SECONDS = V(40.0);",
+    "after": "pm_zombie_secrets::LAST_STAND_SECONDS = V(60.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_pvp66_secrets.cpp",
+    "before": "pm_pvp66_secrets::CACTUS_REFLECT = V(17.5);",
+    "after": "pm_pvp66_secrets::CACTUS_REFLECT = V(15.0);"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_pvp66_secrets.cpp",
+    "before": "pm_pvp66_secrets::LANTERN_DAMAGE = V(12.0);",
+    "after": "pm_pvp66_secrets::LANTERN_DAMAGE = V(2.0);"
   }
 ]

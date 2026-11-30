@@ -7,10 +7,17 @@ void ContentLantern::pulses() {
         const auto plant=plants->at(i);if(plant->kind!="路灯花"||plant->hp.or_missing(0.)<=0.||plant->dead.present())continue;
         const auto timer=plant->lamp,previous=plant->content_state.lantern_timer;
         if(timer.present())plant->content_state.lantern_timer=timer;else plant->content_state.lantern_timer.set_null();
-        if(timer.present()&&!timer.is_null()&&previous.present()&&!previous.is_null()&&timer.get()>previous.get())burn(plant);
+        if(timer.present()&&!timer.is_null()&&previous.present()&&!previous.is_null()&&timer.get()>previous.get())wake(plant);
+        if(plant->sleep.present())continue;
+        auto& next=plant->content_state.lantern_next_damage;
+        if(!next.present()||next.is_null())next.set(double(world_.heroes.tick)+250.);
+        if(world_.heroes.tick>=next.get()){
+            next.set(double(world_.heroes.tick)+250.);
+            burn(plant);
+        }
     }
 }
-void ContentLantern::burn(const PlantRef& plant) {
+void ContentLantern::wake(const PlantRef& plant) {
     const auto cell=plant->cell;const double tile=world_.runtime.tile;const Point center{(cell.x+.5)*tile,(cell.y+.5)*tile};
     const auto owner=world_.heroes.owner(source_ref(plant));std::vector<Field<std::string>> woken;
     const auto roster=world_.plant_roster;for(size_t i=0;i<roster->size();++i) {
@@ -27,13 +34,17 @@ void ContentLantern::burn(const PlantRef& plant) {
             root->sleep.erase();root->content70.was_asleep.set(true);for(const auto& head:plants70_.heads(root))head->sleep.erase();
         }
     }
-    if(!woken.empty())events_.lantern_wake(plant->source.id,woken);size_t hit=0;
-    for(const auto& target:queries_.enemies_in_box(source_ref(plant),{center.x-3.*tile,center.y-3.*tile,center.x+3.*tile,center.y+3.*tile}))if(const auto* body=std::get_if<CombatTarget>(&target);body&&body->unit) {
+    if(!woken.empty())events_.lantern_wake(plant->source.id,woken);
+}
+void ContentLantern::burn(const PlantRef& plant) {
+    const double tile=world_.runtime.tile,half=3.5*tile;
+    const Point center{(plant->cell.x+.5)*tile,(plant->cell.y+.5)*tile};
+    size_t hit=0;
+    for(const auto& target:queries_.enemies_in_box(source_ref(plant),{center.x-half,center.y-half,center.x+half,center.y+half})){
         ++queries_.range_exact_tests;
-        if(world_.heroes.owner(source_ref(body->unit))==owner)continue;const auto p=body->unit->body.motion.get();
-        if(std::abs(wrap_delta(center.x,p.x,world_.world_width.get()))<=3.*tile&&std::abs(p.y-tile*.5-center.y)<=3.*tile) {
-            targets_.damage(source_ref(plant),target,12.,plant->facing);++hit;
-        }
+        const auto p=targets_.point(target);
+        if(std::abs(wrap_delta(center.x,p.x,world_.world_width.get()))>half || std::abs(p.y-center.y)>half)continue;
+        targets_.damage(source_ref(plant),target,2.,plant->facing);++hit;
     }
     if(hit)events_.lantern_burn(plant->source.id,hit);
 }

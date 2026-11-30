@@ -1268,7 +1268,7 @@ class NativeBattle(RoomContract):
         if self.time < avatar.get("_pvp_masochist_ready", 0.):
             return
         avatar["_pvp_masochist_ready"] = self.time + MASOCHIST_COOLDOWN
-        amount = MASOCHIST_EARLY_SUN if self.time < MASOCHIST_EARLY_SECONDS else MASOCHIST_LATE_SUN
+        amount = MASOCHIST_LATE_SUN
         player = self.players[seat]
         rid = self.resource(seat, amount, player["x"], player["y"], "masochist")
         self._sun_motion.pop(rid, None)

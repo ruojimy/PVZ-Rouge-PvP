@@ -13,9 +13,9 @@ DENSE_PLANT_LIMIT = 3
 MASOCHIST_SECRET = 'secret:抖M'
 TURN_SECRET = 'secret:转向'
 MASOCHIST_EARLY_SECONDS = 120.
-MASOCHIST_EARLY_SUN = 15
-MASOCHIST_LATE_SUN = 25
-MASOCHIST_COOLDOWN = 3.
+MASOCHIST_EARLY_SUN = 20.0
+MASOCHIST_LATE_SUN = 20.0
+MASOCHIST_COOLDOWN = 2.0
 # Native Dave stands up once 玩家恢复 passes 2000 frames (8 s at 250 Hz);
 # With 抖M the knocked-down Dave starts rising after 4 s.
 NATIVE_RISE_FRAMES = 2000

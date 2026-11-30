@@ -429,7 +429,7 @@ REPLACEMENTS = {
                                    "六种黑化僵尸每次啃咬造成 3 点伤害。"),
     "plant:大喷菇": dict(secret="secret:雷霆", resolved_id="plant:雷蘑菇", native_name="雷蘑菇", cost=100,
                        description="雷霆秘籍替换大喷菇：沿用原喷射及金属僵尸麻痹机制。"),
-    "plant:火炬树桩": dict(secret="secret:蓝火", resolved_id="plant:蓝火树桩", native_name="火炬树桩", cost=200,
+    "plant:火炬树桩": dict(secret="secret:蓝火", resolved_id="plant:蓝火树桩", native_name="火炬树桩", cost=150,
                          description="蓝火秘籍改变树桩图像与原豌豆转火逻辑；实际原生植物仍为火炬树桩。"),
     "plant:大嘴花": dict(secret="secret:龙蒺藜", resolved_id="plant:龙蒺藜", native_name="龙蒺藜", cost=150,
                        description="龙蒺藜秘籍替换大嘴花：咀嚼时间减少80%，沿用原吞噬机制；英雄单源伤害受限。"),
@@ -795,9 +795,10 @@ PVP79_COSTS = {
     'zombie:黑旗帜僵尸': 250, 'zombie:小鬼炮': 225, 'zombie:舞王僵尸': 175, 'zombie:史莱姆僵尸': 150,
     'zombie:梯子僵尸': 125, 'zombie:传送带僵尸': 175, 'zombie:滚桶僵尸': 200, 'zombie:盾卫僵尸': 125,
     'zombie:死神僵尸': 125, **PVP79_REVISED_COSTS,
+    "plant:石块":0,"plant:火炬树桩":100,"plant:蓝火树桩":150,"zombie:钩索僵尸":100,
 }
 PVP79_PLANT_COOLDOWNS = {'plant:' + name: seconds for name, seconds in {
-    '三叶草': 40, '裂荚射手': 20, '阳光藤蔓': 16,
+    '石块':24, '草坪':28, '三叶草': 40, '裂荚射手': 20, '阳光藤蔓': 16,
     '旋转菠萝': 40, '墓碑吞噬者': 32, '火炬树桩': 28, '蓝火树桩': 28, '杨桃': 28, '玉米投手': 12,
     '卷心菜投手': 12, '甜椒投手': 20, '机枪射手': 28, '三向射手': 24, '豌豆迫击炮': 32, '回旋镖射手': 16,
 }.items()}
@@ -810,7 +811,7 @@ PVP79_ZOMBIE_COOLDOWNS.update(PVP79_REVISED_ZOMBIE_COOLDOWNS)
 PVP79_HEALTH = {'plant:旋转菠萝': 54, 'zombie:黑蹦蹦僵尸': 120}
 PVP75_TEXT.update({
     'plant:旋转菠萝': '飞行植物，可在空中种植。半径2格内出现敌方僵尸豌豆时旋转4秒，期间将范围内的普通、红火和蓝火僵尸豌豆转成对应植物豌豆，速度方向反转。旋转结束后休息8秒。',
-    'zombie:黑蹦蹦僵尸': '携带弹跳杆时以普通蹦蹦的1.5倍初速度起跳。落地踩踏植物造成3点伤害，可伤害石果子。',
+    'zombie:黑蹦蹦僵尸': '携带弹跳杆时以普通蹦蹦的1.5倍初速度起跳。落地踩踏植物造成3点伤害，可伤害石果子。踩中敌对僵尸造成30点伤害；魅惑后踩中僵尸戴夫造成3点伤害。',
 })
 _pvp75_card('plant:旋转菠萝', 'plant:旋转芜菁', hp=54, native_hp=54, behavior='reflect_peas',
             allow_air=True, star=False, damage=0, native_input_name='杨桃')
@@ -860,6 +861,29 @@ for _key in ('zsecret:黏糊糊','zombie:史莱姆僵尸'):
 for _field in ('description', 'native_description'):
     CARDS['secret:阳光'][_field] = '开局满120秒后启用自动收集，并解除黄金蓓蕾的鼠标拾取限制。'
     CARDS['plant:黄金蓓蕾'][_field] = CARDS['plant:黄金蓓蕾'][_field].replace('计入胜率对局：放置后12秒内植物戴夫感冒（移速减半）。', '携带时全局只能由戴夫接触拾取阳光，阳光秘籍生效后解除限制。')
+
+PVP79_R5_TEXT = {
+    'secret:光疗': '路灯花可在空中种植，生命与治疗量翻倍。每秒对以自身为中心的7×7格内所有敌人造成2点伤害，对僵尸戴夫同样生效。治疗脉冲还会唤醒范围内沉睡的己方植物。',
+    'secret:抖M': '植物戴夫受伤时获得20阳光，冷却2秒。被击倒后4秒开始起身。',
+    'secret:尖刺': '仙人掌生命翻倍，攻击间隔减半，啃咬反伤增加200%（每次15点）。',
+    'secret:压顶': '窝瓜会长时间坐晕僵尸，落地时对半径2.4格内的敌方单位造成同等伤害。英雄控制仍受限制。窝瓜部署冷却缩短25%。',
+    'secret:核平': '毁灭菇秒杀范围内的非英雄单位，对英雄的伤害受单轮上限保护。己方魅惑的毁灭菇僵尸自爆时同样生效。毁灭菇部署冷却缩短25%。',
+    'secret:咖啡': '咖啡豆0阳光，部署冷却缩短75%。植物戴夫生命低于20时免疫击倒。',
+    'secret:蓝火': '火炬树桩变为蓝火树桩，费用150阳光。蓝火豆命中附带1/3溅射，对僵尸戴夫直击8、溅射2，直击目标只结算直击。',
+    'zsecret:加急': '除墓碑外，僵尸卡的部署冷却缩短20%。',
+    'zsecret:遗骸': '墓碑受到致命伤害后锁血3秒。死斗或最后攻势期间触发时锁血60秒。锁血期间保留墓碑互动。',
+    'zsecret:最后攻势': '僵尸戴夫首次受到致命伤害时立即起身，己方进入死斗状态。锁定1点生命并免疫击倒60秒，到时阵亡。',
+    'zsecret:船锚': '钩索僵尸费用150脑光。命中后无敌3秒，对沿途敌人额外造成3伤害，锁定植物累计6伤害。萝卜伞挡下钩索时无伤害，魅惑后对敌方僵尸的对应伤害为10倍。',
+    'plant:草坪': '25阳光，28秒冷却。八邻域至少有一格实体方块时可放置，上方可直接种植。',
+}
+for _field in ('description','native_description'):
+    _pogo_card=CARDS['zombie:蹦蹦僵尸']
+    _pogo_card[_field]=(_pogo_card.get(_field) or '').rstrip()+' 携带弹跳杆时，踩中敌对僵尸造成10点伤害。'
+PVP79_R5_TEXT['secret:转向']=CARDS['secret:转向']['description']+'植物戴夫本人改变朝向后的2秒内免疫击倒。'
+PVP79_R5_TEXT['secret:豌豆杂交']=CARDS['secret:豌豆杂交']['description']+'上述六种前体的伤害增加25%。'
+PVP79_R5_TEXT['zombie:钩索僵尸']=CARDS['zombie:钩索僵尸']['description'].replace('90脑光','100脑光').replace('费用提高至125脑光','费用为150脑光')
+for _id,_description in PVP79_R5_TEXT.items():
+    CARDS[_id].update(description=_description,native_description=_description)
 
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
@@ -1000,7 +1024,7 @@ def actual_card(card_id, secrets=(), night=False):
         c=deepcopy(source)
     if c["side"]=="plant" and c["category"]!="secret":
         if "secret:咖啡" in s and base_id=="plant:咖啡豆":
-            c.update(cost=50,native_cost=50,native_cd=750)
+            c.update(cost=0,native_cost=0,native_cd=750)
         if "secret:三向蓝火" in s and base_id=="plant:三向射手":
             # The original engine still reports 450 here; the PvP price is the
             # ordinary one plus the 多向蓝火 surcharge applied below.
@@ -1030,6 +1054,9 @@ def actual_card(card_id, secrets=(), night=False):
             c["hp"]=c["hp"]*HARDENING_HP_FACTOR if c["hp"]>HARDENING_MIN_BASE_HP else c["hp"]+3
     if base_id in COSTS and c["resolved_id"]==base_id:
         c["cost"] = COSTS[base_id]
+    if base_id=="plant:咖啡豆" and "secret:咖啡" in s:c["cost"]=0
+    if base_id=="plant:路灯花" and "secret:光疗" in s:c["allow_air"]=True
+    if base_id=="plant:仙人掌" and "secret:尖刺" in s:c["hp"]*=2
     c["cost"] = _multi_blue_cost(base_id, c["cost"], s)
     if base_id=="plant:胆小菇" and "secret:胆大" in s:
         c["cost"]+=25
@@ -1053,6 +1080,7 @@ def actual_card(card_id, secrets=(), night=False):
         c["cooldown"]*=2
     if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:
         c["cooldown"]*=.75
+    if (base_id=="plant:窝瓜" and "secret:压顶" in s) or (base_id=="plant:毁灭菇" and "secret:核平" in s):c["cooldown"]*=.75
     if base_id=="plant:魅惑菇" and "secret:魅惑" in s:
         c["cooldown"]*=.25
     if base_id=="plant:模仿者" and IMITATE_SECRET in s:

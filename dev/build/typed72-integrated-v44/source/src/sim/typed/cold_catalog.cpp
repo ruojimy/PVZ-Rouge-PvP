@@ -47,7 +47,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     }
     const auto secret=[&](std::string_view name){return has(secrets,name);};
     if(c.side=="plant"&&c.category!="secret"){
-        if(secret("secret:咖啡")&&base=="plant:咖啡豆"){c.cost=50.;c.native_cost.set(50.);c.native_cd.set(750.);}
+        if(secret("secret:咖啡")&&base=="plant:咖啡豆"){c.cost=0.;c.native_cost.set(0.);c.native_cd.set(750.);}
         if(secret("secret:三向蓝火")&&base=="plant:三向射手"){c.native_cost.set(450.);c.projectile_asset.set("火豆");}
         if(secret("secret:速植")&&value(c.native_cd))c.native_cd.get()*=data_.fast_plant_cooldown_factor;
         if(secret("secret:硬化")&&value(c.native_hp)){
@@ -67,6 +67,9 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     }
     if(data_.costs.contains(base)&&c.resolved_id==base)c.cost=data_.costs.at(base);
     if(secret("secret:三向蓝火")&&(base=="plant:三向射手"||base=="plant:裂荚射手"||base=="plant:豌豆迫击炮"))c.cost+=50.;
+    if(base=="plant:咖啡豆"&&secret("secret:咖啡"))c.cost=0.;
+    if(base=="plant:路灯花"&&secret("secret:光疗"))c.allow_air.set(true);
+    if(base=="plant:仙人掌"&&secret("secret:尖刺")&&value(c.hp))c.hp.get()*=2.;
     if(base=="plant:胆小菇"&&secret("secret:胆大"))c.cost+=25.;
     if(base=="plant:杨桃"&&secret("secret:大帝"))c.cost=data_.starfruit_cost;
     if(c.resolved_id=="plant:龙蒺藜")c.hp.set(18.);
@@ -80,6 +83,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     if(data_.plant_cooldowns.contains(base))c.cooldown=data_.plant_cooldowns.at(base)*(secret("secret:速植")?data_.fast_plant_cooldown_factor:1.);
     if(base=="plant:海蘑菇"&&secret("secret:水兵"))c.cooldown*=2.;
     if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.cooldown*=.75;
+    if((base=="plant:窝瓜"&&secret("secret:压顶")) || (base=="plant:毁灭菇"&&secret("secret:核平")))c.cooldown*=.75;
     if(base=="plant:魅惑菇"&&secret("secret:魅惑"))c.cooldown*=.25;
     if(base=="plant:模仿者"&&secret(data_.imitate_secret))c.cooldown*=data_.imitate_cooldown_factor;
     if(data_.zombie_cooldowns.contains(base))c.cooldown=data_.zombie_cooldowns.at(base);

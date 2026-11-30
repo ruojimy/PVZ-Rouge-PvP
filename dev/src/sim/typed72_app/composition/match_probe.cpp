@@ -242,7 +242,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         }
         if(!airborne&&unit->copy_card&&unit->copy_card->size()>6){
             const std::string base=unit->copy_card->substr(6);
-            airborne=std::find(plant_rules.air_plants.begin(),plant_rules.air_plants.end(),base)!=plant_rules.air_plants.end();
+            airborne=(base=="路灯花" && phototherapy) || std::find(plant_rules.air_plants.begin(),plant_rules.air_plants.end(),base)!=plant_rules.air_plants.end();
         }
         target_view={unit->position,unit->hp,unit->side,card_side,behavior=="grave",behavior=="tentacle",airborne};return &target_view;
     }
@@ -790,7 +790,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
     static void plant_extra(J& j,const CombatPlant& p){
         const auto& c=p.content_state;const auto& s=p.content70;const auto& fl=p.flying;
         write(j,"_pvp_coop_coffee",p.pve.coop_coffee);write(j,"_pvp_pea_angle",p.pea_angle);
-        write(j,"_pvp_interval",c.interval);write(j,"_pvp_before_shot",c.before_shot);write(j,"_pvp_before_cd",c.before_cd);write(j,"_pvp_vine_clock",c.vine_clock);write(j,"_pvp_vine_produced",c.vine_produced);write(j,"_pvp_lantern_timer",c.lantern_timer);write(j,"_pvp_hardening_form",c.hardening_form);write(j,"_pvp_awake_forever",c.awake_forever);
+        write(j,"_pvp_interval",c.interval);write(j,"_pvp_before_shot",c.before_shot);write(j,"_pvp_before_cd",c.before_cd);write(j,"_pvp_vine_clock",c.vine_clock);write(j,"_pvp_vine_produced",c.vine_produced);write(j,"_pvp_lantern_timer",c.lantern_timer);write(j,"_pvp_lantern_next_damage",c.lantern_next_damage);write(j,"_pvp_hardening_form",c.hardening_form);write(j,"_pvp_awake_forever",c.awake_forever);
         write(j,"_pvp70_clock",s.clock);write(j,"_pvp_head_clock",s.head_clock);write(j,"_pvp_head_age",s.head_age);write(j,"_pvp_head_phase",s.head_phase);write(j,"_pvp_parent",s.parent);write(j,"_pvp_head_target",s.head_target);write(j,"_pvp_head_color",s.head_color);write(j,"_pvp_head_hits",s.head_hits);write(j,"_pvp_heads",s.heads);write(j,"_pvp_was_asleep",s.was_asleep);
         write_point(j,"_pvp_head_aim",s.head_aim);write_point(j,"_pvp_head_goal",s.head_goal);write_point(j,"_pvp_head_start",s.head_start);
         if(s.basin_terrain.present()&&!s.basin_terrain.is_null()){auto saved=tile_state(s.basin_terrain.get());write(saved,"_pvp_basin",s.basin_terrain.get()->basin);j["_pvp_basin_terrain"]=saved;}
@@ -1224,6 +1224,8 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
                 hero.max_hp.set(std::max(1.,hero.max_hp.get()+hp_delta));hero.frame.hp.set(std::clamp(hero.frame.hp.get()+hp_delta,0.,hero.max_hp.get()));player.hp=hero.frame.hp.get();player.max_hp=hero.max_hp.get();
                 std::vector<std::string> all;for(const auto s:seated_seats)for(const auto& k:world.players[seat_index(s)]->secrets)if(std::find(all.begin(),all.end(),k)==all.end())all.push_back(k);
                 *tick_state.native_secrets=catalog.native_secrets(all,deployment.bans);
+                auto& effective=*tick_state.native_secrets;
+                if(room.deathmatch && std::find(effective.begin(),effective.end(),"无土栽培")==effective.end())effective.emplace_back("无土栽培");
                 battle.protection.secrets.configure(world.players);configure_deck_effects(world.players[seat_index(Seat::plant)]->secrets);
                 for(const auto s:seated_seats)world.hero(s).secret.pea_head.set(zsecrets.seat_has(s,"豌豆"));
                 if(card)cooldown_rules[key]=card->cooldown;

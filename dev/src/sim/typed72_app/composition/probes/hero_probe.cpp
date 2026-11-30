@@ -66,13 +66,14 @@ void read_hero(const J& j,HeroState& h) {
         PVZ72_HERO_NUMBERS(KEY) PVZ72_HERO_BOOLEANS(KEY) PVZ72_HERO_STRINGS(KEY)
 #undef KEY
         "玩家位置","秘籍","_pvp_max_hp","_pvp_ice","_pvp_butter","_pvp_stun","_pvp_last_damage","_pvp_regen_progress","_pvp_seat","_pvp_pea_angle","_pvp_cold_until",
-        "_pvp_previous_hp","_pvp_water_damage_clock","_pvp_masochist_ready","_pvp_sturdy_down"});
+        "_pvp_previous_hp","_pvp_water_damage_clock","_pvp_masochist_ready","_pvp_turn_guard_tick","_pvp_sturdy_down"});
     read_frame(j,h.frame,false);
     read(j,"_pvp_max_hp",h.max_hp);read(j,"_pvp_ice",h.ice);read(j,"_pvp_butter",h.butter);read(j,"_pvp_stun",h.stun);
     read(j,"_pvp_last_damage",h.last_damage);read(j,"_pvp_regen_progress",h.regen_progress);read(j,"_pvp_pea_angle",h.pea_angle);
     read(j,"_pvp_cold_until",h.cold_until);
     read(j,"_pvp_previous_hp",h.previous_hp);read(j,"_pvp_water_damage_clock",h.water_damage_clock);
     read(j,"_pvp_masochist_ready",h.masochist_ready);read(j,"_pvp_sturdy_down",h.sturdy_down);
+    h.turn_guard_until_tick=j.value("_pvp_turn_guard_tick",int64_t(0));
     if(j.contains("_pvp_seat"))h.actual_seat=parse_seat(j["_pvp_seat"].get<std::string>());
 }
 J as_json(const HeroState& h) {
@@ -83,6 +84,7 @@ J as_json(const HeroState& h) {
     write(j,"_pvp_floating_body",h.floating_body);write(j,"_pvp_rally_before",h.rally_before);write(j,"_pvp_rally_checked",h.rally_checked);write(j,"_pvp_rally_eligible",h.rally_eligible);
     write(j,"_pvp_water_damage_clock",h.water_damage_clock);write(j,"_pvp_masochist_ready",h.masochist_ready);write(j,"_pvp_sturdy_down",h.sturdy_down);
     if(h.avatar_source){write(j,"_pvp_owner",h.avatar_source->owner);write(j,"_pvp_id",h.avatar_source->id);}
+    if(h.turn_guard_until_tick)j["_pvp_turn_guard_tick"]=h.turn_guard_until_tick;
     if(h.actual_seat)j["_pvp_seat"]=seat_name(*h.actual_seat);return j;
 }
 // Only the independent test boundary encodes Python tuple/list repr. Live

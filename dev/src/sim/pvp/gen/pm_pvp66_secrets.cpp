@@ -374,11 +374,11 @@ void init() {
     py::init_deps_pvp66_secrets();
     pm_pvp66_secrets::SECRET_NOON = SV("secret:正午");
     pm_pvp66_secrets::SUPPLEMENT_SUN = V(25.0);
-    pm_pvp66_secrets::CACTUS_REFLECT = V(17.5);
+    pm_pvp66_secrets::CACTUS_REFLECT = V(15.0);
     pm_pvp66_secrets::CACTUS_NATIVE_SECRET = V(10.0);
     pm_pvp66_secrets::SQUASH_SPLASH_TILES = V(2.4);
     pm_pvp66_secrets::SQUASH_DAMAGE = V(500.0);
-    pm_pvp66_secrets::LANTERN_DAMAGE = V(12.0);
+    pm_pvp66_secrets::LANTERN_DAMAGE = V(2.0);
     pm_pvp66_secrets::LANTERN_REACH_TILES = V(3.0);
     pm_pvp66_secrets::CALTROP_HP = V(18.0);
     pm_pvp66_secrets::THUNDER_COST = V(100.0);

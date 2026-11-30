@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "name": "pvp79_r5",
+      "evidence": [
+        {
+          "id": "r5.charmed_pogo",
+          "hero": 3,
+          "stonefruit": 3,
+          "opposing_zombies": [
+            {
+              "black": false,
+              "charmed": false,
+              "damage": 10.0
+            },
+            {
+              "black": false,
+              "charmed": true,
+              "damage": 10.0
+            },
+            {
+              "black": true,
+              "charmed": false,
+              "damage": 30.0
+            },
+            {
+              "black": true,
+              "charmed": true,
+              "damage": 30.0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "r5.card_values",
+          "catalog_and_runtime": 10,
+          "grave_exception": true,
+          "passed": true
+        },
+        {
+          "id": "r5.hidden_soilless",
+          "modes": 2,
+          "carried_and_absent": true,
+          "passed": true
+        },
+        {
+          "id": "r5.hero_defences",
+          "turn_ticks": 500,
+          "coffee_hp_boundary": 20,
+          "sun_per_hit": 20,
+          "passed": true
+        },
+        {
+          "id": "r5.last_stand_and_graves",
+          "normal_relic_seconds": 3,
+          "deathmatch_and_last_stand_seconds": 60,
+          "passed": true
+        },
+        {
+          "id": "r5.phototherapy",
+          "period_ticks": 250,
+          "damage": 2,
+          "healthy_allies_only": true,
+          "passed": true
+        },
+        {
+          "id": "r5.hybrid_and_cactus",
+          "precursors": 6,
+          "cactus_hp": 135.0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

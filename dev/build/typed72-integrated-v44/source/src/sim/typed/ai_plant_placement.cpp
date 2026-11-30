@@ -60,10 +60,11 @@ std::string AiPlantPlacement::place65(AiTacticalContext& c,const AiPlantPlacemen
 std::string AiPlantPlacement::place6(AiTacticalContext& c,const AiPlantPlacementFrame& f,const std::string& key,Point point,int facing){
     const auto& card=c.services.card(key);const auto& behavior=card.behavior;
     for(const auto& s:f.empty_supports)if(std::abs(ai_wrap_delta(s.position.x,point.x,c.frame.width))<c.frame.tile*.6&&std::abs(s.position.y-point.y)<c.frame.tile&&!one_of(behavior,{"pot","lily","spike"}))return try_deploy(c,f,key,{s.position.x,s.plant_y},{},facing);
-    if(!one_of(behavior,{"pot","lily","gravebuster","coffee","flying56","ghost","vine"})){
+    const bool flying_lantern=key=="plant:路灯花" && has(f.secrets,"secret:光疗");
+    if(!flying_lantern && !one_of(behavior,{"pot","lily","gravebuster","coffee","flying56","ghost","vine"})){
         const auto* cell=ground(c,f,point);const bool water=cell&&cell->water,natural=cell&&one_of(cell->kind,{"土","草","沙","沙土","沙草","雪","空","水"});
         if(water&&!card.aquatic){if(has(f.deck,"plant:睡莲")&&c.ready("plant:睡莲"))return try_deploy(c,f,"plant:睡莲",point,{},facing);return "need lily";}
-        if(!water&&!natural&&!has(f.secrets,"secret:无土栽培")){if(behavior=="spike")return "spike needs soil";if(has(f.deck,"plant:花盆")&&c.ready("plant:花盆"))return try_deploy(c,f,"plant:花盆",point,{},facing);return "need pot";}
+        if(!water&&!natural&&!c.frame.deathmatch&&!has(f.secrets,"secret:无土栽培")){if(behavior=="spike")return "spike needs soil";if(has(f.deck,"plant:花盆")&&c.ready("plant:花盆"))return try_deploy(c,f,"plant:花盆",point,{},facing);return "need pot";}
     }
     return try_deploy(c,f,key,point,{},facing);
 }

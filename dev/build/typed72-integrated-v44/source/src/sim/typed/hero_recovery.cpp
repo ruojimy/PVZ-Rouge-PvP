@@ -13,12 +13,9 @@ void HeroRecovery::water_damage(std::span<const Seat> seats,double elapsed,bool 
         if(deathmatch)for(const double dx:{-tile*.2,0.,tile*.2})for(const double dy:{.1,-tile*.5,-tile*1.2})
             if(map_.water_at({p.x+dx,p.y+dy},tile,width))wet=true;
         if(deathmatch && !wet)wet=hero_terrain_contact(world_.terrain,p,tile,false);
-        const bool judged=deathmatch_adjudication(world_)&&standing_on_non_grass(world_.terrain,p,tile);
-        const bool exposed=wet||judged;
-        const auto active_seconds=wet?elapsed:std::clamp(world_.heroes.time-adjudication_seconds,0.,elapsed);
-        double progress=exposed?a.water_damage_clock.or_missing(0.)+active_seconds:0.;
+        double progress=wet?a.water_damage_clock.or_missing(0.)+elapsed:0.;
         auto& hp=a.frame.hp.get();
-        if(exposed && hp>0. && progress+1e-9>=1.){
+        if(wet && hp>0. && progress+1e-9>=1.){
             const double amount=std::trunc(progress+1e-9);progress-=amount;hp=std::max(0.,hp-amount);
             world_.runtime.events.emplace_back(EnvironmentalDamageEvent{side,amount});
         }
@@ -30,8 +27,8 @@ void HeroRecovery::masochist(Seat side){
     const auto& p=h.players.at(seat_index(side)).value();
     const bool team=world_.mode==MatchMode::duo || world_.mode==MatchMode::coop;
     if(!has(p,"secret:抖M") || hp>=before || (team && hp<=0.) || h.time<a.masochist_ready.or_missing(0.))return;
-    a.masochist_ready.set(h.time+3.);
-    const auto id=resources_.create(side,h.time<120.?15.:25.,p.position,"masochist");
+    a.masochist_ready.set(h.time+2.);
+    const auto id=resources_.create(side,20.,p.position,"masochist");
     resources_.remove_motion(id);resources_.collect(id);
 }
 void HeroRecovery::sturdy(Seat side){

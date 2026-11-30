@@ -211,24 +211,35 @@ void ZombieActions::locomotion(const ZombieMotionFrame& f){
                     const auto& player=world_.heroes.players[seat_index(seat)];
                     const bool boosted=b.kind=="蹦蹦僵尸"&&player&&has(player->secrets,"zsecret:蹦蹦");
                     p.vy=-w.plk*(black?750.:500.)*(boosted?2.:1.);
-                    if(black&&n.entry.get()==500.){
+                    if(b.kind=="蹦蹦僵尸" && n.entry.get()==500.){
                         const bool charmed=u->source.charmed.present();
                         bool hit=false;
                         for(size_t j=0;j<world_.targets->size();++j){
                             const auto& enemy=world_.targets->at(j).unit;
                             if(!enemy||enemy==u||enemy->body.hp<=0.||enemy->source.charmed.present()==charmed)continue;
                             if(player_flood_seed(point(enemy->body.motion.get()),w.tile)!=f.cell)continue;
-                            move_.ordinary(j,b.facing,30.);hit=true;break;
+                            move_.ordinary(j,b.facing,black?30.:10.);hit=true;break;
                         }
-                        if(!hit&&!charmed){
-                        if(const auto i=lookup_pvp_plant(world_,f.cell,false)){
-                            const auto& plant=world_.plant_roster->at(*i);
-                            if(plant->hp.or_missing(0.)>0.){
-                                auto& hp=plant->hp.get();
-                                hp-=world_.protection.amount({hp,"",plant->source,plant->protection},3.);
-                                plant->hurt.set(1.);
+                        if(black && !hit && charmed && !world_.solo.izombie()){
+                            auto& heroes=world_.heroes;
+                            for(const auto side:seats_for(world_.mode)){
+                                if(team_of(side)!=Seat::zombie || !heroes.contains(side))continue;
+                                const auto& frame=heroes.hero(side).frame;
+                                if(frame.hp.or_missing(0.)<=0. || player_flood_seed(point(*frame.position.get()),w.tile)!=f.cell)continue;
+                                HeroContext stomp(heroes,{side,Seat::plant,CombatPhase::zombies,source_ref(u),{}});
+                                heroes.damage(side,3.,HeroHit::content);
+                                break;
                             }
                         }
+                        if(black && !hit && !charmed){
+                            if(const auto i=lookup_pvp_plant(world_,f.cell,false)){
+                                const auto& plant=world_.plant_roster->at(*i);
+                                if(plant->hp.or_missing(0.)>0.){
+                                    auto& hp=plant->hp.get();
+                                    hp-=world_.protection.amount({hp,"",plant->source,plant->protection},3.);
+                                    plant->hurt.set(1.);
+                                }
+                            }
                         }
                     }
                     if(n.entry.get()==500. && !b.in_water.get() && n.explosion_sound.get()==0.){n.explosion_sound.set(20.);w.sound("蹦蹦",p);}

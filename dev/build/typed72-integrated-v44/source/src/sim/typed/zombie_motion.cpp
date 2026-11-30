@@ -274,7 +274,7 @@ void ZombieMotion::bite_plant(ZombieMotionFrame& f,size_t z) {
         w.sound("吃掉",b.motion.get());if(p->kind=="花盆")destroy_pvp_block(world_,plants_,f.cell);else p->dead.set(DeathMarker(0.));
     }else if(b.kind!="巨人僵尸"){
         if(p->kind=="仙人掌"){
-            if(routes_.cactus_secret)callbacks_.ordinary(l,b.facing>=0.?1.:-1.,7.5);
+            if(routes_.cactus_secret)callbacks_.ordinary(l,b.facing>=0.?1.:-1.,5.);
             callbacks_.ordinary(l,zombie(l)->body.facing,routes_.cactus_secret?10.:5.);
         }
         if(get()->kind=="大蒜")zombie(l)->native.garlic.set(500.);

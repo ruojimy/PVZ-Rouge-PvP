@@ -96,8 +96,11 @@ void HeroPhase::advance(std::span<const Seat> seats){
             const double recovery=g.recovery.or_missing(0.);
             if(g.down.or_missing(0.)>0. && recovery>=1000. && recovery<2000. && has(player.secrets,"secret:抖M"))g.recovery.set(2000.);
         }else rally_rise(a);
+        const double old_facing=g.facing.or_missing(1.);
         if(!(team_mode && g.hp.get()<=0. && float_body(a)))
             physics_.step(a,{held?0:player.move,player.jump_held && !held,pressed && !held},jump_cap(side,player),a.balloon_hp.or_missing(10));
+        if(team_of(side)==Seat::plant && g.facing.or_missing(1.)!=old_facing && has(player.secrets,"secret:转向"))
+            a.turn_guard_until_tick=h.tick+500;
         auto& p=*g.position.get();
         if(held){p.x=x;p.vx=0.;}
         else if(ice>0.){const double width=world_.world_width.get();p.x=py::mod(x+wrap_delta(x,p.x,width)*.5,width);}

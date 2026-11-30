@@ -82,6 +82,7 @@ J args_json(const std::string& kind,int64_t seq,const ai::Args& data){
         else if(const auto* d=std::get_if<double>(&v))payload[k]=ainn::game_number(*d);
         else if(const auto* b=std::get_if<bool>(&v))payload[k]=*b;
         else if(const auto* t=std::get_if<std::string>(&v))payload[k]=*t;
+        else if(const auto* ids=std::get_if<std::vector<std::string>>(&v))payload[k]=*ids;
         else throw std::invalid_argument("unsupported controller argument "+k);   // typed_battle.cpp ai_forward
     }
     return payload;

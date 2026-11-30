@@ -50,7 +50,7 @@ double UnitProtection::relic(DamageTarget target,double amount) {
     auto& state=target.state;
     if(state.relic_until.present()&&!state.relic_until.is_null())return double(heroes_.tick)<state.relic_until.get()?0.:amount;
     if(amount<target.hp)return amount;
-    const double seconds=deathmatch||!heroes_.last_stand_order.empty()?36.:3.;
+    const double seconds=deathmatch||!heroes_.last_stand_order.empty()?60.:3.;
     state.relic_until.set(double(heroes_.tick)+seconds*250.);
     events.push_back(RelicEvent{optional_string(target.identity.id),seconds});
     return std::max(0.,target.hp-.01);

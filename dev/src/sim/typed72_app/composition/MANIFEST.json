@@ -333,8 +333,8 @@
    "production_changes": []
   },
   "probes/content_phase_probe.cpp": {
-   "source_sha256": "1a6654143458548e624e0f025323ca434275090867890824f5b2dfaf2b338377",
-   "generated_sha256": "29655c464bf9593efdd593e06cefee452c1df4621eb748f7cfcecd4662287247",
+   "source_sha256": "60da83cefbdb891cd774d21265576701e64581da81a76868b557446d7a783fdf",
+   "generated_sha256": "3e95f5f12ee3216e68e9bcb7f9fa895b3c476352e63087f4c30903285faf7f2a",
    "removed": [
     "phase_events.push_back({\"bonus_star_assets\"});",
     "phase_events.push_back({\"bonus_blue_assets\"});",
@@ -763,8 +763,8 @@
    "production_changes": []
   },
   "probes/hero_probe.cpp": {
-   "source_sha256": "05b44938137c2f87003dfcbcba3351ec2883c1a0578e217eb99ab3caa38453d7",
-   "generated_sha256": "ce2450a91f8c131b87381c05a284abed3e74665b7625bda0cfeb5e166e9a35c0",
+   "source_sha256": "2e48a3ff3b27a048bbb3a9ad1acc5503ccc97c1a79b8bba95354112617072497",
+   "generated_sha256": "ea5f9865b8f87b44b40c078913bb22cefbd831277d3667d353ea64bded608e05",
    "removed": [
     "states.push_back(std::move(row));"
    ],
@@ -1214,8 +1214,8 @@
    "production_changes": []
   },
   "match_probe.cpp": {
-   "source_sha256": "cf901c137221ca1bf5f9fddf92ace5aabb193534663759165129a230b4151366",
-   "generated_sha256": "aaab29c3df7b64e8f68ac17663adb1ae0ec62e0dfb611c923e15326a41f3c507",
+   "source_sha256": "6c85a022e7351e491957763435a7d680ac529edb69734ee4877315954f163957",
+   "generated_sha256": "7aa5d3d4ed10888503717099207230bd5e87d3d38a4700191bb0446a05babb7f",
    "removed": [
     "spawn_events.push_back({\"black_armor\",name});",
     "spawn_events.push_back({\"spawn_blocked\",card});"
@@ -1246,8 +1246,8 @@
    "production_changes": []
   },
   "snapshot_layer.inc": {
-   "source_sha256": "341d78fd17c06abe05b608a321d2ae66244ff9f09188314ed62f1a248c78826c",
-   "generated_sha256": "341d78fd17c06abe05b608a321d2ae66244ff9f09188314ed62f1a248c78826c",
+   "source_sha256": "19c56ea5ea012c86e3469b6688ba459a0af3eb1397cfe854d570b1368c4da049",
+   "generated_sha256": "19c56ea5ea012c86e3469b6688ba459a0af3eb1397cfe854d570b1368c4da049",
    "removed": [],
    "production_observers": [],
    "production_changes": []

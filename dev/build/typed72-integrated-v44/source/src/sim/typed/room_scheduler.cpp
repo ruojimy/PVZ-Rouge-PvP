@@ -23,6 +23,8 @@ void RoomScheduler::clear_input(Seat side){
     // The explicit press-reporting capability persists across disconnects.
 }
 void RoomScheduler::begin_deathmatch(){
+    auto& secrets=*native_state_.native_secrets;
+    if(std::find(secrets.begin(),secrets.end(),"无土栽培")==secrets.end())secrets.emplace_back("无土栽培");
     state_.deathmatch=true;world_.protection.deathmatch=true;native_state_.production.deathmatch=true;
     const auto time=world_.heroes.time;
     for(size_t i=0;i<world_.heroes.players.size();++i){

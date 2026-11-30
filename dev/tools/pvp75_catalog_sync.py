@@ -186,6 +186,7 @@ def v_render(text, catalog):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
     catalog, balance = load()
+    PATCH_CARDS.extend(k for k in catalog.PVP79_R5_TEXT if k not in PATCH_CARDS)
     NEW.extend(k for k in catalog.PVP79_HEALTH if k not in NEW)
     PATCH_CARDS.extend(sorted((catalog.PVP79_COSTS.keys() | catalog.PVP79_PLANT_COOLDOWNS.keys() | catalog.PVP79_ZOMBIE_COOLDOWNS.keys() | {'zombie:报纸僵尸','zsecret:自爆','zsecret:汇流','plant:仙人掌','zombie:辣椒僵尸','zombie:倭瓜僵尸','plant:模仿者', 'plant:毒镖射手', 'secret:毒镖', 'plant:忧郁藤蔓', 'secret:毒气', 'secret:肆意模仿', 'zsecret:三五成群', 'zsecret:一大波僵尸', 'zsecret:黏糊糊', 'zsecret:狂野舞步'}) - set(NEW) - set(PATCH_CARDS)))
     PATCH_EXTRA['zombie:吸金磁僵尸'] = ('interval',)

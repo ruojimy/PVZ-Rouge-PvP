@@ -55,6 +55,7 @@ struct HeroState {
     Field<int> balloon_hp;
     Field<double> cold_until,previous_hp;
     Field<double> water_damage_clock,masochist_ready;
+    int64_t turn_guard_until_tick=0;
     Field<bool> sturdy_down;
     Field<bool> floating_body,rally_before,rally_eligible,rally_checked;
     std::shared_ptr<AttackSource> avatar_source;
@@ -187,6 +188,7 @@ public:
     void write_proxy_ash(Seat);
     void write_proxy_status(Seat, HeroStatus, double);
     void write_proxy_conversion(Seat,HeroConversion);
+    double pea_hybrid_multiplier(const std::shared_ptr<AttackSource>&) const;
     void step_last_stand();
 private:
     friend class HeroContext;

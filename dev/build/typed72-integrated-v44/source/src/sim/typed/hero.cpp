@@ -174,14 +174,27 @@ double HeroCombat::damage_factor(Seat side) const {
     }
     return 1.;
 }
+double HeroCombat::pea_hybrid_multiplier(const std::shared_ptr<AttackSource>& attack) const {
+    if(!attack || attack->zombie_projectile || owner(attack)!=Seat::plant)return 1.;
+    const auto projectile=name(attack->projectile);
+    if(projectile!="豌豆" && projectile!="冰豆" && projectile!="火豆" && projectile!="蓝火豆")return 1.;
+    const auto content=name(attack->content);
+    const auto kind=content.empty()?name(attack->plant_kind):content;
+    if(kind!="豌豆射手" && kind!="寒冰射手" && kind!="双发射手" && kind!="机枪射手" && kind!="裂荚射手" && kind!="原始豌豆射手")return 1.;
+    for(auto seat:{Seat::plant,Seat::plant2}){
+        const auto& p=players[seat_index(seat)];
+        if(p && has(p->secrets,"secret:豌豆杂交"))return 1.25;
+    }
+    return 1.;
+}
 double HeroCombat::last_stand_amount(Seat side, double amount) {
     const auto i=seat_index(side);const auto& p=players[i];
     if(!p || team_of(side)!=Seat::zombie || !has(p->secrets,"zsecret:最后攻势"))return amount;
     const double hp=hero(side).frame.hp.or_missing(0);
     if(last_stand[i])return std::min(amount,std::max(0.,hp-1.));
     if(amount>=hp && !last_stand_used[i] && hp>0) {
-        last_stand_used[i]=true;last_stand[i]=time+40.;last_stand_order.push_back(side);
-        events.push_back(HeroDamageEvent{HeroDamageEvent::Type::last_stand_start,side,40.});
+        last_stand_used[i]=true;last_stand[i]=time+60.;last_stand_order.push_back(side);
+        events.push_back(HeroDamageEvent{HeroDamageEvent::Type::last_stand_start,side,60.});
         return std::max(0.,hp-1.);
     }
     return amount;
@@ -224,6 +237,7 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
     const bool dart_hit=kind==HeroHit::content && team_of(side)==Seat::zombie &&
                         (projectile=="回旋镖弹" || projectile=="毒镖弹");
     if(dart_hit)amount=projectile=="毒镖弹"?4.:2.;
+    amount*=pea_hybrid_multiplier(s);
     if(damage_factors_enabled)amount*=damage_factor(side);
     if(last_stand_enabled)amount=last_stand_amount(side,amount);
     amount=std::min(amount,a.hp.get());if(amount<=0)return 0.;
@@ -232,7 +246,11 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
     try {
         globals.overlay(a,true);if(!globals.skin.present())globals.skin.set("普通戴夫");
         hurt(amount,true);
-        if(dart_hit || kind==HeroHit::poison)globals.down=a.down;
+        const auto seat=hero(side).actual_seat.value_or(side);
+        const auto& player=players[seat_index(seat)];
+        const bool guarded=team_of(seat)==Seat::plant && (tick<hero(side).turn_guard_until_tick ||
+            (player && globals.hp.get()<20. && has(player->secrets,"secret:咖啡")));
+        if(dart_hit || kind==HeroHit::poison || guarded)globals.down=a.down;
         copy_hurt(a,globals);
     } catch(...) {globals=std::move(saved);throw;}
     globals=std::move(saved);

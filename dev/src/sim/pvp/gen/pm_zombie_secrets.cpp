@@ -1838,8 +1838,8 @@ void init() {
     pm_zombie_secrets::FOCUS_TICKS = (V(5.0) * pm_zombie_secrets::TILE_HZ);
     pm_zombie_secrets::FOCUS_GUARD = V(0.75);
     pm_zombie_secrets::RELIC_SECONDS = V(3.0);
-    pm_zombie_secrets::RELIC_DEATHMATCH_SECONDS = V(36.0);
-    pm_zombie_secrets::LAST_STAND_SECONDS = V(40.0);
+    pm_zombie_secrets::RELIC_DEATHMATCH_SECONDS = V(60.0);
+    pm_zombie_secrets::LAST_STAND_SECONDS = V(60.0);
     pm_zombie_secrets::VOLLEY_TICKS = V(200.0);
     pm_zombie_secrets::SHOTGUN_FAN = V::tuple({V(-30.0), V(-18.0), V(-6.0), V(6.0), V(18.0), V(30.0)});
     pm_zombie_secrets::PICKUP_SECONDS = V(30.0);

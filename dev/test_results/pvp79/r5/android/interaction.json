@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "platform": "Android API 35",
+  "model": "sdk_gphone64_x86_64",
+  "physical_device": false,
+  "version_code": 1130091,
+  "upgraded_from": 1130090,
+  "package": "org.pvzrouge.pvzpvpnative",
+  "first_install_time_before_and_after": "2026-11-30 11:25:46",
+  "installed_apk_sha256": "5cb27dbbde15b05df189810dffff8d5a06f96bd35db31813dbafd73e3c0e7421",
+  "release_apk_sha256": "5cb27dbbde15b05df189810dffff8d5a06f96bd35db31813dbafd73e3c0e7421",
+  "touch_flow": [
+    "对战图鉴",
+    "僵尸 > 蹦蹦僵尸",
+    "僵尸 > 黑蹦蹦僵尸"
+  ],
+  "screenshots": {
+    "r5-after-upgrade.png": "dbffe39852839826c44b95a8996b0f75ceabc006b4071a3267953528e982b64d",
+    "r5-black-pogo.png": "cebfe13641bfa68806de900c1f061a121f47f69d5325bca2be7b636c3b857d15",
+    "r5-nav.png": "0a109d2cc20f22b047a687e64dbb16a430d944d51ebedd5ae60c10c35a6630b3",
+    "r5-ordinary-pogo.png": "1cba2701d988f04867f92afdef7f6a15166d2a656f05a4d27daa1f65ce8900ac"
+  },
+  "combat_on_device_verified": false
+}

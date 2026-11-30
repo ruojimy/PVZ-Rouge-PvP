@@ -4,7 +4,7 @@
 |---|---|
 | 补光 | dropped sun on a plant's death is 25 (was the small 15) |
 | 石果 | the stone fruit never wears away (still not eaten to death) |
-| 尖刺 | cactus thorns reflect +250% (5 -> 17.5; native +100% was 10); attack interval halved |
+| 尖刺 | cactus thorns reflect +200% (5 -> 15; native +100% was 10); attack interval halved |
 | 压顶 | the squash's landing also deals its 500 to enemies within 2.4 tiles |
 | 核平 | the doom-shroom ashes every non-hero unit it hits outright |
 | 雷霆 | thunder shroom costs 100 |
@@ -28,11 +28,11 @@ def wrap_delta(a, b, width):
 
 SECRET_NOON = "secret:正午"
 SUPPLEMENT_SUN = 25
-CACTUS_REFLECT = 17.5          # 5 x (1 + 250%)
+CACTUS_REFLECT = 15.0
 CACTUS_NATIVE_SECRET = 10.     # what the native branch already deals with 尖刺
 SQUASH_SPLASH_TILES = 2.4
 SQUASH_DAMAGE = 500.
-LANTERN_DAMAGE = 12.
+LANTERN_DAMAGE = 2.0
 LANTERN_REACH_TILES = 3.
 CALTROP_HP = 18.
 THUNDER_COST = 100
@@ -43,7 +43,7 @@ DESCRIPTIONS = {
     "补光": "植物去世时掉落阳光（25）；对战中的临时召唤与重复死亡不重复计奖。",
     "石果": ("高坚果替换为石果子，费用变为 175 阳光，生命 180。普通啃咬不能将其吃死，且永远不会自行消失；"
              "黑普通、黑路障、黑铁桶、黑撑杆、黑橄榄、黑旗帜僵尸每次啃咬造成 3 点伤害。"),
-    "尖刺": "仙人掌反伤增加 250%，攻击间隔减半。",
+    "尖刺": "仙人掌生命翻倍，反伤增加200%，攻击间隔减半。",
     "压顶": "窝瓜会长时间坐晕普通僵尸，落地时对半径 2.4 格内的敌方单位造成同等伤害；英雄控制仍受限制。",
     "核平": "毁灭菇直接秒杀范围内任何非英雄单位；对英雄仍为原伤害且受单轮上限保护。",
     "雷霆": "大喷菇替换为雷蘑菇，费用变为 100；攻击麻痹带金属的僵尸。",
@@ -103,7 +103,7 @@ class PlantSecrets66(object):
     def cactus(self):
         if "secret:尖刺" not in self.secrets:
             return False
-        # The native branch deals 10 next; add the rest of the +250% here.
+        # The native branch deals 10 next; add the rest of the +200% here.
         index = self.g["l"]
         z = self.g["僵尸"][index]
         self.g["伤害僵尸"](index, 1 if z.get("方向", 1) >= 0 else -1, CACTUS_REFLECT - CACTUS_NATIVE_SECRET)

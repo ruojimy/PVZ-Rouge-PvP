@@ -35,25 +35,6 @@ V f_draw_notice(const Args& A) {
     V L_scaled;
     V L_target_width;
     V L_width;
-    const V battle=py::m_get(L_view,SV("battle"));
-    if(battle.is_dict()&&py::m_get(L_view,SV("phase"))==SV("battle")){
-        const V start=py::m_get(battle,SV("adjudication_since"));
-        if(!start.is_none()){
-            const double age=py::m_get(battle,SV("time"),V(0)).num()-start.num();
-            if(age>=0.&&age<pm_deathmatch_presentation::NOTICE_SECONDS.num()){
-                const V screen=pvz::getattr(L_renderer,SY("screen")),size=callm(screen,SY("get_size"),Args{});
-                const int points=std::clamp(int(size.idx(0).num()/14),28,90);
-                const V font=callm(L_renderer,SY("font"),Args{V(points)});
-                const V image=callm(font,SY("render"),Args{SV("死斗裁决"),V(true),V::tuple({V(237),V(41),V(36)})});
-                const double remaining=pm_deathmatch_presentation::NOTICE_SECONDS.num()-age;
-                if(remaining<pm_deathmatch_presentation::FADE_SECONDS.num())
-                    callm(image,SY("set_alpha"),Args{V(int(255*remaining/pm_deathmatch_presentation::FADE_SECONDS.num()))});
-                const V bounds=callm(image,SY("get_rect"),Args({},{{SY("center"),V::tuple({size.idx(0)/V(2),size.idx(1)/V(2)})}}));
-                callm(screen,SY("blit"),Args{image,bounds});
-                return V(true);
-            }
-        }
-    }
     L_age = pm_deathmatch_presentation::f_notice_age(Args{L_view});
     if (py_is(L_age, V::none())) {
         return V(false);

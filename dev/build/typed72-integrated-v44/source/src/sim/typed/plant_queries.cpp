@@ -59,12 +59,16 @@ bool plant_needs_support(const TypedBattleState& world,size_t index,std::span<co
                          std::span<const std::string> flying) {
     const auto& plant=*world.plant_roster->at(index);
     if(named(plant.source.content,"水盆") || named(plant.source.content,"抓人草触手"))return false;
+    const auto& active_secrets=*world.heroes.globals.secrets.get();
+    const auto flying_lantern=[&](const CombatPlant& p){
+        return (p.kind=="路灯花" || (p.kind=="模仿者" && named(p.copy_card,"plant:路灯花"))) && contains(active_secrets,"光疗");
+    };
+    if(flying_lantern(plant))return false;
     if(pvp_shell(plant))for(const auto& other:*world.plant_roster) {
         if(other.get()!=&plant && other->cell==plant.cell && other->hp.or_missing(0.)>0. &&
-           !other->dead.present() && tagged(*other,flying))return false;
+           !other->dead.present() && (tagged(*other,flying)||flying_lantern(*other)))return false;
     }
-    const auto& secrets=*world.heroes.globals.secrets.get();
-    if(plant.kind=="海蘑菇" && contains(secrets,"水兵"))return false;
+    if(plant.kind=="海蘑菇" && contains(active_secrets,"水兵"))return false;
     if(plant.kind=="三叶草" || (plant.kind=="模仿者" && named(plant.copy_card,"plant:三叶草")))return false; // PvP75 flying blover
     return !tagged(plant,air) && plant.kind!="花盆" && plant.kind!="墓碑吞噬者";
 }

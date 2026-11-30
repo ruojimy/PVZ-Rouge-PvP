@@ -15,6 +15,7 @@ public:
     void pulses();
     void burn(const PlantRef&);
 private:
+    void wake(const PlantRef&);
     TypedBattleState& world_;ContentQueries& queries_;ContentTargets& targets_;
     ContentPlants70& plants70_;ContentLanternEvents& events_;const bool& phototherapy_;
 };

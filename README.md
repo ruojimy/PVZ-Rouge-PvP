@@ -1,26 +1,26 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP79 r4**（`1.6.0.79-typed.20261130-r4`）。Android versionCode 为 **1130090**。英文版为 PvP64。
+中文版最新正式版为 **PvP79 r5**（`1.6.0.79-typed.20261130-r5`）。Android versionCode 为 **1130091**。英文版为 PvP64。
 
 ## 下载
 
-[PvP79 r4 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.79-pvp79-r4) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP79 r5 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.79-pvp79-r5) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r4/PvZ-PvP-Native-20261130-pvp79-r4.zip) | 完整解压后运行「启动PvP.cmd」 |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r4/PvZ-PvP-Native-1.6.0.79-typed.20261130-r4-1130090-pvp79r4-20261130-c.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r4/PvZ-PvP-Native-20261130-pvp79-r4-Developer-Package.zip) | 源码、生成器、冻结生产阶段和配套验证 |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r4/zh-SHA256SUMS.txt) | 核对上述三个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-20261130-pvp79-r5.zip) | 完整解压后运行「启动PvP.cmd」 |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-1.6.0.79-typed.20261130-r5-1130091-pvp79r5-20261130-b.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-20261130-pvp79-r5-Developer-Package.zip) | 源码、生成器、冻结生产阶段和配套验证 |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/zh-SHA256SUMS.txt) | 核对上述三个包 |
 
 ## PvP79 更新
 
 - 新增旋转菠萝和黑蹦蹦僵尸，1v1 PvP 与单人我是僵尸支持红蓝双旗及框选分队。
-- r4 优化大量僵尸中毒和化灰时的绘制；调整生产卡禁用上限、卡牌平衡，并加入「三叶草」和「蹦蹦」秘籍。
-- 1v1 与 2v2 在第 10 分钟进入死斗裁决；六种闯关模式按难度记录整轮最快通关时长。
-- 完整改动见[版本说明](dev/更新说明-PvP79.md)，验证范围见[验证摘要](docs/pvp79-r4-validation.json)。
+- r5 保留原死斗模式，植物方自动获得无土栽培，取消第十分钟的死斗裁决。
+- 调整火炬、钩索僵尸等费用、蹦蹦踩踏效果以及多种植物和僵尸秘籍。
+- 完整改动见[版本说明](dev/更新说明-PvP79.md)，验证范围见[验证摘要](docs/pvp79-r5-validation.json)。
 
-r4 已进行 38 个定向场景、Windows 成包冒烟及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。PvP79 r1 既有全量结果不能视为 r4 的全量结果。
+r5 已进行 16 个定向场景、Windows 成包冒烟及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。PvP79 r1 既有全量结果不能视为 r5 的全量结果。
 
 ## 神经网络 AI 研究
 
@@ -32,7 +32,7 @@ r4 已进行 38 个定向场景、Windows 成包冒烟及 Android 签名连续�
 
 ## 源码与升级
 
-`dev/` 对应 PvP79 r4 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP79.json](dev/MANIFEST-PvP79.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP79 r5 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP79.json](dev/MANIFEST-PvP79.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

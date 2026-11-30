@@ -97,9 +97,9 @@ void init() {
     pm_pvp58_catalog::MASOCHIST_SECRET = SV("secret:抖M");
     pm_pvp58_catalog::TURN_SECRET = SV("secret:转向");
     pm_pvp58_catalog::MASOCHIST_EARLY_SECONDS = V(120.0);
-    pm_pvp58_catalog::MASOCHIST_EARLY_SUN = V(15.0);
-    pm_pvp58_catalog::MASOCHIST_LATE_SUN = V(25.0);
-    pm_pvp58_catalog::MASOCHIST_COOLDOWN = V(3.0);
+    pm_pvp58_catalog::MASOCHIST_EARLY_SUN = V(20.0);
+    pm_pvp58_catalog::MASOCHIST_LATE_SUN = V(20.0);
+    pm_pvp58_catalog::MASOCHIST_COOLDOWN = V(2.0);
     pm_pvp58_catalog::NATIVE_RISE_FRAMES = V(2000.0);
     pm_pvp58_catalog::MASOCHIST_RISE_FRAMES = V(1000.0);
     pm_pvp58_catalog::SHELL_RULE = SV("与南瓜头同为保护壳层：可直接种在己方植物上（含空中的飞行植物），每格至多一个南瓜头或藤蔓；僵尸优先攻击壳层。铲子左键先铲藤蔓，右键跳过藤蔓与南瓜头。也可直接种在水面上，此后该水面格可像睡莲一样种植其它植物（睡莲在水下格，藤蔓在水面格）。");

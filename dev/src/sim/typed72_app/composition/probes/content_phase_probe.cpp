@@ -203,7 +203,7 @@ struct ContentPhaseProbe : ContentControllersProbe,ContentPlant70Services,Conten
             read(f,"_pvp_id",p.source.id);read(f,"_pvp_owner",p.source.owner);read(f,"_pvp_content",p.source.content);read(f,"植物血",p.hp);read(f,"睡觉",p.sleep);
             read(f,"冰冻",p.ice);read(f,"黄油",p.butter);read(f,"眩晕",p.stun);read(f,"路灯",p.lamp);read_death(f,"死",p.dead);read(f,"_pvp_crushed",p.crushed);
             read(f,"_pvp70_clock",s.clock);read(f,"_pvp_head_clock",s.head_clock);read(f,"_pvp_head_age",s.head_age);read(f,"_pvp_head_phase",s.head_phase);read(f,"_pvp_head_target",s.head_target);
-            read(f,"_pvp_was_asleep",s.was_asleep);read(f,"_pvp_interval",c.interval);read(f,"_pvp_vine_clock",c.vine_clock);read(f,"_pvp_vine_produced",c.vine_produced);read(f,"_pvp_lantern_timer",c.lantern_timer);
+            read(f,"_pvp_was_asleep",s.was_asleep);read(f,"_pvp_interval",c.interval);read(f,"_pvp_vine_clock",c.vine_clock);read(f,"_pvp_vine_produced",c.vine_produced);read(f,"_pvp_lantern_timer",c.lantern_timer);read(f,"_pvp_lantern_next_damage",c.lantern_next_damage);
             read_point(f,"_pvp_head_point",p.head_point);read_point(f,"_pvp_head_goal",s.head_goal);read_point(f,"_pvp_head_start",s.head_start);
         }else if(name=="phase_player") {
             const auto unit=op.contains("unit")?units.at(op.at("unit").get<size_t>()):ZombieRef{};
@@ -238,7 +238,7 @@ struct ContentPhaseProbe : ContentControllersProbe,ContentPlant70Services,Conten
             for(const auto& [key,point]:std::initializer_list<std::pair<const char*,const Field<Point>*>>{{"_pvp_head_point",&p->head_point},{"_pvp_head_goal",&s.head_goal},{"_pvp_head_start",&s.head_start},{"_pvp_head_aim",&s.head_aim}})
                 if(point->present())item[key]={point->get().x,point->get().y};
             write(item,"_pvp_interval",c.interval);write(item,"_pvp_before_shot",c.before_shot);write(item,"_pvp_before_cd",c.before_cd);write(item,"_pvp_vine_clock",c.vine_clock);write(item,"_pvp_vine_produced",c.vine_produced);
-            write(item,"_pvp_awake_forever",c.awake_forever);write(item,"_pvp_lantern_timer",c.lantern_timer);
+            write(item,"_pvp_awake_forever",c.awake_forever);write(item,"_pvp_lantern_timer",c.lantern_timer);write(item,"_pvp_lantern_next_damage",c.lantern_next_damage);
             write(item,"_pvp_max_hp",c.maximum_hp);write(item,"_pvp_hardening_form",c.hardening_form);
             write(item,"_pvp_content_age",p->content_age);write(item,"_pvp_attack_clock",p->attack_clock);
             write(item,"冰冻",p->ice);write(item,"黄油",p->butter);write(item,"眩晕",p->stun);write(item,"灰烬",p->ash);

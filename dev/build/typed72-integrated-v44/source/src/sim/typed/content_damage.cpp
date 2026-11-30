@@ -73,6 +73,7 @@ HitResult NativeContentDamage::hit(size_t index,double facing,double amount,cons
         if(yes(entity->mortar.mortar))amount=MortarPlants::projectile_damage(entity,target,amount);
         if(yes(entity->pea.charmed_pea)&&fire(entity->kind))amount=(projectile_fire_color(*attack,world_.heroes.globals)=="blue"?60.:40.)/(yes(attack->melon_splash)?3.:1.);
     }
+    if(!state_.damage_depth && target.unit)amount*=world_.heroes.pea_hybrid_multiplier(attack);
     const double barrel_hp=body(target).hand_hp;HitResult result;
     {ContentDamageDepth guard(state_);result=lower_.hit(index,facing,amount);}
     if(target.unit&&target.unit->orphan_barrel) {
@@ -104,10 +105,12 @@ HitResult NativeContentDamage::surface_hit(size_t index,double facing,double amo
     if(target.unit&&target.unit->orphan_barrel)return hit(index,facing,amount);
     if(target.unit&&name(target.unit->source.content)=="滚桶僵尸"&&body(target).hand_hp>0.) {
         if(entity&&!yes(entity->content_state.barrel_contact)&&!barrels_.overlap(target.unit,{entity->motion.get().x,entity->motion.get().y}))return hit(index,facing,amount);
+        amount*=world_.heroes.pea_hybrid_multiplier(attack);
         auto& unit=*target.unit;unit.body.hand_hp=std::max(0.,unit.body.hand_hp-amount);unit.content.barrel_remaining.set(unit.body.hand_hp);
         if(unit.orphan_barrel)unit.body.hp=unit.body.hand_hp;unit.body.hand_hurt=1.;
         if(unit.body.hand_hp<=0.)zombies_.barrel_break(target.unit);return HitResult::flag(true);
     }
+    if(!state_.damage_depth && target.unit)amount*=world_.heroes.pea_hybrid_multiplier(attack);
     HitResult result;{ContentDamageDepth guard(state_);result=lower_.surface_hit(index,facing,amount);}
     if(amount>0.)gas_hit(attack,world_.targets->at(index));
     if(entity&&name(attack->content)=="原始豌豆射手"&&pea(entity->kind))primal_knockback(index,entity->facing*world_.runtime.plk*200.,entity);

@@ -1,0 +1,110 @@
+{
+  "revision": "pvp79-r5",
+  "version": "1.6.0.79-typed.20261130-r5",
+  "android_version_code": 1130091,
+  "file_integrity": {
+    "PvZ-PvP-Native-20261130-pvp79-r5.zip": {
+      "sha256": "48fe29e8bb3923a4a4bb3fe828104f2b44f337653680f2e97caa8753ddeae2be",
+      "bytes": 172994110
+    },
+    "PvZ-PvP-Native-1.6.0.79-typed.20261130-r5-1130091-pvp79r5-20261130-b.apk": {
+      "sha256": "5cb27dbbde15b05df189810dffff8d5a06f96bd35db31813dbafd73e3c0e7421",
+      "bytes": 195659468
+    },
+    "PvZ-PvP-Native-20261130-pvp79-r5-Developer-Package.zip": {
+      "sha256": "ee459622a0fd5a1a079c975c8809038347a97dd1d130d0371bafbdbaa343c9fc",
+      "bytes": 103485454
+    }
+  },
+  "targeted_checks": [
+    {
+      "name": "pvp79_r5",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "r5.charmed_pogo",
+          "passed": true
+        },
+        {
+          "id": "r5.card_values",
+          "passed": true
+        },
+        {
+          "id": "r5.hidden_soilless",
+          "passed": true
+        },
+        {
+          "id": "r5.hero_defences",
+          "passed": true
+        },
+        {
+          "id": "r5.last_stand_and_graves",
+          "passed": true
+        },
+        {
+          "id": "r5.phototherapy",
+          "passed": true
+        },
+        {
+          "id": "r5.hybrid_and_cactus",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp79_postr3",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "postr3.speedruns",
+          "passed": true
+        },
+        {
+          "id": "r4.economy_bans",
+          "passed": true
+        },
+        {
+          "id": "postr3.card_tables",
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_effects",
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_modes_and_heads",
+          "passed": true
+        },
+        {
+          "id": "postr3.adjudication",
+          "passed": true
+        },
+        {
+          "id": "postr3.visuals",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "catalog",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "cold.numbers",
+          "passed": true
+        },
+        {
+          "id": "deployed.grave_and_cart_hp",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "targeted_scenarios": 16,
+  "targeted_failures": 0,
+  "windows_packaged_smoke": true,
+  "android_signature_continuity_verified": true,
+  "android_real_device_verified": false,
+  "full_regression_rerun": false,
+  "product_acceptance_passed": false
+}
