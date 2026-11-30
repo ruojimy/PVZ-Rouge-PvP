@@ -14,7 +14,7 @@ for seconds, names in (
     (36, "窝瓜 魅惑菇"), (40, "坚果 仙人掌"), (60, "高坚果 南瓜头 樱桃炸弹 毁灭菇"), (80, "火爆辣椒"),
     (8, "豌豆射手 小喷菇 胆小菇 大喷菇 海蘑菇 卷心菜投手 玉米投手 缠绕海草 地刺 阳光菇"),
     (20, "石块"), (24, "墓碑吞噬者"), (16, "双发射手 土豆地雷 吸金磁"),
-    (32, "冰瓜投手 三叶草 萝卜伞"), (40, "路灯花"), (24, "杨桃 裂荚射手"),
+    (32, "冰瓜投手 萝卜伞"), (40, "路灯花 三叶草"), (24, "杨桃 裂荚射手"),
     (6, "花盆 睡莲"), (90,"玉米加农炮"), (16,"大嘴花 龙蒺藜"),
 ):
     PLANT_COOLDOWNS.update({"plant:"+name: float(seconds) for name in names.split()})
@@ -128,6 +128,18 @@ COSTS.update({'plant:草坪':25, 'plant:石块':0,
               'zombie:滚桶僵尸':225, 'zombie:海盗船长':250})
 ZOMBIE_COOLDOWNS.update({'zombie:石化火炬':48.})
 PVP73_PLANT_COOLDOWNS = {'plant:草坪':16.}
+
+PVP79_REVISED_COSTS = {
+    'plant:三叶草':75, 'plant:香蒲':325, 'plant:原始土豆地雷':50, 'plant:金盏花':60, 'plant:玉米加农炮':200,
+    'zombie:雪橇车僵尸':300, 'zombie:黑蹦蹦僵尸':200, 'zombie:路灯花僵尸':150, 'zombie:萝卜伞僵尸':150,
+}
+PVP79_REVISED_ZOMBIE_COOLDOWNS = {'zombie:'+name: seconds for name,seconds in {
+    '普通僵尸':12, '鸭子普通僵尸':6, '伴舞僵尸':6, '黑普通僵尸':16, '路障僵尸':16, '鸭子路障僵尸':8,
+    '铁桶僵尸':24, '鸭子铁桶僵尸':12, '垃圾桶僵尸':28, '克苏鲁之仆':40,
+    '坚果僵尸':24, '传送带僵尸':28, '史莱姆僵尸':40,
+}.items()}
+COSTS.update(PVP79_REVISED_COSTS)
+ZOMBIE_COOLDOWNS.update(PVP79_REVISED_ZOMBIE_COOLDOWNS)
 
 # The magnet family re-arms on the engine's own constant (magnet 13000 ticks,
 # gold magnet 9000).  PvP caps that re-arm to a shorter clock; the cap is only

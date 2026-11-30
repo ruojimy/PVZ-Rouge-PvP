@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "platform": "Android API 35",
+  "model": "sdk_gphone64_x86_64",
+  "physical_device": false,
+  "version_code": 1130090,
+  "upgraded_from": 1130089,
+  "package": "org.pvzrouge.pvzpvpnative",
+  "first_install_time_before_and_after": "2026-11-30 09:47:50",
+  "installed_apk_sha256": "eb39692595bb465e7a549d83c2a1c7a1143835f02a9141422a0c2a05ee33c5d5",
+  "release_apk_sha256": "eb39692595bb465e7a549d83c2a1c7a1143835f02a9141422a0c2a05ee33c5d5",
+  "touch_flow": [
+    "稍后再说",
+    "对战图鉴",
+    "植物 > 双子向日葵",
+    "墓碑 > 双生脑光墓碑"
+  ],
+  "screenshots": {
+    "r3-almanac.png": "c127e084c0546ed32d2a86e79e0b32869d733303442cfa1241e28333b75b0103",
+    "r3-before-upgrade.png": "dbffe39852839826c44b95a8996b0f75ceabc006b4071a3267953528e982b64d",
+    "r3-menu.png": "26e882a091e277475e4c9bb7cea30abb8ee470561f0a6b1f21892291017ff6ed",
+    "r3-saved-profile.png": "f3c56916b2cf8e0bdc0d5c21b44afa814b137984a2235601bdcf41160bcb965e",
+    "r3-twin-sunflower.png": "ad200e512293ccc747fd2e3be4fcfcde8a919d0cddae009bf6487895653c8c17",
+    "r4-after-upgrade.png": "dbffe39852839826c44b95a8996b0f75ceabc006b4071a3267953528e982b64d",
+    "r4-graves.png": "8e71f3eb469d1a5c03f9c9788d556c0408f510eed07af2046a57695e85ce4c18",
+    "r4-menu.png": "cea5167ae571a83fb742ddee39473ba7a51e3e97ed8cda6ccf9561949119876a",
+    "r4-twin-brain-grave.png": "d58464c38dd369efbf6cbdfc66c34b02c88264c1bf588e380d325cc2ce72a580",
+    "r4-twin-sunflower.png": "d6c6b93e9171c37a9b0140400bbc8efca6af0f09fca83429e71243b8d546f779"
+  },
+  "combat_performance_on_device_measured": false
+}

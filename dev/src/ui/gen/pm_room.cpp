@@ -24,6 +24,7 @@
 #include "sim/pvp/gen/pm_teams.h"
 #include "ui/hand/solo77.h"
 namespace pvz { namespace py { inline void init_deps_room() { pm_adaptive_pacing::init(); pm_audit_log::init(); pm_catalog::init(); pm_coop_progress::init(); pm_cppcore::init(); pm_custom_maps::init(); pm_draft_advisor::init(); pm_maps::init(); pm_native_battle::init(); pm_player_profile::init(); pm_pve::init(); pm_pvp61_ranked::init(); pm_replay::init(); pm_september_catalog::init(); pm_team_chat::init(); pm_team_maps::init(); pm_teams::init(); } } }
+#include "sim/pvp/hand/economy_bans.h"
 namespace pvz { namespace pm_room {
 V deepcopy;
 V SECRET_PRODUCER_ERROR;
@@ -1076,11 +1077,9 @@ V C_Room::m__ban_problem(const Args& A) {
     } else if (((rd(L_c, SV("side")) != L_category) || (rd(L_c, SV("category")) == SV("secret")))) {
         return SV("禁选类别错误");
     }
-    if (((L_category == SV("plant")) && ([&]() -> V { V L_k; { V it4_ = py::iter_list(V::tuple({SV("plant:向日葵"), SV("plant:阳光菇")})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_k = it4_.idx(int64_t(i4_)); if (!(!(pm_catalog::f_allowed(Args{L_k, (a_bans + V::list({L_key}))})).truthy())) return V(false); }}return V(true); }()).truthy())) {
-        return SV("向日葵和阳光菇最多禁用一个");
-    }
-    if (((L_category == SV("zombie")) && py::in(L_key, pm_september_catalog::BASIC_GRAVES) && !([&]() -> V { V L_k; { V it6_ = py::iter_list(pm_september_catalog::BASIC_GRAVES); for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) { L_k = it6_.idx(int64_t(i6_)); if ((pm_catalog::f_allowed(Args{L_k, (a_bans + V::list({L_key}))})).truthy()) return V(true); }}return V(false); }()).truthy())) {
-        return SV("脑光墓碑和成长脑光墓碑最多禁用一个（仅基础陆地型）");
+    if(const auto* group=pvz::economy_ban_group(L_key.str())){
+        for(const auto id:group->cards)
+            if(py::in(V(std::string(id)),a_bans))return V(std::string(group->notice));
     }
     { V it7_ = py::iter_list([&]() -> V { if (V* override_ = this->find_dyn(SY("deck_keys"))) return override_->call(Args{}); return m_deck_keys(Args{}); }());
     for (size_t i7_ = 0; i7_ < it7_.len(); ++i7_) {

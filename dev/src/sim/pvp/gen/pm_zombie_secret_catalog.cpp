@@ -94,6 +94,8 @@ V f_apply_card(const Args& A) {
     if ((py::in(SV("加急"), L_active) && (py::m_get(L_c, SV("behavior")) != SV("grave")) && (py::m_get(L_c, SV("cooldown"))).truthy())) {
         pvz::setitem(L_c, SV("cooldown"), (rd(L_c, SV("cooldown")) * pm_zombie_secret_catalog::RUSH_COOLDOWN));
     }
+    if(py::in(SV("蹦蹦"),L_active)&&(L_base_id==SV("zombie:蹦蹦僵尸")||L_base_id==SV("zombie:黑蹦蹦僵尸")))
+        pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
     if ((py::in(SV("暴怒"), L_active) && (L_base_id == SV("zombie:石化火炬")))) {
         pvz::setitem(L_c, SV("asset"), pm_zombie_secret_catalog::RAGE_TORCH_ART);
     }
@@ -109,7 +111,7 @@ V f_apply_card(const Args& A) {
         pvz::setitem(L_c, SV("grenade_secret"), V(true));
     }
     if ((py::in(SV("空输"), L_active) && (L_base_id == SV("zombie:飞贼僵尸")))) {
-        pvz::setitem(L_c, SV("cost"), V(100.0));
+        pvz::setitem(L_c, SV("cost"), V(125.0));
         { V ab7_ = L_c; V ak7_ = SV("cooldown"); pvz::setitem(ab7_, ak7_, (rd(ab7_, ak7_) * V(0.5))); }
     }
     return L_c;

@@ -210,6 +210,7 @@
             J npcs=J::array();for(const auto& target:*battle.targets)if(target.unit&&target.unit->terraria)npcs.push_back(zombie_json(target.unit));
             out["test_mode"]={{"night",economy_state.night},{"ai_frames",terraria.frames()},{"accumulator",terraria.accumulator()},{"contacts",terraria.contacts_state()},{"npcs",npcs}};
         }
+        if(deathmatch_adjudication(battle))out["adjudication_since"]=adjudication_seconds;
         if(include_frame)out["native_frame"]=canvas.frame_json(canvas.frames.frame());
         if(hero_flags.shared)out["rally_point"]={{"x",hero_flags.shared->x},{"y",hero_flags.shared->y}};
         if(zsecrets.enabled())out["zsecrets"]=zsecrets_json(now);

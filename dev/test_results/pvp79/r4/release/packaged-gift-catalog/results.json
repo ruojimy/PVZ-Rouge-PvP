@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "name": "catalog",
+      "evidence": [
+        {
+          "id": "cold.numbers",
+          "plant:三叶草": [
+            75.0,
+            40.0
+          ],
+          "zombie:倭瓜僵尸": [
+            75.0,
+            20.0
+          ],
+          "zombie:克苏鲁之仆": [
+            0.0,
+            40.0
+          ],
+          "passed": true
+        },
+        {
+          "id": "deployed.grave_and_cart_hp",
+          "grave_error": "",
+          "cart_error": "",
+          "grave_hp": 100.0,
+          "cart_hp": 225.0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

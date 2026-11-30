@@ -38,6 +38,14 @@ V f_battle_deck(const Args& A) {
     V L_deck;
     L_deck = py::m_get(L_player, SV("deck"), V::list({}));
     if(py::m_get(L_player,SV("test_slots"),V(false)).truthy())return L_deck; // PvP744 stable empty slots
+    if(py::in(SV("plant:旋转菠萝"),L_deck)&&py::in(SV("plant:坚果"),L_deck)){
+        L_deck=py::list_it(L_deck);
+        auto& cards=L_deck.items();
+        const auto nut=std::find(cards.begin(),cards.end(),SV("plant:坚果"));
+        const auto pineapple=std::find(cards.begin(),cards.end(),SV("plant:旋转菠萝"));
+        if(nut<pineapple)std::rotate(nut+1,pineapple,pineapple+1);
+        else std::rotate(pineapple,pineapple+1,nut+1);
+    }
     return ([&]() -> V { V out_ = V::list(); V L_key; { V it1_ = py::iter_list(L_deck); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_key = it1_.idx(int64_t(i1_)); if(!L_key.truthy())continue; if (!((rd(rd(pm_catalog::CARDS, L_key), SV("category")) != SV("secret")))) continue; out_.append(L_key); }}return out_; }() + [&]() -> V { V out_ = V::list(); V L_key; { V it2_ = py::iter_list(L_deck); for (size_t i2_ = 0; i2_ < it2_.len(); ++i2_) { L_key = it2_.idx(int64_t(i2_)); if(!L_key.truthy())continue; if (!((rd(rd(pm_catalog::CARDS, L_key), SV("category")) == SV("secret")))) continue; out_.append(L_key); }}return out_; }());
     return V::none();
 }

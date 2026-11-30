@@ -140,12 +140,18 @@ NativeArt NativeCanvas::tint_poison(const NativeArt& image,int level){
     return result;
 }
 void NativeCanvas::tint_roots(const std::vector<std::string>& roots,int level){
-    std::vector<std::string> keys;
-    for(const auto& [key,image]:atlas.atlas)for(const auto& r:roots)if(key==r||key.starts_with(r+"-")){keys.push_back(key);break;}
-    for(const auto& key:keys){
-        const auto original=atlas.atlas.at(key);
-        saved_.emplace(key,original);
-        atlas.atlas[key]=poisoned(original,level);
+    const auto tint=[&](auto it){
+        saved_.try_emplace(it->first,it->second);
+        it->second=poisoned(it->second,level);
+    };
+    for(auto root=roots.begin();root!=roots.end();++root){
+        // Tint overlapping roots once, including aliases supplied by a material pack.
+        if(std::any_of(roots.begin(),roots.end(),[&](const auto& other){
+            return root->size()>other.size() && root->starts_with(other) && (*root)[other.size()]=='-';
+        }) || std::find(roots.begin(),root,*root)!=root)continue;
+        if(auto exact=atlas.atlas.find(*root);exact!=atlas.atlas.end())tint(exact);
+        const auto prefix=*root+"-";
+        for(auto it=atlas.atlas.lower_bound(prefix);it!=atlas.atlas.end() && it->first.starts_with(prefix);++it)tint(it);
     }
 }
 NativeArt NativeCanvas::poisoned(const NativeArt& image,int level){
@@ -196,6 +202,7 @@ NativeCanvas::Json NativeCanvas::describe(const FrozenArt& image)const{
 }
 NativeCanvas::Json NativeCanvas::frame_json(const NativeFrame& f)const{
     Json commands=Json::array();
+    commands.get_ref<Json::array_t&>().reserve(f.commands.size());
     for(const auto& c:f.commands){
         if(c.primitive){
             const auto& p=*c.primitive;
@@ -209,6 +216,9 @@ NativeCanvas::Json NativeCanvas::frame_json(const NativeFrame& f)const{
         commands.push_back(std::move(row));
     }
     Json positions=Json::object();for(const auto& [uid,p]:f.positions)positions[uid]={p.x,p.y};
-    return {{"protocol","native-draw-v1"},{"tick",f.tick},{"tile",f.tile},{"commands",commands},{"positions",positions}};
+    Json result={{"protocol","native-draw-v1"},{"tick",f.tick},{"tile",f.tile}};
+    result["commands"]=std::move(commands);
+    result["positions"]=std::move(positions);
+    return result;
 }
 } // namespace pvz::typed72

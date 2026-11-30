@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tools/typed72'))
 KERNEL = ROOT / 'build/typed72-integrated-v44/source/src/sim/typed'
 DATA = KERNEL / 'cold_catalog_data.cpp'
 FIELDS = KERNEL / 'cold_card_fields.h'
-NEW = ['plant:巴豆', 'plant:激光豆', 'zombie:盾卫僵尸', 'zombie:克苏鲁之仆', 'secret:聚能', 'zsecret:守卫']  # PvP76: two secrets
+NEW = ['plant:巴豆', 'plant:激光豆', 'zombie:盾卫僵尸', 'zombie:克苏鲁之仆', 'secret:聚能', 'zsecret:守卫', 'secret:三叶草', 'zsecret:蹦蹦']  # PvP76: two secrets
 # Typed-only numbers that the V catalog never carried (see 74.4 defense lines).
 EXTRA = {'zombie:盾卫僵尸': ['c.defense.set(12.);']}  # PvP76 r3: base defense 12
 PATCH_FIELDS = ('cost', 'cooldown', 'hp', 'description', 'native_description', 'allow_air')
@@ -102,6 +102,10 @@ def render(text, catalog, balance):
         new = block(catalog.CARDS[key], required, known) + '\n'
         if key in ids: cards[ids.index(key)] = new
         else: cards.append(new); ids.append(key)
+    pineapple = ids.index('plant:旋转菠萝')
+    block_pineapple = cards.pop(pineapple)
+    ids.pop(pineapple)
+    cards.insert(ids.index('plant:坚果')+1, block_pineapple)
     head = re.sub(r'd\.cards\.reserve\(\d+\);', 'd.cards.reserve(%d);' % len(cards), head)
     tables = {'costs': balance_table(catalog, 'COSTS'), 'zombie_cooldowns': balance_table(catalog, 'ZOMBIE_COOLDOWNS'),
               'plant_cooldowns': balance_table(catalog, 'PLANT_COOLDOWNS'), 'health': balance_table(catalog, 'HEALTH')}
@@ -150,6 +154,12 @@ def v_block(catalog):
             '        static const char* const pvp75=' + ' '.join('R"PVP75(' + text[i:i + 3000] + ')PVP75"' for i in range(0, len(text), 3000)) + ';\n',
             '        const V data = callm(py::stdlib(SV("json")), SY("loads"), Args{V(std::string(pvp75))});\n',
             '        for (const auto& [key, card] : py::items_vec(rd(data, SV("cards")))) pvz::setitem(pm_catalog::CARDS, key, card);\n',
+            '        const V ordered = V::dict();\n',
+            '        for (const auto& [key, card] : py::items_vec(pm_catalog::CARDS)) {\n',
+            '            if (key != SV("plant:旋转菠萝")) pvz::setitem(ordered, key, card);\n',
+            '            if (key == SV("plant:坚果")) pvz::setitem(ordered, SV("plant:旋转菠萝"), rd(pm_catalog::CARDS, SV("plant:旋转菠萝")));\n',
+            '        }\n',
+            '        callm(pm_catalog::CARDS,SY("clear"),Args{}); callm(pm_catalog::CARDS,SY("update"),Args{ordered});\n',
             '        for (const auto& [key, value] : py::items_vec(rd(data, SV("costs")))) pvz::setitem(pm_balance::COSTS, key, value);\n',
             '        for (const auto& [key, value] : py::items_vec(rd(data, SV("zombie_cooldowns")))) pvz::setitem(pm_balance::ZOMBIE_COOLDOWNS, key, value);\n',
             '        for (const auto& [key, value] : py::items_vec(rd(data, SV("plant_cooldowns")))) pvz::setitem(pm_balance::PLANT_COOLDOWNS, key, value);\n',
@@ -179,6 +189,8 @@ def main():
     NEW.extend(k for k in catalog.PVP79_HEALTH if k not in NEW)
     PATCH_CARDS.extend(sorted((catalog.PVP79_COSTS.keys() | catalog.PVP79_PLANT_COOLDOWNS.keys() | catalog.PVP79_ZOMBIE_COOLDOWNS.keys() | {'zombie:报纸僵尸','zsecret:自爆','zsecret:汇流','plant:仙人掌','zombie:辣椒僵尸','zombie:倭瓜僵尸','plant:模仿者', 'plant:毒镖射手', 'secret:毒镖', 'plant:忧郁藤蔓', 'secret:毒气', 'secret:肆意模仿', 'zsecret:三五成群', 'zsecret:一大波僵尸', 'zsecret:黏糊糊', 'zsecret:狂野舞步'}) - set(NEW) - set(PATCH_CARDS)))
     PATCH_EXTRA['zombie:吸金磁僵尸'] = ('interval',)
+    for key in (*catalog.PVP79_REVISED_ZOMBIE_COOLDOWNS,'plant:三叶草'):
+        PATCH_EXTRA[key]=PATCH_EXTRA.get(key,())+('native_cd','native_deploy_cd')
     text = DATA.read_text(encoding='utf8')
     out = render(text, catalog, balance)
     v_text = V_CATALOG.read_bytes().decode('utf8')

@@ -1090,7 +1090,7 @@ V C_WorldView::m__render_full(const Args& A) {
         if ((L_key).truthy()) {
             L_actual_card = pvz::getattr(pm_catalog::module_ns(), SY("actual_card"));
             L_card = (L_actual_card).call(Args{L_key, py::m_get(L_hero, SV("secrets"), V::tuple({}))});
-            (void)(callm(a_art, SY("entity"), Args({L_screen, py_dict({{SV("card"), L_card}, {SV("side"), L_side}, {SV("facing"), py::m_get(L_hero, SV("facing"), V(1.0))}, {SV("floating"), py::m_get(L_preview, SV("floating"), V(false))}}), L_px, L_py, L_pixel_tile}, {{SY("alpha"), V(120.0)}})));
+            (void)(callm(a_art, SY("entity"), Args({L_screen, py_dict({{SV("card"), L_card}, {SV("side"), L_side}, {SV("facing"), py::m_get(L_hero, SV("facing"), V(1.0))}, {SV("floating"), py::m_get(L_preview, SV("floating"), V(false))}, {SV("torch_blue"), V(py::m_get(L_card, SV("asset"))==SV("石化火炬-蓝火"))}}), L_px, L_py, L_pixel_tile}, {{SY("alpha"), V(120.0)}})));
         }
         L_color = ((py::m_get(L_preview, SV("error"))).truthy() ? V(V::tuple({V(218.0), V(37.0), V(28.0)})) : V(V::tuple({V(241.0), V(232.0), V(79.0)})));
         (void)(callm(pvz::getattr(a_pg, SY("draw")), SY("rect"), Args{L_screen, L_color, V::tuple({(L_px - (L_pixel_tile / V(2.0))), (L_py - L_pixel_tile), L_pixel_tile, L_pixel_tile}), V(2.0)}));

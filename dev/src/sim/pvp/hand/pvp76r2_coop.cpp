@@ -31,6 +31,7 @@ const std::vector<Entry>& table(){
         {"zsecret:黏糊糊",{"zombie:史莱姆僵尸"}},
         {"zsecret:萝卜伞",{"zombie:萝卜伞僵尸"}},
         {"zsecret:守卫",{"zombie:盾卫僵尸"}},
+        {"zsecret:蹦蹦",{"zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"}},
         {"zsecret:植物僵尸",{}},{"zsecret:海陆空",{}},{"zsecret:远离诱惑",{}},{"zsecret:遗骸",{}},
     };
     return t;

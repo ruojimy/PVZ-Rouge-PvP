@@ -225,10 +225,11 @@ V f_card_grid(const Args& A) {
     L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY("values"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV("selectable"), V(true))).truthy() && (rd(L_c, SV("side")) == L_side) && (rd(L_c, SV("category")) == L_tab) && py::in(callm(L_search, SY("lower"), Args{}), callm(rd(L_c, SV("name")), SY("lower"), Args{})) && !((py::m_get(L_c, SV("requires_water"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV("id")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();
     auto& ordered=L_cards.items();
     const auto find_card=[&](const char* key){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV("id"))==V(key);});};
-    const auto pole=find_card("zombie:黑撑杆僵尸"),pogo=find_card("zombie:黑蹦蹦僵尸");
-    if(pole!=ordered.end()&&pogo!=ordered.end()){
-        if(pole<pogo)std::rotate(pole+1,pogo,pogo+1);
-        else std::rotate(pogo,pogo+1,pole+1);
+    for(const auto& [parent,child]:{std::pair{"plant:坚果","plant:旋转菠萝"},std::pair{"zombie:黑撑杆僵尸","zombie:黑蹦蹦僵尸"}}){
+        const auto anchor=find_card(parent),card=find_card(child);
+        if(anchor==ordered.end()||card==ordered.end())continue;
+        if(anchor<card)std::rotate(anchor+1,card,card+1);
+        else std::rotate(card,card+1,anchor+1);
     }
     L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));
     L_columns = py::max_it(V::list({V(4.0), py::min_it(V::list({V(10.0), py::int_(floordiv((L_w - V(24.0)), ((L_touch).truthy() ? V(V(77.0)) : V(V(67.0)))))}), py::Key(), V())}), py::Key(), V());
@@ -388,7 +389,7 @@ V f_draw(const Args& A) {
     L_actions_w = V(345.0);
     if ((L_detail).truthy()) {
         L_detail = pm_catalog::f_actual_card(Args{rd(L_detail, SV("id")), py::m_get(py::m_get(L_view, SV("decks"), py_dict({})), rd(L_detail, SV("side")), V::list({})), py::m_get(py::m_get(py::m_get(L_view, SV("map"), py_dict({})), SV("environment"), py_dict({})), SV("night"), V(false))});
-        (void)(callm(L_r, SY("icon"), Args{((rd(L_detail, SV("behavior")) == SV("grave")) ? V(rd(L_detail, SV("name"))) : V(rd(L_detail, SV("asset")))), V::tuple({V(30.0), (L_y + V(10.0)), V(42.0), V(45.0)})}));
+        (void)(callm(L_r, SY("icon"), Args{pm_rendering::f_card_art_name(Args{L_detail}), V::tuple({V(30.0), (L_y + V(10.0)), V(42.0), V(45.0)})}));
         (void)(callm(L_r, SY("text"), Args{rd(L_detail, SV("name")), V::tuple({V(85.0), (L_y + V(10.0))}), rd(L_COLORS, SV("gold")), V(19.0), ((L_width - L_actions_w) - V(110.0))}));
         L_reason = ((py::m_get(L_view, SV("map"))).truthy() ? V(pm_catalog::f_map_card_error(Args{rd(L_detail, SV("base_id")), py::m_get(L_view, SV("map"))})) : V(SV("")));
         L_line = py_or(L_reason, [&]() -> V { return ((rd(L_detail, SV("category")) == SV("secret")) ? V(SV("秘籍 · 占用一个卡槽，选定后常驻")) : V(py::percent(SV("费用 %s · 冷却 %s秒  |  右键查看完整说明"), V::tuple({rd(L_detail, SV("cost")), rd(L_detail, SV("cooldown"))})))); });

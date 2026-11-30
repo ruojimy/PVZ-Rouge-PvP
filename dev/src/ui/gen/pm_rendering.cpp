@@ -24,6 +24,7 @@ namespace pvz { namespace pm_rendering {
 V COLORS;
 V f_card_art_name(const Args& A) {
     V L_card = A.get(0, SY("card"), nullptr, "card_art_name");
+    if(py::m_get(L_card, SV("asset"))==SV("石化火炬-蓝火"))return SV("石化火炬-蓝火");
     if (((rd(L_card, SV("behavior")) == SV("grave")) || (py::m_get(L_card, SV("id")) == SV("secret:密植")))) {
         return rd(L_card, SV("name"));
     }

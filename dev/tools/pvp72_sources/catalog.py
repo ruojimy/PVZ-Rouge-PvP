@@ -6,6 +6,7 @@ from . import cppcore as _cppcore
 deepcopy = _cppcore.fast_deepcopy(deepcopy)
 from . import BUILD
 from .balance import (PLANT_COOLDOWNS, ZOMBIE_COOLDOWNS, GRAVE_BALANCE, COSTS,
+                      PVP79_REVISED_COSTS, PVP79_REVISED_ZOMBIE_COOLDOWNS,
                       FAST_PLANT_COOLDOWN_FACTOR, MINE_EMERGENCE_SECONDS,
                       SPIKE_SECRET_STEP, SPIKE_SECRET_MIN_COST, GOLD_MAGNET_BUCKET_HP,
                       HARDENING_MIN_BASE_HP, HARDENING_HP_FACTOR,
@@ -320,7 +321,7 @@ NATIVE_DESCRIPTIONS = {'花盆': '要是没有花盆，我只能老老实实地�
  '忧郁蘑菇': '坚果配上忧郁蘑菇，称它为最强防线也不为过。',
  '磁力菇': '铁做的玩意都能被磁力菇吸光光。',
  '香蒲': '香蒲只能种在水面上1个香蒲的火力相当于3个豌豆射手，它的尖刺还会追踪。',
- '玉米加农炮': '玉米加农炮阳光250，开炮后会慢速重新装填。',
+ '玉米加农炮': '玉米加农炮阳光200，开炮后会慢速重新装填。',
  '路灯花': '路灯花能治疗7×7范围内的植物们。不过路灯花似乎很讨厌大蒜的味道，它拒绝为大蒜提供治疗。',
  '地刺王': '地刺王的输出是地刺的两倍，还能抗巨人锤三下！',
  '吸金磁': '吸金磁能和磁力菇一样吸铁，但它的冷却时间更快，它还能把铁转化为金币！',
@@ -503,10 +504,11 @@ for _name,_note in {'豌豆射手': '普通豌豆对僵尸戴夫直击4。', '�
         if _card.get("name")==_name and _card["side"]=="plant":
             for _field in ("description","native_description"):_card[_field]+=" "+_note
 
+# Later content installers apply these same tables when their cards become available.
 for _key, _cost in COSTS.items():
-    CARDS[_key]["cost"] = _cost
+    if _key in CARDS: CARDS[_key]["cost"] = _cost
 for _key, _seconds in ZOMBIE_COOLDOWNS.items():
-    CARDS[_key]["cooldown"] = _seconds
+    if _key in CARDS: CARDS[_key]["cooldown"] = _seconds
 from .balance import PVP73_PLANT_COOLDOWNS as _pvp73_cooldowns
 for _key, _seconds in _pvp73_cooldowns.items():
     # resolve/actual_card derive the cooldown from native_cd for cards outside PLANT_COOLDOWNS
@@ -688,6 +690,10 @@ for _field in ('description', 'native_description'):
         '穿透二类防具（对方携带僵王出品时由二类防具先承受）；脉冲间隔享受金盏花加速并受威压减速。对僵尸戴夫固定1点且不会将其击倒。')
     CARDS['zombie:盾卫僵尸'][_field] = CARDS['zombie:盾卫僵尸'][_field].replace('放下盾牌后技能冷却4秒。', '放下盾牌后技能冷却4秒（守卫秘籍：2秒）。')
 PVP76_SECRETS = {
+    'secret:三叶草': ('secret:大帝', 'plant:三叶草', '三叶草',
+                   '三叶草的吹风持续时间从2秒延长至4秒。锁定前体：三叶草。'),
+    'zsecret:蹦蹦': ('zsecret:威压', '', '蹦蹦僵尸',
+                   '蹦蹦僵尸与黑蹦蹦僵尸持杆跳跃的初始速度翻倍，部署冷却缩短25%。'),
     'secret:聚能': ('secret:大帝', 'plant:激光豆', '激光豆',
                   '激光每次命中额外造成目标2%已损生命值的伤害（对僵尸戴夫无效）。锁定前体：激光豆。'),
     'zsecret:守卫': ('zsecret:威压', 'zombie:盾卫僵尸', '盾卫僵尸',
@@ -700,9 +706,11 @@ for _key, (_template, _lock, _art, _text) in PVP76_SECRETS.items():
                  native_input_name=_name, asset=_art, dependency=_lock, description=_text, native_description=_text,
                  selectable=True, pvp_added=True, native_shop_cost=None,
                  native_secret_name=_name if _key.startswith('secret:') else None,
-                 native_source='PvP76 secret; not a spawned entity')
-    if _key.startswith('zsecret:'):_card['targets'] = [_lock]
-    else:_card['effect'] = 'laser_focus'
+                 native_source=('PvP79' if _key in ('secret:三叶草','zsecret:蹦蹦') else 'PvP76') + ' secret; not a spawned entity')
+    if _key.startswith('zsecret:'):
+        _card['targets'] = ['zombie:蹦蹦僵尸','zombie:黑蹦蹦僵尸'] if _key=='zsecret:蹦蹦' else [_lock]
+    else:
+        _card['effect'] = 'long_blover' if _key=='secret:三叶草' else 'laser_focus'
     CARDS[_key] = _card
 RULES['ruleset'] = 'pvp76'
 RULES['mechanics76'] = dict(defense_floor=.5, laser_focus_missing=.02, guard_secret_defense=600., guard_secret_cooldown_ticks=500,
@@ -762,30 +770,21 @@ _pvp762_note('plant:三叶草', '飞贼僵尸进入风向范围后立即沿绳�
 _pvp762_note('zombie:飞贼僵尸', '被弹簧草命中、受到三叶草吹风或被萝卜伞弹开时，立即沿绳撤回。')
 for _field in ('description', 'native_description'):
     CARDS['zsecret:汇流'][_field] = CARDS['zsecret:汇流'][_field].replace('返还 15 脑光', '返还 25 脑光')
-    CARDS['zsecret:空输'][_field] = CARDS['zsecret:空输'][_field].replace('飞贼僵尸（蹦极僵尸）部署冷却减半。', '飞贼僵尸（蹦极僵尸）脑光消耗由75提高到100，部署冷却减半。')
-    CARDS['zombie:飞贼僵尸'][_field] = CARDS['zombie:飞贼僵尸'][_field].replace('携带空输秘籍时部署冷却减半', '携带空输秘籍时脑光消耗变为100、部署冷却减半')
+    CARDS['zsecret:空输'][_field] = CARDS['zsecret:空输'][_field].replace('飞贼僵尸（蹦极僵尸）部署冷却减半。', '飞贼僵尸（蹦极僵尸）脑光消耗由75提高到125，部署冷却减半。')
+    CARDS['zombie:飞贼僵尸'][_field] = CARDS['zombie:飞贼僵尸'][_field].replace('携带空输秘籍时部署冷却减半', '携带空输秘籍时脑光消耗变为125、部署冷却减半')
 
 
 # The original marigold cloned Plantern's flat HP. The plant factory uses native HP.
 CARDS['plant:金盏花']['hp'] = CARDS['plant:金盏花']['native_hp']
-for _key, _note in {
-    'plant:金盏花':'我是僵尸中，首次未致死的有效啃咬掉50商店金币，后续每次掉10，致死一口不掉。',
-    'plant:向日葵':'我是僵尸中，每次有效啃咬获得15脑光，含致死一口。',
-    'plant:双子向日葵':'我是僵尸中，每次有效啃咬获得25脑光，含致死一口。',
-    'plant:阳光菇':'我是僵尸中，被啃死时产脑光：幼年50，成熟75。',
-    'plant:黄金蓓蕾':'我是僵尸中始终休眠，被啃死时产200脑光。',
-    'plant:寒冰辣椒':'我是僵尸中开场休眠，被啃时唤醒。',
-    'plant:冰冻生菜':'我是僵尸中，陆地仍由接触触发，水中开场休眠，被啃时唤醒。',
-    'plant:三叶草':'我是僵尸中开场休眠，允许啃咬并唤醒。'
-}.items():
+# Some native plants only supply the original almanac description.
+for _key in ('plant:金盏花','plant:向日葵','plant:双子向日葵','plant:阳光菇','plant:黄金蓓蕾','plant:寒冰辣椒','plant:冰冻生菜','plant:三叶草'):
     if not CARDS[_key].get('description'):
         CARDS[_key]['description'] = CARDS[_key].get('native_description','')
-    _pvp762_note(_key,_note)
 
 # PvP79 deployment values are shared by the card UI and the compiled match catalog.
 PVP79_COSTS = {
     'plant:阳光藤蔓': 15, 'zombie:垃圾桶僵尸': 25, 'zombie:稻草人': 25, 'zombie:报纸僵尸': 250,
-    'plant:旋转菠萝': 100, 'plant:回旋镖射手': 100, 'plant:缠绕海草': 15, 'plant:三叶草': 125, 'plant:墓碑吞噬者': 75,
+    'plant:旋转菠萝': 100, 'plant:回旋镖射手': 100, 'plant:缠绕海草': 15, 'plant:墓碑吞噬者': 75,
     'zombie:普通僵尸': 15, 'zombie:鸭子普通僵尸': 15, 'zombie:路障僵尸': 40, 'zombie:鸭子路障僵尸': 40,
     'zombie:铁桶僵尸': 75, 'zombie:鸭子铁桶僵尸': 75, 'zombie:气球僵尸': 50, 'zombie:矿工僵尸': 75,
     'zombie:雪人僵尸': 60, 'zombie:钢门普通僵尸': 90, 'zombie:铁桶钢门僵尸': 125,
@@ -795,18 +794,19 @@ PVP79_COSTS = {
     'zombie:橄榄球僵尸': 150, 'zombie:黑撑杆僵尸': 150, 'zombie:黑橄榄僵尸': 300,
     'zombie:黑旗帜僵尸': 250, 'zombie:小鬼炮': 225, 'zombie:舞王僵尸': 175, 'zombie:史莱姆僵尸': 150,
     'zombie:梯子僵尸': 125, 'zombie:传送带僵尸': 175, 'zombie:滚桶僵尸': 200, 'zombie:盾卫僵尸': 125,
-    'zombie:死神僵尸': 125, 'zombie:黑蹦蹦僵尸': 150,
+    'zombie:死神僵尸': 125, **PVP79_REVISED_COSTS,
 }
 PVP79_PLANT_COOLDOWNS = {'plant:' + name: seconds for name, seconds in {
-    '裂荚射手': 20, '阳光藤蔓': 16,
+    '三叶草': 40, '裂荚射手': 20, '阳光藤蔓': 16,
     '旋转菠萝': 40, '墓碑吞噬者': 32, '火炬树桩': 28, '蓝火树桩': 28, '杨桃': 28, '玉米投手': 12,
     '卷心菜投手': 12, '甜椒投手': 20, '机枪射手': 28, '三向射手': 24, '豌豆迫击炮': 32, '回旋镖射手': 16,
 }.items()}
 PVP79_ZOMBIE_COOLDOWNS = {'zombie:' + name: seconds for name, seconds in {
-    '黑蹦蹦僵尸': 36, '蹦蹦僵尸': 28, '铁桶僵尸': 20, '鸭子铁桶僵尸': 20, '气球僵尸': 24,
+    '黑蹦蹦僵尸': 36, '蹦蹦僵尸': 28, '气球僵尸': 24,
     '矿工僵尸': 32, '雪人僵尸': 28, '钢门普通僵尸': 24, '铁桶钢门僵尸': 28, '旗帜僵尸': 48,
     '大喷菇僵尸': 24, '黑旗帜僵尸': 60,
 }.items()}
+PVP79_ZOMBIE_COOLDOWNS.update(PVP79_REVISED_ZOMBIE_COOLDOWNS)
 PVP79_HEALTH = {'plant:旋转菠萝': 54, 'zombie:黑蹦蹦僵尸': 120}
 PVP75_TEXT.update({
     'plant:旋转菠萝': '飞行植物，可在空中种植。半径2格内出现敌方僵尸豌豆时旋转4秒，期间将范围内的普通、红火和蓝火僵尸豌豆转成对应植物豌豆，速度方向反转。旋转结束后休息8秒。',
@@ -816,10 +816,13 @@ _pvp75_card('plant:旋转菠萝', 'plant:旋转芜菁', hp=54, native_hp=54, beh
             allow_air=True, star=False, damage=0, native_input_name='杨桃')
 _pvp75_card('zombie:黑蹦蹦僵尸', 'zombie:蹦蹦僵尸', hp=120, native_hp=120, native_izombie_hp=120,
             native_hard_hp=240, native_input_name='蹦蹦僵尸')
+_pineapple_card = CARDS.pop('plant:旋转菠萝')
 _pogo_card = CARDS.pop('zombie:黑蹦蹦僵尸')
 _ordered_cards = {}
 for _key, _card_entry in CARDS.items():
     _ordered_cards[_key] = _card_entry
+    if _key == 'plant:坚果':
+        _ordered_cards['plant:旋转菠萝'] = _pineapple_card
     if _key == 'zombie:黑撑杆僵尸':
         _ordered_cards['zombie:黑蹦蹦僵尸'] = _pogo_card
 CARDS.clear()
@@ -834,6 +837,7 @@ HEALTH.update(PVP79_HEALTH)
 for _key in PVP79_HEALTH:
     CARDS[_key]['native_cost'] = PVP79_COSTS[_key]
 for _field in ('description','native_description'):
+    CARDS['plant:原始土豆地雷'][_field] = CARDS['plant:原始土豆地雷'][_field].replace('75阳光，24秒冷却','50阳光，24秒冷却')
     CARDS['zombie:稻草人'][_field] = CARDS['zombie:稻草人'][_field].replace('40脑光','25脑光')
     CARDS['plant:阳光藤蔓'][_field] = CARDS['plant:阳光藤蔓'][_field].replace('25阳光，20秒冷却','15阳光，16秒冷却')
 for _key in ('plant:巴豆','plant:毒镖射手','plant:忧郁藤蔓','secret:毒镖','secret:毒气'):
@@ -1098,6 +1102,12 @@ def resolve_card(card_id, secrets=(), bans=(), night=False):
     return c
 
 
+ECONOMY_BAN_GROUPS = (
+    (("plant:阳光菇", "plant:向日葵", "plant:双子向日葵"), "阳光菇、向日葵、双子向日葵三者中最多禁用一个"),
+    (("zombie:脑光墓碑", "zombie:双生脑光墓碑", "zombie:成长脑光墓碑"), "脑光墓碑、双生脑光墓碑、成长脑光墓碑三者中最多禁用一个"),
+)
+
+
 def describe(card_id, secrets=(), night=False, detailed=True):
     """Native card text and actual deployment values, plus explicit PvP rules."""
     c=actual_card(card_id,secrets,night)
@@ -1107,6 +1117,8 @@ def describe(card_id, secrets=(), night=False, detailed=True):
     if c["category"]=="secret":
         return c["description"]+"\n常驻，占 1 个"+("僵尸" if c["side"]=="zombie" else "植物")+"卡槽。"+("\n需要携带："+CARDS[c["dependency"]]["name"] if c.get("dependency") else "")
     lines=["费用 %d · 冷却 %.1f 秒"%(c["cost"],c["cooldown"])]
+    for group, notice in ECONOMY_BAN_GROUPS:
+        if card_id in group:lines.append(notice+"。")
     lines.append("开局冷却 %.1f 秒" % initial_cooldown(c["cooldown"]))
     if night and c.get("mushroom"):lines.append("夜晚蘑菇费用已增加 25。")
     lines.append("死斗部署冷却 %.1f 秒" % deployment_cooldown(c,True))
@@ -1134,9 +1146,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
                          "可被植物攻击，作为僵尸出兵点，脑光自动收集。")
             lines.append("PvP白天全局补给：第%g秒起，每%g秒自动补充%d脑光，不占卡槽；夜晚无补给，死斗不加速。"%
                          (RULES["day_brain_interval"],RULES["day_brain_interval"],RULES["day_brain_amount"]))
-            if c['base_id'] in BASIC_GRAVES:
-                lines.append("脑光墓碑和成长脑光墓碑最多禁用一个；有水地图也只保护这两种基础陆地型。")
-            elif surface=='water':
+            if surface=='water':
                 lines.append("水系墓碑不享受基础陆地墓碑的禁选保护。")
         elif c.get("description"):lines.append(c["description"])
     else:
@@ -1146,7 +1156,8 @@ def describe(card_id, secrets=(), night=False, detailed=True):
             lines.append("沿用原"+c["name"]+"的移动、攻击、装备与受击机制。")
         elif c.get("description"):lines.append(c["description"])
     if c.get("producer"):
-        lines.append("PvP和合作对局前%g秒数值伤害减少%g%%。抽奖和我是僵尸从开局起承受正常伤害。"%
+        protection_text = "PvP和合作对局前%g秒数值伤害减少%g%%。抽奖从开局起承受正常伤害。" if c["side"]=="plant" else "PvP和合作对局前%g秒数值伤害减少%g%%。抽奖和我是僵尸从开局起承受正常伤害。"
+        lines.append(protection_text%
                      (RULES["producer_protection_seconds"],(1-RULES["producer_protection_multiplier"])*100))
         lines.append("模仿者复制后沿用本局截止时间。吞噬、碾压、直接焚毁及自然退场、铲除保留原机制。")
         if c.get("first_production"):lines.append("种植后 6 秒首次生产；之后每 %.0f 秒生产。" % c["period"])

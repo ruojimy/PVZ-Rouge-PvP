@@ -15,10 +15,15 @@ J ai78_checks(){
                 setattr(room,SY("map"),terrain);setattr(room,SY("map_id"),V("家院"));setattr(room,SY("seed"),V(78830000));
             }
             callm(room,SY("_start_bans"),Args{});
-            J choices=J::array();std::set<std::string> seats;
+            J choices=J::array();std::set<std::string> seats,secret_picks,secret_bans;
             while(true){
                 const auto action=callm(room,SY("_draft_action"),Args{});if(!action.truthy())break;
                 const auto side=rd(action,V("side")),seat=py::m_get(action,V("seat"),side);
+                const bool banning=rd(action,V("kind"))==V("ban");
+                for(const char* key:{"secret:三叶草","zsecret:蹦蹦"}){
+                    if(!callm(room,banning?SY("_ban_error"):SY("_pick_error"),Args{side,V(key),seat}).truthy())
+                        (banning?secret_bans:secret_picks).insert(key);
+                }
                 const auto selected=ranked_fast_heads::choose(room,action);
                 expect(selected.has_value(),"native head unavailable "+dump(action));seats.insert(py_str(seat));
                 auto result=callm(room,rd(action,V("kind"))==V("ban")?SY("_ban"):SY("_pick"),Args{side,*selected,V(false),seat});
@@ -26,6 +31,10 @@ J ai78_checks(){
                 choices.push_back(J::parse(dump(*selected)));expect(choices.size()<100,"draft loop");
             }
             expect(seats.size()==(duo?4:2),"missing seats");
+            expect(secret_picks.size()==2&&secret_bans.size()==2,"new secrets unavailable in native draft");
+            const auto actual_decks=getattr(room,SY("decks"));
+            for(const auto& seat:seats)expect(rd(actual_decks,V(seat)).len()==7,"draft size "+seat);
+            out[duo?"duo_coverage":"ranked_coverage"]={{"slots_per_seat",7},{"seats",seats},{"legal_picks",secret_picks},{"legal_bans",secret_bans}};
             out[duo?"duo":"ranked"]=choices;
         }
         return out;

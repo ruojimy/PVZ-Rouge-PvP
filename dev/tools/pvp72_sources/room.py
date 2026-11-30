@@ -5,7 +5,7 @@ import uuid
 from copy import deepcopy
 from . import cppcore as _cppcore
 deepcopy = _cppcore.fast_deepcopy(deepcopy)
-from .catalog import CARDS, RULES, PROTECTED, BASIC_GRAVES, allowed, validate_deck, map_card_error, digest, starter_grave, STARTER_GRAVE_ERROR, starting_resource, team_repeatable
+from .catalog import CARDS, RULES, PROTECTED, ECONOMY_BAN_GROUPS, allowed, validate_deck, map_card_error, digest, starter_grave, STARTER_GRAVE_ERROR, starting_resource, team_repeatable
 from .maps import build_snapshot, MapSnapshot
 from .native_battle import NativeBattle
 from .audit_log import AuditLog,AuditLogError,write_json_array
@@ -457,10 +457,8 @@ class Room:
             if c["category"]!="secret" or c["side"]!=target:
                 return "本轮仅禁"+("僵尸" if target=="zombie" else "植物")+"秘籍"
         elif c["side"]!=category or c["category"]=="secret":return "禁选类别错误"
-        if category=="plant" and all(not allowed(k,self.bans+[key]) for k in ("plant:向日葵","plant:阳光菇")):
-            return "向日葵和阳光菇最多禁用一个"
-        if category=='zombie' and key in BASIC_GRAVES and not any(allowed(k,self.bans+[key]) for k in BASIC_GRAVES):
-            return "脑光墓碑和成长脑光墓碑最多禁用一个（仅基础陆地型）"
+        for group, notice in ECONOMY_BAN_GROUPS:
+            if key in group and any(card in self.bans for card in group):return notice
         for target in self.deck_keys():
             error=self._seat_completion_error(target,self.decks[target],self.bans+[key])
             if error:return "不能使已选阵容失效："+error

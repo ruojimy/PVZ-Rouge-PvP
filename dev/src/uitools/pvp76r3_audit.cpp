@@ -5,6 +5,8 @@
 #define TYPED72_NO_MAIN
 #include "match_probe.cpp"
 #include "sim/typed72_app/cold_export.h"
+#include "sim/typed72_app/frame_projection.h"
+#include "sim/pvp/gen/pm_native_animation.h"
 #include "sim/typed72_app/typed_battle.h"
 #include "sim/pvp/battle_api.h"
 #include "sim/pvp/gen/pm_catalog.h"
@@ -107,9 +109,9 @@ J catalog(){
     J rows=J::array();
     rows.push_back(scenario("cold.numbers",[](){
         Fixture f(decks({"plant:三叶草"},{"zombie:脑光墓碑","zombie:倭瓜僵尸"}));auto& m=*f.match;J out;
-        near(m.catalog.resolve("plant:三叶草",{},{},false).cost,125.,"三叶草 cost");
+        near(m.catalog.resolve("plant:三叶草",{},{},false).cost,75.,"三叶草 cost");
         near(m.catalog.resolve("zombie:倭瓜僵尸",{},{},false).cost,75.,"倭瓜僵尸 cost");
-        near(m.catalog.resolve("zombie:克苏鲁之仆",{},{},false).cooldown,32.,"servant cooldown");
+        near(m.catalog.resolve("zombie:克苏鲁之仆",{},{},false).cooldown,40.,"servant cooldown");
         for(const char* k:{"zombie:成长脑光墓碑","zombie:水上成长脑光墓碑"}) {
             const auto grave=m.catalog.resolve(k,{},{},false);
             near(grave.hp.get(),100.,std::string(k)+" hp");
@@ -118,8 +120,8 @@ J catalog(){
             near(rd(card,V("mature_hp")).num(),200.,std::string(k)+" V mature hp");
         }
         for(const char* k:{"plant:三叶草","zombie:倭瓜僵尸","zombie:克苏鲁之仆"}){const V c=rd(pm_catalog::CARDS,V(k));out[k]={rd(c,V("cost")).num(),rd(c,V("cooldown")).num()};}
-        near(out["plant:三叶草"][0].get<double>(),125.,"V 三叶草");near(out["zombie:倭瓜僵尸"][0].get<double>(),75.,"V 倭瓜");near(out["zombie:克苏鲁之仆"][1].get<double>(),32.,"V servant cd");
-        const std::string thief=py_str(rd(rd(pm_catalog::CARDS,V("zsecret:空输")),V("description")));expect(thief.find("75提高到100")!=std::string::npos,"空输 text");
+        near(out["plant:三叶草"][0].get<double>(),75.,"V 三叶草");near(out["zombie:倭瓜僵尸"][0].get<double>(),75.,"V 倭瓜");near(out["zombie:克苏鲁之仆"][1].get<double>(),40.,"V servant cd");
+        const std::string thief=py_str(rd(rd(pm_catalog::CARDS,V("zsecret:空输")),V("description")));expect(thief.find("75提高到125")!=std::string::npos,"空输 text");
         const std::string rally=py_str(rd(rd(pm_catalog::CARDS,V("zsecret:汇流")),V("description")));expect(rally.find("25 脑光")!=std::string::npos,"汇流 text");
         return out;
     }));
@@ -208,7 +210,7 @@ J solo77_checks(){
         expect(brief.find("生命6")!=std::string::npos&&detail.find("生命 6")!=std::string::npos,"marigold almanac");
         Fixture f(decks({"plant:金盏花"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
         const auto plant=f.plant("金盏花");near(plant->hp.get(),6,"PvP marigold HP");
-        expect(text("zsecret:空输",false).find("100脑光")!=std::string::npos&&text("zsecret:船锚",false).find("钩中")!=std::string::npos,"compact secret rules");
+        expect(text("zsecret:空输",false).find("125脑光")!=std::string::npos&&text("zsecret:船锚",false).find("钩中")!=std::string::npos,"compact secret rules");
         expect(text("plant:石块",false).find("生命180")==std::string::npos&&text("plant:模仿者",false).find("生命180")==std::string::npos,"template HP leaked");
         expect(differences.empty(),"packaged cards differ from executable: "+differences.dump());
         return J{{"cards",packaged.size()},{"fields",5},{"brief",brief},{"marigold_spawn_hp",plant->hp.get()}};
@@ -978,6 +980,65 @@ J armor_cart77(){
     }));
     return rows;
 }
+J campaign_trophy_checks(){
+        auto h=battle_from_scenario({{"seed",783}});
+        auto screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(640)})});
+        auto app=pm_app::new_Application(Args{pg::pygame_module(),screen,h.bridge});
+        static int fixture_id=0;
+        setattr(app,SY("profiles"),V::none());
+        setattr(app,SY("settings_path"),getattr(getattr(app,SY("settings_path")),SY("parent"))/V("speedrun-test-"+std::to_string(++fixture_id))/V("settings.json"));
+        auto submit=[&](const std::string& mode,const std::string& run,int day,int factor,bool won,double seconds=2.){
+            auto receipt=py_dict({{V("members"),py_dict({{getattr(app,SY("peer_id")),V("plant")}})},{V("mode"),V(mode)},
+                {V("run"),V(run)},{V("match"),V(std::to_string(day)+(won?"win":"loss"))},{V("seconds"),V(seconds)},{V("factor"),V(factor)}});
+            const bool zombie=mode.ends_with("izombie");auto v=py_dict({{V("result"),py_dict({{V("pve_day"),V(day)},
+                {V("winner"),V(zombie==won?"zombie":"plant")},{V("campaign78"),receipt}})}});
+            solo77::observe_result(app,v);solo77::observe_result(app,v);
+        };
+        const auto file=u8p(py_str(callm(app,SY("campaign_path"),Args{}))).parent_path()/"campaign_records_v78.json";
+        // Seed an older profile with two exact finished run records plus an unfinished fast attempt.
+        std::filesystem::create_directories(file.parent_path());
+        J old;old["awards"]["solo_lottery"]["1"]={{"count",2},{"seconds",160.}};
+        old["awards"]["coop_lottery"]["4"]={{"count",1},{"seconds",56.}};
+        old["awards"]["solo_izombie"]["2"]={{"count",3},{"seconds",555.}};
+        for(auto [id,sec]:std::vector<std::pair<std::string,double>>{{"early",70.},{"late",90.},{"unfinished",.1}})
+            old["runs"]["solo_lottery/"+id]={{"complete",id!="unfinished"},{"seconds",sec},{"cleared",{{"1",1}}},{"matches",J::object()}};
+        std::ofstream(file)<<old.dump();
+        submit("solo_lottery","incomplete",1,1,true);
+        {
+            std::ifstream migrated(file);auto book=J::parse(migrated);
+            expect(book["awards"]["solo_lottery"]["1"]["best_seconds"]==70,"migrate fastest finished legacy run");
+            expect(book["awards"]["coop_lottery"]["4"]["best_seconds"]==56,"migrate single win");
+            expect(!book["awards"]["solo_izombie"]["2"].contains("best_seconds"),"legacy sum used as a lap");
+            // Another client sharing this profile wrote a result after our cached read.
+            migrated.close();book["runs"]["solo_adventure/external"]={{"seconds",17.},{"matches",{{"elsewhere",true}}}};
+            std::ofstream(file)<<book.dump();
+        }
+        J evidence;
+        for(const std::string mode:{"solo_lottery","coop_lottery","solo_izombie","coop_izombie","solo_adventure","coop_adventure"}){
+            const int last=mode.ends_with("izombie")?19:24;
+            for(int level:{1,2,4}){
+                const auto run="audit"+std::to_string(level);
+                submit(mode,run,1,4,false);
+                for(int day=1;day<=last;++day)submit(mode,run,day,day==2?level:4,true);
+            }
+            for(int level:{1,2,4})for(int i:{4,1,3}){
+                const auto run="speed"+std::to_string(level)+"-"+std::to_string(i);
+                for(int day=1;day<=last;++day)submit(mode,run,day,level,true,i);
+                // A result received after a finished run must not change its record.
+                submit(mode,run,1,level,false,5.);
+            }
+            for(int day=2;day<=last;++day)submit(mode,"skipped",day,4,true);
+            std::ifstream f(file);const auto book=J::parse(f);
+            expect(book["runs"].contains("solo_adventure/external"),"concurrent profile update lost");
+            for(int level:{1,2,4}){
+                auto award=book.at("awards").at(mode).at(std::to_string(level));
+                const int historical=mode=="solo_lottery"&&level==1?2:mode=="coop_lottery"&&level==4?1:mode=="solo_izombie"&&level==2?3:0;
+                expect(award.at("count")==4+historical&&award.at("best_seconds")==last&&!award.contains("seconds"),mode+" trophy count or best time");
+            }
+            evidence[mode]=last;
+        }
+        return evidence;
+}
 J campaign78_checks(){
     J rows=J::array();
     rows.push_back(scenario("campaign78.menu_and_difficulty",[](){
@@ -1236,36 +1297,7 @@ J campaign78_checks(){
         expect(!SDL_IsTextInputActive(),"Android Back did not dismiss");
         return J{{"dismissed_frames",5},{"retap",true},{"android_back",true}};
     }));
-    rows.push_back(scenario("campaign78.trophies",[](){
-        auto h=battle_from_scenario({{"seed",783}});
-        auto screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(640)})});
-        auto app=pm_app::new_Application(Args{pg::pygame_module(),screen,h.bridge});
-        auto submit=[&](const std::string& mode,const std::string& run,int day,int factor,bool won){
-            auto receipt=py_dict({{V("members"),py_dict({{getattr(app,SY("peer_id")),V("plant")}})},{V("mode"),V(mode)},
-                {V("run"),V(run)},{V("match"),V(std::to_string(day)+(won?"win":"loss"))},{V("seconds"),V(2)},{V("factor"),V(factor)}});
-            const bool zombie=mode.ends_with("izombie");auto v=py_dict({{V("result"),py_dict({{V("pve_day"),V(day)},
-                {V("winner"),V(zombie==won?"zombie":"plant")},{V("campaign78"),receipt}})}});
-            solo77::observe_result(app,v);solo77::observe_result(app,v);
-        };
-        const auto file=u8p(py_str(callm(app,SY("campaign_path"),Args{}))).parent_path()/"campaign_records_v78.json";
-        J evidence;
-        for(const std::string mode:{"solo_lottery","coop_lottery","solo_izombie","coop_izombie","solo_adventure","coop_adventure"}){
-            const int last=mode.ends_with("izombie")?19:24;
-            for(int level:{1,2,4}){
-                const auto run="audit"+std::to_string(level);
-                submit(mode,run,1,4,false);
-                for(int day=1;day<=last;++day)submit(mode,run,day,day==2?level:4,true);
-            }
-            for(int day=2;day<=last;++day)submit(mode,"skipped",day,4,true);
-            std::ifstream f(file);const auto book=J::parse(f);
-            for(int level:{1,2,4}){
-                auto award=book.at("awards").at(mode).at(std::to_string(level));
-                expect(award.at("count")==1&&award.at("seconds")==2*(last+1),mode+" trophy count, time or grade");
-            }
-            evidence[mode]=last;
-        }
-        return evidence;
-    }));
+    rows.push_back(scenario("campaign78.trophies",campaign_trophy_checks));
     rows.push_back(scenario("campaign78.mode_boundaries",[](){
         auto h=battle_from_scenario({{"seed",784}});
         auto screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(540)})});
@@ -1484,7 +1516,7 @@ int main(int argc,char** argv){
     SDL_SetMainReady();gil::init();data::set_data_dir("extract/data");pg::install_pygame();init_pvp_modules();
     J result={{"checks",J::array()},{"failures",0}};int failures=0;
     const char* only=std::getenv("PVP76R3_AUDIT_CASE");
-    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks}}){
+    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks},{"pvp79_postr3",pvp79_followup_checks},{"pvp79_crowds",pvp79_crowd_checks}}){
         if(only&&name!=only)continue;
         std::cerr<<"RUN "<<name<<std::endl;J check={{"name",name}};try{
             auto evidence=fn();bool passed=true;

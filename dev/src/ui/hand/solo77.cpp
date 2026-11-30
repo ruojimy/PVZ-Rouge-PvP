@@ -21,6 +21,11 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
 #endif
 namespace pvz::solo77 {
 namespace {
@@ -715,17 +720,89 @@ void difficulty_buttons(const V& app,const V& r,const V& stage,const V& x,const 
     }
 }
 namespace {
+void update_best(J& award,double seconds){
+    if(!award.contains("best_seconds")||seconds<award.at("best_seconds").get<double>())
+        award["best_seconds"]=seconds;
+}
+int completed_grade(const J& cleared){
+    int grade=4;
+    for(const auto& level:cleared)grade=std::min(grade,level.get<int>());
+    return grade;
+}
+void migrate_speedruns(J& book){
+    if(book.value("speedrun_schema",0)>=1||!book.contains("awards"))return;
+    // Old trophy rows contain sums. A single win or a completed run has an exact duration.
+    for(auto& [mode,grades]:book.at("awards").items()){
+        for(auto& [grade,award]:grades.items()){
+            if(award.value("count",0)==1&&award.contains("seconds"))update_best(award,award.at("seconds").get<double>());
+            award.erase("seconds");
+        }
+    }
+    if(book.contains("runs"))for(auto& [key,run]:book.at("runs").items()){
+        const auto slash=key.find('/');
+        if(slash==std::string::npos||!run.value("complete",false)||!run.contains("cleared")||!run.contains("seconds"))continue;
+        const auto mode=key.substr(0,slash),grade=std::to_string(completed_grade(run.at("cleared")));
+        if(book["awards"].contains(mode)&&book["awards"][mode].contains(grade))
+            update_best(book["awards"][mode][grade],run.at("seconds").get<double>());
+        run.erase("seconds");
+    }
+    book["speedrun_schema"]=1;
+}
+// Two local clients can receive the same co-op result or finish different runs on one profile.
+// Lock a stable sidecar because write_save atomically replaces the JSON file.
+class RecordWriteLock {
+#ifdef _WIN32
+    HANDLE handle;
+#else
+    int handle;
+#endif
+public:
+    explicit RecordWriteLock(std::filesystem::path path){
+        std::filesystem::create_directories(path.parent_path());
+        path+=".lock";
+#ifdef _WIN32
+        handle=CreateFileW(path.c_str(),GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+        OVERLAPPED range{};
+        if(handle!=INVALID_HANDLE_VALUE&&LockFileEx(handle,LOCKFILE_EXCLUSIVE_LOCK,0,1,0,&range))return;
+        if(handle!=INVALID_HANDLE_VALUE)CloseHandle(handle);
+#else
+        handle=::open(path.c_str(),O_CREAT|O_RDWR,0600);
+        if(handle>=0){
+            int result;
+            do{result=flock(handle,LOCK_EX);}while(result<0&&errno==EINTR);
+            if(result==0)return;
+            ::close(handle);
+        }
+#endif
+        throw std::runtime_error("无法锁定闯关战绩存档");
+    }
+    ~RecordWriteLock(){
+#ifdef _WIN32
+        CloseHandle(handle);
+#else
+        ::close(handle);
+#endif
+    }
+    RecordWriteLock(const RecordWriteLock&)=delete;
+    RecordWriteLock& operator=(const RecordWriteLock&)=delete;
+};
 struct RecordBook {
     std::filesystem::path path;
     J data=J::object();
-    void load(const V& app){
+    bool accounted(const std::string& key,const std::string& match)const{
+        if(!data.contains("runs")||!data.at("runs").contains(key))return false;
+        const auto& run=data.at("runs").at(key);
+        return run.value("complete",false)||(run.contains("matches")&&run.at("matches").contains(match));
+    }
+    void load(const V& app,bool refresh=false){
         const auto file=u8p(py_str(callm(app,SY("campaign_path"),Args{}))).parent_path()/"campaign_records_v78.json";
-        if(file==path)return;
+        if(!refresh&&file==path)return;
         J next=J::object();
         if(std::filesystem::exists(file)){
             std::ifstream input(file,std::ios::binary);next=J::parse(input);
             if(!next.is_object())throw std::runtime_error("闯关战绩存档格式错误");
         }
+        migrate_speedruns(next);
         data=std::move(next);path=file;
     }
 };
@@ -742,9 +819,12 @@ void observe_result(const V& app,const V& view){
     if(run.empty()||match.empty()||day<1||day>last)return;
     records.load(app);
     const auto key=mode+"/"+run;
-    if(records.data.contains("runs")&&records.data["runs"].contains(key)&&
-       records.data["runs"][key]["matches"].contains(match))return;
+    if(records.accounted(key,match))return;
+    RecordWriteLock lock(records.path);
+    records.load(app,true);
+    if(records.accounted(key,match))return;
     auto next=records.data;
+    next["speedrun_schema"]=1;
     auto& progress=next["runs"][key];
     const double seconds=std::max(0.,get(receipt,"seconds",V(0)).num());
     progress["matches"][match]=true;
@@ -754,11 +834,12 @@ void observe_result(const V& app,const V& view){
         auto& cleared=progress["cleared"][std::to_string(day)];
         cleared=cleared.is_number_integer()?std::min(cleared.get<int>(),factor):factor;
         if(day==last&&progress["cleared"].size()==size_t(last)&&!progress.value("complete",false)){
-            int grade=4;for(const auto& level:progress["cleared"])grade=std::min(grade,level.get<int>());
+            const int grade=completed_grade(progress["cleared"]);
             auto& award=next["awards"][mode][std::to_string(grade)];
             if(award.is_null())award=J::object();
             award["count"]=award.value("count",0)+1;
-            award["seconds"]=award.value("seconds",0.)+progress["seconds"].get<double>();
+            update_best(award,progress.at("seconds").get<double>());
+            progress.erase("seconds");
             progress["complete"]=true;
         }
     }
@@ -766,7 +847,7 @@ void observe_result(const V& app,const V& view){
 }
 void profile_button(const V& app){
     const auto r=getattr(app,SY("renderer")),sz=callm(getattr(r,SY("screen")),SY("get_size"),Args{});
-    button(r,"闯关奖杯与用时",260,int(sz.idx(1).num())-90,190,42,act("records"));
+    button(r,"闯关奖杯与速通时长",260,int(sz.idx(1).num())-90,190,42,act("records"));
 }
 void draw_records(const SoloPage& p){
     static constexpr std::array ids{"coop_adventure","coop_lottery","coop_izombie","solo_adventure","solo_lottery","solo_izombie"};
@@ -778,12 +859,12 @@ void draw_records(const SoloPage& p){
         const auto mode=awards.value(ids[i],J::object());
         for(int k=0;k<3;++k){
             const int factor=1<<k;const auto data=mode.value(std::to_string(factor),J::object());
-            const int count=data.value("count",0),seconds=int(data.value("seconds",0.));
+            const int count=data.value("count",0),seconds=int(data.value("best_seconds",0.));
             const double x=4.2+k*5.15;
             const char* level=k==2?"末日":k==1?"极难":"一般";
             auto color=k==2?pm_menu_view::GOLD:k==1?V::tuple({V(255),V(96),V(96)}):p.white;
             if(count)p.image(k==2?"金杯":"银杯",p.rect(x,y-.1,.62,.62));
-            const auto caption=std::string(level)+" "+std::to_string(count)+"次  "+std::to_string(seconds/3600)+"时"+std::to_string(seconds/60%60)+"分"+std::to_string(seconds%60)+"秒";
+            const auto caption=std::string(level)+" "+std::to_string(count)+"次  "+(data.contains("best_seconds")?std::to_string(seconds/3600)+"时"+std::to_string(seconds/60%60)+"分"+std::to_string(seconds%60)+"秒":"—");
             pm_pve_ui::f_label(Args{p.r,V(caption),p.pos(x+.66,y),color,V(std::max(11,int(p.fs.num()*.83))),p.black,V(int(getattr(p.stage,SY("u")).num()*4.45))});
         }
     }
@@ -855,7 +936,7 @@ bool action(const V& app,const V& input){
             if(op=="gift"){send("gift");return true;}
             if(op=="deck"||op=="reward"||op=="buy"){setitem(s,V("solo_detail"),V(arg));send(op);return true;}
         }
-        if(op=="records"){records.load(app);screen(s,"solo_records");}
+        if(op=="records"){records.load(app,true);screen(s,"solo_records");}
         else if(op=="profile")screen(s,"profile");
         else if(op=="solo_difficulty"){
             if(current.c.complete)return true;
@@ -948,7 +1029,7 @@ bool draw(const V& app){
     const bool coop=special_coop(pve)&&own_seat(app).truthy();
     Campaign remote;if(coop){remote=seat_campaign(pve,own_seat(app));remote.difficulty=int(get(get(getattr(app,SY("view")),"rules"),"pvp78_health",V(1)).num());}
     const auto& c=coop?remote:current.c;
-    if(tab=="solo_records"){callm(r,SY("start"),Args{V("闯关奖杯与通关总时长"),V("")});draw_records(SoloPage(app,r,false));return true;}
+    if(tab=="solo_records"){callm(r,SY("start"),Args{V("闯关奖杯与速通时长"),V("")});draw_records(SoloPage(app,r,false));return true;}
     if(tab=="solo_modes"||tab=="solo_run"||tab=="solo_shop"||tab=="solo_reset"){
         const SoloPage page(app,r,tab=="solo_shop");
         callm(r,SY("start"),Args{V(""),V("")});

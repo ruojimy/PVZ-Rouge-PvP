@@ -570,7 +570,14 @@ void PlantRegion::blover(const Frame& frame) {
             if(right?position(target).vx>limit:position(target).vx<limit)position(target).vx=limit;
         }
     }
-    if(++plant(index).expires.get()==500.)plant(index).dead.set(DeathMarker(0.));
+    auto& clover=plant(index);
+    const auto ticks=++clover.expires.get();
+    if(ticks==500.){
+        const auto seat=clover.source.seat.value_or(clover.source.owner.present()?parse_seat(clover.source.owner.get()):Seat::plant);
+        const auto& player=world_.heroes.players[seat_index(seat)];
+        if(player&&contains(player->secrets,"secret:三叶草"))return;
+        clover.dead.set(DeathMarker(0.));
+    }else if(ticks>=1000.)clover.dead.set(DeathMarker(0.));
 }
 void PlantRegion::mine(const Frame& frame) {
     const auto index=frame.index;auto& runtime=world_.runtime;const auto tile=runtime.tile;

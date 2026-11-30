@@ -1,3 +1,7 @@
+#include "ui/gen/pm_hud.h"
+#include "ui/gen/pm_deathmatch_presentation.h"
+#include "ui/gen/pm_rendering.h"
+#include "sim/typed/hero_terrain_contact.h"
 #include "ui/gen/pm_pve_ui.h"
 #include "ui/gen/pm_tutorial.h"
 #include "ui/gen/pm_replay.h"
@@ -162,9 +166,9 @@ J pvp79_checks(){
             expect(c.key!="zombie:乌鸦"&&c.key!="zombie:海盗鹦鹉"&&c.key!="zsecret:三五成群","commander pool "+c.key);}
         expect(black,"commander black pogo");
         for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
-            {"zombie:垃圾桶僵尸",25,16},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
-            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",150,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
-            {"zombie:鸭子铁桶僵尸",75,20},{"zombie:钢门普通僵尸",90,24}}){
+            {"zombie:垃圾桶僵尸",25,28},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
+            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",200,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
+            {"zombie:鸭子铁桶僵尸",75,12},{"zombie:钢门普通僵尸",90,24}}){
             const auto c=m.catalog.resolve(id,{},{},false);
             near(c.cost,cost,id+" deployment cost");near(c.cooldown,cd,id+" deployment cooldown");
             auto row=rd(pm_catalog::CARDS,V(id));near(rd(row,V("cost")).num(),cost,id+" display cost");near(rd(row,V("cooldown")).num(),cd,id+" display cooldown");
@@ -643,6 +647,319 @@ J pvp79_checks(){
             if(payload==V::tuple({V("copy_target")}))copy_pos=item.idx(0);}
         expect(!rally_pos.is_none()&&!copy_pos.is_none(),"missing zombie buttons");
         return J{{"tutorial_steps",getattr(lesson,SY("steps")).len()},{"mouse_groups",2},{"touch_groups",2},{"both_flags",true},{"C_preserves_group",true},{"workshop_preview_colors_and_qualities",4},{"mouse_zoom_cases",drag_cases},{"mouse_touch_hold_seconds",rally79::box_hold_seconds}};
+    }));
+    return rows;
+}
+
+J pvp79_followup_checks(){
+    J rows=J::array();
+    rows.push_back(scenario("postr3.speedruns",campaign_trophy_checks));
+    rows.push_back(scenario("r4.economy_bans",[](){
+        const std::array<V,3> plants{V("plant:阳光菇"),V("plant:向日葵"),V("plant:双子向日葵")};
+        const std::array<V,3> graves{V("zombie:脑光墓碑"),V("zombie:双生脑光墓碑"),V("zombie:成长脑光墓碑")};
+        const auto bridge=pm_native_bridge::C_NativeBridge::m_from_marshaled(Args{});
+        J counts=J::object();
+        for(bool duo:{false,true}){
+            int rejected=0,cross_seat=0;
+            for(size_t first=0;first<3;++first){
+                auto rules=py::copy(pm_catalog::RULES);
+                pm_pvp61_ranked::f_apply_options(Args{rules,V(true),V(false)});
+                auto room=pm_room::new_Room(Args{bridge,rules});
+                if(duo)callm(room,SY("set_mode"),Args{V("duo")});
+                else{
+                    const auto terrain=pm_maps::f_build_snapshot(Args({bridge,V("家院"),V(794)},{{SY("weather"),V("clear")}}));
+                    setattr(room,SY("map"),terrain);setattr(room,SY("map_id"),V("家院"));setattr(room,SY("seed"),V(794));
+                }
+                callm(room,SY("_start_bans"),Args{});
+                std::map<std::string,V> first_actor;
+                int completed=0;
+                for(int turn=0;turn<16&&completed<2;++turn){
+                    const auto action=callm(room,SY("_draft_action"),Args{});
+                    expect(rd(action,V("kind"))==V("ban"),"missing second unit ban");
+                    const V side=rd(action,V("side")),actor=py::m_get(action,V("seat"),side),category=rd(action,V("category"));
+                    V choice=V::none();
+                    if(category!=V("secret")){
+                        const auto& group=category==V("plant")?plants:graves;
+                        const auto id=category.str();
+                        if(!first_actor.count(id)){choice=group[first];first_actor[id]=actor;}
+                        else{
+                            const auto before=dump(getattr(room,SY("bans")));
+                            for(size_t j=0;j<group.size();++j)if(j!=first){
+                                auto reason=callm(room,SY("_ban"),Args{side,group[j],V(false),actor});
+                                expect(reason.str().find("三者中最多禁用一个")!=std::string::npos,"second ban accepted or wrong denial");
+                                expect(dump(getattr(room,SY("bans")))==before,"denial changed bans");++rejected;
+                                if(actor!=first_actor[id])++cross_seat;
+                            }
+                            choice=category==V("plant")?V("plant:豌豆射手"):V("zombie:普通僵尸");++completed;
+                        }
+                    }
+                    auto error=callm(room,SY("_ban"),Args{side,choice,V(false),actor});
+                    expect(!error.truthy(),"expected legal ban "+dump(choice)+" "+dump(error));
+                }
+                expect(completed==2,"ban action flow");
+            }
+            expect(rejected==12&&cross_seat==(duo?12:0),"directed ban coverage");
+            counts[duo?"2v2":"1v1"]={{"ordered_second_bans_rejected",rejected},{"cross_seat",cross_seat}};
+        }
+        for(const auto& group:{plants,graves})for(const auto& id:group){
+            expect(pm_catalog::f_describe(Args{id}).str().find("三者中最多禁用一个")!=std::string::npos,"almanac rule");
+        }
+        return counts;
+    }));
+    rows.push_back(scenario("postr3.card_tables",[](){
+        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));
+        const auto& catalog=f.match->catalog;
+        const auto actual=[](const std::string& key){return pm_catalog::f_actual_card(Args{V(key)});};
+        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",24},{"鸭子铁桶僵尸",12},{"垃圾桶僵尸",28},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",40}};
+        for(const auto& [name,seconds]:cooldowns){
+            const auto key="zombie:"+name;const auto card=catalog.resolve(key);
+            near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");
+            near(rd(actual(key),V("cooldown")).num(),seconds,key+" HUD");
+        }
+        const std::map<std::string,int> prices={{"plant:香蒲",325},{"plant:原始土豆地雷",50},{"plant:金盏花",60},{"plant:玉米加农炮",200},{"zombie:雪橇车僵尸",300},{"zombie:黑蹦蹦僵尸",200},{"zombie:路灯花僵尸",150},{"zombie:萝卜伞僵尸",150}};
+        for(const auto& [key,price]:prices){
+            near(catalog.resolve(key).cost,price,key);near(rd(actual(key),V("cost")).num(),price,key+" HUD");
+        }
+        const std::vector<std::string> air={"zsecret:空输"};const auto base=catalog.resolve("zombie:飞贼僵尸"),airdrop=catalog.resolve("zombie:飞贼僵尸",air);
+        near(base.cost,75,"base thief");near(airdrop.cost,125,"airdrop thief");near(airdrop.cooldown,base.cooldown/2,"airdrop cooldown");
+        const auto hud=pm_catalog::f_actual_card(Args{V("zombie:飞贼僵尸"),V::list({V("zsecret:空输")})});
+        near(rd(hud,V("cost")).num(),125,"airdrop HUD");
+        std::string previous;bool adjacent=false;
+        for(const auto& [key,entry]:py::items_vec(pm_catalog::CARDS)){
+            if(key==V("plant:旋转菠萝"))adjacent=previous=="plant:坚果";
+            previous=key.str();
+            if(py::m_get(entry,V("side"))==V("plant")&&py::m_get(entry,V("category"))==V("plant")){
+                auto desc=pm_catalog::f_describe(Args{key});expect(py_str(desc).find("我是僵尸")==std::string::npos,"campaign-only almanac note "+previous);
+            }
+        }
+        expect(adjacent,"pineapple catalog order");
+        const auto hand=V::list({V("plant:旋转菠萝"),V("plant:向日葵"),V("plant:坚果"),V("plant:高坚果")});
+        const auto displayed=pm_hud::f_battle_deck(Args{py_dict({{V("deck"),hand}})});
+        expect(displayed.idx(1)==V("plant:坚果")&&displayed.idx(2)==V("plant:旋转菠萝")&&hand.idx(0)==V("plant:旋转菠萝"),"battle slot order or deck mutation");
+        return J{{"cooldowns",cooldowns},{"prices",prices},{"airdrop_price",airdrop.cost},{"pineapple_after_wallnut",true}};
+    }));
+    rows.push_back(scenario("postr3.secret_effects",[](){
+        auto d=decks({"plant:三叶草"},{"zombie:脑光墓碑","zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"});
+        d["plant2"]={"plant:三叶草","secret:三叶草"};
+        d["zombie2"]={"zombie:脑光墓碑","zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸","zsecret:蹦蹦"};
+        Fixture f(d,{{"mode","duo"}});auto& m=*f.match;
+        const auto card=m.catalog.resolve("plant:三叶草");near(card.cost,75,"blover price");near(card.cooldown,40,"blover cooldown");
+        const auto shown=pm_catalog::f_actual_card(Args{V("plant:三叶草")});
+        near(rd(shown,V("cost")).num(),75,"blover displayed price");near(rd(shown,V("cooldown")).num(),40,"blover displayed CD");
+        auto normal=f.plant("三叶草",1440.);
+        f.hero_at(Seat::plant2,1656.);
+        const auto error=deploy(f,Seat::plant2,"plant:三叶草",1656.,936.,1);
+        expect(error.empty(),"second seat deployment: "+error);
+        auto boosted=m.battle.plant_roster->back();
+        expect(boosted!=normal&&boosted->source.seat==Seat::plant2,"deployed clover seat");
+        for(const auto& p:{normal,boosted}){
+            m.battle.terrain.native_at(p->cell.y+1,p->cell.x).block.set("草");
+            p->expires.set(498.);
+        }
+        m.plants.run();expect(!normal->dead.present()&&!boosted->dead.present(),"early wind expiry");
+        m.plants.run();expect(normal->dead.present()&&!boosted->dead.present(),"blover owner or tick 500");
+        boosted->expires.set(998.);m.plants.run();expect(!boosted->dead.present(),"early enhanced expiry");
+        m.plants.run();expect(boosted->dead.present(),"wind survived tick 1000");
+        const std::vector<std::string> book={"zsecret:蹦蹦"},rush={"zsecret:加急"},both={"zsecret:加急","zsecret:蹦蹦"};
+        auto velocity=[&](const char* key,const char* seat){
+            auto id=m.spawn_zombie(key,{1900.,960.},-1.,parse_seat(seat));expect(id.has_value(),"pogo spawn");
+            auto z=std::get<ZombieRef>(m.battle.native_objects.get(*id).value());
+            z->native.entry.set(500.);auto& targets=*m.battle.targets;
+            auto it=std::find_if(targets.begin(),targets.end(),[&](const CombatTarget& t){return t.unit==z;});
+            expect(it!=targets.end(),"pogo target");
+            ZombieMotionFrame frame;frame.index=size_t(it-targets.begin());frame.cell=normal->cell;frame.collision=1;frame.can_bite=false;
+            m.zombies.finish(frame);return z->body.motion.get().vy;
+        };
+        J evidence;
+        for(const auto* key:{"zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"}){
+            const auto base=velocity(key,"zombie"),enhanced=velocity(key,"zombie2");
+            expect(base<0.,"pogo did not take off");near(enhanced,2.*base,"takeoff");
+            auto cd=m.catalog.resolve(key,book).cooldown;
+            near(cd,std::string_view(key)=="zombie:蹦蹦僵尸"?21.:27.,"pogo CD");
+            near(rd(pm_catalog::f_actual_card(Args{V(key),V::list({V("zsecret:蹦蹦")})}),V("cooldown")).num(),cd,"pogo shown CD");
+            near(m.catalog.resolve(key,both).cooldown,.75*m.catalog.resolve(key,rush).cooldown,"pogo plus rush");
+            evidence[key]={{"base_vy",base},{"secret_vy",enhanced},{"cooldown",cd}};
+        }
+        evidence["wind_ticks"]={500,1000};return evidence;
+    }));
+    rows.push_back(scenario("postr3.secret_modes_and_heads",[](){
+        const auto& pools=solo77::campaign_pools();
+        const std::string clover="secret:三叶草",pogo="zsecret:蹦蹦";
+        const auto validate=[](const char* side,const V& deck){
+            return pm_catalog::f_validate_deck(Args{V(side),deck});
+        };
+        expect(!validate("zombie",V::list({V("zombie:脑光墓碑"),V(pogo)})).truthy(),"pogo secret wrongly requires a carrier");
+        expect(validate("plant",V::list({V("plant:向日葵"),V(clover)})).truthy(),"blover secret missing dependency");
+        expect(!validate("plant",V::list({V("plant:三叶草"),V(clover)})).truthy(),"blover parent rejected");
+        for(const auto& key:{clover,pogo}){
+            const bool plant=key==clover;const auto& cards=plant?pools.plants:pools.zombies;
+            expect(std::any_of(cards.begin(),cards.end(),[&](const auto& c){return c.key==key&&c.secret;}),"campaign pool "+key);
+            for(bool coop:{false,true})expect(pm_pve::f_campaign_card_allowed(Args{V(key),V(coop)}).truthy(),"campaign blacklist");
+            const auto& model=ranked_fast_heads::configured();expect(model&&model->build==py_str(rd(pm_catalog::RULES,V("build"))),"draft bundle build");
+            const auto id=model->id(key);expect(model->plant.coverage.at(id)&&model->zombie.coverage.at(id),"shortlist coverage");
+            const auto own=plant?"plant":"zombie",enemy=plant?"zombie":"plant";
+            const V mine=V::list({V(plant?"plant:三叶草":"zombie:黑蹦蹦僵尸")});
+            auto ban=ranked_fast_heads::rank(*model,enemy,"second_ban",true,V::list(),mine,V::list(),{id},false);
+            expect(ban&&*ban==V(key),"ban scoring");
+            const auto row=V::tuple({V(0),V(key)});
+            auto advice=ranked_fast_heads::recommendation(V(own),mine,V::list(),V::list(),V::list({row}),V::list());
+            expect(!advice.is_none()&&advice.idx(1)==V(key),"recommendation "+key);
+        }
+        for(const auto* parent:{"zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"})
+            expect(pvp76r2::precursor_in_roster(pogo,{parent}),"campaign pogo prerequisite");
+        expect(!pvp76r2::precursor_in_roster(pogo,{"zombie:普通僵尸"}),"irrelevant pogo prerequisite");
+        solo77::Pools defenders;defenders.plants.push_back({clover,"plant:三叶草",true,0});
+        for(bool coop:{false,true}){
+            solo77::Campaign campaign;campaign.start("izombie",79,defenders,coop);
+            campaign.finish(defenders,"a",true,0,0);expect(campaign.plant_secrets.empty(),"defender missing parent");
+            campaign.defenders.push_back("plant:三叶草");
+            campaign.finish(defenders,"b",true,0,0);
+            expect(campaign.plant_secrets==solo77::Keys{clover},"defender secret award");
+        }
+        return J{{"model_vocabulary",ranked_fast_heads::configured()->keys.size()},{"new_secrets",{clover,pogo}},{"both_heads_scored",true}};
+    }));
+    rows.push_back(scenario("postr3.adjudication",[](){
+        J by_mode=J::object();
+        for(bool duo:{false,true}){
+            auto d=decks({"plant:坚果"},{"zombie:脑光墓碑"});if(duo){d["plant2"]=d.at("plant");d["zombie2"]=d.at("zombie");}
+            Fixture f(d,{{"mode",duo?"duo":"duel"}});auto& m=*f.match;
+            const auto seats=seats_for(m.battle.mode);
+            HeroRecovery recovery(m.battle,m.resources,m.sight);
+            std::string surface;
+            auto setup=[&](std::string block){
+                surface=block;
+                for(const auto seat:seats){
+                    const int col=9+seat_index(seat)*7;f.hero_at(seat,(col+.5)*f.tile(),20*f.tile());
+                    for(int y=17;y<=20;++y){auto& c=m.battle.terrain.native_at(y,col);c.block.set(y==20?block:"空");c.belt.set(false);}
+                    auto& h=m.battle.heroes.hero(seat);h.frame.hp.set(10.);h.water_damage_clock.set(0.);
+                }
+                m.sync_terrain();
+            };
+            auto hp=[&](int expected){for(const auto seat:seats)near(m.battle.heroes.hero(seat).frame.hp.get(),expected,"terrain pulse "+surface+" "+std::string(seat_name(seat)));};
+            auto sample=[&](double now,double elapsed){m.battle.heroes.time=now;recovery.water_damage(seats,elapsed,true);};
+            setup("土");sample(599.,1.);hp(10);expect(!m.snapshot_json(false).contains("adjudication_since"),"early banner");
+            sample(600.,1.);hp(10);expect(m.snapshot_json(false).at("adjudication_since")==600,"missing banner state");
+            sample(600.99,.99);hp(10);sample(601.,.01);hp(9);sample(602.,1.);hp(8);
+            for(const auto* safe:{"草","空"}){setup(safe);sample(604.,2.);hp(10);}
+            for(const auto* hazard:{"水","梯子块","石","土"}){setup(hazard);sample(604.,2.);hp(8);}
+            setup("土");const int col=9;auto& terrain=m.battle.terrain;
+            terrain.native_at(20,col+1).block.set("草");
+            f.hero_at(Seat::plant,(col+.95)*f.tile(),20*f.tile());
+            sample(604.,1.);near(m.battle.heroes.hero(Seat::plant).frame.hp.get(),10.,"grass at one foot");
+            // Normal room stepping must resolve a simultaneous lethal terrain pulse.
+            setup("土");for(auto seat:seats){auto& hero=m.battle.heroes.hero(seat);hero.frame.hp.set(1.);hero.water_damage_clock.set(.999);}
+            m.room.tick=601*m.room_rules.tick_rate;m.scheduler.step();
+            expect(m.room.result.has_value()&&m.room.result->winner==RoomWinner::draw,"simultaneous adjudication knockout");
+            by_mode[duo?"2v2":"1v1"]=seats.size();
+        }
+        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));auto& w=f.match->battle;w.heroes.time=700.;
+        for(auto mode:{MatchMode::pve,MatchMode::coop,MatchMode::izombie,MatchMode::coop_izombie}){w.mode=mode;expect(!deathmatch_adjudication(w),"campaign adjudication");}
+        w.mode=MatchMode::duo;w.solo.mode=SoloMode::izombie;expect(!deathmatch_adjudication(w),"coop izombie protocol");
+        return by_mode;
+    }));
+    rows.push_back(scenario("postr3.visuals",[](){
+        auto h=battle_from_scenario({{"fixture_flat",true},{"seed",7940}});
+        const V pgm=pg::pygame_module(),screen=callm(pg::display_module(),SY("set_mode"),Args{V::tuple({V(960),V(640)})});
+        const auto app=pm_app::new_Application(Args{pgm,screen,h.bridge}),r=getattr(app,SY("renderer"));
+        auto v=py_dict({{V("phase"),V("battle")},{V("battle"),py_dict({{V("time"),V(600.)},{V("deathmatch"),V(true)},{V("adjudication_since"),V(600)}})}});
+        callm(screen,SY("fill"),Args{V::tuple({V(0),V(0),V(0)})});
+        expect(pm_deathmatch_presentation::f_draw_notice(Args{r,v}).truthy(),"missing judgment text");
+        auto pixels=texture74::pixels(getattr(r,SY("screen")));
+        expect(std::count_if(pixels.begin(),pixels.end(),[](uint32_t px){return (px>>24)>180&&((px>>16)&255)<85&&(px>>8&255)<85;})>40,"red text missing");
+        setitem(rd(v,V("battle")),V("time"),V(606.));expect(!pm_deathmatch_presentation::f_draw_notice(Args{r,v}).truthy(),"stale judgment text");
+        auto world=pm_world_view::new_WorldView(Args{pgm,h.bridge});auto scene=callm(h.battle,SY("snapshot"),Args{});
+        const auto terrain=getattr(h.battle,SY("map")),hero=rd(rd(scene,V("players")),V("zombie"));
+        const auto p=py_dict({{V("x"),V(1512)},{V("y"),V(936)}});
+        const auto settings=py_dict({{V("zoom"),V(1.5)},{V("outro_camera"),V::tuple({V(1512),V(936)})},{V("placement_preview"),p},{V("selected_card"),V("zombie:石化火炬")}});
+        J counts=J::array();
+        for(bool water:{false,true}){
+            setitem(p,V("floating"),V(water));std::vector<uint32_t> red;
+            for(bool rage:{false,true}){
+                setitem(hero,V("secrets"),rage?V::list({V("zsecret:暴怒")}):V::list());
+                const V card=pm_hud::f_battle_card(Args{V("zombie:石化火炬"),hero,scene});
+                expect(pm_rendering::f_card_art_name(Args{card})==V(rage?"石化火炬-蓝火":"石化火炬"),"torch in slot");
+                callm(world,SY("render"),Args{screen,scene,callm(screen,SY("get_rect"),Args{}),V("zombie"),settings,terrain});
+                auto frame=texture74::pixels(screen);
+                if(!rage){red=std::move(frame);continue;}
+                int changed=0;
+                for(size_t i=0;i<frame.size();++i)if((red[i]>>24)>(frame[i]>>24)+15&&((frame[i]>>8)&255)>((red[i]>>8)&255)+15)++changed;
+                expect(changed>5,"torch preview did not switch from red to blue");counts.push_back(changed);
+            }
+        }
+        return J{{"red_to_blue_preview_pixels",counts},{"red_banner",true}};
+    }));
+    return rows;
+}
+
+J pvp79_crowd_checks(){
+    J rows=J::array();
+    for(const std::string name:{"croton","dart","ash"})rows.push_back(scenario("crowd."+name,[&](){
+        Fixture f(decks({"plant:巴豆","plant:樱桃炸弹","plant:回旋镖射手","secret:毒镖"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
+        auto& m=*f.match;std::vector<ZombieRef> crowd;
+        for(int i=0;i<120;++i)crowd.push_back(f.zombie("普通僵尸",1590.+(i%20)*3.,-1.,960.));
+        if(name!="ash")for(auto& z:crowd){
+            const double hp=name=="dart"?5000.:300.;
+            z->body.hp=hp;z->max_hp.set(hp);
+        }
+        m.queries.invalidate();
+        auto begin=std::chrono::steady_clock::now();
+        if(name=="croton"){
+            auto p=f.plant("巴豆",1512.);
+            m.battle.pvp75.bites.push_back({crowd.front(),p});m.pvp75.before_tick();p->dead.set(DeathMarker(0.));
+        }else if(name=="dart"){
+            auto point=m.target_dispatch.point(CombatTarget::zombie(crowd.front()));
+            auto dart=std::make_shared<Entity>("豌豆",1.,Motion{point.x-1.,point.y,2.,0.});
+            dart->source.content.set("毒镖射手");m.battle.heroes.tag_entity(source_ref(dart),&dart->motion.get(),dart->flight,Seat::plant);
+            ContentDarts::prepare(dart);m.darts.pending->push_back(dart);m.darts.projectiles();
+            expect(!dart->content_state.leg_hits.get().empty(),"dart missed initial sweep");
+        }else for(auto& z:crowd){
+            m.chain.damage.ash(CombatTarget::zombie(z));
+            expect(z->body.ash.present(),"ordinary zombie should burn");
+            z->body.ash.set(385.);
+        }
+        const auto elapsed=[](auto start){return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();};
+        const auto onset=elapsed(begin);
+        std::vector<double> frames,encodes,draw_times;
+        J states=J::array(),draw_hashes=J::array(),command_hashes=J::array();
+        const auto screen=pg::new_surface(320,240,true);
+        const auto replay=pm_native_animation::new_DrawReplay(Args{pg::pygame_module()});
+        const auto point=V::func([](const Args& xy){
+            return V::tuple({(xy.pos[0]-V(1440.))*V(.875),(xy.pos[1]-V(750.))*V(.875)});
+        });
+        typed72app::FrameProjection projection;
+        size_t peak_poison=0,peak_particles=0;double hp_sum=0.;
+        for(int step=0;step<36;++step){
+            begin=std::chrono::steady_clock::now();
+            m.scheduler.step();frames.push_back(elapsed(begin));
+            begin=std::chrono::steady_clock::now();
+            const auto frame=m.canvas.frame_json(m.canvas.frames.frame());
+            encodes.push_back(elapsed(begin));
+            uint64_t digest=14695981039346656037ull;
+            for(unsigned char c:frame.dump())digest=(digest^c)*1099511628211ull;
+            command_hashes.push_back(std::to_string(digest));
+            if(name=="ash"){
+                callm(screen,SY("fill"),Args{V::tuple({V(200.),V(165.),V(120.)})});
+                std::vector<V> particles;
+                for(const auto& command:m.canvas.frames.frame().commands)
+                    if(command.transient&&command.primitive)particles.push_back(projection.command(command));
+                begin=std::chrono::steady_clock::now();
+                for(const auto& command:particles)
+                    callm(replay,SY("_primitive"),Args{screen,command,point,V(.875)});
+                draw_times.push_back(elapsed(begin));
+                uint64_t hash=14695981039346656037ull;
+                for(auto pixel:texture74::pixels(screen))hash=(hash^pixel)*1099511628211ull;
+                draw_hashes.push_back({particles.size(),std::to_string(hash)});
+            }
+            size_t poisoned=0,ashes=0;hp_sum=0.;
+            for(const auto& z:crowd){poisoned+=z->poison.poison.present();ashes+=z->body.ash.present();hp_sum+=z->body.hp;}
+            peak_poison=std::max(peak_poison,poisoned);
+            peak_particles=std::max(peak_particles,m.battle.runtime.particle_state.size());
+            states.push_back({m.battle.heroes.tick,hp_sum,poisoned,ashes,m.battle.runtime.particle_state.size(),frame.at("commands").size()});
+        }
+        if(name!="ash")expect(peak_poison>30,"crowd poison coverage "+std::to_string(peak_poison)+" gas hits "+std::to_string(m.pvp75.gas_hits));
+        else expect(peak_particles>30,"crowd ash debris");
+        auto stats=[](std::vector<double> v){std::sort(v.begin(),v.end());return J{{"median_ms",v[v.size()/2]},{"p95_ms",v[size_t(.95*(v.size()-1))]},{"max_ms",v.back()}};};
+        return J{{"units",crowd.size()},{"command_hashes",command_hashes},{"draw_hashes",draw_hashes},{"ash_raster",draw_times.empty()?J(nullptr):stats(draw_times)},{"trigger_ms",onset},{"step",stats(frames)},{"encode",stats(encodes)},{"steps_ms",frames},{"encoding_ms",encodes},{"states",states},{"peak_poison",peak_poison},{"peak_particles",peak_particles}};
     }));
     return rows;
 }

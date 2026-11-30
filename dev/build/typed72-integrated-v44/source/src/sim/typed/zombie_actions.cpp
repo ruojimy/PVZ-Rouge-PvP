@@ -207,7 +207,10 @@ void ZombieActions::locomotion(const ZombieMotionFrame& f){
                 if(b.kind=="雪人僵尸")p.vy=-w.plk*400.;
                 if(b.hand=="弹跳杆"){
                     const bool black=named(u->source.content,"黑蹦蹦僵尸");
-                    p.vy=-w.plk*(black?750.:500.);
+                    const auto seat=u->source.seat.value_or(u->source.owner.present()?parse_seat(u->source.owner.get()):Seat::zombie);
+                    const auto& player=world_.heroes.players[seat_index(seat)];
+                    const bool boosted=b.kind=="蹦蹦僵尸"&&player&&has(player->secrets,"zsecret:蹦蹦");
+                    p.vy=-w.plk*(black?750.:500.)*(boosted?2.:1.);
                     if(black&&n.entry.get()==500.){
                         const bool charmed=u->source.charmed.present();
                         bool hit=false;

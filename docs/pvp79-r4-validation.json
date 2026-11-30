@@ -1,0 +1,210 @@
+{
+  "revision": "pvp79-r4",
+  "version": "1.6.0.79-typed.20261130-r4",
+  "android_version_code": 1130090,
+  "file_integrity": {
+    "PvZ-PvP-Native-20261130-pvp79-r4.zip": {
+      "sha256": "0add28671ff8294773d4f21e3e76d0aa213df2b47c92b143e15d1c4392ef96f6",
+      "bytes": 172989674
+    },
+    "PvZ-PvP-Native-1.6.0.79-typed.20261130-r4-1130090-pvp79r4-20261130-c.apk": {
+      "sha256": "eb39692595bb465e7a549d83c2a1c7a1143835f02a9141422a0c2a05ee33c5d5",
+      "bytes": 195651276
+    },
+    "PvZ-PvP-Native-20261130-pvp79-r4-Developer-Package.zip": {
+      "sha256": "dcf4e516ec508c65dfad592a0581d7266e33e663c0a481b68c60bd29416c0ee8",
+      "bytes": 102485040
+    }
+  },
+  "targeted_checks": [
+    {
+      "name": "pvp79",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "pvp79.darts",
+          "passed": true
+        },
+        {
+          "id": "pvp79.poison",
+          "passed": true
+        },
+        {
+          "id": "pvp79r3.pineapple_health_bar",
+          "passed": true
+        },
+        {
+          "id": "pvp79.reflect",
+          "passed": true
+        },
+        {
+          "id": "pvp79.pogo",
+          "passed": true
+        },
+        {
+          "id": "pvp79.catalog_and_pools",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.deployment_prices",
+          "passed": true
+        },
+        {
+          "id": "pvp79.brains",
+          "passed": true
+        },
+        {
+          "id": "pvp79.sun",
+          "passed": true
+        },
+        {
+          "id": "pvp79.basin_layout",
+          "passed": true
+        },
+        {
+          "id": "pvp79.rooms",
+          "passed": true
+        },
+        {
+          "id": "pvp79.shop_pixels",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.secret_ranges",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.lethal_animations",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.hero_hits",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.equipment",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.butter_frames",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.rally_groups",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_cards",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_squad_tactics",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.dual_replay",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.tutorial_controls",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp79_postr3",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "postr3.speedruns",
+          "passed": true
+        },
+        {
+          "id": "r4.economy_bans",
+          "passed": true
+        },
+        {
+          "id": "postr3.card_tables",
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_effects",
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_modes_and_heads",
+          "passed": true
+        },
+        {
+          "id": "postr3.adjudication",
+          "passed": true
+        },
+        {
+          "id": "postr3.visuals",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp78ai",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "ai78.native_drafts",
+          "passed": true
+        },
+        {
+          "id": "ai78.advice",
+          "passed": true
+        },
+        {
+          "id": "ai78.test_mode",
+          "passed": true
+        },
+        {
+          "id": "ai78.team_combat",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "catalog",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "cold.numbers",
+          "passed": true
+        },
+        {
+          "id": "deployed.grave_and_cart_hp",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp79_crowds",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "crowd.croton",
+          "passed": true
+        },
+        {
+          "id": "crowd.dart",
+          "passed": true
+        },
+        {
+          "id": "crowd.ash",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "targeted_scenarios": 38,
+  "targeted_failures": 0,
+  "windows_packaged_smoke": true,
+  "android_signature_continuity_verified": true,
+  "android_real_device_verified": false,
+  "full_regression_rerun": false,
+  "product_acceptance_passed": false
+}

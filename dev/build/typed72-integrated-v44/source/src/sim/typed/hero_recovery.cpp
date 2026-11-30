@@ -13,9 +13,12 @@ void HeroRecovery::water_damage(std::span<const Seat> seats,double elapsed,bool 
         if(deathmatch)for(const double dx:{-tile*.2,0.,tile*.2})for(const double dy:{.1,-tile*.5,-tile*1.2})
             if(map_.water_at({p.x+dx,p.y+dy},tile,width))wet=true;
         if(deathmatch && !wet)wet=hero_terrain_contact(world_.terrain,p,tile,false);
-        double progress=wet?a.water_damage_clock.or_missing(0.)+elapsed:0.;
+        const bool judged=deathmatch_adjudication(world_)&&standing_on_non_grass(world_.terrain,p,tile);
+        const bool exposed=wet||judged;
+        const auto active_seconds=wet?elapsed:std::clamp(world_.heroes.time-adjudication_seconds,0.,elapsed);
+        double progress=exposed?a.water_damage_clock.or_missing(0.)+active_seconds:0.;
         auto& hp=a.frame.hp.get();
-        if(wet && hp>0. && progress+1e-9>=1.){
+        if(exposed && hp>0. && progress+1e-9>=1.){
             const double amount=std::trunc(progress+1e-9);progress-=amount;hp=std::max(0.,hp-amount);
             world_.runtime.events.emplace_back(EnvironmentalDamageEvent{side,amount});
         }

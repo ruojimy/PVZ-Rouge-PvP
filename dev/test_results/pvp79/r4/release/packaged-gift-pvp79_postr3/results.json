@@ -1,0 +1,146 @@
+{
+  "checks": [
+    {
+      "name": "pvp79_postr3",
+      "evidence": [
+        {
+          "id": "postr3.speedruns",
+          "solo_lottery": 24,
+          "coop_lottery": 24,
+          "solo_izombie": 19,
+          "coop_izombie": 19,
+          "solo_adventure": 24,
+          "coop_adventure": 24,
+          "passed": true
+        },
+        {
+          "id": "r4.economy_bans",
+          "1v1": {
+            "ordered_second_bans_rejected": 12,
+            "cross_seat": 0
+          },
+          "2v2": {
+            "ordered_second_bans_rejected": 12,
+            "cross_seat": 12
+          },
+          "passed": true
+        },
+        {
+          "id": "postr3.card_tables",
+          "cooldowns": [
+            [
+              "普通僵尸",
+              12
+            ],
+            [
+              "鸭子普通僵尸",
+              6
+            ],
+            [
+              "伴舞僵尸",
+              6
+            ],
+            [
+              "黑普通僵尸",
+              16
+            ],
+            [
+              "路障僵尸",
+              16
+            ],
+            [
+              "鸭子路障僵尸",
+              8
+            ],
+            [
+              "铁桶僵尸",
+              24
+            ],
+            [
+              "鸭子铁桶僵尸",
+              12
+            ],
+            [
+              "垃圾桶僵尸",
+              28
+            ],
+            [
+              "克苏鲁之仆",
+              40
+            ],
+            [
+              "坚果僵尸",
+              24
+            ],
+            [
+              "传送带僵尸",
+              28
+            ],
+            [
+              "史莱姆僵尸",
+              40
+            ]
+          ],
+          "prices": {
+            "plant:原始土豆地雷": 50,
+            "plant:玉米加农炮": 200,
+            "plant:金盏花": 60,
+            "plant:香蒲": 325,
+            "zombie:萝卜伞僵尸": 150,
+            "zombie:路灯花僵尸": 150,
+            "zombie:雪橇车僵尸": 300,
+            "zombie:黑蹦蹦僵尸": 200
+          },
+          "airdrop_price": 125.0,
+          "pineapple_after_wallnut": true,
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_effects",
+          "zombie:蹦蹦僵尸": {
+            "base_vy": -2.4,
+            "secret_vy": -4.8,
+            "cooldown": 21.0
+          },
+          "zombie:黑蹦蹦僵尸": {
+            "base_vy": -3.5999999999999996,
+            "secret_vy": -7.199999999999999,
+            "cooldown": 27.0
+          },
+          "wind_ticks": [
+            500,
+            1000
+          ],
+          "passed": true
+        },
+        {
+          "id": "postr3.secret_modes_and_heads",
+          "model_vocabulary": 242,
+          "new_secrets": [
+            "secret:三叶草",
+            "zsecret:蹦蹦"
+          ],
+          "both_heads_scored": true,
+          "passed": true
+        },
+        {
+          "id": "postr3.adjudication",
+          "1v1": 2,
+          "2v2": 4,
+          "passed": true
+        },
+        {
+          "id": "postr3.visuals",
+          "red_to_blue_preview_pixels": [
+            1480,
+            1480
+          ],
+          "red_banner": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

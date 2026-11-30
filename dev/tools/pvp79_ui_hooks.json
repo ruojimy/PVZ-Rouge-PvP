@@ -132,7 +132,7 @@
   {
     "file": "src/ui/gen/pm_draft_view.cpp",
     "before": "    L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY(\"values\"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV(\"selectable\"), V(true))).truthy() && (rd(L_c, SV(\"side\")) == L_side) && (rd(L_c, SV(\"category\")) == L_tab) && py::in(callm(L_search, SY(\"lower\"), Args{}), callm(rd(L_c, SV(\"name\")), SY(\"lower\"), Args{})) && !((py::m_get(L_c, SV(\"requires_water\"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV(\"id\")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();\n    L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));\n",
-    "after": "    L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY(\"values\"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV(\"selectable\"), V(true))).truthy() && (rd(L_c, SV(\"side\")) == L_side) && (rd(L_c, SV(\"category\")) == L_tab) && py::in(callm(L_search, SY(\"lower\"), Args{}), callm(rd(L_c, SV(\"name\")), SY(\"lower\"), Args{})) && !((py::m_get(L_c, SV(\"requires_water\"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV(\"id\")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();\n    auto& ordered=L_cards.items();\n    const auto find_card=[&](const char* key){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV(\"id\"))==V(key);});};\n    const auto pole=find_card(\"zombie:黑撑杆僵尸\"),pogo=find_card(\"zombie:黑蹦蹦僵尸\");\n    if(pole!=ordered.end()&&pogo!=ordered.end()){\n        if(pole<pogo)std::rotate(pole+1,pogo,pogo+1);\n        else std::rotate(pogo,pogo+1,pole+1);\n    }\n    L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));\n"
+    "after": "    L_cards = [&]() -> V { V out_ = V::list(); V L_c; { V it4_ = py::iter_list(callm(pm_catalog::CARDS, SY(\"values\"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_c = it4_.idx(int64_t(i4_)); if (!(((py::m_get(L_c, SV(\"selectable\"), V(true))).truthy() && (rd(L_c, SV(\"side\")) == L_side) && (rd(L_c, SV(\"category\")) == L_tab) && py::in(callm(L_search, SY(\"lower\"), Args{}), callm(rd(L_c, SV(\"name\")), SY(\"lower\"), Args{})) && !((py::m_get(L_c, SV(\"requires_water\"))).truthy() && (L_terrain).truthy() && (pm_catalog::f_map_card_error(Args{rd(L_c, SV(\"id\")), L_terrain})).truthy())))) continue; out_.append(L_c); }}return out_; }();\n    auto& ordered=L_cards.items();\n    const auto find_card=[&](const char* key){return std::find_if(ordered.begin(),ordered.end(),[&](const V& row){return rd(row,SV(\"id\"))==V(key);});};\n    for(const auto& [parent,child]:{std::pair{\"plant:坚果\",\"plant:旋转菠萝\"},std::pair{\"zombie:黑撑杆僵尸\",\"zombie:黑蹦蹦僵尸\"}}){\n        const auto anchor=find_card(parent),card=find_card(child);\n        if(anchor==ordered.end()||card==ordered.end())continue;\n        if(anchor<card)std::rotate(anchor+1,card,card+1);\n        else std::rotate(card,card+1,anchor+1);\n    }\n    L_grid_top = ((L_touch).truthy() ? V(((L_search_y + L_search_h) + V(4.0))) : V((L_y + V(102.0))));\n"
   },
   {
     "file": "src/ui/gen/pm_rendering.cpp",
@@ -183,5 +183,65 @@
     "file": "src/ui/gen/pm_display_pipeline.cpp",
     "before": "    L_options = py::dict_of(L_settings);",
     "after": "    L_options = py::dict_of(L_settings);\n    // World previews are drawn on the reduced-resolution surface before upscaling.\n    for(const char* key:{\"pointer_pos\",\"rally_drag\"}){\n        const V p=py::m_get(L_settings,V(key));\n        if(!p.is_none())pvz::setitem(L_options,V(key),V::tuple({p.idx(0)*L_sx,p.idx(1)*L_sy}));\n    }"
+  },
+  {
+    "file": "src/ui/gen/pm_rendering.cpp",
+    "before": "    if (((rd(L_card, SV(\"behavior\")) == SV(\"grave\")) ||",
+    "after": "    if(py::m_get(L_card, SV(\"asset\"))==SV(\"石化火炬-蓝火\"))return SV(\"石化火炬-蓝火\");\n    if (((rd(L_card, SV(\"behavior\")) == SV(\"grave\")) ||"
+  },
+  {
+    "file": "src/ui/gen/pm_world_view.cpp",
+    "before": "            (void)(callm(a_art, SY(\"entity\"), Args({L_screen, py_dict({{SV(\"card\"), L_card}, {SV(\"side\"), L_side}, {SV(\"facing\"), py::m_get(L_hero, SV(\"facing\"), V(1.0))}, {SV(\"floating\"), py::m_get(L_preview, SV(\"floating\"), V(false))}}), L_px, L_py, L_pixel_tile}, {{SY(\"alpha\"), V(120.0)}})));",
+    "after": "            (void)(callm(a_art, SY(\"entity\"), Args({L_screen, py_dict({{SV(\"card\"), L_card}, {SV(\"side\"), L_side}, {SV(\"facing\"), py::m_get(L_hero, SV(\"facing\"), V(1.0))}, {SV(\"floating\"), py::m_get(L_preview, SV(\"floating\"), V(false))}, {SV(\"torch_blue\"), V(py::m_get(L_card, SV(\"asset\"))==SV(\"石化火炬-蓝火\"))}}), L_px, L_py, L_pixel_tile}, {{SY(\"alpha\"), V(120.0)}})));"
+  },
+  {
+    "file": "src/ui/gen/pm_deathmatch_presentation.cpp",
+    "before": "    L_age = pm_deathmatch_presentation::f_notice_age(Args{L_view});",
+    "after": "    const V battle=py::m_get(L_view,SV(\"battle\"));\n    if(battle.is_dict()&&py::m_get(L_view,SV(\"phase\"))==SV(\"battle\")){\n        const V start=py::m_get(battle,SV(\"adjudication_since\"));\n        if(!start.is_none()){\n            const double age=py::m_get(battle,SV(\"time\"),V(0)).num()-start.num();\n            if(age>=0.&&age<pm_deathmatch_presentation::NOTICE_SECONDS.num()){\n                const V screen=pvz::getattr(L_renderer,SY(\"screen\")),size=callm(screen,SY(\"get_size\"),Args{});\n                const int points=std::clamp(int(size.idx(0).num()/14),28,90);\n                const V font=callm(L_renderer,SY(\"font\"),Args{V(points)});\n                const V image=callm(font,SY(\"render\"),Args{SV(\"死斗裁决\"),V(true),V::tuple({V(237),V(41),V(36)})});\n                const double remaining=pm_deathmatch_presentation::NOTICE_SECONDS.num()-age;\n                if(remaining<pm_deathmatch_presentation::FADE_SECONDS.num())\n                    callm(image,SY(\"set_alpha\"),Args{V(int(255*remaining/pm_deathmatch_presentation::FADE_SECONDS.num()))});\n                const V bounds=callm(image,SY(\"get_rect\"),Args({},{{SY(\"center\"),V::tuple({size.idx(0)/V(2),size.idx(1)/V(2)})}}));\n                callm(screen,SY(\"blit\"),Args{image,bounds});\n                return V(true);\n            }\n        }\n    }\n    L_age = pm_deathmatch_presentation::f_notice_age(Args{L_view});"
+  },
+  {
+    "file": "src/ui/gen/pm_draft_view.cpp",
+    "before": "((rd(L_detail, SV(\"behavior\")) == SV(\"grave\")) ? V(rd(L_detail, SV(\"name\"))) : V(rd(L_detail, SV(\"asset\"))))",
+    "after": "pm_rendering::f_card_art_name(Args{L_detail})"
+  },
+  {
+    "file": "src/ui/gen/pm_hud.cpp",
+    "before": "    if(py::m_get(L_player,SV(\"test_slots\"),V(false)).truthy())return L_deck; // PvP744 stable empty slots",
+    "after": "    if(py::m_get(L_player,SV(\"test_slots\"),V(false)).truthy())return L_deck; // PvP744 stable empty slots\n    if(py::in(SV(\"plant:旋转菠萝\"),L_deck)&&py::in(SV(\"plant:坚果\"),L_deck)){\n        L_deck=py::list_it(L_deck);\n        auto& cards=L_deck.items();\n        const auto nut=std::find(cards.begin(),cards.end(),SV(\"plant:坚果\"));\n        const auto pineapple=std::find(cards.begin(),cards.end(),SV(\"plant:旋转菠萝\"));\n        if(nut<pineapple)std::rotate(nut+1,pineapple,pineapple+1);\n        else std::rotate(pineapple,pineapple+1,nut+1);\n    }"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_balance.cpp",
+    "before": "SV(\"冰瓜投手 三叶草 萝卜伞\")}), V::tuple({V(40.0), SV(\"路灯花\")",
+    "after": "SV(\"冰瓜投手 萝卜伞\")}), V::tuple({V(40.0), SV(\"路灯花 三叶草\")"
+  },
+  {
+    "file": "src/ui/gen/pm_room.cpp",
+    "before": "namespace pvz { namespace pm_room {",
+    "after": "#include \"sim/pvp/hand/economy_bans.h\"\nnamespace pvz { namespace pm_room {"
+  },
+  {
+    "file": "src/ui/gen/pm_room.cpp",
+    "before": "    if (((L_category == SV(\"plant\")) && ([&]() -> V { V L_k; { V it4_ = py::iter_list(V::tuple({SV(\"plant:向日葵\"), SV(\"plant:阳光菇\")})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_k = it4_.idx(int64_t(i4_)); if (!(!(pm_catalog::f_allowed(Args{L_k, (a_bans + V::list({L_key}))})).truthy())) return V(false); }}return V(true); }()).truthy())) {\n        return SV(\"向日葵和阳光菇最多禁用一个\");\n    }\n    if (((L_category == SV(\"zombie\")) && py::in(L_key, pm_september_catalog::BASIC_GRAVES) && !([&]() -> V { V L_k; { V it6_ = py::iter_list(pm_september_catalog::BASIC_GRAVES); for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) { L_k = it6_.idx(int64_t(i6_)); if ((pm_catalog::f_allowed(Args{L_k, (a_bans + V::list({L_key}))})).truthy()) return V(true); }}return V(false); }()).truthy())) {\n        return SV(\"脑光墓碑和成长脑光墓碑最多禁用一个（仅基础陆地型）\");\n    }\n",
+    "after": "    if(const auto* group=pvz::economy_ban_group(L_key.str())){\n        for(const auto id:group->cards)\n            if(py::in(V(std::string(id)),a_bans))return V(std::string(group->notice));\n    }\n"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "#include \"sim/pvp/gen/pm_catalog.h\"",
+    "after": "#include \"sim/pvp/gen/pm_catalog.h\"\n#include \"sim/pvp/hand/economy_bans.h\""
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "    L_lines = V::list({py::percent(SV(\"费用 %d · 冷却 %.1f 秒\"), V::tuple({rd(L_c, SV(\"cost\")), rd(L_c, SV(\"cooldown\"))}))});",
+    "after": "    L_lines = V::list({py::percent(SV(\"费用 %d · 冷却 %.1f 秒\"), V::tuple({rd(L_c, SV(\"cost\")), rd(L_c, SV(\"cooldown\"))}))});\n    if(const auto* group=pvz::economy_ban_group(L_card_id.str()))L_lines.append(V(std::string(group->notice)+\"。\"));"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_catalog.cpp",
+    "before": "            if (py::in(rd(L_c, SV(\"base_id\")), pm_september_catalog::BASIC_GRAVES)) {\n                (void)(py::m_append(L_lines, SV(\"脑光墓碑和成长脑光墓碑最多禁用一个；有水地图也只保护这两种基础陆地型。\")));\n            } else if ((L_surface == SV(\"water\")))",
+    "after": "            if ((L_surface == SV(\"water\")))"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_native_animation.cpp",
+    "before": "    L_name = rd(L_command, SV(\"primitive\"));",
+    "after": "    L_name = rd(L_command, SV(\"primitive\"));\n    if(L_name==SV(\"rect\")){\n        const V args=rd(L_command,SV(\"args\"));\n        const V kwargs=rd(L_command,SV(\"kwargs\"));\n        if((args.t==V::LIST || args.t==V::TUPLE) && args.len()==3 &&\n           args.idx(2)==V(0.) && kwargs.is_dict() && !kwargs.truthy()){\n            V rect=args.idx(1);\n            if((rect.t==V::LIST || rect.t==V::TUPLE) && rect.len()==4){\n                // Filled particle rectangles only transform the origin and size.\n                if(!L_point.is_none() || L_scale!=V(1.)){\n                    V x=rect.idx(0),y=rect.idx(1);\n                    if(L_point.truthy()){\n                        const auto xy=L_point.call(Args{x,y});\n                        x=xy.idx(0);y=xy.idx(1);\n                    }else{x=x*L_scale;y=y*L_scale;}\n                    rect=V::tuple({x,y,rect.idx(2)*L_scale,rect.idx(3)*L_scale});\n                }\n                return callm(pvz::getattr(a_pg,SY(\"draw\")),SY(\"rect\"),Args{L_screen,args.idx(0),rect,args.idx(2)});\n            }\n        }\n    }"
   }
 ]

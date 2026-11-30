@@ -90,11 +90,12 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         for(const auto& table:data_.zombie_cost_add)if(secret("zsecret:"+table.secret))for(const auto& [id,amount]:table.values)if(id==base)c.cost=std::max(0.,c.cost+amount);
         for(const auto& table:data_.zombie_hp_factor)if(secret("zsecret:"+table.secret))for(const auto& [id,factor]:table.values)if(id==base&&value(c.hp))c.hp.get()*=factor;
         if(secret("zsecret:加急")&&c.behavior!="grave"&&c.cooldown)c.cooldown*=data_.rush_cooldown;
+        if(secret("zsecret:蹦蹦")&&(base=="zombie:蹦蹦僵尸"||base=="zombie:黑蹦蹦僵尸"))c.cooldown*=.75;
         if(secret("zsecret:暴怒")&&base=="zombie:石化火炬")c.asset=data_.rage_torch_art;
         if(secret("zsecret:黏糊糊")&&(base=="zombie:史莱姆僵尸"||base=="zombie:中型史莱姆"||base=="zombie:小型史莱姆"))c.slime_sticky.set(true);
         if(secret("zsecret:萝卜伞")&&base=="zombie:萝卜伞僵尸"){c.hp.get()*=2.;c.umbrella_secret.set(true);}
         if(secret("zsecret:手雷")&&base=="zombie:掷弹兵僵尸"){c.cooldown*=.5;c.grenade_secret.set(true);}
-        if(secret("zsecret:空输")&&base=="zombie:飞贼僵尸"){c.cost=100.;c.cooldown*=.5;}
+        if(secret("zsecret:空输")&&base=="zombie:飞贼僵尸"){c.cost=125.;c.cooldown*=.5;}
     }
     if(base=="plant:火爆辣椒")c.damage=750.;
     std::set<std::string> ordered(secrets.begin(),secrets.end());std::vector<std::string> names;

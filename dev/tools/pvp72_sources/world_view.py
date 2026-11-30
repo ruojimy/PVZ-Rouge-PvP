@@ -601,7 +601,7 @@ class WorldView:
             if key:
                 from .catalog import actual_card
                 card=actual_card(key,hero.get("secrets",()))
-                self.art.entity(screen,{"card":card,"side":side,"facing":hero.get("facing",1),"floating":preview.get("floating",False)},px,py,pixel_tile,alpha=120)
+                self.art.entity(screen,{"card":card,"side":side,"facing":hero.get("facing",1),"floating":preview.get("floating",False),"torch_blue":card.get("asset")=="石化火炬-蓝火"},px,py,pixel_tile,alpha=120)
             color=(218,37,28) if preview.get("error") else (241,232,79)
             self.pg.draw.rect(screen,color,(px-pixel_tile/2,py-pixel_tile,pixel_tile,pixel_tile),2)
             self.pg.draw.line(screen,color,(px,py-pixel_tile*.4),(px+hero.get("facing",1)*pixel_tile*.7,py-pixel_tile*.4),2)

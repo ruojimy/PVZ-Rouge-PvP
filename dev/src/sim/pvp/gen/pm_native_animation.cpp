@@ -310,6 +310,26 @@ V C_DrawReplay::m__primitive(const Args& A) {
     V L_x;
     V L_y;
     L_name = rd(L_command, SV("primitive"));
+    if(L_name==SV("rect")){
+        const V args=rd(L_command,SV("args"));
+        const V kwargs=rd(L_command,SV("kwargs"));
+        if((args.t==V::LIST || args.t==V::TUPLE) && args.len()==3 &&
+           args.idx(2)==V(0.) && kwargs.is_dict() && !kwargs.truthy()){
+            V rect=args.idx(1);
+            if((rect.t==V::LIST || rect.t==V::TUPLE) && rect.len()==4){
+                // Filled particle rectangles only transform the origin and size.
+                if(!L_point.is_none() || L_scale!=V(1.)){
+                    V x=rect.idx(0),y=rect.idx(1);
+                    if(L_point.truthy()){
+                        const auto xy=L_point.call(Args{x,y});
+                        x=xy.idx(0);y=xy.idx(1);
+                    }else{x=x*L_scale;y=y*L_scale;}
+                    rect=V::tuple({x,y,rect.idx(2)*L_scale,rect.idx(3)*L_scale});
+                }
+                return callm(pvz::getattr(a_pg,SY("draw")),SY("rect"),Args{L_screen,args.idx(0),rect,args.idx(2)});
+            }
+        }
+    }
     L_args = callm(pm_native_animation::copy, SY("deepcopy"), Args{rd(L_command, SV("args"))});
     L_kwargs = callm(pm_native_animation::copy, SY("deepcopy"), Args{rd(L_command, SV("kwargs"))});
     if ((!py_is(L_point, V::none()) || (L_scale != V(1.0)))) {

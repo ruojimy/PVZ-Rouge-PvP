@@ -137,6 +137,8 @@ def apply_card(c, base_id, secrets):
             c["hp"] = c["hp"] * factor
     if "加急" in active and c.get("behavior") != "grave" and c.get("cooldown"):
         c["cooldown"] = c["cooldown"] * RUSH_COOLDOWN
+    if '蹦蹦' in active and base_id in ('zombie:蹦蹦僵尸','zombie:黑蹦蹦僵尸'):
+        c['cooldown']*=.75
     if "暴怒" in active and base_id == "zombie:石化火炬":
         c["asset"] = RAGE_TORCH_ART    # the card shows the blue flame it will burn with
     if "黏糊糊" in active and base_id in ("zombie:史莱姆僵尸", "zombie:中型史莱姆", "zombie:小型史莱姆"):
@@ -148,6 +150,6 @@ def apply_card(c, base_id, secrets):
         c['cooldown']*=.5
         c['grenade_secret']=True
     if '空输' in active and base_id=='zombie:飞贼僵尸':
-        c['cost']=100
+        c['cost']=125
         c['cooldown']*=.5
     return c

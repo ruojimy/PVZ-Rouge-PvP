@@ -3,6 +3,11 @@
 #include "sim/typed/native_tracking.h"
 
 namespace pvz::typed72 {
+inline constexpr double adjudication_seconds=600.;
+inline bool deathmatch_adjudication(const TypedBattleState& world){
+    return (world.mode==MatchMode::duel||world.mode==MatchMode::duo)&&!world.local_test_mode&&
+           !world.solo.active()&&world.heroes.time>=adjudication_seconds;
+}
 struct HeroRecoveryRules {
     double delay=0.,interval=0.,amount=0.;
     bool deathmatch=false;

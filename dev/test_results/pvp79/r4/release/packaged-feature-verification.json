@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "pvp79",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "35c278a314cef81a02644162eb00faf9fc19b94f4b8567d93afe5005a554cb71",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r4\\release\\packaged-gift-pvp79\\results.json"
+    },
+    {
+      "case": "pvp79_postr3",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "35c278a314cef81a02644162eb00faf9fc19b94f4b8567d93afe5005a554cb71",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r4\\release\\packaged-gift-pvp79_postr3\\results.json"
+    },
+    {
+      "case": "pvp78ai",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "35c278a314cef81a02644162eb00faf9fc19b94f4b8567d93afe5005a554cb71",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r4\\release\\packaged-gift-pvp78ai\\results.json"
+    },
+    {
+      "case": "catalog",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "35c278a314cef81a02644162eb00faf9fc19b94f4b8567d93afe5005a554cb71",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r4\\release\\packaged-gift-catalog\\results.json"
+    },
+    {
+      "case": "pvp79_crowds",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "35c278a314cef81a02644162eb00faf9fc19b94f4b8567d93afe5005a554cb71",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp79\\r4\\release\\packaged-gift-pvp79_crowds\\results.json"
+    }
+  ]
+}

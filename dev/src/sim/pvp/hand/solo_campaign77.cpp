@@ -7,7 +7,7 @@
 namespace pvz::solo77 {
 namespace {
 
-const Keys secrets{"石果","胆大","尖刺","压顶","蓝火","地雷","核平","魅惑","雷霆","磁力","黄油","卷心菜","地刺","水兵","光疗","龙蒺藜","小喷","大帝","三向蓝火","豌豆杂交","麻痹","毒镖","毒气","电疗","触手"};
+const Keys secrets{"石果","胆大","尖刺","压顶","蓝火","地雷","核平","魅惑","雷霆","磁力","黄油","卷心菜","地刺","水兵","光疗","龙蒺藜","小喷","大帝","三向蓝火","豌豆杂交","麻痹","毒镖","毒气","电疗","触手","三叶草"};
 bool has(const Keys& keys,const std::string& key){return std::find(keys.begin(),keys.end(),key)!=keys.end();}
 template<class T> void shuffle(std::vector<T>& v,std::mt19937& rng){
     for(size_t n=v.size();n>1;--n)std::swap(v[n-1],v[size_t(rng())%n]);

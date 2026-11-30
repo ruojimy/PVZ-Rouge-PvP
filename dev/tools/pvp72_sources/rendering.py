@@ -15,6 +15,8 @@ COLORS = dict(bg=(19, 22, 25), panel=(76, 37, 15), raised=(88, 88, 116),
 
 def card_art_name(card):
     """Display artwork overrides do not change the battle catalog identity."""
+    if card.get('asset') == '石化火炬-蓝火':
+        return card['asset']
     if card['behavior'] == 'grave' or card.get('id') == 'secret:密植':
         return card['name']
     return card['asset']

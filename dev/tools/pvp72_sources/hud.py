@@ -26,6 +26,10 @@ def bank_page_size(rules, side, slots=None, scripted_waves=False):
 def battle_deck(player):
     """Stable slot order shared by rendered banks and numeric shortcuts."""
     deck = player.get("deck", [])
+    if not player.get("test_slots") and "plant:旋转菠萝" in deck and "plant:坚果" in deck:
+        deck = list(deck)
+        deck.remove("plant:旋转菠萝")
+        deck.insert(deck.index("plant:坚果")+1,"plant:旋转菠萝")
     return ([key for key in deck if CARDS[key]["category"] != "secret"] +
             [key for key in deck if CARDS[key]["category"] == "secret"])
 

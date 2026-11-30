@@ -144,6 +144,7 @@ if(UI_SRC)
   # PvP75: new-card catalog (typed cold + V runtime), art rows and 激光豆 UI hooks.
   add_custom_target(pvp75_sources_check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp75_catalog_sync.py" --check
+    COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp79_draft_secrets.py" --check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp75_assets.py" --check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp75_ui_hooks.py" --check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp76_ui_hooks.py" --check

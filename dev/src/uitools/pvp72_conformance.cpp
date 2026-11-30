@@ -93,7 +93,7 @@ int main(int argc,char** argv) {
         for(auto row:std::initializer_list<Expected>{{"plant:原始土豆地雷",-1,18,-1},{"plant:萝卜伞",100,36,-1},{"plant:寒冰辣椒",150,-1,-1},{"plant:双子向日葵",90,-1,-1},{"zombie:橄榄球僵尸",175,-1,-1},{"zombie:毁灭菇僵尸",250,-1,60},{"zombie:辣椒僵尸",175,-1,48},{"zombie:墓碑吞噬者僵尸",225,300,-1}}){
             V c=card(row.id);if(row.cost>=0)number(rd(c,SV("cost")).num(),row.cost,row.id);if(row.hp>=0)number(rd(c,SV("hp")).num(),row.hp,row.id);if(row.cd>=0)number(rd(c,SV("cooldown")).num(),row.cd,row.id);
         }
-        number(rd(card("zombie:飞贼僵尸",V::list({SV("zsecret:空输")})),SV("cost")).num(),100,"airdrop cost");
+        number(rd(card("zombie:飞贼僵尸",V::list({SV("zsecret:空输")})),SV("cost")).num(),125,"airdrop cost");
         require(rd(pm_catalog::RULES,SV("ruleset"))==SV("pvp72"),"ruleset fingerprint");
     });
     run("spawn_hp_and_half_health_bites",[]{

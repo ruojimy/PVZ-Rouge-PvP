@@ -71,13 +71,13 @@ void init() {
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:死神僵尸"), SV("每6秒向12格内空地投骨生成普通墓碑，连续20秒未受伤便停投，再受伤后恢复。萝卜伞可反弹，三叶草可吹动。魅惑后骨头命中墓碑生成墓碑吞噬者，同样受停投规则限制。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:水盆"), SV("工具，放置条件同花盆；本格视为水，可种水生植物与缠绕海草，无水图携带后解锁水生卡。左键铲除消失，右键原地变全新花盆；触屏支持自动／左／右，长按可执行右键。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:抓人草"), SV("种下生成1根54生命触手，每2秒回缩突进，路径16伤害并击退（僵尸戴夫4）；优先当前生命最高的目标。触手可被攻击，缺失时40秒恢复。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("plant:冰冻生菜"), SV("陆地接触敌人即消散，冰冻5秒再减速4秒。水中冻结连通水域；我是僵尸中须先被啃。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("plant:冰冻生菜"), SV("陆地接触敌人即消散，冰冻5秒再减速4秒。水中冻结连通水域。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:触手"), SV("单棵抓人草触手上限+2（共3根），费用+50阳光，优先分别锁定不同目标；种下仍只1根，其余每40秒恢复1根。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:船锚"), SV("钩索僵尸费用升至125脑光。成功钩中才无敌3秒，并对沿途敌人额外造成3伤害（锁定植物累计6）；萝卜伞挡下时无伤害。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:黏糊糊"), SV("史莱姆僵尸费用提高至325脑光；大型死亡分裂4只中型，中型死亡分裂4只小型，左右各2只，额外分体弹得更远。灰烬或吞噬仍不分裂。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:萝卜伞"), SV("萝卜伞僵尸生命翻倍，技能冷却变为原来的25%；魅惑后仍保留强化。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:手雷"), SV("掷弹兵僵尸冷却减半，手雷在落点周围3×3格秒杀敌方普通单位；戴夫仍受秒杀伤害保护。魅惑后保留强化，仍可反弹、吹动。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:空输"), SV("飞贼僵尸费用升至100脑光，部署冷却减半。落地召唤1只路障僵尸，路障被禁也可召唤，继承指挥和阵营。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:空输"), SV("飞贼僵尸费用升至125脑光，部署冷却减半。落地召唤1只路障僵尸，路障被禁也可召唤，继承指挥和阵营。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("secret:光疗"), SV("路灯花生命、治疗效果翻倍；每次生效唤醒横纵3格内沉睡的己方植物，并对范围内敌方单位造成12伤害。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:巴豆"), SV("被啃即消失：啃咬者受150伤害、眩晕6秒、二级中毒；身后喷出6格毒气，接触的僵尸受60伤害、眩晕3秒、一级中毒。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:激光豆"), SV("点它后在面朝±80°、8～20格内选点，持续发射激光：每0.4秒伤害30÷光束长度（格），对戴夫固定1点；再点一次停止。")); // PvP75 almanac notes
