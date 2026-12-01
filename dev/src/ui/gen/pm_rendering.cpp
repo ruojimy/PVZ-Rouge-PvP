@@ -735,6 +735,12 @@ V C_Renderer::m_icon(const Args& A) {
     V L_flip = (A.size() > 2 || A.has_kw(SY("flip"))) ? A.get(2, SY("flip"), nullptr) : V(V(false));
     if(texture74::icon(a_screen,py_str(L_name),L_rect,L_flip.truthy()))return V::none(); // PvP74 complete card icon
     if(test74::icon(a_screen,py_str(L_name),L_rect,L_flip.truthy()))return V::none();
+    if(L_name==V("疾行戴夫")){
+        const auto x=rd(L_rect,V(0)),y=rd(L_rect,V(1)),w=rd(L_rect,V(2)),h=rd(L_rect,V(3));
+        m_icon(Args{V("疯狂戴夫"),V::tuple({x+w*V(.12),y+h*V(.32),w*V(.76),h*V(.68)}),L_flip});
+        m_icon(Args{V("三叶草"),V::tuple({x+w*V(.27),y,w*V(.46),h*V(.42)}),L_flip});
+        return V::none();
+    }
     V L_NativeArt;
     V L_body;
     V L_bounds;

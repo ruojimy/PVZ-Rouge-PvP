@@ -6,6 +6,7 @@
 #include "sim/typed72_app/session.h"
 #include "sim/typed72_app/metadata_projection.h"
 #include "sim/typed72_app/ai/layers19.h"
+#include "sim/typed72_app/ai/seat_policy.h"
 #include <deque>
 #include <map>
 #include <algorithm>
@@ -18,6 +19,7 @@ class TypedSession final:public Session {
 public:
     TypedSession(ColdExport cold,const std::string& map_name){
         const auto& c=cold.cold;const auto seed=int64_t(c.at("seed").get<double>());
+        policy_seed_=seed;
         match_=std::make_unique<MatchProbe>(seed,c.at("battle").at("width").get<double>(),c.at("battle").at("rules").at("melon_splash_damage").get<double>());
         auto& m=*match_;m.no_trace=true;m.release_fixtures=true;
         // NativeBattle._perf_counter: the shipped game measures real native cost (pve pacing).
@@ -170,7 +172,7 @@ public:
         }
         if(!field_)field_.emplace(initial_tiles_,match_->battle.world_width.get(),match_->battle.world_height.get(),match_->battle.runtime.tile);
         auto& m=*match_;bool donated=false;
-        if((m.battle.mode==MatchMode::coop||m.battle.mode==MatchMode::duo)&&!m.room.result&&m.world.players[i]&&m.world.players[i]->hp>0.){
+        if((m.battle.mode==MatchMode::coop||m.battle.mode==MatchMode::coop_izombie||m.battle.mode==MatchMode::duo)&&!m.room.result&&m.world.players[i]&&m.world.players[i]->hp>0.){
             std::vector<Seat> mates;for(const auto seat:seats_for(m.battle.mode))if(seat!=owner&&team_of(seat)==team_of(owner))mates.push_back(seat);
             if(!mates.empty()){const auto mate=mates.front();const auto mi=seat_index(mate);
                 if(m.world.players[mi]&&std::find(m.tick_state.present.begin(),m.tick_state.present.end(),mate)!=m.tick_state.present.end()){
@@ -186,7 +188,33 @@ public:
         slot->send=std::move(send);
         auto* ctl=slot->controller.get();
         if(donated)ctl->log.v["team_gift"]+=1.;
-        if(!slot->bound){ControllerSlot* s=&*slot;ctl->bind([s](const std::string& k,const ai::Args& a){return s->send(k,a);});slot->bound=true;}
+        if(layer=="r22"){
+            const auto& policy=seat_policy::installed();
+            if(!policy.is_null()){
+                if(!slot->monitor)slot->monitor.emplace(owner);
+                const auto emit=[&](const seat_ai::J& cmd){return seat_ai::dispatch(slot->send,cmd);};
+                slot->monitor->before(*this,view,policy.at(side==Seat::plant?"plant":"spawn"),policy_seed_,emit);
+                if(side==Seat::zombie)slot->flags.before(this->tick(),view,policy.at("flags"),emit);
+                if(m.battle.solo.izombie() && side==Seat::zombie && view.time>=slot->campaign_deploy_at){
+                    slot->campaign_deploy_at=view.time+1.;
+                    const auto* me=view.player("zombie");const auto* foe=view.player("plant");
+                    if(me && foe && me->hp>0 && !me->absent){
+                        const auto signals=slot->monitor->signals(*this,view,*me);
+                        const auto options=slot->monitor->candidates(*this,view,*me,*foe,signals);
+                        if(options[1].valid && !slot->monitor->suppress_deploy)
+                            slot->monitor->deploy(view,*foe,options[1],emit);
+                    }
+                }
+                ctl->log.v["policy_decisions"]=double(slot->monitor->decisions);
+            }
+        }
+        if(!slot->bound){
+            ControllerSlot* s=&*slot;
+            ctl->bind([s](const std::string& k,const ai::Args& a){
+                if(s->monitor && (s->monitor->block(k)||s->flags.block(k,a)))return std::string{};
+                return s->send(k,a);
+            });slot->bound=true;
+        }
         ctl->step(view,*last_observation_[i],*last_plan_[i],*field_,services);
         return ctl->log.v;
     }
@@ -198,7 +226,7 @@ public:
         const MatchProbe& m=*match_;const Seat team=team_of(owner);
         ai::View v;v.team=team;v.seat=owner;v.time=m.world.time;v.width=m.battle.world_width.get();v.height=m.battle.world_height.get();
         v.tile=m.battle.runtime.tile;v.deathmatch=m.room.deathmatch;v.map_night=initial_map_night_;
-        if(m.battle.mode!=MatchMode::duel)v.mode=m.battle.mode==MatchMode::duo?"duo":m.battle.mode==MatchMode::coop?"coop":"pve";
+        if(m.battle.mode!=MatchMode::duel)v.mode=m.battle.mode==MatchMode::duo?"duo":(m.battle.mode==MatchMode::coop||m.battle.mode==MatchMode::coop_izombie)?"coop":"pve";
         v.command=m.commands.shared==PathMode::follow_hero?"follow":"attack";
         v.dual_rally=team==Seat::zombie&&double_rally(m.battle.mode);
         if(v.dual_rally){
@@ -247,7 +275,26 @@ public:
             if(r.shared.present()&&!r.shared.is_null())row.shared=r.shared.get();
             v.resources.push_back(std::move(row));
         }
+        if(m.battle.solo.active() || m.battle.mode==MatchMode::coop || m.battle.mode==MatchMode::pve){
+            const auto enemy=team==Seat::plant?Seat::zombie:Seat::plant;
+            const std::string name(seat_name(enemy));
+            if(!v.player(name)){
+                const auto facts=ai_hero(enemy);
+                ai::Player target;target.key=target.seat=name;target.x=facts.position.x;target.y=facts.position.y;
+                target.hp=facts.hp;target.max_hp=facts.max_hp;target.absent=true;v.players.push_back(std::move(target));
+            }
+        }
         v.tiles=public_tiles();
+        if(team==Seat::zombie && m.battle.solo.izombie()){
+            for(size_t row=0;row<v.tiles.size();++row)for(size_t col=0;col<v.tiles[row].size();++col){
+                if(v.tiles[row][col].kind!="坟墓")continue;
+                ai::Unit source;source.behavior="grave";source.side=team;
+                source.id="terrain-grave-"+std::to_string(row)+"-"+std::to_string(col);
+                source.card_id="zombie:脑光墓碑";source.card=unit_card(owner,source.card_id);
+                source.x=(col+.5)*v.tile;source.y=(row+1.)*v.tile;source.hp=source.max_hp=1.;
+                v.units.push_back(std::move(source));
+            }
+        }
         v.zombie_points=zombie_points_;
         if(m.zsecrets.enabled()){
             v.has_zsecrets=true;
@@ -386,6 +433,15 @@ private:
     // published view; HP/account/action facts from their own typed authorities.
     AiPublicHero ai_hero(Seat seat)const{
         const MatchProbe& m=*match_;const auto index=seat_index(seat);const double tile=m.battle.runtime.tile;
+        if(index<4 && (m.battle.solo.active() || m.battle.mode==MatchMode::coop || m.battle.mode==MatchMode::pve) && (!m.world.players[index]||!m.published.heroes[index])){
+            AiPublicHero objective;objective.absent=true;objective.hp=objective.max_hp=1.;
+            objective.position={m.battle.world_width.get()*.5,m.battle.world_height.get()*.5};
+            for(const auto& u:m.published.units)if(u.hp>0 && u.side==team_of(seat)){
+                objective.position=u.position;objective.hp=u.hp;objective.max_hp=u.max_hp;
+                if(u.card->behavior=="brain")break;
+            }
+            return objective;
+        }
         if(index>=4||!m.world.players[index]||!m.published.heroes[index])throw std::invalid_argument("AI view has no battle player");
         const auto& player=*m.world.players[index];const auto& room_player=m.room.players[index];
         auto out=m.published.heroes[index]->visible;
@@ -420,7 +476,8 @@ private:
     AiPlanObserver plan_observer_;
     std::array<std::optional<AiObservation>,4> last_observation_;
     std::array<std::optional<ai::PlanDict>,4> last_plan_;
-    struct ControllerSlot{std::string layer;std::unique_ptr<ai::Controller> controller;AiSend send;bool bound=false;};
+    int64_t policy_seed_=0;
+    struct ControllerSlot{double campaign_deploy_at=0.;std::optional<seat_ai::Monitor> monitor;seat_ai::FlagController flags;std::string layer;std::unique_ptr<ai::Controller> controller;AiSend send;bool bound=false;};
     std::array<std::optional<ControllerSlot>,4> controllers_;
     std::vector<std::vector<ai::Cell>> initial_tiles_;
     std::optional<ai::Field> field_;

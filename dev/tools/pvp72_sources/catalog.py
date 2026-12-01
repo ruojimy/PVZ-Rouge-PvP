@@ -171,7 +171,7 @@ SECRET_EFFECTS = {
 }
 for name,(dep,description,effect) in SECRET_EFFECTS.items():
     previous=CARDS.get("plant:"+name)
-    art={"无土栽培":"花盆","疾行":"三叶草","补光":"向日葵","速植":"阳光菇","猫尾":"香蒲","硬化":"坚果","体香":"大蒜"}.get(name,dep or "秘籍卡")
+    art={"无土栽培":"花盆","疾行":"疾行戴夫","补光":"向日葵","速植":"阳光菇","猫尾":"香蒲","硬化":"坚果","体香":"大蒜"}.get(name,dep or "秘籍卡")
     _card(name,"plant",0,behavior="secret",category="secret",dependency=("plant:"+dep) if dep else "",
           effect=effect,description=description,asset=art,cooldown=0,native_secret_name=name)
     # A secret and a plant may have the same name; IDs remain distinct.
@@ -885,6 +885,36 @@ PVP79_R5_TEXT['zombie:钩索僵尸']=CARDS['zombie:钩索僵尸']['description']
 for _id,_description in PVP79_R5_TEXT.items():
     CARDS[_id].update(description=_description,native_description=_description)
 
+PVP80_COSTS = {"plant:"+name: price for name,price in {
+    "大蒜":75, "毁灭菇":75, "弹簧草":50, "忧郁蘑菇":125, "甜椒投手":175,
+    "豌豆迫击炮":200, "西瓜投手":250, "杨桃":275, "冰瓜投手":300, "芦笋战机":175}.items()}
+PVP80_COSTS.update({"zombie:盾卫僵尸":175, "zombie:脑光墓碑":60, "zombie:水上脑光墓碑":60,
+                    "zombie:成长脑光墓碑":50, "zombie:水上成长脑光墓碑":50})
+for _id,_price in PVP80_COSTS.items():
+    CARDS[_id]["cost"] = COSTS[_id] = _price
+PVP80_HEALTH = {"zombie:成长脑光墓碑":50,"zombie:水上成长脑光墓碑":50,
+                "plant:土豆地雷":6,"plant:原始土豆地雷":6}
+HEALTH.update(PVP80_HEALTH)
+for _id,_hp in PVP80_HEALTH.items():
+    CARDS[_id]["hp"]=_hp
+    if CARDS[_id]["behavior"]=="grave":
+        CARDS[_id]["mature_hp"]=100
+PVP80_PLANT_COOLDOWNS={"plant:冰冻生菜":16}
+PLANT_COOLDOWNS.update(PVP80_PLANT_COOLDOWNS)
+CARDS["plant:冰冻生菜"].update(cooldown=16,native_cd=4000,native_deploy_cd=4000)
+PVP80_TEXT={
+    "secret:三叶草":"三叶草吹风持续4秒，部署冷却缩短25%。锁定前体：三叶草。",
+    "secret:压顶":"窝瓜长时间坐晕僵尸，对直接目标及其附近半径2.4格内的敌人造成750点伤害。英雄伤害与控制沿用英雄规则。窝瓜部署冷却缩短25%。",
+    "zsecret:三五成群":CARDS["zsecret:三五成群"]["description"].replace("100%","50%"),
+    "secret:光疗":"携带时路灯花费用100阳光。"+CARDS["secret:光疗"]["description"],
+    "secret:地雷":"土豆地雷8秒出土，原始土豆地雷12秒出土。两者部署冷却缩短25%，生命提升50%。无需携带前体。",
+    "plant:芦笋战机":CARDS["plant:芦笋战机"]["description"].split("对僵尸戴夫")[0].rstrip("，。；")+"。线弹可穿透普通目标，不能穿透二类防具。对僵尸戴夫每次命中造成2点伤害，不会击倒。",
+}
+for _id in ("zombie:成长脑光墓碑","zombie:水上成长脑光墓碑"):
+    PVP80_TEXT[_id]=CARDS[_id]["description"].replace("初始生命100，成熟后生命上限200","初始生命50，成熟后生命上限100")
+for _id,_text in PVP80_TEXT.items():
+    CARDS[_id].update(description=_text,native_description=_text)
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1055,7 +1085,8 @@ def actual_card(card_id, secrets=(), night=False):
     if base_id in COSTS and c["resolved_id"]==base_id:
         c["cost"] = COSTS[base_id]
     if base_id=="plant:咖啡豆" and "secret:咖啡" in s:c["cost"]=0
-    if base_id=="plant:路灯花" and "secret:光疗" in s:c["allow_air"]=True
+    if base_id=="plant:路灯花" and "secret:光疗" in s:c.update(allow_air=True,cost=100)
+    if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:c["hp"]*=1.5
     if base_id=="plant:仙人掌" and "secret:尖刺" in s:c["hp"]*=2
     c["cost"] = _multi_blue_cost(base_id, c["cost"], s)
     if base_id=="plant:胆小菇" and "secret:胆大" in s:
@@ -1080,6 +1111,7 @@ def actual_card(card_id, secrets=(), night=False):
         c["cooldown"]*=2
     if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:
         c["cooldown"]*=.75
+    if base_id=="plant:三叶草" and "secret:三叶草" in s:c["cooldown"]*=.75
     if (base_id=="plant:窝瓜" and "secret:压顶" in s) or (base_id=="plant:毁灭菇" and "secret:核平" in s):c["cooldown"]*=.75
     if base_id=="plant:魅惑菇" and "secret:魅惑" in s:
         c["cooldown"]*=.25

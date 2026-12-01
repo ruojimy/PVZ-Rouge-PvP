@@ -52,7 +52,7 @@ def load_heads(p):
         for k in ('context','score','output'):heads[side][k]=[np.array(h[k][name],dtype=np.float32) for name in ('weights','bias')]
     return heads,b['keys'],{k:i for i,k in enumerate(b['keys'])},b['sides']
 
-def draft(seed, root, heads, greedy=False):
+def draft(seed, root, heads, greedy=False, probabilities=(.6,.23,.12,.05), anchor_native=False):
     env={**os.environ,'PVZ_RANKED_FAST_HEADS':str(root/'extract/data/pvp/ai/ranked-fast-heads.json')}
     with subprocess.Popen([BUILD/'Release/ranked_draft_room.exe'],cwd=root,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=0x08000000) as room:
         def request(op,**kw):
@@ -72,9 +72,14 @@ def draft(seed, root, heads, greedy=False):
                 offers=request('legal',keys=keys,count=len(keys))
                 order=distribution(heads,s,a,st,offers)
                 native=request('selected')['card']
+                estimated=order[0]
+                if anchor_native and native!=estimated:
+                    assert native in offers,(s,st['step'],native)
+                    order=[native]+[card for card in order if card!=native]
                 assert native==order[0],(s,st['step'],native,order[:3])
-                top=order[:4]; choice=0 if greedy else rng.choices(range(len(top)),weights=(.6,.23,.12,.05)[:len(top)])[0]
+                top=order[:len(probabilities)]; choice=0 if greedy else rng.choices(range(len(top)),weights=probabilities[:len(top)])[0]
                 k=top[choice];choices.append({'step':st['step'],'side':s,'rank':choice+1,'card':k,'native_first':native})
+                if anchor_native and native!=estimated:choices[-1]['estimated_first']=estimated
                 st=request('act',key=k)
             rules=st['rules']; assert rules['build']==VERSION and rules['ranked'] and not rules['extra_slot'] and rules['plant_slots']==rules['zombie_slots']==7
             if st.get('battle_error'):return None

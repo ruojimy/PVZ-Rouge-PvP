@@ -1,0 +1,19 @@
+{
+  "game_sha256": "8794c9399ae8f2ed163d62e33e43b36e9f5ad1485e7f3abcdea85801e1b5c46b",
+  "audit_sha256": "0e9b7da7c79b2f7cc22459425080dea0a24f1495d8c66427079f7e17608e861b",
+  "baseline_policy_sha256": "2b06a159dd8f5f2067770df27afbebaadf923c66995cfa0407ff857c6775a5d2",
+  "cases": [
+    {
+      "case": "updated",
+      "selected": "test-data-only-update",
+      "input_sha256": "0932ee039b2b7d66ab45dbe42d1421c59c7d3c3ee05daee8e6f4508a55f9f68b",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\interface\\updated-8794c9399ae8\\results.json"
+    },
+    {
+      "case": "unsupported",
+      "selected": "joint-draft-old-combat-20261201",
+      "input_sha256": "b40f1a7d917fc46360c53f0de70a8c634fca6d47fc82a8f3d68f4092eed9ab32",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\interface\\unsupported-8794c9399ae8\\results.json"
+    }
+  ]
+}

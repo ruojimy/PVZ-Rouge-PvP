@@ -1,0 +1,26 @@
+{
+  "device": "Android API 35 emulator-5554",
+  "before": {
+    "versionCode": "1130091 minSdk=23 targetSdk=35",
+    "versionName": "1.6.0.79-typed.20261130-r5",
+    "firstInstallTime": "2026-12-01 08:01:20"
+  },
+  "after": {
+    "versionCode": "1201092 minSdk=23 targetSdk=35",
+    "versionName": "1.6.0.80-typed.20261201-r1",
+    "firstInstallTime": "2026-12-01 08:01:20"
+  },
+  "sha256": "e00c8366c1c526ba4930050f69dc939b295f757d934f06b7a05191976aae9dd3",
+  "installed_apk_byte_match": true,
+  "touch_checks": {
+    "pvp80-home.png": "PvP80 main menu",
+    "pvp80-asparagus.png": "175 sun, 24 s, 6 HP, shot damage 10, class II armor blocks, Dave 2 without knockdown",
+    "pvp80-sprint.png": "Sprint art shows Dave with clover overhead"
+  },
+  "screens": {
+    "r5-menu.png": "f2fd6b1841bd9a2e0d7d8e5f228125d105eaa2ec63da010b3f85d3fb0491ff09",
+    "pvp80-home.png": "aa91386d3322e2e0ea1a165ff4eaca166998ba3a11ab7dc0fb2c9625941f5eb1",
+    "pvp80-asparagus.png": "d0a652e161000d2343db2b736a51444f4c2c50aaeb57cdc5919f2fb4a6023be3",
+    "pvp80-sprint.png": "676a7acfd1e501449872abcff3e5014d92f6de434e39294c04727fec9ca81210"
+  }
+}

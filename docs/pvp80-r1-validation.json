@@ -1,0 +1,104 @@
+{
+  "revision": "pvp80-r1",
+  "version": "1.6.0.80-typed.20261201-r1",
+  "android_version_code": 1201092,
+  "file_integrity": {
+    "PvZ-PvP-Native-20261201-pvp80-r1.zip": {
+      "sha256": "ce535ff64e9509834f687235ac6beda900d4651f952a64edc87ce12133ced860",
+      "bytes": 174595140
+    },
+    "PvZ-PvP-Native-1.6.0.80-typed.20261201-r1-1201092-pvp80-20261201-d.apk": {
+      "sha256": "e00c8366c1c526ba4930050f69dc939b295f757d934f06b7a05191976aae9dd3",
+      "bytes": 197265192
+    },
+    "PvZ-PvP-Native-20261201-pvp80-r1-Developer-Package.zip": {
+      "sha256": "fdc9c929c3c137212da7645d5de88fd248c3921c4bcc59fe000d1e8853b43cef",
+      "bytes": 105537009
+    },
+    "PvZ-PvP80-AI-v1.zip": {
+      "sha256": "f64f626a7b6ebabce5fb7d1aced91eb773c5b101288a7e4d8b933d3c8432a8eb",
+      "bytes": 1542682
+    }
+  },
+  "targeted_checks": [
+    {
+      "name": "pvp80",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "80.catalog",
+          "passed": true
+        },
+        {
+          "id": "80.mine_hp",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus_hero",
+          "passed": true
+        },
+        {
+          "id": "80.squash_splash",
+          "passed": true
+        },
+        {
+          "id": "80.grave_status",
+          "passed": true
+        },
+        {
+          "id": "80.sky",
+          "passed": true
+        },
+        {
+          "id": "80.air_shells",
+          "passed": true
+        },
+        {
+          "id": "80.host_invites",
+          "passed": true
+        },
+        {
+          "id": "80.campaign_bots",
+          "passed": true
+        },
+        {
+          "id": "80.policy",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp78ai",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "ai78.native_drafts",
+          "passed": true
+        },
+        {
+          "id": "ai78.advice",
+          "passed": true
+        },
+        {
+          "id": "ai78.test_mode",
+          "passed": true
+        },
+        {
+          "id": "ai78.team_combat",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "targeted_scenarios": 15,
+  "targeted_failures": 0,
+  "windows_packaged_smoke": true,
+  "android_signature_continuity_verified": true,
+  "android_real_device_verified": false,
+  "full_regression_rerun": false,
+  "product_acceptance_passed": false
+}

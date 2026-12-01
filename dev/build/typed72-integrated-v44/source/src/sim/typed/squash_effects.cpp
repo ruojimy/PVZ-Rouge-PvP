@@ -1,6 +1,7 @@
 #include "sim/typed/plant_lookup.h"
 #include "sim/typed/squash_effects.h"
 #include "core/pymath.h"
+#include <algorithm>
 #include <cmath>
 #include <tuple>
 namespace pvz::typed72 {
@@ -174,16 +175,28 @@ void SquashEffects::update_roster() {
 bool SquashEffects::splash_secret(bool enabled,std::optional<int64_t> index,double width) {
     if(!enabled)return false;const auto roster=world_.targets;
     if(!index||*index<0||uint64_t(*index)>=roster->size())return true;
-    const auto center=roster->at(size_t(*index));const auto& position=ballistics.motion(center);
-    const double cx=position.x,cy=position.y-world_.runtime.tile*.5,reach=2.4*world_.runtime.tile;
-    const auto owner=world_.heroes.owner();const auto recipients=*roster;
-    for(size_t i=0;i<recipients.size();++i) {
-        const auto other=recipients[i];if(i==size_t(*index)||other.is_hero()||other.unit->body.hp<=0.||other.unit->body.ash.present())continue;
-        if(world_.heroes.owner(source_ref(other.unit))==owner)continue;
-        const auto& p=other.unit->body.motion.get();const double dx=py::mod(p.x-cx+width/2.,width)-width/2.,dy=p.y-world_.runtime.tile*.5-cy;
-        if(std::hypot(dx,dy)<=reach)callbacks_.damage_zombie(i,1.,500.);
+    splash_around({roster->at(size_t(*index))},width);return true;
+}
+void SquashEffects::splash_around(const std::vector<CombatTarget>& direct,double width){
+    if(direct.empty())return;
+    const auto owner=world_.heroes.owner();const double reach=2.4*world_.runtime.tile;
+    std::vector<Point> centers;
+    for(const auto& target:direct){
+        const auto& p=ballistics.motion(target);
+        centers.push_back({p.x,p.y});
+        const auto& id=target.is_hero()?world_.heroes.proxy(target.hero).source.id:target.unit->source.id;
+        world_.runtime.events.emplace_back(SquashSplashEvent{id.present()&&!id.is_null()?std::optional<std::string>(id.get()):std::nullopt});
     }
-    const auto& id=center.is_hero()?world_.heroes.cached_proxy(center.hero).source.id:center.unit->source.id;
-    world_.runtime.events.emplace_back(SquashSplashEvent{id.present()&&!id.is_null()?std::optional<std::string>(id.get()):std::nullopt});return true;
+    const auto recipients=*world_.targets;
+    for(size_t i=0;i<recipients.size();++i){
+        const auto& unit=recipients[i];
+        if(unit.is_hero()||unit.unit->body.hp<=0.||unit.unit->body.ash.present()||
+            world_.heroes.owner(source_ref(unit.unit))==owner||std::find(direct.begin(),direct.end(),unit)!=direct.end())continue;
+        const auto& p=unit.unit->body.motion.get();
+        for(const auto center:centers){
+            const double dx=py::mod(p.x-center.x+width*.5,width)-width*.5;
+            if(std::hypot(dx,p.y-center.y)<=reach){callbacks_.damage_zombie(i,1.,750.);break;}
+        }
+    }
 }
 } // namespace pvz::typed72

@@ -2,6 +2,7 @@
 
 #include "sim/pvp/pvprt.h"
 #include "core/resource_paths.h"
+#include "core/seat_policy.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -69,6 +70,10 @@ struct Bundle {
 inline const std::optional<Bundle>& configured(){
     static const auto loaded=[]()->std::optional<Bundle>{
         const char* path=std::getenv("PVZ_RANKED_FAST_HEADS");
+        if(!path || !*path){
+            const auto& p=seat_policy::installed();
+            if(!p.is_null())return Bundle(p.at("draft"));
+        }
         const auto source=path&&*path?std::filesystem::u8path(path):
             native_workspace()/"extract"/"data"/"pvp"/"ai"/"ranked-fast-heads.json";
         std::ifstream file(source,std::ios::binary);
@@ -127,9 +132,8 @@ inline std::optional<V> rank(const Bundle& model,const std::string& side,const s
 inline std::optional<V> choose(const V& room,const V& action){
     const auto& model=configured();
     if(!model)return {};
-    const auto rules=getattr(room,Sym("rules"));
     const auto mode=py_str(getattr(room,Sym("mode")));
-    if((mode!="duel"&&mode!="duo")||py_str(rd(rules,V("build")))!=model->build)return {};
+    if(mode!="duel"&&mode!="duo")return {};
     const auto side=rd(action,V("side"));
     const auto actor=py::m_get(action,V("seat"),side);
     const auto foe=side==V("plant")?V("zombie"):V("plant");

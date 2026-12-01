@@ -47,6 +47,7 @@ public:
         std::optional<std::string> grave={},std::optional<std::string> copied={})const;
     std::optional<Point> grave_soldier_exit(const ColdCard&,Seat,const RoomPublishedUnit&,double facing)const;
     std::optional<Point> aquatic_exit(const ColdCard&,Seat,const RoomPublishedUnit&,double facing)const;
+    bool grave_disabled(const RoomPublishedUnit&)const;
     const RoomPublishedUnit* find(const std::string&)const;
     RoomPublicCell cell(Point)const;
     bool overlaps(Point,double w,double h,const RoomPublishedUnit&)const;

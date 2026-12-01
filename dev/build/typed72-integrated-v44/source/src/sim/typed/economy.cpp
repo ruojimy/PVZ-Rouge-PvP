@@ -66,13 +66,21 @@ void Economy::sky(double elapsed,const EconomyRules& rules,bool multi_plant){
     if(blocked || state_.sky_progress+1e-9<state_.sky_interval)return;
     state_.sky_progress=std::max(0.,state_.sky_progress-state_.sky_interval);
     const auto width=world_.world_width.get(),tile=world_.runtime.tile;
-    const auto x=world_.room_rng.uniform(0.,width);double floor=world_.world_height.get();
+    const bool fixed=world_.mode==MatchMode::duel||world_.mode==MatchMode::duo;
+    double x=0.;
+    if(fixed){
+        uint64_t z=state_.sky_seed+(++state_.sky_drop_index)*0x9e3779b97f4a7c15ULL;
+        z=(z^(z>>30))*0xbf58476d1ce4e5b9ULL;
+        z=(z^(z>>27))*0x94d049bb133111ebULL;
+        x=double((z^(z>>31))>>11)*0x1p-53*width;
+    }else x=world_.room_rng.uniform(0.,width);
+    double floor=world_.world_height.get();
     const auto col=size_t(std::floor(py::mod(x,width)/tile));
     for(size_t row=0;row<map_.solid.size();++row){
         const auto& cells=map_.solid[row];if(cells.empty())throw std::logic_error("empty published sky row");
         if(cells.at(col%cells.size())){floor=row*tile;break;}
     }
-    const auto y=std::max(0.,std::min(world_.heroes.players[seat_index(Seat::plant)]->position.y-80.,floor-tile));
+    const auto y=fixed&&!state_.sky_floor.empty()?std::max(0.,state_.sky_floor[col%state_.sky_floor.size()]-tile):std::max(0.,std::min(world_.heroes.players[seat_index(Seat::plant)]->position.y-80.,floor-tile));
     const auto id=resources_.create(Seat::plant,rules.sky_amount,{x,y},"sky");
     if(multi_plant)resources_.find(id)->shared.set(true);
 }

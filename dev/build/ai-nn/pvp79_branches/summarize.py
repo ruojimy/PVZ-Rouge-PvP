@@ -138,14 +138,21 @@ def policy_summary(labels, side, mode, foes, catalog):
             base_usage.update(kinds(b,round(common_time*30)));player_usage.update(kinds(a,round(common_time*30)))
             st=a['study'][side]; changed_games+=st['interventions']>0
             events['decisions']+=len(st['events']); events['interventions']+=st['interventions']
+            intervention_no=0
             for e in st['events']:
                 choices[e['choice']]+=1
                 if e['choice']:
+                    intervention_no+=1
+                    events['after_first_intervention']+=intervention_no>1
+                    events['interventions_after_300s']+=e['tick']>9000
                     native_status[e['status']]+=1
                     events['forward_built']+=bool(e.get('built'));events['forward_spawned']+=bool(e.get('spawned'))
             if before!=after:
                 examples.append({'opening':label,'seed':b['seed'],'opponent':foe,'transition':before+'>'+after,
-                                 'interventions':st['interventions'],'actions':[e['choice'] for e in st['events'] if e['choice']]})
+                                 'interventions':st['interventions'],'actions':[{
+                                     'seconds':round(e['tick']/30,2),'choice':e['choice'],
+                                     'card':e['actions'][e['choice']]['card'],'source':e['actions'][e['choice']]['source'],
+                                     'status':e['status']} for e in st['events'] if e['choice']]})
         distinct_baseline_opponents+=len(base_seen)
     n=observed-duplicate
     return {'openings':len(labels),'nominal_pairs':observed,'unique_pairs':n,'same_opening_duplicate_pairs':duplicate,
@@ -167,7 +174,7 @@ def main():
     freeze=read(OUT/'freeze.json')
     assert freeze['native_binary_sha256']==sha(BINARY)
     assert all(sha(OUT/p)==h for p,h in freeze['fit_input_hashes'].items())
-    assert all(p.split('/')[1].startswith('train-') for p in freeze['fit_input_hashes'])
+    assert all(Path(p).parts[1].startswith('train-') for p in freeze['fit_input_hashes'])
     out={'regular_cutoff_seconds':600,'extended_cutoff_seconds':1200,'branches':{},'policy':{},'decks':{}}
     blind=splits['blind-a']+splits['blind-b']
     for group,labels in [('development',splits['train']),('blind',blind)]:
@@ -178,6 +185,11 @@ def main():
             pairs=Counter(k for deck in decks for k in combinations(sorted(deck),2))
             out['decks'][group][side]={'distinct_unordered':len({tuple(sorted(d)) for d in decks}),
                 'top_cards':singles.most_common(4),'top_pairs':pairs.most_common(2)}
+    for side in SIDES:
+        train_decks=[set(read(BASE/'openings'/l/'opening.json')['decks'][side]) for l in splits['train']]
+        blind_decks=[set(read(BASE/'openings'/l/'opening.json')['decks'][side]) for l in blind]
+        overlap=Counter(max(len(b&t) for t in train_decks) for b in blind_decks)
+        out['decks']['blind'][side]['maximum_shared_cards_with_one_training_deck']=dict(overlap)
     groups={**splits,'blind':blind}
     for side in SIDES:
         model=read(OUT/('student-'+side+'.json')); out['branches'][side]={};out['policy'][side]={}

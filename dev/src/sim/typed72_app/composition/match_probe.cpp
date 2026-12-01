@@ -1297,6 +1297,23 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         load_rng(runtime.rng,cold.at("rng_match"));load_rng(battle.room_rng,cold.at("rng_room"));
         if(battle.solo.izombie()||battle.solo.lottery())runtime.rng.seed(rules_json.value("pvp77_battle_seed",cold.at("seed").get<int64_t>()));
         sight.water=block_mask(g.at("ditu"),{"水","黑水"},false);sight.solid=block_mask(g.at("ditu"),battle.terrain.empty_blocks,true);
+        if(battle.mode==MatchMode::duel || battle.mode==MatchMode::duo){
+            // Hash the original tile names bytewise. Match RNG, hero movement and later terrain edits are independent.
+            uint64_t hash=14695981039346656037ULL;
+            const auto feed=[&](uint8_t byte){hash=(hash^byte)*1099511628211ULL;};
+            const auto& grid=g.at("ditu");
+            economy_state.sky_floor.assign(sight.solid.empty()?0:sight.solid.front().size(),battle.world_height.get());
+            for(size_t row=0;row<grid.size();++row){
+                for(size_t col=0;col<grid[row].size();++col){
+                    for(unsigned char c:grid[row][col].value("方块",std::string{}))feed(c);
+                    feed(0);
+                    if(col<economy_state.sky_floor.size() && sight.solid[row][col])
+                        economy_state.sky_floor[col]=std::min(economy_state.sky_floor[col],double(row)*runtime.tile);
+                }
+                feed(255);
+            }
+            economy_state.sky_seed=hash;
+        }
         sight.hero_lock_range=rules_json.at("hero_lock_range");
         tick_state.present.clear();for(const auto& s:b.at("present"))tick_state.present.push_back(parse_seat(s.get<std::string>()));if(battle.solo.izombie()){auto participants=seats_for(battle.mode);tick_state.present.assign(participants.begin(),participants.end());}present=tick_state.present;
         seated_seats.clear();for(const auto& [name,row]:cold.at("players").items())seated_seats.push_back(parse_seat(name));

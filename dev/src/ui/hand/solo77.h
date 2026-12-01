@@ -13,6 +13,7 @@ V coop_command(const V& room,const V& peer,const V& payload);
 void result_receipt(const V& room,const V& result);
 void start_coop_attempt(const V& room);
 void settle_coop(const V& room,const V& result);
+V coop_ai_preparation(const V& controller,const V& room,const V& seat);
 V coop_ready(const V& room,const V& peer);
 V classic_seed(const V& room,const V& campaign,const V& day);
 V classic_map(const V& app,const V& day,const V& coop);

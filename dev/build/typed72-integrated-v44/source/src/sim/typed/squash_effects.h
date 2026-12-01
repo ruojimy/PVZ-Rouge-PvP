@@ -39,6 +39,7 @@ public:
     bool enemy(const EntityRef&)const;
     bool pending()const;
     void update_entities();
+    void splash_around(const std::vector<CombatTarget>& direct,double width);
     bool splash_secret(bool enabled,std::optional<int64_t> target_index,double width);
 private:
     TypedBattleState& world_;

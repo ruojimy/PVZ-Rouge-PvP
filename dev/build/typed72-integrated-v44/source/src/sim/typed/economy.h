@@ -16,6 +16,8 @@ struct EconomyState {
     bool night=false,subsidy=false;
     // Rain blocks sky sun independently of the current day/night phase.
     bool rain=false;
+    uint64_t sky_seed=0,sky_drop_index=0;
+    std::vector<double> sky_floor;
     std::vector<Point> death_points;
     std::unordered_map<std::string,double> grave_progress;
     std::vector<int64_t> subsidy_due; // PvP75 补贴: ticks of pending +15 brain payments

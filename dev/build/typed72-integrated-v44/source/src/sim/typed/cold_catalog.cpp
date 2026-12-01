@@ -68,7 +68,8 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     if(data_.costs.contains(base)&&c.resolved_id==base)c.cost=data_.costs.at(base);
     if(secret("secret:三向蓝火")&&(base=="plant:三向射手"||base=="plant:裂荚射手"||base=="plant:豌豆迫击炮"))c.cost+=50.;
     if(base=="plant:咖啡豆"&&secret("secret:咖啡"))c.cost=0.;
-    if(base=="plant:路灯花"&&secret("secret:光疗"))c.allow_air.set(true);
+    if(base=="plant:路灯花"&&secret("secret:光疗")){c.allow_air.set(true);c.cost=100.;}
+    if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.hp.get()*=1.5;
     if(base=="plant:仙人掌"&&secret("secret:尖刺")&&value(c.hp))c.hp.get()*=2.;
     if(base=="plant:胆小菇"&&secret("secret:胆大"))c.cost+=25.;
     if(base=="plant:杨桃"&&secret("secret:大帝"))c.cost=data_.starfruit_cost;
@@ -83,6 +84,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     if(data_.plant_cooldowns.contains(base))c.cooldown=data_.plant_cooldowns.at(base)*(secret("secret:速植")?data_.fast_plant_cooldown_factor:1.);
     if(base=="plant:海蘑菇"&&secret("secret:水兵"))c.cooldown*=2.;
     if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.cooldown*=.75;
+    if(base=="plant:三叶草"&&secret("secret:三叶草"))c.cooldown*=.75;
     if((base=="plant:窝瓜"&&secret("secret:压顶")) || (base=="plant:毁灭菇"&&secret("secret:核平")))c.cooldown*=.75;
     if(base=="plant:魅惑菇"&&secret("secret:魅惑"))c.cooldown*=.25;
     if(base=="plant:模仿者"&&secret(data_.imitate_secret))c.cooldown*=data_.imitate_cooldown_factor;

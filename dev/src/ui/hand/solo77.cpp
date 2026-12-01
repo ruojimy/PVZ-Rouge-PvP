@@ -1,4 +1,5 @@
 #include "ui/hand/solo77.h"
+#include "ui/hand/ranked_fast_heads.h"
 #include "ui/hand/texture_pack.h"
 #include "sim/pvp/hand/solo_campaign77.h"
 #include "sim/pvp/hand/pvp76r2_coop.h"
@@ -497,6 +498,8 @@ bool draw_coop(const V& app,const V& r,const V& view){
         pm_pve_ui::f_label(Args{r,V(status),p.pos(x+1.52,3.48),color,p.fs,p.black});
         if(get(view,"can_kick").truthy()&&peer.truthy()&&peer!=V("host"))
             callm(r,SY("button"),Args{V("请出"),p.rect(x+.5,4.45,2.95,.6),V::tuple({V("kick"),peer})});
+        if(!peer.truthy()&&get(view,"can_fill_ai").truthy())
+            callm(r,SY("button"),Args{V("邀请 AI"),p.rect(x+.5,4.45,2.95,.6),V::tuple({V("fill_ai"),seat})});
         if(get(view,"can_change_role").truthy()&&!mine.truthy()&&!peer.truthy())
             callm(r,SY("button"),Args{V("入座"),p.rect(x,5.6,4.2,.68),V::tuple({V("spectator_role"),V("player"),seat})});
     }
@@ -550,6 +553,43 @@ void init_coop(const V& app){
     callm(room,SY("_reset_selection"),Args{});
     store_seats(room,get(pve,"campaign78_seats"));setup_coop_board(room);
 }
+// Standard host-owned AISeat. Campaign choices use the same room commands as the two players.
+V coop_ai_preparation(const V& controller,const V& room,const V& seat){
+    const auto p=getattr(room,SY("pve"));
+    if(!special_coop(p))return V::none();
+    const auto c=seat_campaign(p,seat);
+    if(c.complete)return V(true);
+    const auto phase=getattr(room,SY("phase")),peer=getattr(controller,SY("peer"));
+    auto choose=[&](const Keys& options){
+        auto rows=V::list();
+        for(const auto& key:options)rows.append(V::tuple({V(0),V(key)}));
+        auto choice=ranked_fast_heads::recommendation(V(c.zombie()?"zombie":"plant"),list(c.deck),list(c.defenders),V::list(),rows,V::none());
+        return choice.truthy()?py_str(choice.idx(1)):options.front();
+    };
+    std::string op,key;
+    if(!c.rewards.empty()){op="reward";key=choose(c.rewards);}
+    else{
+        const auto host=callm(room,SY("side_for"),Args{V("host")});
+        if(phase==V("result") || get(getattr(room,SY("confirmed")),py_str(seat).c_str()).truthy())return V(true);
+        if(host.truthy()&&!get(getattr(room,SY("confirmed")),py_str(host).c_str()).truthy())return V(true);
+        if(!coop_ready(room,peer).truthy())op="prepare";
+    }
+    if(op=="prepare"){
+        Keys offers;
+        for(const auto& offer:c.shop)if(!offer.sold&&offer.price<=c.coins&&!has(c.owned,offer.key)&&offer.key.find(':')!=std::string::npos)
+            offers.push_back(offer.key);
+        if(!offers.empty()){op="buy";key=choose(offers);}
+    }
+    if(!op.empty()){
+        auto tag=V::tuple({V("campaign80"),phase,V(c.stage),V(op),V(key)});
+        if(callm(controller,SY("due"),Args{tag,V("confirm")}).truthy()){
+            auto payload=py_dict({{V("type"),V("campaign78")},{V("stage"),V(c.stage)},{V("match"),V(c.last_result)},
+                {V("operation"),V(op)},{V("key"),V(key)}});
+            callm(controller,SY("cmd"),Args{payload});
+        }
+    }
+    return V(true);
+}
 V coop_ready(const V& room,const V& peer){
     const auto p=getattr(room,SY("pve")),seat=callm(room,SY("side_for"),Args{peer});
     if(!seat.truthy())return V("旁观者不能准备");
@@ -563,7 +603,7 @@ V coop_ready(const V& room,const V& peer){
 V coop_command(const V& room,const V& peer,const V& payload){
     const auto p=getattr(room,SY("pve")),op=get(payload,"type");
     if(!special_coop(p))return V::none();
-    if(op==V("fill_ai")||op==V("pve_deck")||op==V("coop_buy")||op==V("coop_reward")||op==V("coop_skip")||op==V("coop_reset_deck")||op==V("coop_gift"))return V("请使用本模式的备战界面");
+    if(op==V("pve_deck")||op==V("coop_buy")||op==V("coop_reward")||op==V("coop_skip")||op==V("coop_reset_deck")||op==V("coop_gift"))return V("请使用本模式的备战界面");
     if(op!=V("campaign78"))return V::none();
     const auto operation=get(payload,"operation"),seat=callm(room,SY("side_for"),Args{peer});
     if(!seat.truthy())return V("仅入座玩家可以调整备战");
@@ -587,6 +627,27 @@ V coop_command(const V& room,const V& peer,const V& payload){
         if(!has(c.rewards,key))return V("奖励已经领取或无效");c.reward(campaign_pools(),key);
     }else if(operation==V("prepare")){
         if(phase==V("result")&&peer!=V("host"))return V("等待房主准备下一关");
+        if(py::in(peer,getattr(room,SY("ai_peers")))){
+            auto draft=c;draft.deck.clear();
+            const auto& pools=campaign_pools();
+            for(int n=0;n<c.slots();++n){
+                V offers=V::list(),preferred=V::list();
+                for(const auto& candidate:c.owned){
+                    if(has(draft.deck,candidate))continue;
+                    auto trial=draft;if(!trial.toggle(pools,candidate).empty())continue;
+                    offers.append(V::tuple({V(0),V(candidate)}));
+                    if(n==0&&!c.zombie()&&get(card(candidate),"producer").truthy())preferred.append(V(candidate));
+                }
+                if(!offers.len())break;
+                auto choice=ranked_fast_heads::recommendation(V(c.zombie()?"zombie":"plant"),list(draft.deck),
+                    c.zombie()?list(c.defenders):V::list(),V::list(),offers,preferred);
+                if(!choice.truthy())choice=offers.idx(0);
+                draft.deck.push_back(py_str(choice.idx(1)));
+            }
+            if(!draft.deck.empty()&&draft.deck!=c.deck){
+                auto seats=py::dict_of(get(p,"campaign78_seats"));setitem(seats,seat,pack(J(draft)));store_seats(room,seats);
+            }
+        }
         const auto ready=coop_ready(room,peer);if(ready.truthy())return ready;
         if(phase==V("result"))callm(room,SY("_reset_selection"),Args{});
         setup_coop_board(room);
@@ -898,7 +959,7 @@ bool action(const V& app,const V& input){
     const auto pve=local_room_view(app);
     const bool coop=special_coop(pve);
     if(kind!=V("solo77")&&!coop)return false;
-    if(kind==V("fill_ai")&&coop)return true;
+    if(kind==V("fill_ai")&&coop)return false;
     V s=getattr(app,SY("state"));auto op=kind==V("solo77")?py_str(input.idx(1)):py_str(kind),arg=input.len()>2?py_str(input.idx(2)):"";
     try{
         if(op=="variant"){

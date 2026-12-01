@@ -1,0 +1,13 @@
+{
+  "transport": "loopback TCP",
+  "role_policy_sha256": {
+    "host": "0932ee039b2b7d66ab45dbe42d1421c59c7d3c3ee05daee8e6f4508a55f9f68b",
+    "guest": "2b06a159dd8f5f2067770df27afbebaadf923c66995cfa0407ff857c6775a5d2"
+  },
+  "game_sha256": "8794c9399ae8f2ed163d62e33e43b36e9f5ad1485e7f3abcdea85801e1b5c46b",
+  "peer_binary_sha256": "f058647ee866b5d8b9f03dd3e72afff98a3473eee177a71e45c423d83af92d0d",
+  "exit_codes": [
+    0,
+    0
+  ]
+}

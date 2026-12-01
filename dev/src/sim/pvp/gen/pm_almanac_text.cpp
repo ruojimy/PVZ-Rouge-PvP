@@ -78,7 +78,8 @@ void init() {
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:萝卜伞"), SV("萝卜伞僵尸生命翻倍，技能冷却变为原来的25%；魅惑后仍保留强化。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:手雷"), SV("掷弹兵僵尸冷却减半，手雷在落点周围3×3格秒杀敌方普通单位；戴夫仍受秒杀伤害保护。魅惑后保留强化，仍可反弹、吹动。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zsecret:空输"), SV("飞贼僵尸费用升至125脑光，部署冷却减半。落地召唤1只路障僵尸，路障被禁也可召唤，继承指挥和阵营。")); // PvP75 almanac notes
-    pvz::setitem(pm_almanac_text::NOTES, SV("secret:光疗"), SV("路灯花可在空中种植，生命与治疗量翻倍。每秒对以自身为中心的7×7格内所有敌人造成2点伤害，对僵尸戴夫同样生效。治疗脉冲还会唤醒范围内沉睡的己方植物。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("plant:芦笋战机"), SV("线弹对僵尸造成10伤害，可连续穿透普通目标，不能穿透二类防具。对僵尸戴夫单次造成2伤害，不击倒。")); // PvP75 almanac notes
+    pvz::setitem(pm_almanac_text::NOTES, SV("secret:光疗"), SV("路灯花100阳光，可在空中种植，生命与治疗量翻倍。每秒对以自身为中心的7×7格内所有敌人造成2点伤害，对僵尸戴夫同样生效。治疗脉冲还会唤醒范围内沉睡的己方植物。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:巴豆"), SV("被啃即消失：啃咬者受150伤害、眩晕6秒、二级中毒；身后喷出6格毒气，接触的僵尸受60伤害、眩晕3秒、一级中毒。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("plant:激光豆"), SV("点它后在面朝±80°、8～20格内选点，持续发射激光：每0.4秒伤害30÷光束长度（格），对戴夫固定1点；再点一次停止。")); // PvP75 almanac notes
     pvz::setitem(pm_almanac_text::NOTES, SV("zombie:盾卫僵尸"), SV("平时防御12。受伤举盾后6秒内防御60、免疫击退、移速降低40%，放下后冷却4秒。携带守卫后对应为24、600和2秒。")); // PvP75 almanac notes

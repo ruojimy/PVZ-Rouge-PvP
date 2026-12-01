@@ -62,7 +62,7 @@ void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const C
     if(has("三五成群")&&one(key,{"zombie:普通僵尸","zombie:鸭子普通僵尸","zombie:黑普通僵尸"})){
         const bool native=!(parent&&parent->card&&one(*parent->card,{"zombie:旗帜僵尸","zombie:黑旗帜僵尸"}));
         z->registration.secret_crowd.set(native);
-        if(native)scale_speed(z,"三五成群",1.);
+        if(native)scale_speed(z,"三五成群",.5);
     }
 }
 void ColdZombieSecrets::on_deployed(const std::string& entity,const std::optional<std::string>& grave){

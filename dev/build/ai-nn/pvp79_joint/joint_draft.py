@@ -1,0 +1,62 @@
+from joint_env import *
+import random,subprocess
+from scipy.special import ndtr
+
+def representation(heads,side,action,decks,bans,options):
+    model,keys,ids,owners=heads;h=model[side];enemy=opposite(side)
+    flags=[float(action['stage']==k) for k in ('opening_ban','opening_pick','second_ban','final_pick')]
+    ban=action['kind']=='ban'
+    flags.extend([not ban,ban,side=='plant',side=='zombie',len(decks[side])/7,len(decks[enemy])/7,len(bans)/16])
+    pools=np.zeros((4,96),np.float32)
+    for g,seq in enumerate([decks[side],decks[enemy],bans]):
+        for key in seq:
+            if key in ids:
+                i=ids[key];pools[3 if g==2 and owners[i]!=side else g]+=h['cards'][i]
+    def layer(x,k):
+        w,b=h[k];y=x@w.T+b;return y*ndtr(y)
+    ctx=layer(np.concatenate((pools.ravel(),np.asarray(flags,np.float32))),'context')
+    card=h['cards'][[ids[k] if k is not None else len(keys) for k in options]]
+    return layer(np.column_stack((np.broadcast_to(ctx,(len(options),len(ctx))),card)),'score')
+
+def draft(seed,bundle,heads,builtin,style):
+    env={**os.environ,'PVZ_RANKED_FAST_HEADS':str(bundle)}
+    weights=[.60,.23,.12,.05] if style=='top4' else [.29,.20,.15,.12,.09,.07,.05,.03]
+    rng=random.Random(seed)
+    with subprocess.Popen([ROOM],cwd=RELEASE,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                          creationflags=subprocess.CREATE_NO_WINDOW) as room:
+        def ask(op,**args):
+            room.stdin.write(json.dumps(dict(op=op,**args),ensure_ascii=False).encode()+b'\n');room.stdin.flush()
+            line=room.stdout.readline()
+            if not line:raise RuntimeError(room.stderr.read().decode('utf8','replace'))
+            ans=json.loads(line)
+            if isinstance(ans,dict) and 'error' in ans:raise RuntimeError(ans['error'])
+            return ans
+        try:
+            st=ask('start',seed=seed,map='家院',night=False,weather='clear');terrain=st['terrain']['terrain_hash'];trace=[]
+            while (a:=st['action']) is not None:
+                side=a['side'];ban=a['kind']=='ban';u=rng.random()
+                if side in builtin:
+                    info=ask('builtin');first=key=info['card'];rank=1
+                else:
+                    first=ask('selected')['card'];key=first;rank=1
+                    if style!='greedy':
+                        target=a.get('target',a['category'])
+                        offers=[k for k,owner in zip(heads[1],heads[3]) if owner==target and (not ban or (a['category']=='secret')==k.startswith(('secret:','zsecret:')))]
+                        if ban:offers.append(None)
+                        legal=ask('legal',keys=offers,count=len(offers))
+                        top=games.prepare.distribution(heads,side,a,st,legal)
+                        assert first in legal
+                        top=([first]+[v for v in top if v!=first])[:len(weights)]
+                        level=np.cumsum(weights[:len(top)]);rank=1+min(len(top)-1,int(np.searchsorted(level,u*level[-1],side='right')))
+                        key=top[rank-1]
+                trace.append(dict(side=side,kind=a['kind'],stage=a['stage'],first=first,rank=rank,card=key))
+                st=ask('act',key=key)
+            rules=st['rules'];hist=st['history']
+            assert rules['build']==VERSION and rules['ranked'] and not rules['extra_slot'] and rules['plant_slots']==rules['zombie_slots']==7
+            if st.get('battle_error'):return None,st['battle_error']
+            assert len(hist)==30 and all(r['step']==i+1 and all(r[k]==trace[i][k] for k in ('side','card','kind','stage')) for i,r in enumerate(hist))
+            assert all(len(set(st['decks'][s]))==7 and st['decks'][s]==[r['card'] for r in hist if r['kind']=='pick' and r['side']==s] for s in SIDES)
+            assert st['bans']==[r['card'] for r in hist if r['kind']=='ban' and r['card'] is not None]
+            return dict(seed=seed,map='家院',weather='clear',night=False,terrain_hash=terrain,rules=rules,decks=st['decks'],bans=st['bans'],draft_history=hist,sampling=trace),None
+        finally:room.stdin.close()
+

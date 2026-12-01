@@ -1,26 +1,27 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP79 r5**（`1.6.0.79-typed.20261130-r5`）。Android versionCode 为 **1130091**。英文版为 PvP64。
+中文版最新正式版为 **PvP80 r1**（`1.6.0.80-typed.20261201-r1`）。Android versionCode 为 **1201092**。英文版为 PvP64。
 
 ## 下载
 
-[PvP79 r5 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.79-pvp79-r5) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP80 r1 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.80-pvp80-r1) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-20261130-pvp79-r5.zip) | 完整解压后运行「启动PvP.cmd」 |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-1.6.0.79-typed.20261130-r5-1130091-pvp79r5-20261130-b.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/PvZ-PvP-Native-20261130-pvp79-r5-Developer-Package.zip) | 源码、生成器、冻结生产阶段和配套验证 |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.79-pvp79-r5/zh-SHA256SUMS.txt) | 核对上述三个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r1/PvZ-PvP-Native-20261201-pvp80-r1.zip) | 完整解压后运行「启动PvP.cmd」 |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r1/PvZ-PvP-Native-1.6.0.80-typed.20261201-r1-1201092-pvp80-20261201-d.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r1/PvZ-PvP-Native-20261201-pvp80-r1-Developer-Package.zip) | 源码、生成器、冻结生产阶段和配套验证 |
+| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r1/PvZ-PvP80-AI-v1.zip) | 独立更新选卡和席位策略，包含使用说明 |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r1/zh-SHA256SUMS.txt) | 核对上述四个包 |
 
-## PvP79 更新
+## PvP80 更新
 
-- 新增旋转菠萝和黑蹦蹦僵尸，1v1 PvP 与单人我是僵尸支持红蓝双旗及框选分队。
-- r5 保留原死斗模式，植物方自动获得无土栽培，取消第十分钟的死斗裁决。
-- 调整火炬、钩索僵尸等费用、蹦蹦踩踏效果以及多种植物和僵尸秘籍。
-- 完整改动见[版本说明](dev/更新说明-PvP79.md)，验证范围见[验证摘要](docs/pvp79-r5-validation.json)。
+- 调整芦笋战机、植物与僵尸卡牌费用和技能，并更新墓碑受控制时的出兵规则。
+- 更新选卡与局内策略；合作我是僵尸和合作抽奖可由房主邀请 AI 到空席。
+- 支持独立更新 AI 策略包；使用不同策略包的 PvP80 玩家可以同房，详见[版本说明](dev/更新说明-PvP80.md)。
+- 完整改动与验证范围见[版本说明](dev/更新说明-PvP80.md)和[验证摘要](docs/pvp80-r1-validation.json)。
 
-r5 已进行 16 个定向场景、Windows 成包冒烟及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。PvP79 r1 既有全量结果不能视为 r5 的全量结果。
+r1 已进行 15 个定向场景、Windows 成包冒烟及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。
 
 ## 神经网络 AI 研究
 
@@ -32,7 +33,7 @@ r5 已进行 16 个定向场景、Windows 成包冒烟及 Android 签名连续�
 
 ## 源码与升级
 
-`dev/` 对应 PvP79 r5 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP79.json](dev/MANIFEST-PvP79.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP80 r1 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP80.json](dev/MANIFEST-PvP80.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

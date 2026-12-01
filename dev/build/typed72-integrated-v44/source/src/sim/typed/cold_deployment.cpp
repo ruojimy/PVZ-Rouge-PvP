@@ -11,7 +11,9 @@ std::vector<ColdPlacementPlant> ColdDeployment::placement_roster()const{
     std::vector<ColdPlacementPlant> result;result.reserve(world_.plant_roster->size());
     for(const auto& p:*world_.plant_roster){const auto content=text(p->source.content);if(content=="抓人草触手")continue;
         const bool vine=one(content,{"阳光藤蔓","忧郁藤蔓","抓人草"});const bool shell=p->kind=="南瓜头"||vine||(p->kind=="模仿者"&&text(p->copy_card)=="plant:抓人草");
-        const bool air=one(content,{"旋转芜菁","芦笋战机","旋转菠萝"})||(p->kind=="模仿者"&&one(text(p->copy_card),{"plant:旋转芜菁","plant:芦笋战机","plant:旋转菠萝"}));
+        const auto effect=[&](const std::string& secret){return std::find(native_secrets_->begin(),native_secrets_->end(),secret)!=native_secrets_->end();};
+        const auto copy_id=text(p->copy_card);
+        const bool air=((p->kind=="路灯花"||copy_id=="plant:路灯花")&&effect("光疗")) || ((p->kind=="海蘑菇"||copy_id=="plant:海蘑菇")&&effect("水兵")) || one(content,{"旋转芜菁","芦笋战机","旋转菠萝"})||(p->kind=="模仿者"&&one(text(p->copy_card),{"plant:旋转芜菁","plant:芦笋战机","plant:旋转菠萝"}));
         // Serialized native placement state writes True whenever 睡觉 exists.
         const auto card=text(p->protection.card);const auto copy=text(p->copy_card);
         const bool exclusive=card=="plant:激光豆"||card=="plant:玉米加农炮"||copy=="plant:激光豆"||copy=="plant:玉米加农炮";  // PvP76 r3
@@ -113,7 +115,7 @@ void ColdDeployment::flag_reinforcements(const std::string& flag_id){
     // This query intentionally bypasses card bans; each spawn still performs
     // the actual internal-handout resolution and budget guard.
     const auto actual=placement_.unit_card(Seat::zombie,key);std::vector<RoomPublishedUnit> graves;
-    for(const auto& u:published_.units)if(u.side==Seat::zombie&&u.card->behavior=="grave"&&u.hp>0.)graves.push_back(u);
+    for(const auto& u:published_.units)if(u.side==Seat::zombie&&u.card->behavior=="grave"&&u.hp>0.&&!placement_.grave_disabled(u))graves.push_back(u);
     std::sort(graves.begin(),graves.end(),[](const auto& a,const auto& b){return a.id<b.id;});
     ColdParent parent;parent.id=flag_id;parent.card=flag->card->id;
     for(const auto& grave:graves){const double facing=published_.heroes.at(seat_index(Seat::zombie)).value().visible.facing;const auto position=placement_.grave_soldier_exit(actual,Seat::zombie,grave,facing);

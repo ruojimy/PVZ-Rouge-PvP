@@ -247,10 +247,12 @@ void FlyingPlants::projectiles() {
             entity->motion.get().x=py::mod(origin.x+delta.x*fraction,world_.world_width.get());
             entity->motion.get().y=origin.y+delta.y*fraction;
             const auto* body=std::get_if<CombatTarget>(&candidate.target);
-            const double amount=body && body->is_hero()?(yes(entity->flying.piercing)?1.:2.5):entity->flying.damage.get();
+            const double amount=body && body->is_hero()?(yes(entity->flying.piercing)?2.:2.5):entity->flying.damage.get();
+            const bool hand_armor=body && !body->is_hero() && body->unit->body.hand_hp>0.
+                && UnitProtection::class_two_armor(body->unit->body.hand);
             targets_.damage(source,candidate.target,amount,entity->facing,true);
             queries_.invalidate();
-            if(!yes(entity->flying.piercing)){destroyed=true;break;}
+            if(hand_armor || !yes(entity->flying.piercing)){destroyed=true;break;}
         }
         if(destroyed || wall<=1.)continue;
         entity->motion.get().x=py::mod(origin.x+delta.x,world_.world_width.get());

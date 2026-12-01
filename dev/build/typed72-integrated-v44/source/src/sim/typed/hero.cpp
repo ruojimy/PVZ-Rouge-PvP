@@ -234,9 +234,9 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
         amount=cap_damage(std::move(key),amount,cap);
     }
     const auto projectile=s?name(s->projectile):std::string_view{};
-    const bool dart_hit=kind==HeroHit::content && team_of(side)==Seat::zombie &&
-                        (projectile=="回旋镖弹" || projectile=="毒镖弹");
-    if(dart_hit)amount=projectile=="毒镖弹"?4.:2.;
+    const bool steady_hit=kind==HeroHit::content && team_of(side)==Seat::zombie &&
+                        (projectile=="回旋镖弹" || projectile=="毒镖弹" || projectile=="芦笋线弹");
+    if(steady_hit)amount=projectile=="毒镖弹"?4.:2.;
     amount*=pea_hybrid_multiplier(s);
     if(damage_factors_enabled)amount*=damage_factor(side);
     if(last_stand_enabled)amount=last_stand_amount(side,amount);
@@ -250,7 +250,7 @@ double HeroCombat::damage(Seat side, double amount, HeroHit kind) {
         const auto& player=players[seat_index(seat)];
         const bool guarded=team_of(seat)==Seat::plant && (tick<hero(side).turn_guard_until_tick ||
             (player && globals.hp.get()<20. && has(player->secrets,"secret:咖啡")));
-        if(dart_hit || kind==HeroHit::poison || guarded)globals.down=a.down;
+        if(steady_hit || kind==HeroHit::poison || guarded)globals.down=a.down;
         copy_hurt(a,globals);
     } catch(...) {globals=std::move(saved);throw;}
     globals=std::move(saved);

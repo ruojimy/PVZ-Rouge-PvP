@@ -292,6 +292,9 @@ int main(int argc, char** argv) {
         }
         if (chdir(root.c_str()) != 0) SDL_Log("chdir %s failed", root.c_str());
         set_env("PVP_USERDATA", root + "/pvp_userdata");
+        // An independent policy can be copied here with adb on a stock device.
+        if(const auto* external=SDL_AndroidGetExternalStoragePath();external&&*external&&!std::getenv("PVZ_AI_POLICY"))
+            set_env("PVZ_AI_POLICY",std::string(external)+"/ai/seat-policy-v1.json");
         set_env("ANDROID_PRIVATE", root);   // app._is_android(): touch layout, android display path
     }
 #endif

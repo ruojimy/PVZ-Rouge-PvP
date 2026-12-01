@@ -99,7 +99,7 @@ COSTS.update({"zombie:"+name: cost for name, cost in (
 GRAVE_BALANCE = {
     "zombie:脑光墓碑":dict(hp=75,period=16.),
     "zombie:双生脑光墓碑":dict(hp=30,period=16.),
-    "zombie:成长脑光墓碑":dict(hp=75,period=16.,mature_hp=150),
+    "zombie:成长脑光墓碑":dict(hp=50,period=16.,mature_hp=100),
     "zombie:坚固脑光墓碑":dict(hp=900,period=12.),
 }
 

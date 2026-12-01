@@ -164,6 +164,14 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
     if(!special_legal&&card.behavior!="grass"&&!yes(placed.allow_air)&&!shell&&!(copied&&yes(copied->aquatic))&&!native.accepts(card.native_input_name,row,col))return "此处不符合原版种植条件";
     plan.copied=std::move(copied);plan.copy_id=copied_id;plan.temporary=plan.copied.has_value();return plan;
 }
+bool ColdPlacement::grave_disabled(const RoomPublishedUnit& grave)const{
+    auto object=world_.native_objects.get(grave.id);
+    if(object)if(auto z=std::get_if<ZombieRef>(&*object)){
+        const auto& b=(*z)->body;
+        return b.ice.or_missing(0.)>1000. || b.butter.or_missing(0.)>0. || b.stun.or_missing(0.)>0.;
+    }
+    return grave.frozen||grave.buttered||grave.stunned;
+}
 ColdPlacementResult ColdPlacement::zombie(Seat seat,const std::string& key,Point p,std::optional<std::string> grave_id,std::optional<std::string> copied_id)const{
     if(!present(seat))return "未知玩家";if(room_.result)return "对局已结束";
     if(!std::isfinite(p.x)||!std::isfinite(p.y))return "坐标无效";
@@ -205,6 +213,7 @@ ColdPlacementResult ColdPlacement::zombie(Seat seat,const std::string& key,Point
                 const bool tile_hit=int(std::floor(mod(pos.x,width())/tile))==cell.x&&int(std::round(pos.y/tile))-1==cell.y;
                 const bool sprite_hit=grave_id&&*grave_id==item.key&&std::abs(delta(pos.x,p.x,width()))<35.&&std::abs(pos.y-p.y-20.)<50.;
                 if(tile_hit||sprite_hit){
+                    if((*grave)->body.ice.or_missing(0.)>1000.||(*grave)->body.butter.or_missing(0.)>0.||(*grave)->body.stun.or_missing(0.)>0.)return "墓碑受控，暂时无法出兵";
                     plan.position={pos.x,pos.y};return plan;
                 }
             }
@@ -215,6 +224,7 @@ ColdPlacementResult ColdPlacement::zombie(Seat seat,const std::string& key,Point
     if(team==Seat::zombie&&card.behavior!="grave"){
         const auto* grave=grave_id?find(*grave_id):nullptr;
         if(!grave||grave->side!=team||grave->card->behavior!="grave"||grave->hp<=0.)return "请选择存活的己方脑光墓碑";
+        if(grave_disabled(*grave))return "墓碑受控，暂时无法出兵";
         const auto exit=yes(card.aquatic)?aquatic_exit(card,team,*grave,facing(seat)):grave_soldier_exit(card,team,*grave,facing(seat));
         if(!exit)return yes(card.aquatic)?"水生僵尸需要墓碑前方两格内可达的水面出兵口":"墓碑出兵口被地形或敌方单位阻挡";
         plan.position=*exit;plan.position.x=mod(plan.position.x,width());return plan;

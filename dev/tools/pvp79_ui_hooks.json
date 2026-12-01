@@ -247,12 +247,12 @@
   {
     "file": "src/sim/pvp/gen/pm_catalog.cpp",
     "before": "    if (((L_base_id == SV(\"plant:胆小菇\"))",
-    "after": "    if(L_base_id==SV(\"plant:咖啡豆\") && py::in(SV(\"secret:咖啡\"),L_s))pvz::setitem(L_c,SV(\"cost\"),V(0.));\n    if(L_base_id==SV(\"plant:路灯花\") && py::in(SV(\"secret:光疗\"),L_s))pvz::setitem(L_c,SV(\"allow_air\"),V(true));\n    if(L_base_id==SV(\"plant:仙人掌\") && py::in(SV(\"secret:尖刺\"),L_s))pvz::setitem(L_c,SV(\"hp\"),rd(L_c,SV(\"hp\"))*V(2.));\n    if (((L_base_id == SV(\"plant:胆小菇\"))"
+    "after": "    if(L_base_id==SV(\"plant:咖啡豆\") && py::in(SV(\"secret:咖啡\"),L_s))pvz::setitem(L_c,SV(\"cost\"),V(0.));\n    if(L_base_id==SV(\"plant:路灯花\") && py::in(SV(\"secret:光疗\"),L_s)){pvz::setitem(L_c,SV(\"allow_air\"),V(true));pvz::setitem(L_c,SV(\"cost\"),V(100.));}\n    if((L_base_id==SV(\"plant:土豆地雷\")||L_base_id==SV(\"plant:原始土豆地雷\")) && py::in(SV(\"secret:地雷\"),L_s))pvz::setitem(L_c,SV(\"hp\"),rd(L_c,SV(\"hp\"))*V(1.5));\n    if(L_base_id==SV(\"plant:仙人掌\") && py::in(SV(\"secret:尖刺\"),L_s))pvz::setitem(L_c,SV(\"hp\"),rd(L_c,SV(\"hp\"))*V(2.));\n    if (((L_base_id == SV(\"plant:胆小菇\"))"
   },
   {
     "file": "src/sim/pvp/gen/pm_catalog.cpp",
     "before": "    if (((L_base_id == SV(\"plant:魅惑菇\"))",
-    "after": "    if((L_base_id==SV(\"plant:窝瓜\") && py::in(SV(\"secret:压顶\"),L_s)) || (L_base_id==SV(\"plant:毁灭菇\") && py::in(SV(\"secret:核平\"),L_s)))\n        pvz::setitem(L_c,SV(\"cooldown\"),rd(L_c,SV(\"cooldown\"))*V(.75));\n    if (((L_base_id == SV(\"plant:魅惑菇\"))"
+    "after": "    if(L_base_id==SV(\"plant:三叶草\") && py::in(SV(\"secret:三叶草\"),L_s))pvz::setitem(L_c,SV(\"cooldown\"),rd(L_c,SV(\"cooldown\"))*V(.75));\n    if((L_base_id==SV(\"plant:窝瓜\") && py::in(SV(\"secret:压顶\"),L_s)) || (L_base_id==SV(\"plant:毁灭菇\") && py::in(SV(\"secret:核平\"),L_s)))\n        pvz::setitem(L_c,SV(\"cooldown\"),rd(L_c,SV(\"cooldown\"))*V(.75));\n    if (((L_base_id == SV(\"plant:魅惑菇\"))"
   },
   {
     "file": "src/sim/pvp/gen/pm_zombie_secret_catalog.cpp",
@@ -298,5 +298,25 @@
     "file": "src/sim/pvp/gen/pm_pvp66_secrets.cpp",
     "before": "pm_pvp66_secrets::LANTERN_DAMAGE = V(12.0);",
     "after": "pm_pvp66_secrets::LANTERN_DAMAGE = V(2.0);"
+  },
+  {
+    "file": "src/ui/gen/pm_lobby_room.cpp",
+    "before": "#include \"ui/gen/pm_lobby_room.h\"",
+    "after": "#include \"ui/gen/pm_lobby_room.h\"\n#include \"ui/hand/solo77.h\""
+  },
+  {
+    "file": "src/ui/gen/pm_lobby_room.cpp",
+    "before": "        L_preparation_action = V::func(pm_coop_ai::f_preparation_action);",
+    "after": "        if(!solo77::coop_ai_preparation(self_v(),L_room,L_side).is_none())return V::none();\n        L_preparation_action = V::func(pm_coop_ai::f_preparation_action);"
+  },
+  {
+    "file": "src/ui/gen/pm_rendering.cpp",
+    "before": "    if(test74::icon(a_screen,py_str(L_name),L_rect,L_flip.truthy()))return V::none();",
+    "after": "    if(test74::icon(a_screen,py_str(L_name),L_rect,L_flip.truthy()))return V::none();\n    if(L_name==V(\"疾行戴夫\")){\n        const auto x=rd(L_rect,V(0)),y=rd(L_rect,V(1)),w=rd(L_rect,V(2)),h=rd(L_rect,V(3));\n        m_icon(Args{V(\"疯狂戴夫\"),V::tuple({x+w*V(.12),y+h*V(.32),w*V(.76),h*V(.68)}),L_flip});\n        m_icon(Args{V(\"三叶草\"),V::tuple({x+w*V(.27),y,w*V(.46),h*V(.42)}),L_flip});\n        return V::none();\n    }"
+  },
+  {
+    "file": "src/sim/pvp/gen/pm_balance.cpp",
+    "before": "{SV(\"zombie:成长脑光墓碑\"), py_dict({{SV(\"hp\"), V(75.0)}, {SV(\"period\"), V(16.0)}, {SV(\"mature_hp\"), V(150.0)}})}",
+    "after": "{SV(\"zombie:成长脑光墓碑\"), py_dict({{SV(\"hp\"), V(50.0)}, {SV(\"period\"), V(16.0)}, {SV(\"mature_hp\"), V(100.0)}})}"
   }
 ]

@@ -68,6 +68,8 @@ void EntityRegion::special(Frame& f) {
         if(q.big_sit.get()==0.){p.vx=0.;p.vy=w.plk*700.;}
         if(p.vy==0. && f.collision==1 && q.sit.get()==0.) {
             e->expires.set(800.);q.sit.set(1.);w.screen_shake.set({50.,0.,0.});w.sound("巨锤",p);
+            const bool empowered=has(*world_.heroes.globals.secrets.get(),"压顶");
+            std::vector<CombatTarget> direct;
             const auto count=world_.targets->size();
             for(size_t z=0;z<count;++z) {
                 const auto current=entity(f.index);
@@ -75,13 +77,17 @@ void EntityRegion::special(Frame& f) {
                 const auto& tpos=position(world_.targets->at(z));
                 if(yes(current->squash.zombie_entity) || std::abs(tpos.x-origin.x)>tile ||
                    std::abs(tpos.y-origin.y)>tile*2.)continue;
-                damage_.damage_zombie(z,current->facing,500.);
-                if(has(*world_.heroes.globals.secrets.get(),"压顶")) {
+                const auto& hit=world_.targets->at(z);
+                if(empowered && !hit.is_hero() && world_.heroes.owner(source_ref(hit.unit))==world_.heroes.owner())continue;
+                if(empowered)direct.push_back(hit);
+                damage_.damage_zombie(z,current->facing,empowered?750.:500.);
+                if(empowered) {
                     const auto target=world_.targets->at(z);
                     if(target.is_hero())world_.heroes.write_proxy_status(target.hero,HeroStatus::stun,2000.);
                     else target.unit->body.stun.set(2000.);
                 }
             }
+            if(empowered)squash_.splash_around(direct,world_.world_width.get());
         }
         auto& sit=entity(f.index)->squash.sit;
         if(sit.get()>0. && sit.get()<30.)sit.set(sit.get()+1.);

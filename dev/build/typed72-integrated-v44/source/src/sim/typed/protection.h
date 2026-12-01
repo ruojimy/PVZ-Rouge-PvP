@@ -59,6 +59,7 @@ public:
     double amount(DamageTarget, double);
     double multiplier(const DamageTarget&) const;
     double damage_factor(const DamageTarget&) const;
+    static bool class_two_armor(const std::string& hand);
     bool shield_first(const DamageTarget&, double hand_hp) const;
     bool selected(const DamageTarget&) const;
     bool focused(const DamageTarget&) const;
