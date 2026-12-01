@@ -306,7 +306,7 @@ void ZombieMotion::bite(ZombieMotionFrame& f){
     const auto cell=tile(f.cell.y,f.cell.x);
     std::optional<size_t> target;
     if(cell->plant.present()){
-        target=lookup_pvp_plant(world_,f.cell,false);
+        target=b.kind=="飞贼僵尸"?lookup_thief_plant(world_,f.cell):lookup_pvp_plant(world_,f.cell,false);
         const auto& plants=*world_.plant_roster;
         if(target){
             const auto& p=plants.at(*target);

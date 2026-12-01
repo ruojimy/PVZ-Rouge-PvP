@@ -353,7 +353,7 @@ void PlantRegion::gloom(const Frame& frame) {
 void PlantRegion::pitcher(const Frame& frame) {
     const auto index=frame.index;auto& runtime=world_.runtime;auto& globals=world_.heroes.globals;const auto tile=runtime.tile;
     if(plant(index).shooting.get()==0.) {
-        bool shoot=false;globals.xx.set(double(plant(index).cell.x));const auto facing=plant(index).facing;
+        bool shoot=frame.name=="卷心菜投手" && secret("卷心菜");globals.xx.set(double(plant(index).cell.x));const auto facing=plant(index).facing;
         for(const auto distance:services_.pitcher_columns()) {
             const auto column=globals.xx.get()+facing*distance;
             if(std::any_of(indexes_.columns->begin(),indexes_.columns->end(),[&](const auto& item){return item.first==column;})){shoot=true;break;}

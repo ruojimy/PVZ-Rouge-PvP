@@ -3,7 +3,7 @@ J pvp80_checks(){
     rows.push_back(scenario("80.catalog",[](){
         Fixture f(decks({"plant:芦笋战机"},{"zombie:普通僵尸","zombie:脑光墓碑"}));auto& m=*f.match;
         std::map<std::string,double> prices={{"plant:大蒜",75},{"plant:毁灭菇",75},{"plant:弹簧草",50},{"plant:忧郁蘑菇",125},{"plant:甜椒投手",175},
-            {"plant:豌豆迫击炮",200},{"plant:西瓜投手",250},{"plant:杨桃",275},{"plant:冰瓜投手",300},{"plant:芦笋战机",175},{"zombie:盾卫僵尸",175}};
+            {"plant:豌豆迫击炮",200},{"plant:西瓜投手",250},{"plant:杨桃",275},{"plant:冰瓜投手",300},{"plant:芦笋战机",175},{"plant:地刺王",125},{"zombie:盾卫僵尸",175}};
         for(const auto& [id,cost]:prices){
             near(m.catalog.resolve(id,{}).cost,cost,id);
             near(rd(pm_catalog::f_actual_card(Args{V(id),V::list()}),V("cost")).num(),cost,id+" UI");
@@ -19,6 +19,11 @@ J pvp80_checks(){
             auto land=m.catalog.resolve(std::string("zombie:")+name,{}),water=m.catalog.resolve(std::string("zombie:水上")+name,{});
             near(water.cost,land.cost,name);near(water.hp.get(),land.hp.get(),name);near(water.cooldown,land.cooldown,name);
             near(water.period.get(),land.period.get(),name);
+            if(std::string(name)=="双生脑光墓碑"){
+                near(land.cooldown,24.,"land twin cooldown");
+                for(const auto& key:{land.id,water.id})
+                    near(rd(pm_catalog::f_actual_card(Args{V(key),V::list()}),V("cooldown")).num(),24.,key+" UI");
+            }
             if(std::string(name)=="成长脑光墓碑"){near(land.cost,50,name);near(land.hp.get(),50,name);near(land.mature_hp.get(),100,name);near(water.mature_hp.get(),100,name);}
             else if(std::string(name)=="脑光墓碑")near(land.cost,60,name);
         }
@@ -102,19 +107,135 @@ J pvp80_checks(){
         };
         const auto a=trajectory(3,940.),b=trajectory(944,80.);expect(a==b&&a[0]!=a[1],"sky sequence");return J{{"drops",a}};
     }));
+    rows.push_back(scenario("80.hybrid_soil",[](){
+        const auto base=battle_from_scenario({{"fixture_flat",true},{"seed",76301}});
+        const auto terrain=getattr(base.battle,SY("map")),rules=getattr(base.battle,SY("rules"));
+        J results=J::array();const J peas={"plant:豌豆射手","plant:寒冰射手","plant:双发射手","plant:机枪射手","plant:原始豌豆射手","plant:裂荚射手"};
+        for(bool book:{false,true}){
+            J deck=peas;deck.push_back("plant:模仿者");deck.push_back("plant:三向射手");
+            if(book)deck.push_back("secret:豌豆杂交");
+            Fixture f(decks(deck,{"zombie:脑光墓碑"}),{{"clear_cooldowns",true},{"rules",{{"plant_slots",12}}}});
+            auto& m=*f.match;m.fixture_player(Seat::plant,{{"resource",9000}});
+            int col=12;
+            for(const auto& entry:deck){
+                const auto key=entry.get<std::string>();
+                if(key=="plant:模仿者"||key.starts_with("secret:"))continue;
+                auto& floor=m.battle.terrain.native_at(20,col).block;floor.set("石头");
+                const Point site{(col+.5)*f.tile(),19.5*f.tile()};++col;
+                const bool wanted=book && key!="plant:三向射手";
+                auto valid=[&](const std::string& slot,std::optional<std::string> copy){
+                    return m.cold_deployment.placement(Seat::plant,slot,site,{},copy).plan.has_value();
+                };
+                auto tile_data=rd(rd(rd(terrain,V("tiles")),V(20)),V(col-1));
+                setitem(tile_data,V("kind"),V("石头"));setitem(rd(tile_data,V("native")),V("方块"),V("石头"));
+                const auto preview=pm_preview::new_PreviewBattle(Args({py::json_loads(V(m.snapshot_json(false,true).dump())),terrain,rules},{{SY("bridge"),base.bridge}}));
+                const auto check_preview=[&](const std::string& slot,const V& copy){
+                    const auto r=callm(preview,SY("placement"),Args{V("plant"),V(slot),V(site.x),V(site.y),V::none(),copy});
+                    expect(!r.idx(0).truthy()==wanted,key+" peer "+slot+": "+py_str(r.idx(0)));
+                };
+                check_preview(key,V::none());check_preview("plant:模仿者",V(key));
+                expect(valid(key,{})==wanted,key+" direct");
+                expect(valid("plant:模仿者",key)==wanted,key+" copy");
+                if(wanted){
+                    floor.set("空");expect(!valid(key,{}),"hybrid floating "+key);floor.set("石头");
+                    const auto err=m.cold_deployment.deploy(Seat::plant,key,site,{},{},1.);expect(err.empty(),key+err);
+                    expect(!valid("plant:模仿者",key),"occupied cell "+key);
+                }
+                results.push_back({{"plant",key},{"secret",book},{"legal",wanted}});
+            }
+        }return J{{"cases",results}};
+    }));
+    rows.push_back(scenario("80.cabbage_empty_lane",[](){
+        J rows=J::array();
+        for(const auto& [kind,book,facing,target]:std::vector<std::tuple<std::string,bool,int,bool>>{
+            {"卷心菜投手",true,1,false},{"卷心菜投手",true,-1,false},{"卷心菜投手",false,1,false},
+            {"卷心菜投手",false,1,true},{"玉米投手",true,1,false},{"西瓜投手",true,1,false}}){
+            J deck={"plant:"+kind};
+            if(book){if(kind!="卷心菜投手")deck.push_back("plant:卷心菜投手");deck.push_back("secret:卷心菜");}
+            Fixture f(decks(deck,{"zombie:脑光墓碑"}));auto& m=*f.match;
+            f.hero_at(Seat::plant,312.);f.hero_at(Seat::zombie,target?1656.:312.);
+            auto plant=f.plant(kind,1512.,facing);
+            const auto wanted=int(kind=="卷心菜投手"&&(target||book));
+            std::vector<EntityRef> volleys;int bounce=0;
+            for(int step=0;step<1150;step+=5){
+                f.run(5);
+                for(const auto& e:*m.battle.runtime.entities.list()){
+                    if(e->kind!="卷心菜"&&e->kind!="玉米粒"&&e->kind!="黄油"&&e->kind!="西瓜")continue;
+                    if(std::find(volleys.begin(),volleys.end(),e)==volleys.end()){
+                        volleys.push_back(e);expect(e->facing==facing,"wrong projectile direction");
+                        if(book&&kind=="卷心菜投手"){bounce=int(e->squash.bounce_x.or_missing(0.));expect(bounce==5,"bounce budget");}
+                    }
+                }
+            }
+            expect(wanted?volleys.size()>=2:volleys.empty(),kind+" volleys "+std::to_string(volleys.size()));
+            rows.push_back({{"card",kind},{"secret",book},{"target",target},{"facing",facing},{"volleys",volleys.size()},{"bounce",bounce}});
+        }return J{{"lanes",rows}};
+    }));
+    rows.push_back(scenario("80.empty_sky_interval",[](){
+        J rows=J::array();
+        for(bool large:{false,true})for(bool noon:{false,true}){
+            J deck={"plant:坚果"};if(noon)deck.push_back("secret:正午");
+            J extra=J::object();
+            if(large)extra={{"fixture_flat",false},{"team_map","ea66000000000000000000000000000a"}};
+            Fixture f(decks(deck,{"zombie:脑光墓碑"}),extra);auto& m=*f.match;auto& sky=m.economy_state;
+            sky.night=false;sky.rain=false;
+            const auto base=(large?6.:8.)*(noon?.5:1.);
+            near(sky.sky_interval,base,"map and noon interval");
+            auto tick=[&](double dt){m.economy.advance(m.present,dt,m.economy_rules);};
+            auto due=[&](double seconds){
+                const auto count=sky.sky_drop_index;
+                tick(seconds-.001);expect(count==sky.sky_drop_index,"sky dropped early");
+                tick(.001);expect(count+1==sky.sky_drop_index,"sky dropped late");
+            };
+            sky.sky_progress=base*.5;due(base*.375);due(base*.75);
+            tick(base*.375);
+            auto body=f.plant("坚果");due(base*.5);due(base);
+            body->hp.set(0.);due(base*.75);
+            sky.night=true;tick(base);near(sky.sky_progress,0.,"night accumulation");sky.night=false;
+            sky.rain=true;tick(base);near(sky.sky_progress,0.,"rain accumulation");sky.rain=false;due(base*.75);
+            rows.push_back({{"large",large},{"noon",noon},{"with_plant",base},{"empty",base*.75},{"first_empty",base*.375}});
+        }return J{{"intervals",rows}};
+    }));
     rows.push_back(scenario("80.air_shells",[](){
-        J result=J::array();
-        for(const auto& [plant,secret]:{std::pair{"路灯花","光疗"},{"海蘑菇","水兵"}})
-            for(const std::string shell:{"plant:南瓜头","plant:阳光藤蔓"}){
-                const std::string host=std::string("plant:")+plant,book=std::string("secret:")+secret;
-                Fixture f(decks({host,book,shell},{"zombie:脑光墓碑"}),{{"clear_cooldowns",true}});
-                auto& m=*f.match;m.fixture_player(Seat::plant,{{"resource",1000}});
-                auto unit=f.plant(plant,1512.,1.,720.);const auto cell=unit->cell;
-                const Point point{(cell.x+.5)*f.tile(),(cell.y+.5)*f.tile()};
-                auto placement=m.cold_deployment.placement(Seat::plant,shell,point,{},{});
-                expect(placement.plan.has_value(),host+" shell "+shell+" "+placement.error);
-                result.push_back({plant,shell});
-            }return J{{"placements",result}};
+        J cases=J::array();
+        for(const auto& [plant,secret]:{std::pair{"海蘑菇","水兵"},{"路灯花","光疗"},{"海蘑菇",""}}){
+            const bool aquatic=!*secret;
+            for(const std::string shell:{"plant:南瓜头","plant:阳光藤蔓","plant:忧郁藤蔓"}){
+                const auto host=std::string("plant:")+plant;
+                J deck={host,shell};
+                if(!aquatic)deck.push_back(std::string("secret:")+secret);
+                Fixture f(decks(deck,{"zombie:脑光墓碑"}),{{"clear_cooldowns",true}});
+                auto& m=*f.match;
+                const Cell cell{13,31};const auto tile=f.tile();
+                const Point body{(cell.x+.5)*tile,(cell.y+.5)*tile};
+                const Point cover{body.x,body.y-(aquatic?tile:0.)};
+                if(aquatic){
+                    m.battle.terrain.native_at(cell.y,cell.x).block.set("水");
+                    m.battle.terrain.native_at(cell.y+1,cell.x).block.set("水");
+                }
+                m.fixture_player(Seat::plant,{{"resource",1000}});
+                auto plant_card=[&](const std::string& key,Point point){
+                    auto error=m.cold_deployment.deploy(Seat::plant,key,point,{},{},1.);
+                    expect(error.empty(),host+"/"+shell+" deployment: "+error);
+                };
+                plant_card(host,body);
+                auto& funds=m.resources.accounts[seat_index(Seat::plant)].balance;
+                const auto before=funds;
+                plant_card(shell,cover);
+                near(before-funds,m.placement_view.player_card(Seat::plant,shell).cost,"paid for shell");
+                const auto host_ref=m.battle.plant_roster->front(), shell_ref=m.battle.plant_roster->back();
+                expect(host_ref!=shell_ref&&pvp_shell(*shell_ref),"shell was not spawned");
+                f.run(300);
+                const auto alive=[&](const PlantRef& unit){
+                    const auto& roster=*m.battle.plant_roster;
+                    return std::find(roster.begin(),roster.end(),unit)!=roster.end()&&unit->hp.or_missing(0.)>0.&&!unit->dead.present();
+                };
+                expect(alive(host_ref)&&alive(shell_ref),host+"/"+secret+"/"+shell+" disappeared after payment host="+std::to_string(alive(host_ref))+" shell="+std::to_string(alive(shell_ref)));
+                m.battle.heroes.players[seat_index(Seat::plant)]->cooldowns.clear();
+                expect(!m.cold_deployment.placement(Seat::plant,shell,cover,{},{}).plan,"second shell allowed");
+                cases.push_back({{"host",plant},{"secret",secret},{"shell",shell},{"ticks",300}});
+            }
+        }return J{{"placements",cases}};
     }));
     rows.push_back(scenario("80.host_invites",[](){
         auto h=battle_from_scenario({{"seed",80}});auto pgmod=pg::pygame_module();

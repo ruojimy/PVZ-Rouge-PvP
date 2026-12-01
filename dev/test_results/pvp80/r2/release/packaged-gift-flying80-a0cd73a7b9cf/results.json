@@ -1,0 +1,879 @@
+{
+  "checks": [
+    {
+      "name": "flying80",
+      "evidence": [
+        {
+          "id": "plant:旋转菠萝//single/direct",
+          "host": "plant:旋转菠萝",
+          "book": "",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//single/copy",
+          "host": "plant:旋转菠萝",
+          "book": "",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/direct",
+          "host": "plant:旋转菠萝",
+          "book": "",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/copy",
+          "host": "plant:旋转菠萝",
+          "book": "",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/direct",
+          "host": "plant:海蘑菇",
+          "book": "secret:水兵",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/copy",
+          "host": "plant:海蘑菇",
+          "book": "secret:水兵",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/direct",
+          "host": "plant:海蘑菇",
+          "book": "secret:水兵",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/copy",
+          "host": "plant:海蘑菇",
+          "book": "secret:水兵",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/direct",
+          "host": "plant:旋转芜菁",
+          "book": "",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/copy",
+          "host": "plant:旋转芜菁",
+          "book": "",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/direct",
+          "host": "plant:旋转芜菁",
+          "book": "",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/copy",
+          "host": "plant:旋转芜菁",
+          "book": "",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/direct",
+          "host": "plant:芦笋战机",
+          "book": "",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/copy",
+          "host": "plant:芦笋战机",
+          "book": "",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/direct",
+          "host": "plant:芦笋战机",
+          "book": "",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/copy",
+          "host": "plant:芦笋战机",
+          "book": "",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/direct",
+          "host": "plant:幽灵辣椒",
+          "book": "",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/copy",
+          "host": "plant:幽灵辣椒",
+          "book": "",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/direct",
+          "host": "plant:幽灵辣椒",
+          "book": "",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/copy",
+          "host": "plant:幽灵辣椒",
+          "book": "",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/direct",
+          "host": "plant:三叶草",
+          "book": "",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/copy",
+          "host": "plant:三叶草",
+          "book": "",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/direct",
+          "host": "plant:三叶草",
+          "book": "",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/copy",
+          "host": "plant:三叶草",
+          "book": "",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": false,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": false
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": false
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/direct",
+          "host": "plant:路灯花",
+          "book": "secret:光疗",
+          "dense": false,
+          "copy": false,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/copy",
+          "host": "plant:路灯花",
+          "book": "secret:光疗",
+          "dense": false,
+          "copy": true,
+          "body_limit": 1,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/direct",
+          "host": "plant:路灯花",
+          "book": "secret:光疗",
+          "dense": true,
+          "copy": false,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/copy",
+          "host": "plant:路灯花",
+          "book": "secret:光疗",
+          "dense": true,
+          "copy": true,
+          "body_limit": 3,
+          "teleport": true,
+          "peer_preview": true,
+          "thief": true,
+          "ticks_before_shovel": 350,
+          "layers": [
+            {
+              "card": "plant:南瓜头",
+              "accepted": true
+            },
+            {
+              "card": "plant:阳光藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:忧郁藤蔓",
+              "accepted": true
+            },
+            {
+              "card": "plant:抓人草",
+              "accepted": true
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

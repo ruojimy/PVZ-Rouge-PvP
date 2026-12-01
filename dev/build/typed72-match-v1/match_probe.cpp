@@ -234,15 +234,13 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         const std::string card_id=unit->card?unit->card->id:std::string{},behavior=unit->card?unit->card->behavior:std::string{};
         const Seat card_side=card_id.rfind("zombie:",0)==0?Seat::zombie:card_id.rfind("plant:",0)==0?Seat::plant:unit->original_owner;
         bool airborne=false;
-        if(!card_id.empty()){
-            const Seat owner=unit->seat?*unit->seat:unit->original_owner;const auto& player=world.players[seat_index(owner)];
-            const std::vector<std::string> none;const auto& secrets=player?player->secrets:none;
-            try{const auto actual=catalog.actual(card_id,secrets);airborne=actual.allow_air.present()&&!actual.allow_air.is_null()&&actual.allow_air.get();}
-            catch(const std::exception&){const auto* base=catalog.find(card_id);airborne=base&&base->allow_air.present()&&!base->allow_air.is_null()&&base->allow_air.get();}
-        }
-        if(!airborne&&unit->copy_card&&unit->copy_card->size()>6){
-            const std::string base=unit->copy_card->substr(6);
-            airborne=(base=="路灯花" && phototherapy) || std::find(plant_rules.air_plants.begin(),plant_rules.air_plants.end(),base)!=plant_rules.air_plants.end();
+        const std::string effective=unit->copy_card.value_or(card_id);
+        if(const auto* base=catalog.find(effective)){
+            const Seat owner=unit->seat.value_or(unit->original_owner);
+            const auto& player=world.players[seat_index(owner)];
+            const std::vector<std::string> none;
+            const auto actual=catalog.actual(base->id,player?player->secrets:none);
+            airborne=actual.allow_air.or_missing(false);
         }
         target_view={unit->position,unit->hp,unit->side,card_side,behavior=="grave",behavior=="tentacle",airborne};return &target_view;
     }

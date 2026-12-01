@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "pvp80",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "c568eded8e3973172897c992c9aa4db1d2df8e72da66bd6bdbb5e1d96dc5a854",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-pvp80-a0cd73a7b9cf\\results.json"
+    },
+    {
+      "case": "flying80",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "c568eded8e3973172897c992c9aa4db1d2df8e72da66bd6bdbb5e1d96dc5a854",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-flying80-a0cd73a7b9cf\\results.json"
+    },
+    {
+      "case": "pvp78ai",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "c568eded8e3973172897c992c9aa4db1d2df8e72da66bd6bdbb5e1d96dc5a854",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-pvp78ai-a0cd73a7b9cf\\results.json"
+    }
+  ]
+}

@@ -45,6 +45,22 @@ std::optional<size_t> lookup_pvp_plant(const TypedBattleState& world,Cell cell,b
     }
     return shell?shell:found;
 }
+std::optional<size_t> lookup_thief_plant(const TypedBattleState& world,Cell cell) {
+    bool sailor=false;
+    for(const auto owner:{Seat::plant,Seat::plant2}){
+        const auto& player=world.heroes.players[seat_index(owner)];
+        if(player && std::find(player->secrets.begin(),player->secrets.end(),"secret:水兵")!=player->secrets.end())sailor=true;
+    }
+    std::optional<size_t> choice;
+    for(size_t i=0;i<world.plant_roster->size();++i){
+        const auto& p=*world.plant_roster->at(i);
+        if(p.cell!=cell || !september_targetable(p) || p.kind=="三叶草" || equals(p.source.content,"抓人草触手"))continue;
+        if(sailor && (p.kind=="海蘑菇" || equals(p.copy_card,"plant:海蘑菇")))continue;
+        if(!world.dense_planting && pvp_shell(p))return i;
+        choice=i;
+    }
+    return choice;
+}
 bool clear_pvp_plant(TypedBattleState& world,Cell cell){
     const auto i=lookup_pvp_plant(world,cell,false);
     if(!i)return false;

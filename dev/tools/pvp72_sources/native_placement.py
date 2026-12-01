@@ -34,17 +34,17 @@ def validate_thief_placement(battle, side, key, x, y):
     if player["resource"] < card["cost"]:return "脑光不足", None
     if len(battle.units) >= 700:return "战场单位达到上限", None
     col, row = int(x // battle.tile), int(y // battle.tile)
-    # This validator also runs in PreviewBattle, which has only the public
-    # snapshot. Keep ghost targetability in that shared representation.
-    # Flying plants in the air are valid prey. Only the haunting pepper stays
-    # out: zombies can never target it, wherever it floats.
+    plant_books = [book for seat, info in battle.players.items() if seat.startswith("plant") for book in info.get("secrets", ())]
+    hidden = UNTARGETABLE_PLANTS + (("海蘑菇",) if "secret:水兵" in plant_books else ())
     targets = [unit for unit in battle.units.values() if unit["side"] == "plant" and unit["hp"] > 0
-        and (unit.get('card_id') or '')[6:] not in UNTARGETABLE_PLANTS
-        and (unit.get('copy_card_id') or '')[6:] not in UNTARGETABLE_PLANTS
+        and (unit.get('card_id') or '')[6:] not in hidden
+        and (unit.get('copy_card_id') or '')[6:] not in hidden
         and unit.get('card_id') != 'plant:抓人草触手'     # PvP70: a floating head is not prey
         and int(unit["x"] // battle.tile) == col and int(round(unit["y"] / battle.tile))-1 == row]
     if not targets:return "请选择存活的敌方植物", None
-    target = sorted(targets,key=lambda unit:unit["id"])[0]
+    shells = [unit for unit in targets if (unit.get("copy_card_id") or unit.get("card_id")) in
+              ("plant:南瓜头","plant:阳光藤蔓","plant:忧郁藤蔓","plant:抓人草")]
+    target = shells[0] if shells and "secret:密植" not in plant_books else targets[-1]
     return "", dict(card=card,charge=card["cost"],x=target["x"],y=target["y"],slot=key,thief_target=target["id"])
 
 
@@ -76,7 +76,9 @@ def make_native_placement_state(g):
             item["睡觉"] = True
         if plant.get("_pvp_content") in ("阳光藤蔓", "忧郁藤蔓", "抓人草"):
             item["vine"] = True
-        if is_airborne(plant):
+        if (is_airborne(plant) or plant.get('_pvp_content')=='旋转菠萝' or plant.get('_pvp_copy_card')=='plant:旋转菠萝'
+                or '水兵' in g["秘籍"] and (plant["植物"]=='海蘑菇' or plant.get('_pvp_copy_card')=='plant:海蘑菇')
+                or '光疗' in g["秘籍"] and (plant["植物"]=='路灯花' or plant.get('_pvp_copy_card')=='plant:路灯花')):
             item["air"] = True
         plants.append(item)
     return dict(version=1, plants=plants, secrets=list(g["秘籍"]),
@@ -141,7 +143,7 @@ class NativePlacementRules:
         bodies = [p for p in here if p['植物'] not in ('南瓜头', '咖啡豆', '花盆', '睡莲','水盆')]
         return '密植每格最多种三个主体植物' if len(bodies) >= DENSE_PLANT_LIMIT else ''
 
-    def accepts(self, native_name, row, col):
+    def accepts(self, native_name, row, col, soilless=False):
         if not 0 <= row < len(self.g["ditu"]):
             return False
         col %= len(self.g["ditu"][0])
@@ -173,10 +175,13 @@ class NativePlacementRules:
         if (self.dense or basin_only) and "植物" in marked:
             # Occupancy is waived: the query sees the cell's terrain only.
             rows[row][col] = {k: v for k, v in marked.items() if k != "植物"}
+        books = self.g["秘籍"]
+        if soilless:self.g["秘籍"] = list(books) + ["无土栽培"]
         try:
             self.g.update(拿中=native_name, sbx=col, sby=row, 种植="")
             exec(self.region, self.g)
         finally:
+            self.g["秘籍"] = books
             self.g["植物"] = plants
             rows[row][col] = marked
         return self.g["种植"] == "适宜种植"
@@ -193,6 +198,8 @@ class NativePlacementRules:
         if any(p.get("air") for p in here):
             return True
         tile = _cell(self.g["ditu"][row][col], self.g["kong"])
+        if tile["kind"] == "空" and self._water(row+1,col) and any(p["植物"]=="海蘑菇" for p in self.plants_at(row+1,col)):
+            return True
         if vine and not here and not tile["solid"] and not tile["water"] and self._water(row+1, col):
             return True
         return self.accepts("南瓜头", row, col)
@@ -274,6 +281,8 @@ def validate_native_placement(battle, native, side, key, x, y,
         return "放置位置超出地图", None
     placed = copied or card
     special=placed.get('content')
+    hybrid_soil = "secret:豌豆杂交" in player["secrets"] and placed["base_id"] in (
+        "plant:豌豆射手", "plant:寒冰射手", "plant:双发射手", "plant:机枪射手", "plant:裂荚射手", "plant:原始豌豆射手")
     special_legal=False
     if special=='水盆':
         if native.plants_at(row,col) or not native.accepts('花盆',row,col):return '水盆需要符合花盆放置要求的空格',None
@@ -317,14 +326,14 @@ def validate_native_placement(battle, native, side, key, x, y,
     elif shell:
         if not native.shell_cell(row, col, placed.get('behavior') == 'vine'):
             return '此处不能放置南瓜头或藤蔓（每格限一个保护壳）', None
-    elif copied and not special_legal and not native.accepts(copied["native_input_name"], row, col):
+    elif copied and not special_legal and not native.accepts(copied["native_input_name"], row, col, hybrid_soil):
         return "此处不符合复制目标的原版种植条件", None
     shell = placed.get('behavior')=='vine' or not copied and card.get('native_input_name')=='南瓜头'
     # An imitater copying an aquatic plant goes where that plant goes: the
     # water. Its own land-only rule would refuse every such cell.
     aquatic_copy = bool(copied and copied.get('aquatic'))
     if (not special_legal and card['behavior'] != 'grass' and not placed.get('allow_air') and not shell and not aquatic_copy
-            and not native.accepts(card["native_input_name"], row, col)):
+            and not native.accepts(card["native_input_name"], row, col, hybrid_soil)):
         return "此处不符合原版种植条件", None
     return "", dict(card=card, charge=charge, x=(col + .5) * battle.tile,
                      y=(row + 1) * battle.tile, row=row, col=col, slot=key,

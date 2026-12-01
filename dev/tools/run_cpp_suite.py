@@ -5,6 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from native_test_waivers import DEFAULT_POLICY, evaluate_module, load_waivers
 from native_test_scheduling import run_modules
 from native_charm_gate import run as run_charm_gate
+from native_flying_gate import run as run_flying_gate
 from native_regression_report import combat_errors, fire_errors, report_failures
 from native_test_scratch import finalize_scratch, managed_scratch_root
 ROOT=Path(__file__).resolve().parents[1]
@@ -229,7 +230,7 @@ def main():
     build_dir=Path(args.app_run).resolve().parent
     binaries={"cpp_tests":exe,"app_run":Path(args.app_run).resolve(),"audit":build_dir/"pvp744_r4_audit.exe","game":build_dir/"PvZPvPNative.exe"}
     binaries['fire']=build_dir/'fire741_production_audit.exe'
-    binaries['charm']=build_dir/'pvp76r3_audit.exe'
+    binaries['charm']=binaries['flying']=build_dir/'pvp76r3_audit.exe'
     binary_hashes={name:file_sha(path) for name,path in binaries.items()}
     source_files=[p for p in (ROOT/"src").rglob("*") if p.is_file() and p.suffix in (".cpp",".h",".inc",".cmake")]
     source_files+=list((ROOT/"tools").glob("*.py"))+list((ROOT/"tools").glob("*.sh"))+list((ROOT/"android").glob("*.sh"))+[ROOT/"CMakeLists.txt",ROOT/"android/CMakeLists.txt"]
@@ -347,8 +348,11 @@ def main():
     charm_gate = run_charm_gate(binaries["charm"], out / "charm", args.timeout)
     if charm_gate.get("executable_sha256") != binary_hashes["charm"]:
         charm_gate["passed"] = False
-    accepted = accepted and combat["passed"] and fire_gate["passed"] and charm_gate["passed"]
-    execution_success = execution_success and combat["passed"] and fire_gate["passed"] and charm_gate["passed"]
+    flying_gate = run_flying_gate(binaries["flying"], out / "flying", args.timeout)
+    if flying_gate.get("executable_sha256") != binary_hashes["flying"]:
+        flying_gate["passed"] = False
+    accepted = accepted and combat["passed"] and fire_gate["passed"] and charm_gate["passed"] and flying_gate["passed"]
+    execution_success = execution_success and combat["passed"] and fire_gate["passed"] and charm_gate["passed"] and flying_gate["passed"]
     changed=sorted(set(changed) | {name for name,value in source_hashes.items()
                                   if not (ROOT/name).is_file() or file_sha(ROOT/name)!=value})
     if changed:
@@ -357,7 +361,7 @@ def main():
     waiver_report={"enabled":not args.strict,"policy":str(DEFAULT_POLICY),"policy_sha256":policy_hash,"applied":applied,"unexpected_nonpass":[row for status in statuses for row in status["unexpected_nonpass"]],"resolved":[case for status in statuses for case in status["resolved_waivers"]]}
     (out/"waivers-applied.json").write_text(json.dumps(waiver_report,ensure_ascii=False,indent=2),encoding="utf-8")
     summary={"source_changed_during_run":changed,"fixture_changed_during_run":fixture_changed,"exe_changed_during_run":exe_changed,"collection_mismatch":collection_mismatch,"exe":str(exe),"exe_sha256":exe_hash,"seconds":round(time.time()-started,3),"modules":statuses,"counts":{k:sum(s["counts"][k] for s in statuses) for k in ("PASS","FAIL","ERROR","SKIP")},"missing":sum(len(s["missing"]) for s in statuses),"execution_success":execution_success,"success":accepted,"accepted_with_waivers":accepted and bool(applied),"waived":len(applied),"waivers":waiver_report,"scheduling":scheduling,"pure_typed_gate":pure_gate,"combat_r4_gate":combat}
-    summary.update(charm_gate=charm_gate,fire_gate=fire_gate,scope="subset" if args.module else "full", collected=len(ids), selected=len(selected),
+    summary.update(flying_gate=flying_gate,charm_gate=charm_gate,fire_gate=fire_gate,scope="subset" if args.module else "full", collected=len(ids), selected=len(selected),
                    build_version=version_inputs["build"]["BUILD"], binary_sha256=binary_hashes)
     if args.resume_plan:
         summary["resumed"] = {"reused_modules": len(reused), "executed_modules": len(pending),

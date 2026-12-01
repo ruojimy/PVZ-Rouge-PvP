@@ -1,3 +1,5 @@
+#include "sim/typed/plant_lookup.h"
+#include "sim/typed/pea_hybrid_rules.h"
 #include "cold_placement.h"
 #include "sim/typed/terraria_bosses.h"
 #include "core/pymath.h"
@@ -103,9 +105,8 @@ ColdPlacementResult ColdPlacement::thief(Seat seat,const std::string& key,Point 
     if(balance(seat)<card.cost)return "脑光不足";
     if(published_.units.size()>=700)return "战场单位达到上限";
     const double tile=world_.runtime.tile;const auto row=std::floor(p.y/tile),col=std::floor(p.x/tile);
-    const RoomPublishedUnit* target=nullptr;
-    for(const auto& u:published_.units)if(u.side==Seat::plant&&u.hp>0.&&u.card->id!="plant:幽灵辣椒"&&u.copy_card!="plant:幽灵辣椒"&&u.card->id!="plant:三叶草"&&u.copy_card!="plant:三叶草"&&u.card->id!="plant:抓人草触手"&&
-        std::floor(u.position.x/tile)==col&&py::round0(u.position.y/tile)-1.==row&&(!target||u.id<target->id))target=&u;
+    const auto chosen=lookup_thief_plant(world_,{int(row),int64_t(col)});
+    const auto* target=chosen?find(world_.plant_roster->at(*chosen)->source.id.or_missing("")):nullptr;
     if(!target)return "请选择存活的敌方植物";
     ColdPlacementPlan plan;plan.charge=card.cost;plan.card=std::move(card);plan.position=target->position;plan.slot=key;plan.thief_target=target->id;return plan;
 }
@@ -134,6 +135,7 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
     const double tile=world_.runtime.tile,raw_row=std::floor(p.y/tile);
     if(raw_row<0.||raw_row>=world_.terrain.rows())return "放置位置超出地图";
     const int row=int(raw_row),col=int(std::floor(mod(p.x,width())/tile));const auto& placed=copied?*copied:card;
+    const bool hybrid_soil=pea_hybrid_plant(placed.base_id) && has(secrets(seat),"secret:豌豆杂交");
     bool special_legal=false;
     if(text(placed.content)=="水盆"){
         if(!native.plants_at(row,col).empty()||!native.accepts("花盆",row,col))return "水盆需要符合花盆放置要求的空格";special_legal=true;
@@ -160,8 +162,8 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
         if(!native.idle_cell(row,col))return "此处不是闲置空格";
         if(!native.dense())for(const auto& u:published_.units)if(u.hp>0.&&!u.mobile&&std::floor(u.position.x/tile)==col&&std::floor((u.position.y-.001)/tile)==row)return "位置已有单位";
     }else if(shell){if(!native.shell_cell(row,col,placed.behavior=="vine"))return "此处不能放置南瓜头或藤蔓（每格限一个保护壳）";
-    }else if(copied&&!special_legal&&!native.accepts(copied->native_input_name,row,col))return "此处不符合复制目标的原版种植条件";
-    if(!special_legal&&card.behavior!="grass"&&!yes(placed.allow_air)&&!shell&&!(copied&&yes(copied->aquatic))&&!native.accepts(card.native_input_name,row,col))return "此处不符合原版种植条件";
+    }else if(copied&&!special_legal&&!native.accepts(copied->native_input_name,row,col,hybrid_soil))return "此处不符合复制目标的原版种植条件";
+    if(!special_legal&&card.behavior!="grass"&&!yes(placed.allow_air)&&!shell&&!(copied&&yes(copied->aquatic))&&!native.accepts(card.native_input_name,row,col,hybrid_soil))return "此处不符合原版种植条件";
     plan.copied=std::move(copied);plan.copy_id=copied_id;plan.temporary=plan.copied.has_value();return plan;
 }
 bool ColdPlacement::grave_disabled(const RoomPublishedUnit& grave)const{

@@ -1,3 +1,4 @@
+#include "sim/typed/pea_hybrid_rules.h"
 #include "sim/typed/hero.h"
 #include "sim/typed/zombie_spawn.h"
 #include "sim/typed/targets.h"
@@ -180,7 +181,7 @@ double HeroCombat::pea_hybrid_multiplier(const std::shared_ptr<AttackSource>& at
     if(projectile!="豌豆" && projectile!="冰豆" && projectile!="火豆" && projectile!="蓝火豆")return 1.;
     const auto content=name(attack->content);
     const auto kind=content.empty()?name(attack->plant_kind):content;
-    if(kind!="豌豆射手" && kind!="寒冰射手" && kind!="双发射手" && kind!="机枪射手" && kind!="裂荚射手" && kind!="原始豌豆射手")return 1.;
+    if(!pea_hybrid_plant(kind))return 1.;
     for(auto seat:{Seat::plant,Seat::plant2}){
         const auto& p=players[seat_index(seat)];
         if(p && has(p->secrets,"secret:豌豆杂交"))return 1.25;

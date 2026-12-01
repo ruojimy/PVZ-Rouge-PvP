@@ -1,3 +1,4 @@
+#include "sim/typed/pea_hybrid_rules.h"
 #include "sim/typed/ai_plant_placement.h"
 #include "core/pymath.h"
 #include <algorithm>
@@ -64,7 +65,8 @@ std::string AiPlantPlacement::place6(AiTacticalContext& c,const AiPlantPlacement
     if(!flying_lantern && !one_of(behavior,{"pot","lily","gravebuster","coffee","flying56","ghost","vine"})){
         const auto* cell=ground(c,f,point);const bool water=cell&&cell->water,natural=cell&&one_of(cell->kind,{"土","草","沙","沙土","沙草","雪","空","水"});
         if(water&&!card.aquatic){if(has(f.deck,"plant:睡莲")&&c.ready("plant:睡莲"))return try_deploy(c,f,"plant:睡莲",point,{},facing);return "need lily";}
-        if(!water&&!natural&&!c.frame.deathmatch&&!has(f.secrets,"secret:无土栽培")){if(behavior=="spike")return "spike needs soil";if(has(f.deck,"plant:花盆")&&c.ready("plant:花盆"))return try_deploy(c,f,"plant:花盆",point,{},facing);return "need pot";}
+        const bool hybrid_soil=pea_hybrid_plant(key) && has(f.secrets,"secret:豌豆杂交");
+        if(!water&&!natural&&!c.frame.deathmatch&&!has(f.secrets,"secret:无土栽培")&&!hybrid_soil){if(behavior=="spike")return "spike needs soil";if(has(f.deck,"plant:花盆")&&c.ready("plant:花盆"))return try_deploy(c,f,"plant:花盆",point,{},facing);return "need pot";}
     }
     return try_deploy(c,f,key,point,{},facing);
 }

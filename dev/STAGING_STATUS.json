@@ -1,21 +1,24 @@
 {
-  "revision": "pvp80-r1",
-  "compatibility_build": "1.6.0.80-typed.20261201-r1",
+  "revision": "pvp80-r2",
+  "compatibility_build": "1.6.0.80-typed.20261201-r2",
   "formal_release": true,
   "release_authorized_by_user": true,
   "pc_package_verified": true,
   "android_package_verified": true,
   "android_real_device_verified": false,
   "targeted_verification_passed": true,
-  "targeted_report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\release\\packaged-gift-pvp80-8794c9399ae8\\results.json",
-  "targeted_scenarios": 15,
+  "targeted_report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-pvp80-a0cd73a7b9cf\\results.json",
+  "targeted_scenarios": 46,
   "targeted_reports": [
-    "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\release\\packaged-gift-pvp80-8794c9399ae8\\results.json",
-    "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\release\\packaged-gift-pvp78ai-8794c9399ae8\\results.json"
+    "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-pvp80-a0cd73a7b9cf\\results.json",
+    "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-flying80-a0cd73a7b9cf\\results.json",
+    "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp80\\r2\\release\\packaged-gift-pvp78ai-a0cd73a7b9cf\\results.json"
   ],
   "full_regression_rerun": false,
   "full_regression_passed": null,
   "full_regression_counts": null,
   "full_regression_report": null,
+  "flying_cases": 28,
+  "flying_shell_checks": 112,
   "product_acceptance_passed": false
 }

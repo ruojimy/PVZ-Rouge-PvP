@@ -2,7 +2,7 @@ from joint_env import *
 import random,subprocess
 from scipy.special import ndtr
 
-def representation(heads,side,action,decks,bans,options):
+def representation(heads,side,action,decks,bans,options,include_inputs=False):
     model,keys,ids,owners=heads;h=model[side];enemy=opposite(side)
     flags=[float(action['stage']==k) for k in ('opening_ban','opening_pick','second_ban','final_pick')]
     ban=action['kind']=='ban'
@@ -16,13 +16,17 @@ def representation(heads,side,action,decks,bans,options):
         w,b=h[k];y=x@w.T+b;return y*ndtr(y)
     ctx=layer(np.concatenate((pools.ravel(),np.asarray(flags,np.float32))),'context')
     card=h['cards'][[ids[k] if k is not None else len(keys) for k in options]]
-    return layer(np.column_stack((np.broadcast_to(ctx,(len(options),len(ctx))),card)),'score')
+    pair=np.column_stack((np.broadcast_to(ctx,(len(options),len(ctx))),card))
+    if include_inputs:
+        w,b=h['score'];z=pair@w.T+b
+        return ctx,z,z*ndtr(z)
+    return layer(pair,'score')
 
-def draft(seed,bundle,heads,builtin,style):
+def draft(seed,bundle,heads,builtin,style,branch=None,fast_room=None,intervention=None):
     env={**os.environ,'PVZ_RANKED_FAST_HEADS':str(bundle)}
     weights=[.60,.23,.12,.05] if style=='top4' else [.29,.20,.15,.12,.09,.07,.05,.03]
     rng=random.Random(seed)
-    with subprocess.Popen([ROOM],cwd=RELEASE,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+    with subprocess.Popen([fast_room or ROOM],cwd=RELEASE,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                           creationflags=subprocess.CREATE_NO_WINDOW) as room:
         def ask(op,**args):
             room.stdin.write(json.dumps(dict(op=op,**args),ensure_ascii=False).encode()+b'\n');room.stdin.flush()
@@ -38,17 +42,29 @@ def draft(seed,bundle,heads,builtin,style):
                 if side in builtin:
                     info=ask('builtin');first=key=info['card'];rank=1
                 else:
-                    first=ask('selected')['card'];key=first;rank=1
+                    focal=intervention is not None and intervention.step==len(trace)
+                    if fast_room:
+                        opts=ask('ranked_options',count=1 if style=='greedy' else len(weights),groups=intervention.groups if focal else [])
+                        top=opts['top'];first=top[0]
+                    else:first=ask('selected')['card']
+                    key=first;rank=1
                     if style!='greedy':
-                        target=a.get('target',a['category'])
-                        offers=[k for k,owner in zip(heads[1],heads[3]) if owner==target and (not ban or (a['category']=='secret')==k.startswith(('secret:','zsecret:')))]
-                        if ban:offers.append(None)
-                        legal=ask('legal',keys=offers,count=len(offers))
-                        top=games.prepare.distribution(heads,side,a,st,legal)
-                        assert first in legal
-                        top=([first]+[v for v in top if v!=first])[:len(weights)]
+                        if not fast_room:
+                            target=a.get('target',a['category'])
+                            offers=[k for k,owner in zip(heads[1],heads[3]) if owner==target and (not ban or (a['category']=='secret')==k.startswith(('secret:','zsecret:')))]
+                            if ban:offers.append(None)
+                            legal=ask('legal',keys=offers,count=len(offers))
+                            top=games.prepare.distribution(heads,side,a,st,legal)
+                            assert first in legal
+                            top=([first]+[v for v in top if v!=first])[:len(weights)]
                         level=np.cumsum(weights[:len(top)]);rank=1+min(len(top)-1,int(np.searchsorted(level,u*level[-1],side='right')))
+                        if branch is not None:
+                            rank=branch(len(trace),a,st,top,rank)
+                            assert 1<=rank<=len(top)
                         key=top[rank-1]
+                        if focal:
+                            key=intervention.select(a,top,opts['groups'],rank)
+                            rank=top.index(key)+1 if key in top else None
                 trace.append(dict(side=side,kind=a['kind'],stage=a['stage'],first=first,rank=rank,card=key))
                 st=ask('act',key=key)
             rules=st['rules'];hist=st['history']

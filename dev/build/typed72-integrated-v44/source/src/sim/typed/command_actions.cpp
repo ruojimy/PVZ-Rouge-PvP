@@ -153,9 +153,18 @@ std::string NativeRoomCommands::shovel(Seat seat,const NativeCommand& c){
     if(!coordinates(c)||(!c.right.absent()&&!c.right.valid()))return "铲除坐标无效";
     const bool right=c.right.valid()&&c.right.value;const auto tile=world_.runtime.tile;
     const Cell cell{int(py::floordiv(c.y.value,tile)),int64_t(py::floordiv(c.x.value,tile))};
-    const auto index=lookup_pvp_plant(world_,cell,right);
-    if(!index||world_.plant_roster->at(*index)->dead.present())return "这里没有可铲除的植物";
-    const auto p=world_.plant_roster->at(*index);
+    PlantRef p;
+    for(const auto& candidate:*world_.plant_roster){
+        if(candidate->cell!=cell || candidate->dead.present() || candidate->hp.or_missing(0.)<=0. ||
+           text(candidate->source.content,"抓人草触手"))continue;
+        if(pvp_shell(*candidate)){
+            if(right)continue;
+            p=candidate;
+            break;
+        }
+        p=candidate;
+    }
+    if(!p)return "这里没有可铲除的植物";
     if(p->source.owner.present()&&!text(p->source.owner,"plant"))return "只能铲除己方植物";
     const bool basin=text(p->source.content,"水盆");
     if(basin){
@@ -163,8 +172,7 @@ std::string NativeRoomCommands::shovel(Seat seat,const NativeCommand& c){
         if(right){const auto id=services_.basin_to_pot(p,cell,p->facing);if(id.empty())throw std::runtime_error("水盆转换花盆失败");services_.emit(RoomActionEvent{RoomActionKind::basin_to_pot,seat,id,p->source.id.or_missing(std::string{})});}
     }else{
         HeroContext scope(world_.heroes,{Seat::zombie,Seat::plant,CombatPhase::plants,source_ref(p),{}});
-        const auto again=lookup_pvp_plant(world_,cell,right);
-        if(again){auto& target=*world_.plant_roster->at(*again);target.dead.set(DeathMarker(0.));target.shovel_dead.set(DeathMarker(0.));}
+        p->dead.set(DeathMarker(0.));p->shovel_dead.set(DeathMarker(0.));
     }
     NativeCommand cancel{NativeCommandKind::cannon_cancel};cannon(seat,cancel);
     RoomActionEvent event{RoomActionKind::shovel,seat,p->source.id.or_missing(std::string{})};event.right=right;services_.emit(std::move(event));

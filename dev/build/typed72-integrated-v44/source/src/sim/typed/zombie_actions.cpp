@@ -255,7 +255,7 @@ void ZombieActions::locomotion(const ZombieMotionFrame& f){
     if(b.kind=="飞贼僵尸"){
         if(n.entry.get()==500.){
             if(n.leaving.present())b.hp=-1025.;
-            else if(!lookup_pvp_plant(world_,f.cell,false) || b.hp<=0.){
+            else if(!lookup_thief_plant(world_,f.cell) || b.hp<=0.){
                 n.leaving.set(0.);n.entry.set(0.);n.entry_end=n.entry_start;n.entry_start.set(point(p));
             }
         }

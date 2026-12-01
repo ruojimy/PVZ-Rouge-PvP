@@ -107,19 +107,19 @@ def digest(path):
         return h.hexdigest()
 
 
-def run(exe, out, timeout):
+def run_native_gate(exe, out, timeout, group, verify_report):
     out.mkdir(parents=True, exist_ok=False)
     result = dict(passed=False)
     try:
         exe = exe.resolve()
         before = digest(exe)
-        env = dict(os.environ, PVP76R3_AUDIT_CASE="charm79")
+        env = dict(os.environ, PVP76R3_AUDIT_CASE=group)
         with (out / "audit.log").open("wb") as log:
             rc = subprocess.run([str(exe), str(out.resolve())], cwd=str(ROOT), env=env,
                                 stdout=log, stderr=subprocess.STDOUT, timeout=timeout).returncode
         report = json.loads((out / "results.json").read_text(encoding="utf-8"))
         cards = json.loads((ROOT / "extract/data/catalog.json").read_text(encoding="utf-8"))["CARDS"]
-        errors, expected = verify(report, cards)
+        errors, expected = verify_report(report, cards)
         if before != digest(exe):
             errors.append("Audit executable changed during the run")
         result.update(passed=not errors and rc == 0, exit=rc, expected=expected, errors=errors,
@@ -128,6 +128,10 @@ def run(exe, out, timeout):
         result["error"] = str(exc)
     (out / "gate.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
+
+
+def run(exe, out, timeout):
+    return run_native_gate(exe, out, timeout, "charm79", verify)
 
 
 if __name__ == "__main__":

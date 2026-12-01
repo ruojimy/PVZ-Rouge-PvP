@@ -20,8 +20,11 @@ V f_validate_thief_placement(const Args& A) {
     V L_card;
     V L_col;
     V L_exc;
+    V L_hidden;
+    V L_plant_books;
     V L_player;
     V L_row;
+    V L_shells;
     V L_target;
     V L_targets;
     L_player = py::m_get(pvz::getattr(L_battle, SY("players")), L_side);
@@ -53,11 +56,14 @@ V f_validate_thief_placement(const Args& A) {
         return V::tuple({SV("战场单位达到上限"), V::none()});
     }
     { V tv1_0 = py::int_(floordiv(L_x, pvz::getattr(L_battle, SY("tile")))); V tv1_1 = py::int_(floordiv(L_y, pvz::getattr(L_battle, SY("tile")))); L_col = std::move(tv1_0); L_row = std::move(tv1_1); }
-    L_targets = [&]() -> V { V out_ = V::list(); V L_unit; { V it2_ = py::iter_list(callm(pvz::getattr(L_battle, SY("units")), SY("values"), Args{})); for (size_t i2_ = 0; i2_ < it2_.len(); ++i2_) { L_unit = it2_.idx(int64_t(i2_)); if (!(((rd(L_unit, SV("side")) == SV("plant")) && (rd(L_unit, SV("hp")) > V(0.0)) && !py::in(py::slice(py_or(py::m_get(L_unit, SV("card_id")), [&]() -> V { return SV(""); }), V(6.0), V::none()), pm_native_placement::UNTARGETABLE_PLANTS) && !py::in(py::slice(py_or(py::m_get(L_unit, SV("copy_card_id")), [&]() -> V { return SV(""); }), V(6.0), V::none()), pm_native_placement::UNTARGETABLE_PLANTS) && (py::m_get(L_unit, SV("card_id")) != SV("plant:抓人草触手")) && (py::int_(floordiv(rdm(L_unit, &Obj::x, SV("x")), pvz::getattr(L_battle, SY("tile")))) == L_col) && ((py::int_(py::round((rdm(L_unit, &Obj::y, SV("y")) / pvz::getattr(L_battle, SY("tile"))))) - V(1.0)) == L_row)))) continue; out_.append(L_unit); }}return out_; }();
+    L_plant_books = [&]() -> V { V out_ = V::list(); V L_book; V L_info; V L_seat; { auto it2_ = py::items_vec(pvz::getattr(L_battle, SY("players"))); for (size_t i2_ = 0; i2_ < it2_.size(); ++i2_) { L_seat = it2_[i2_].first; L_info = it2_[i2_].second; if (!((callm(L_seat, SY("startswith"), Args{SV("plant")})).truthy())) continue; { V it3_ = py::iter_list(py::m_get(L_info, SV("secrets"), V::tuple({}))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { L_book = it3_.idx(int64_t(i3_)); out_.append(L_book); }}}}return out_; }();
+    L_hidden = (pm_native_placement::UNTARGETABLE_PLANTS + (py::in(SV("secret:水兵"), L_plant_books) ? V(V::tuple({SV("海蘑菇")})) : V(V::tuple({}))));
+    L_targets = [&]() -> V { V out_ = V::list(); V L_unit; { V it4_ = py::iter_list(callm(pvz::getattr(L_battle, SY("units")), SY("values"), Args{})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_unit = it4_.idx(int64_t(i4_)); if (!(((rd(L_unit, SV("side")) == SV("plant")) && (rd(L_unit, SV("hp")) > V(0.0)) && !py::in(py::slice(py_or(py::m_get(L_unit, SV("card_id")), [&]() -> V { return SV(""); }), V(6.0), V::none()), L_hidden) && !py::in(py::slice(py_or(py::m_get(L_unit, SV("copy_card_id")), [&]() -> V { return SV(""); }), V(6.0), V::none()), L_hidden) && (py::m_get(L_unit, SV("card_id")) != SV("plant:抓人草触手")) && (py::int_(floordiv(rdm(L_unit, &Obj::x, SV("x")), pvz::getattr(L_battle, SY("tile")))) == L_col) && ((py::int_(py::round((rdm(L_unit, &Obj::y, SV("y")) / pvz::getattr(L_battle, SY("tile"))))) - V(1.0)) == L_row)))) continue; out_.append(L_unit); }}return out_; }();
     if (!(L_targets).truthy()) {
         return V::tuple({SV("请选择存活的敌方植物"), V::none()});
     }
-    L_target = rd(py::sorted_it(L_targets, py::keyfn(V::func([=](const Args& A) -> V { V L_unit = A.get(0, SY("unit"), nullptr); return rd(L_unit, SV("id")); })), false), V(0.0));
+    L_shells = [&]() -> V { V out_ = V::list(); V L_unit; { V it5_ = py::iter_list(L_targets); for (size_t i5_ = 0; i5_ < it5_.len(); ++i5_) { L_unit = it5_.idx(int64_t(i5_)); if (!(py::in(py_or(py::m_get(L_unit, SV("copy_card_id")), [&]() -> V { return py::m_get(L_unit, SV("card_id")); }), V::tuple({SV("plant:南瓜头"), SV("plant:阳光藤蔓"), SV("plant:忧郁藤蔓"), SV("plant:抓人草")})))) continue; out_.append(L_unit); }}return out_; }();
+    L_target = (((L_shells).truthy() && !py::in(SV("secret:密植"), L_plant_books)) ? V(rd(L_shells, V(0.0))) : V(rd(L_targets, V(-1.0))));
     return V::tuple({SV(""), py_dict({{SV("card"), L_card}, {SV("charge"), rd(L_card, SV("cost"))}, {SV("x"), rdm(L_target, &Obj::x, SV("x"))}, {SV("y"), rdm(L_target, &Obj::y, SV("y"))}, {SV("slot"), L_key}, {SV("thief_target"), rd(L_target, SV("id"))}})});
     return V::none();
 }
@@ -100,7 +106,7 @@ V f_make_native_placement_state(const Args& A) {
         if (py::in(py::m_get_slot(L_plant, &Obj::_pvp_content, SV("_pvp_content")), V::tuple({SV("阳光藤蔓"), SV("忧郁藤蔓"), SV("抓人草")}))) {
             pvz::setitem(L_item, SV("vine"), V(true));
         }
-        if (((L_is_airborne).call(Args{L_plant})).truthy()) {
+        if ((((L_is_airborne).call(Args{L_plant})).truthy() || (py::m_get_slot(L_plant, &Obj::_pvp_content, SV("_pvp_content")) == SV("旋转菠萝")) || (py::m_get(L_plant, SV("_pvp_copy_card")) == SV("plant:旋转菠萝")) || (py::in(SV("水兵"), rdm(L_g, &Obj::秘籍, SV("秘籍"))) && ((rdm(L_plant, &Obj::植物, SV("植物")) == SV("海蘑菇")) || (py::m_get(L_plant, SV("_pvp_copy_card")) == SV("plant:海蘑菇")))) || (py::in(SV("光疗"), rdm(L_g, &Obj::秘籍, SV("秘籍"))) && ((rdm(L_plant, &Obj::植物, SV("植物")) == SV("路灯花")) || (py::m_get(L_plant, SV("_pvp_copy_card")) == SV("plant:路灯花")))))) {
             pvz::setitem(L_item, SV("air"), V(true));
         }
         (void)(py::m_append(L_plants, L_item));
@@ -125,6 +131,7 @@ V f_validate_native_placement(const Args& A) {
     V L_copied;
     V L_exc;
     V L_here;
+    V L_hybrid_soil;
     V L_limit_error;
     V L_placed;
     V L_player;
@@ -209,6 +216,7 @@ V f_validate_native_placement(const Args& A) {
     }
     L_placed = py_or(L_copied, [&]() -> V { return L_card; });
     L_special = py::m_get(L_placed, SV("content"));
+    L_hybrid_soil = py_and(V(py::in(SV("secret:豌豆杂交"), rd(L_player, SV("secrets")))), [&]() -> V { return V(py::in(rd(L_placed, SV("base_id")), V::tuple({SV("plant:豌豆射手"), SV("plant:寒冰射手"), SV("plant:双发射手"), SV("plant:机枪射手"), SV("plant:裂荚射手"), SV("plant:原始豌豆射手")}))); });
     L_special_legal = V(false);
     if ((L_special == SV("水盆"))) {
         if (((callm(L_native, SY("plants_at"), Args{L_row, L_col})).truthy() || !(callm(L_native, SY("accepts"), Args{SV("花盆"), L_row, L_col})).truthy())) {
@@ -256,12 +264,12 @@ V f_validate_native_placement(const Args& A) {
         if (!(callm(L_native, SY("shell_cell"), Args{L_row, L_col, V((py::m_get(L_placed, SV("behavior")) == SV("vine")))})).truthy()) {
             return V::tuple({SV("此处不能放置南瓜头或藤蔓（每格限一个保护壳）"), V::none()});
         }
-    } else if (((L_copied).truthy() && !(L_special_legal).truthy() && !(callm(L_native, SY("accepts"), Args{rd(L_copied, SV("native_input_name")), L_row, L_col})).truthy())) {
+    } else if (((L_copied).truthy() && !(L_special_legal).truthy() && !(callm(L_native, SY("accepts"), Args{rd(L_copied, SV("native_input_name")), L_row, L_col, L_hybrid_soil})).truthy())) {
         return V::tuple({SV("此处不符合复制目标的原版种植条件"), V::none()});
     }
     L_shell = py_or(V((py::m_get(L_placed, SV("behavior")) == SV("vine"))), [&]() -> V { return py_and(V(!(L_copied).truthy()), [&]() -> V { return V((py::m_get(L_card, SV("native_input_name")) == SV("南瓜头"))); }); });
     L_aquatic_copy = py::bool_(py_and(L_copied, [&]() -> V { return py::m_get(L_copied, SV("aquatic")); }));
-    if ((!(L_special_legal).truthy() && (rd(L_card, SV("behavior")) != SV("grass")) && !(py::m_get(L_placed, SV("allow_air"))).truthy() && !(L_shell).truthy() && !(L_aquatic_copy).truthy() && !(callm(L_native, SY("accepts"), Args{rd(L_card, SV("native_input_name")), L_row, L_col})).truthy())) {
+    if ((!(L_special_legal).truthy() && (rd(L_card, SV("behavior")) != SV("grass")) && !(py::m_get(L_placed, SV("allow_air"))).truthy() && !(L_shell).truthy() && !(L_aquatic_copy).truthy() && !(callm(L_native, SY("accepts"), Args{rd(L_card, SV("native_input_name")), L_row, L_col, L_hybrid_soil})).truthy())) {
         return V::tuple({SV("此处不符合原版种植条件"), V::none()});
     }
     return V::tuple({SV(""), py_dict({{SV("card"), L_card}, {SV("charge"), L_charge}, {SV("x"), ((L_col + V(0.5)) * pvz::getattr(L_battle, SY("tile")))}, {SV("y"), ((L_row + V(1.0)) * pvz::getattr(L_battle, SY("tile")))}, {SV("row"), L_row}, {SV("col"), L_col}, {SV("slot"), L_key}, {SV("copy_card"), L_copied}, {SV("copy_id"), L_copy_id}, {SV("temporary"), py::bool_(L_copied)}})});
@@ -385,8 +393,10 @@ V C_NativePlacementRules::m_accepts(const Args& A) {
     V L_native_name = A.get(0, SY("native_name"), nullptr, "accepts");
     V L_row = A.get(1, SY("row"), nullptr, "accepts");
     V L_col = A.get(2, SY("col"), nullptr, "accepts");
+    V L_soilless = (A.size() > 3 || A.has_kw(SY("soilless"))) ? A.get(3, SY("soilless"), nullptr) : V(V(false));
     V L_basin_here;
     V L_basin_only;
+    V L_books;
     V L_marked;
     V L_plants;
     V L_rows;
@@ -421,7 +431,12 @@ V C_NativePlacementRules::m_accepts(const Args& A) {
     if ((((pr_dense()).truthy() || (L_basin_only).truthy()) && py::in(SV("植物"), L_marked))) {
         pvz::setitem(rd(L_rows, L_row), L_col, [&]() -> V { V out_ = V::dict(); V L_k; V L_v; { auto it10_ = py::items_vec(L_marked); for (size_t i10_ = 0; i10_ < it10_.size(); ++i10_) { L_k = it10_[i10_].first; L_v = it10_[i10_].second; if (!((L_k != SV("植物")))) continue; out_.at(L_k) = L_v; }}return out_; }());
     }
+    L_books = rdm(a_g, &Obj::秘籍, SV("秘籍"));
+    if ((L_soilless).truthy()) {
+        setm(a_g, &Obj::秘籍, SV("秘籍"), (py::list_it(L_books) + V::list({SV("无土栽培")})));
+    }
     { auto fin11_ = py::finally([&]() {
+        setm(a_g, &Obj::秘籍, SV("秘籍"), L_books);
         setm(a_g, &Obj::植物, SV("植物"), L_plants);
         pvz::setitem(rd(L_rows, L_row), L_col, L_marked);
     });
@@ -450,6 +465,9 @@ V C_NativePlacementRules::m_shell_cell(const Args& A) {
         return V(true);
     }
     L_tile = pm_maps::f__cell(Args{rd(rd(rd(a_g, SV("ditu")), L_row), L_col), rd(a_g, SV("kong"))});
+    if (((rd(L_tile, SV("kind")) == SV("空")) && (m__water(Args{(L_row + V(1.0)), L_col})).truthy() && ([&]() -> V { V L_p; { V it6_ = py::iter_list(m_plants_at(Args{(L_row + V(1.0)), L_col})); for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) { L_p = it6_.idx(int64_t(i6_)); if ((rdm(L_p, &Obj::植物, SV("植物")) == SV("海蘑菇"))) return V(true); }}return V(false); }()).truthy())) {
+        return V(true);
+    }
     if (((L_vine).truthy() && !(L_here).truthy() && !(rd(L_tile, SV("solid"))).truthy() && !(rd(L_tile, SV("water"))).truthy() && (m__water(Args{(L_row + V(1.0)), L_col})).truthy())) {
         return V(true);
     }

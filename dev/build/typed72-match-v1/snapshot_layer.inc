@@ -21,17 +21,12 @@
     }
     J placement_state_json()const{
         J plants=J::array();
-        for(const auto& p:*battle.plant_roster){
-            const std::string content=p->source.content.present()&&!p->source.content.is_null()?p->source.content.get():std::string{};
-            if(content=="抓人草触手")continue;
-            const std::string copy=p->copy_card.present()&&!p->copy_card.is_null()?p->copy_card.get():std::string{};
-            const bool shell=p->kind=="南瓜头"||content=="阳光藤蔓"||content=="忧郁藤蔓"||content=="抓人草"||(p->kind=="模仿者"&&copy=="plant:抓人草");
-            J item={{"植物",shell?std::string("南瓜头"):p->kind},{"坐标",{p->cell.y,p->cell.x}}};
-            if(content=="水盆")item["basin"]=true;
-            if(p->sleep.present())item["睡觉"]=true;
-            if(content=="阳光藤蔓"||content=="忧郁藤蔓"||content=="抓人草")item["vine"]=true;
-            const bool flying=content=="旋转芜菁"||content=="芦笋战机"||(p->kind=="模仿者"&&(copy=="plant:旋转芜菁"||copy=="plant:芦笋战机"));
-            if(flying)item["air"]=true;
+        for(const auto& p:cold_deployment.placement_roster()){
+            J item={{"植物",p.name},{"坐标",{p.cell.y,p.cell.x}}};
+            if(p.basin)item["basin"]=true;
+            if(p.sleeping)item["睡觉"]=true;
+            if(p.vine)item["vine"]=true;
+            if(p.air)item["air"]=true;
             plants.push_back(std::move(item));
         }
         return {{"version",1},{"plants",plants},{"secrets",*tick_state.native_secrets},{"empty_blocks",battle.terrain.empty_blocks},{"spike_cost",deployment.spike_cost.or_missing(100.)}};

@@ -1,4 +1,5 @@
 #include "cold_deployment.h"
+#include "sim/typed/plant_queries.h"
 #include <algorithm>
 #include <unordered_set>
 namespace pvz::typed72 {
@@ -11,9 +12,7 @@ std::vector<ColdPlacementPlant> ColdDeployment::placement_roster()const{
     std::vector<ColdPlacementPlant> result;result.reserve(world_.plant_roster->size());
     for(const auto& p:*world_.plant_roster){const auto content=text(p->source.content);if(content=="抓人草触手")continue;
         const bool vine=one(content,{"阳光藤蔓","忧郁藤蔓","抓人草"});const bool shell=p->kind=="南瓜头"||vine||(p->kind=="模仿者"&&text(p->copy_card)=="plant:抓人草");
-        const auto effect=[&](const std::string& secret){return std::find(native_secrets_->begin(),native_secrets_->end(),secret)!=native_secrets_->end();};
-        const auto copy_id=text(p->copy_card);
-        const bool air=((p->kind=="路灯花"||copy_id=="plant:路灯花")&&effect("光疗")) || ((p->kind=="海蘑菇"||copy_id=="plant:海蘑菇")&&effect("水兵")) || one(content,{"旋转芜菁","芦笋战机","旋转菠萝"})||(p->kind=="模仿者"&&one(text(p->copy_card),{"plant:旋转芜菁","plant:芦笋战机","plant:旋转菠萝"}));
+        const bool air=secret_flying_plant(*p,*native_secrets_) || one(content,{"旋转芜菁","芦笋战机","旋转菠萝"})||(p->kind=="模仿者"&&one(text(p->copy_card),{"plant:旋转芜菁","plant:芦笋战机","plant:旋转菠萝"}));
         // Serialized native placement state writes True whenever 睡觉 exists.
         const auto card=text(p->protection.card);const auto copy=text(p->copy_card);
         const bool exclusive=card=="plant:激光豆"||card=="plant:玉米加农炮"||copy=="plant:激光豆"||copy=="plant:玉米加农炮";  // PvP76 r3

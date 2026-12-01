@@ -1,0 +1,234 @@
+{
+  "revision": "pvp80-r2",
+  "version": "1.6.0.80-typed.20261201-r2",
+  "android_version_code": 1201093,
+  "file_integrity": {
+    "PvZ-PvP-Native-20261201-pvp80-r2.zip": {
+      "sha256": "ca169cf04c66f12cb6616f6b139dd516031d923022095dcc9fe865afd3a8e960",
+      "bytes": 174608319
+    },
+    "PvZ-PvP-Native-1.6.0.80-typed.20261201-r2-1201093-pvp80r2-20261201-b.apk": {
+      "sha256": "1c6145b71e6743bafc88da5dc6dbe28d0f24afbb113a96cbaa4f1152374873b1",
+      "bytes": 197277480
+    },
+    "PvZ-PvP-Native-20261201-pvp80-r2-Developer-Package.zip": {
+      "sha256": "32c4707a05c12171aad1ed4bf43c9bee9b9b9e6b3798b97584008dccade98e86",
+      "bytes": 106002029
+    },
+    "PvZ-PvP80-AI-v1.zip": {
+      "sha256": "f64f626a7b6ebabce5fb7d1aced91eb773c5b101288a7e4d8b933d3c8432a8eb",
+      "bytes": 1542682
+    }
+  },
+  "targeted_checks": [
+    {
+      "name": "pvp80",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "80.catalog",
+          "passed": true
+        },
+        {
+          "id": "80.mine_hp",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus_hero",
+          "passed": true
+        },
+        {
+          "id": "80.squash_splash",
+          "passed": true
+        },
+        {
+          "id": "80.grave_status",
+          "passed": true
+        },
+        {
+          "id": "80.sky",
+          "passed": true
+        },
+        {
+          "id": "80.hybrid_soil",
+          "passed": true
+        },
+        {
+          "id": "80.cabbage_empty_lane",
+          "passed": true
+        },
+        {
+          "id": "80.empty_sky_interval",
+          "passed": true
+        },
+        {
+          "id": "80.air_shells",
+          "passed": true
+        },
+        {
+          "id": "80.host_invites",
+          "passed": true
+        },
+        {
+          "id": "80.campaign_bots",
+          "passed": true
+        },
+        {
+          "id": "80.policy",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "flying80",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "plant:旋转菠萝//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/copy",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp78ai",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "ai78.native_drafts",
+          "passed": true
+        },
+        {
+          "id": "ai78.advice",
+          "passed": true
+        },
+        {
+          "id": "ai78.test_mode",
+          "passed": true
+        },
+        {
+          "id": "ai78.team_combat",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "targeted_scenarios": 46,
+  "targeted_failures": 0,
+  "windows_packaged_smoke": true,
+  "android_signature_continuity_verified": true,
+  "android_real_device_verified": false,
+  "full_regression_rerun": false,
+  "product_acceptance_passed": false
+}

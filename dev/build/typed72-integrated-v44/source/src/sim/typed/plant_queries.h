@@ -2,6 +2,7 @@
 #include "sim/typed/native_tracking.h"
 
 namespace pvz::typed72 {
+bool secret_flying_plant(const CombatPlant&,std::span<const std::string> secrets);
 bool plant_needs_support(const TypedBattleState&,size_t,std::span<const std::string> air,
                          std::span<const std::string> flying);
 bool plant_edible_target(const TypedBattleState&,size_t);

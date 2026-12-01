@@ -1,0 +1,22 @@
+{
+  "production_scenarios_passed": 14,
+  "flying_cases_passed": 28,
+  "shell_placements_checked": 112,
+  "negative_gate_checks": {
+    "missing_form": true,
+    "missing_shell": true,
+    "wrong_thief": true,
+    "failed_case": true,
+    "duplicate": true,
+    "wrong_preview": true
+  },
+  "sha256": {
+    "build\\app-typed72-v2\\Release\\pvp76r3_audit.exe": "c568eded8e3973172897c992c9aa4db1d2df8e72da66bd6bdbb5e1d96dc5a854",
+    "build\\app-typed72-v2\\Release\\PvZPvPNative.exe": "a0cd73a7b9cfeb13d98f93acd1c77cfc582849e6004f664c912ca68023a08bf7",
+    "test_results\\pvp80\\followup\\mechanics-final\\results.json": "04941a7e600a50a6e26fe1e9ba9bf3a8795bcabb5b23b034d943f689c699661b",
+    "test_results\\pvp80\\followup\\flying-final\\results.json": "95c6f37cba6fee4d47d2cd3dabc3ba202b38b219f4350434d0cc7085189d3f5d",
+    "test_results\\pvp80\\followup\\flying-final\\gate.json": "d14d19e1cde2b8857c691d7d75f031e97de3edcc7e211cfb1dac902334a5a4ca"
+  },
+  "full_suite_run": false,
+  "package_built": false
+}

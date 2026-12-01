@@ -21,7 +21,7 @@ public:
     bool marker(int row,int64_t col)const;
     std::vector<const ColdPlacementPlant*> plants_at(int row,int64_t col)const;
     std::string dense_error(std::string_view name,int row,int64_t col,bool exclusive=false)const;
-    bool accepts(std::string_view name,int row,int64_t col)const;
+    bool accepts(std::string_view name,int row,int64_t col,bool soilless=false)const;
     bool shell_cell(int row,int64_t col,bool vine)const;
     bool idle_cell(int row,int64_t col)const;
     bool grass_cell(int row,int64_t col)const;
@@ -34,6 +34,6 @@ private:
     std::span<const std::string> secrets_;
     std::optional<int> bottom_rail_;
     bool secret(std::string_view)const;
-    bool original_accepts(std::string_view,int,int64_t,std::span<const ColdPlacementPlant>,bool marked)const;
+    bool original_accepts(std::string_view,int,int64_t,std::span<const ColdPlacementPlant>,bool marked,bool soilless)const;
 };
 } // namespace pvz::typed72

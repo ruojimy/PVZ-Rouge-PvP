@@ -1,0 +1,28 @@
+{
+  "device": "Android API 35 emulator-5562",
+  "before": {
+    "versionCode": "1201092 minSdk=23 targetSdk=35",
+    "versionName": "1.6.0.80-typed.20261201-r1",
+    "firstInstallTime": "2026-12-01 11:27:27"
+  },
+  "after": {
+    "versionCode": "1201093 minSdk=23 targetSdk=35",
+    "versionName": "1.6.0.80-typed.20261201-r2",
+    "firstInstallTime": "2026-12-01 11:27:27"
+  },
+  "sha256": "1c6145b71e6743bafc88da5dc6dbe28d0f24afbb113a96cbaa4f1152374873b1",
+  "installed_apk_byte_match": true,
+  "passed": true,
+  "profile_name_preserved": "玩家R2Upgrade",
+  "touch_checks": {
+    "r1-menu.png": "r1 main menu with saved test profile",
+    "r2-home.png": "r2 main menu with same saved test profile",
+    "r2-spikerock.png": "PvP almanac reached by touch, Spikerock 125 sun, 20s cooldown, 6 HP"
+  },
+  "real_device": false,
+  "screens": {
+    "r1-menu.png": "00990b2791b09ecf918c283ed7fe49c1a773f750316b098c5ddc6c1c51d99b9c",
+    "r2-home.png": "c4d9910489f5a597ed1fdda9fb39fe603c1c961ebc54fb51ab1790a87c3d92c2",
+    "r2-spikerock.png": "cce2034fcf20b9631468609eb4244d7175c53f0081e60094e4da3906a63c4be1"
+  }
+}

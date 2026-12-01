@@ -887,7 +887,7 @@ for _id,_description in PVP79_R5_TEXT.items():
 
 PVP80_COSTS = {"plant:"+name: price for name,price in {
     "大蒜":75, "毁灭菇":75, "弹簧草":50, "忧郁蘑菇":125, "甜椒投手":175,
-    "豌豆迫击炮":200, "西瓜投手":250, "杨桃":275, "冰瓜投手":300, "芦笋战机":175}.items()}
+    "豌豆迫击炮":200, "西瓜投手":250, "杨桃":275, "冰瓜投手":300, "芦笋战机":175, "地刺王":125}.items()}
 PVP80_COSTS.update({"zombie:盾卫僵尸":175, "zombie:脑光墓碑":60, "zombie:水上脑光墓碑":60,
                     "zombie:成长脑光墓碑":50, "zombie:水上成长脑光墓碑":50})
 for _id,_price in PVP80_COSTS.items():
@@ -902,7 +902,14 @@ for _id,_hp in PVP80_HEALTH.items():
 PVP80_PLANT_COOLDOWNS={"plant:冰冻生菜":16}
 PLANT_COOLDOWNS.update(PVP80_PLANT_COOLDOWNS)
 CARDS["plant:冰冻生菜"].update(cooldown=16,native_cd=4000,native_deploy_cd=4000)
+PVP80_ZOMBIE_COOLDOWNS = {"zombie:双生脑光墓碑":24, "zombie:水上双生脑光墓碑":24}
+ZOMBIE_COOLDOWNS.update(PVP80_ZOMBIE_COOLDOWNS)
+for _id, _seconds in PVP80_ZOMBIE_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250*_seconds, native_deploy_cd=250*_seconds)
 PVP80_TEXT={
+    "secret:豌豆杂交": CARDS["secret:豌豆杂交"]["description"]+"这六种前体可无土栽培。",
+    "secret:水兵": CARDS["secret:水兵"]["description"]+"飞贼无法抓取水兵海蘑菇。",
+    "secret:卷心菜": "卷心菜投手即使视野内没有目标也会沿朝向抛射。卷心菜可撞墙反弹5次。",
     "secret:三叶草":"三叶草吹风持续4秒，部署冷却缩短25%。锁定前体：三叶草。",
     "secret:压顶":"窝瓜长时间坐晕僵尸，对直接目标及其附近半径2.4格内的敌人造成750点伤害。英雄伤害与控制沿用英雄规则。窝瓜部署冷却缩短25%。",
     "zsecret:三五成群":CARDS["zsecret:三五成群"]["description"].replace("100%","50%"),

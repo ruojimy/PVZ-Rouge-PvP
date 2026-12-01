@@ -70,7 +70,7 @@
   "zombie:机枪僵尸": 20.0,
   "zombie:坚果僵尸": 24,
   "zombie:萝卜伞僵尸": 20.0,
-  "zombie:双生脑光墓碑": 20.0,
+  "zombie:双生脑光墓碑": 24,
   "zombie:梯子僵尸": 24.0,
   "zombie:墓碑吞噬者僵尸": 24.0,
   "zombie:铁桶钢门僵尸": 28,
@@ -103,7 +103,8 @@
   "zombie:盾卫僵尸": 12.0,
   "zombie:黑蹦蹦僵尸": 36,
   "zombie:雪人僵尸": 28,
-  "zombie:黑旗帜僵尸": 60
+  "zombie:黑旗帜僵尸": 60,
+  "zombie:水上双生脑光墓碑": 24
  },
  "GRAVE_BALANCE": {
   "zombie:脑光墓碑": {
@@ -185,7 +186,7 @@
   "plant:卷心菜投手": 150,
   "plant:樱桃炸弹": 150,
   "plant:毁灭菇": 75,
-  "plant:地刺王": 150,
+  "plant:地刺王": 125,
   "plant:火炬树桩": 100,
   "plant:吸金磁": 100,
   "plant:三向射手": 175,
@@ -2469,7 +2470,7 @@
    "id": "plant:地刺王",
    "name": "地刺王",
    "side": "plant",
-   "cost": 150,
+   "cost": 125,
    "hp": 6,
    "damage": 40,
    "interval": 0.4,
@@ -5711,7 +5712,7 @@
    "range": 520,
    "speed": 0,
    "behavior": "grave",
-   "cooldown": 20.0,
+   "cooldown": 24,
    "category": "economy",
    "producer": true,
    "ban_protected": false,
@@ -5725,7 +5726,7 @@
    "native_cost": null,
    "native_hp": null,
    "native_speed": null,
-   "native_cd": null,
+   "native_cd": 6000,
    "native_name": null,
    "native_armor_hp": null,
    "native_handheld_hp": null,
@@ -5741,7 +5742,8 @@
    "native_input_name": "双生脑光墓碑",
    "native_source": "PvP-only entity; no native equivalent",
    "first_production": 6.0,
-   "grave_surface": "land"
+   "grave_surface": "land",
+   "native_deploy_cd": 6000
   },
   "zombie:水上双生脑光墓碑": {
    "id": "zombie:水上双生脑光墓碑",
@@ -5754,7 +5756,7 @@
    "range": 520,
    "speed": 0,
    "behavior": "grave",
-   "cooldown": 20.0,
+   "cooldown": 24,
    "category": "economy",
    "producer": true,
    "ban_protected": false,
@@ -5768,7 +5770,7 @@
    "native_cost": null,
    "native_hp": null,
    "native_speed": null,
-   "native_cd": null,
+   "native_cd": 6000,
    "native_name": "水上双生脑光墓碑",
    "native_armor_hp": null,
    "native_handheld_hp": null,
@@ -5787,7 +5789,8 @@
    "grave_surface": "water",
    "requires_water": true,
    "native_description": "独立水系墓碑，只能布置在水面，使用鸭子救生圈。生产、受控减产、成长与原地面型相同。不享受基础陆地墓碑的禁选保护。",
-   "pvp_added": true
+   "pvp_added": true,
+   "native_deploy_cd": 6000
   },
   "zombie:成长脑光墓碑": {
    "id": "zombie:成长脑光墓碑",
@@ -6776,7 +6779,7 @@
    "ban_protected": false,
    "family": "secret:卷心菜",
    "asset": "卷心菜投手",
-   "description": "卷心菜弹丸可以撞墙反弹 5 次。",
+   "description": "卷心菜投手即使视野内没有目标也会沿朝向抛射。卷心菜可撞墙反弹5次。",
    "economy": "none",
    "selectable": true,
    "dependency": "plant:卷心菜投手",
@@ -6800,7 +6803,7 @@
    "resolved_id": "secret:卷心菜",
    "native_input_name": "卷心菜",
    "native_source": "native-secret; not a spawned entity",
-   "native_description": "卷心菜可以撞墙反弹5次",
+   "native_description": "卷心菜投手即使视野内没有目标也会沿朝向抛射。卷心菜可撞墙反弹5次。",
    "native_shop_cost": 500
   },
   "secret:地刺": {
@@ -6906,7 +6909,7 @@
    "ban_protected": false,
    "family": "secret:水兵",
    "asset": "海蘑菇",
-   "description": "海蘑菇变为飞行植物：可种在任意闲置格（含空中），在水中仍潜藏于水面之下，无法选中；海蘑菇费用 +50 阳光，种植冷却翻倍。",
+   "description": "海蘑菇变为飞行植物：可种在任意闲置格（含空中），在水中仍潜藏于水面之下，无法选中；海蘑菇费用 +50 阳光，种植冷却翻倍。飞贼无法抓取水兵海蘑菇。",
    "economy": "none",
    "selectable": true,
    "dependency": "plant:海蘑菇",
@@ -6930,7 +6933,7 @@
    "resolved_id": "secret:水兵",
    "native_input_name": "水兵",
    "native_source": "native-secret; not a spawned entity",
-   "native_description": "海蘑菇会潜藏在水面之下",
+   "native_description": "海蘑菇变为飞行植物：可种在任意闲置格（含空中），在水中仍潜藏于水面之下，无法选中；海蘑菇费用 +50 阳光，种植冷却翻倍。飞贼无法抓取水兵海蘑菇。",
    "native_shop_cost": 500
   },
   "secret:光疗": {
@@ -7894,7 +7897,7 @@
    "ban_protected": false,
    "family": "secret:豌豆杂交",
    "asset": "豌豆射手",
-   "description": "豌豆射手、寒冰射手、双发射手、机枪射手、原始豌豆射手和裂荚射手的头部分别瞄准。裂荚前后头沿各自朝向上下45度寻敌，镜像时亦然。上述六种前体的伤害增加25%。",
+   "description": "豌豆射手、寒冰射手、双发射手、机枪射手、原始豌豆射手和裂荚射手的头部分别瞄准。裂荚前后头沿各自朝向上下45度寻敌，镜像时亦然。上述六种前体的伤害增加25%。这六种前体可无土栽培。",
    "economy": "none",
    "selectable": true,
    "dependency": null,
@@ -7918,7 +7921,7 @@
    "resolved_id": "secret:豌豆杂交",
    "native_input_name": "硬化",
    "native_source": "native-secret; not a spawned entity",
-   "native_description": "豌豆射手、寒冰射手、双发射手、机枪射手、原始豌豆射手和裂荚射手的头部分别瞄准。裂荚前后头沿各自朝向上下45度寻敌，镜像时亦然。上述六种前体的伤害增加25%。",
+   "native_description": "豌豆射手、寒冰射手、双发射手、机枪射手、原始豌豆射手和裂荚射手的头部分别瞄准。裂荚前后头沿各自朝向上下45度寻敌，镜像时亦然。上述六种前体的伤害增加25%。这六种前体可无土栽培。",
    "native_shop_cost": 1000
   },
   "secret:闪现": {
@@ -14805,7 +14808,7 @@
   "sky_max_scale": 2.0,
   "command_key": "f",
   "page_key": "tab",
-  "build": "1.6.0.80-typed.20261201-r1",
+  "build": "1.6.0.80-typed.20261201-r2",
   "ruleset": "pvp76",
   "rule_schema": 2,
   "mechanics72": {

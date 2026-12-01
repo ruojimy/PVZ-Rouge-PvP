@@ -62,8 +62,13 @@ double Economy::day_payments(int64_t previous,int64_t now,double interval){
 }
 void Economy::sky(double elapsed,const EconomyRules& rules,bool multi_plant){
     const bool blocked=state_.night||state_.rain;
-    state_.sky_progress=blocked?0.:state_.sky_progress+elapsed;
-    if(blocked || state_.sky_progress+1e-9<state_.sky_interval)return;
+    if(blocked){state_.sky_progress=0.;return;}
+    const bool has_plant=std::any_of(world_.plant_roster->begin(),world_.plant_roster->end(),[](const auto& plant){
+        return plant->hp.or_missing(0.)>0. && !plant->dead.present();
+    });
+    // Keep progress in base-interval seconds so planting or losing a plant preserves the fraction earned.
+    state_.sky_progress+=has_plant?elapsed:elapsed/.75;
+    if(state_.sky_progress+1e-9<state_.sky_interval)return;
     state_.sky_progress=std::max(0.,state_.sky_progress-state_.sky_interval);
     const auto width=world_.world_width.get(),tile=world_.runtime.tile;
     const bool fixed=world_.mode==MatchMode::duel||world_.mode==MatchMode::duo;

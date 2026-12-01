@@ -51,7 +51,7 @@ bool ColdPlacementRules::stone_cell(int y,int64_t x)const{
         if(b.present()&&!b.is_null()&&!map_.is_empty(block(y+dy,x+dx)))return true;
     }return false;
 }
-bool ColdPlacementRules::accepts(std::string_view name,int y,int64_t x)const{
+bool ColdPlacementRules::accepts(std::string_view name,int y,int64_t x,bool soilless)const{
     if(!map_.valid_row(y))return false;x=map_.wrap(x);
     if(!dense_error(name,y,x).empty())return false;
     if(name=="石块")return stone_cell(y,x);
@@ -64,9 +64,9 @@ bool ColdPlacementRules::accepts(std::string_view name,int y,int64_t x)const{
     std::vector<ColdPlacementPlant> visible;visible.reserve(plants_.size()*2);
     for(const auto& p:plants_)if(!p.basin&&(!dense()||p.cell!=Cell{y,x}))visible.push_back(p);
     for(const auto& p:plants_)if(p.vine&&water(p.cell.y+1,p.cell.x))visible.push_back({"睡莲",{p.cell.y+1,p.cell.x}});
-    return original_accepts(name,y,x,visible,marker(y,x)&&!dense()&&!only_basin);
+    return original_accepts(name,y,x,visible,marker(y,x)&&!dense()&&!only_basin,soilless);
 }
-bool ColdPlacementRules::original_accepts(std::string_view name,int y,int64_t x,std::span<const ColdPlacementPlant> visible,bool marked)const{
+bool ColdPlacementRules::original_accepts(std::string_view name,int y,int64_t x,std::span<const ColdPlacementPlant> visible,bool marked,bool soilless)const{
     const auto cell=Cell{y,x};const auto current=block(y,x);
     if(name.empty()||name=="铲子")return false;
     if(name=="咖啡豆"){const auto i=lookup(visible,cell,true);return marked&&i&&visible[*i].sleep_present;}
@@ -84,7 +84,7 @@ bool ColdPlacementRules::original_accepts(std::string_view name,int y,int64_t x,
             }
             if(one(below,{"草","土"}))supported=true;
             else if(!one(name,{"地刺","地刺王"})&&below=="花盆块")supported=true;
-            else if((secret("无土栽培")||(name=="高坚果"&&secret("石果")))&&!map_.is_empty(below))supported=true;
+            else if((soilless||secret("无土栽培")||(name=="高坚果"&&secret("石果")))&&!map_.is_empty(below))supported=true;
             else if(!one(name,{"地刺","地刺王","土豆地雷"})&&below=="水"){
                 const auto i=lookup(visible,{y+1,x});if(i&&visible[*i].name=="睡莲")supported=true;
             }
@@ -105,6 +105,10 @@ bool ColdPlacementRules::shell_cell(int y,int64_t x,bool vine)const{
     if(!map_.valid_row(y))return false;x=map_.wrap(x);const auto here=plants_at(y,x);
     if(std::any_of(here.begin(),here.end(),[](auto* p){return p->name=="南瓜头";}))return false;
     if(std::any_of(here.begin(),here.end(),[](auto* p){return p->air;}))return true;
+    if(water(y+1,x)&&block(y,x)=="空"){
+        const auto below=plants_at(y+1,x);
+        if(std::any_of(below.begin(),below.end(),[](auto* p){return p->name=="海蘑菇";}))return true;
+    }
     if(vine&&here.empty()&&!solid(y,x)&&!block(y,x).ends_with("水")&&water(y+1,x))return true;
     return accepts("南瓜头",y,x);
 }
