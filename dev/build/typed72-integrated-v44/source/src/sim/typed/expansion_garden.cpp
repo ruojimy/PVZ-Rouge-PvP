@@ -38,7 +38,9 @@ void ExpansionGarden::configure_locked_secrets() {
     }
 }
 double ExpansionGarden::pressure(const PlantRef& plant) {
-    if (pressure_holders.empty() || world_.heroes.owner(source_ref(plant)) != Seat::plant) return 1.;
+    if (pressure_holders.empty()) return 1.;
+    const auto owner=world_.heroes.owner(source_ref(plant));
+    if (!owner || team_of(*owner)!=Seat::plant) return 1.;
     const auto now = world_.heroes.tick;
     if (pressure_tick != now) {
         pressure_tick = now;

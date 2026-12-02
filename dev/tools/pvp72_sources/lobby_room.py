@@ -26,11 +26,7 @@ SLOTS = ('main', 'spare')      # 'spare' only sits down while the host watches
 RECORD_FILE = 'rival_record.json'
 STAR_NAME = '张雪碧'
 STAR_RATE = .25
-NAMES = ('王可乐', '李芬达', '赵冰红茶', '陈酸梅汤', '周豆浆', '吴椰汁', '孙北冰洋', '钱橙汁', '郑绿茶', '冯美年达',
-         '种豆得豆', '僵尸不吃辣', '夜猫子戴夫', '向日葵大王', '坚果墙墙', '豌豆射不准', '墓碑守夜人', '樱桃小炸',
-         '阿呆的锅', '菜狗也想赢', '小鬼当家', '撑杆跳跳', '玉米加农炮手', '今天不上分', '路障张三', '铁桶李四',
-         '晚安蘑菇', '阳光收集者', '大喷菇不喷', '冰瓜冰冰', '倭瓜压一压', '寒冰射手小王', '花盆里的猫',
-         'ZzBrain', 'sunflower77', 'PeaShooter', 'Dave_Crazy', 'gargantuar', 'imp_rush', 'Lily_pad')
+NAMES = ('雾港船灯', '松果来信', '阿栗', '芽芽队长', '晴天收割机', '拾露人', '岸边豌豆', '海盐吐司', '正在挖土', '铁桶快递员', '小满', '长街夜巡', '南瓜邮差', '屋顶种植员', '闹钟没响', '月下蘑菇', '蓝莓纸杯', '院子里的风', '草坪来客', '迟到的伴舞', '风铃渡', '半块云', '糖渍柚子', '听雨的木桶', '转角有玉米', '白露', '笔帽飞了', '雪糕不化', '纸飞机', '青苔木箱')
 ANDROID_CONTROL_HZ = 10.
 DESKTOP_CONTROL_HZ = 15.
 
@@ -423,7 +419,7 @@ class AIRoom(object):
     def __init__(self, app, rng=None, autofill=True):
         self.app = app
         self.autofill = autofill
-        self.rng = rng or random.Random()
+        self.rng = rng or random.SystemRandom()
         from .player_profile import PlayerProfile
         self.profile = PlayerProfile(app.profiles.folder() / RECORD_FILE)
         self.seats = {}

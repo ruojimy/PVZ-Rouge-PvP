@@ -21,7 +21,8 @@ import shutil
 import subprocess
 import numpy as np
 
-RELEASE_MANIFEST=read(ROOT/'dist/latest-native-release.json')
+PINNED_RELEASE=OUT/'pinned-release.json'
+RELEASE_MANIFEST=read(PINNED_RELEASE if PINNED_RELEASE.exists() else ROOT/'dist/latest-native-release.json')
 VERSION='1.6.0.80-typed.20261201-r1'
 RELEASE=Path(RELEASE_MANIFEST['release'])
 SHIPPED=RELEASE/'extract/data/pvp/ai/seat-policy-v1.json'
@@ -32,6 +33,7 @@ BIN=BUILD/'Release'
 SIDES=('plant','zombie')
 BASE=None
 PROFILE=None
+NATIVE_BUDGET=None
 
 def disk():
     used=usage(OUT)
@@ -41,10 +43,13 @@ def disk():
     return used,free
 
 def prepare():
-    global BASE,PROFILE
+    global BASE,PROFILE,NATIVE_BUDGET
     assert RELEASE_MANIFEST['version']==VERSION
     manifest=read(OUT/'build.json')
-    assert sha(RELEASE_MANIFEST['target'])==manifest['exe']==sha(RELEASE/'PvZPvPNative.exe')
+    assert RELEASE_MANIFEST['exe_sha256']==manifest['exe']==sha(RELEASE/'PvZPvPNative.exe')
+    current=read(ROOT/'dist/latest-native-release.json')
+    assert sha(current['target'])==current['exe_sha256']
+    if current['version']==VERSION:assert current['exe_sha256']==manifest['exe']
     assert all(sha(BIN/(k+'.exe'))==v for k,v in manifest['binaries'].items())
     for folder in [MODELS,WORK,REC]:folder.mkdir(exist_ok=True)
     PROFILE=read(SHIPPED)
@@ -63,6 +68,14 @@ def prepare():
     os.environ['PVZ_TEST_ROOT']=str(RELEASE)
     games.prepare.VERSION=VERSION
     games.WORK=WORK;games.TOOLS=BIN
+    limits_path=OUT/'reinforce-economy/runtime-limits.json'
+    if '--worker' in sys.argv and limits_path.exists() and (limits:=read(limits_path)).get('explicit_native_budget'):
+        if NATIVE_BUDGET is None:
+            from native_budget import NativeBudget
+            from build_fast_room import EXE
+            programs=[BIN/(name+'.exe') for name in ('event_match','reference_match','native_cold_export','ranked_draft_room')]
+            NATIVE_BUDGET=NativeBudget(limits,[*programs,EXE])
+            games.native_run=NATIVE_BUDGET.run;games.native_popen=NATIVE_BUDGET.popen
     games.HEADS=games.prepare.load_heads(base_path)
     draft_api.ROOM=BIN/'ranked_draft_room.exe'
     weights.OUT=OUT;weights.BUNDLE=base_path
@@ -118,7 +131,7 @@ def game(p,sc,policy,pure,limit,reference=False,expected_revision=None):
     exe='reference_match' if reference else 'event_match'
     cmd=[BIN/(exe+'.exe'),'--corpus',p,'--id','000','--out',dest,'--no-records','--digest-every','0','--limit-seconds',str(limit),'--control-hz','15']
     env=dict(os.environ,PVZ_AI_POLICY=str(policy),PVZ_STUDY_PURE_R22=pure)
-    proc=subprocess.run(cmd,cwd=RELEASE,env=env,capture_output=True,timeout=1500)
+    proc=games.native_run(cmd,cwd=RELEASE,env=env,capture_output=True,timeout=1500)
     if proc.returncode:raise RuntimeError((sc['seed'],proc.returncode,proc.stderr.decode('utf8','replace')[-600:]))
     h,f=map(json.loads,dest.read_bytes().splitlines());dest.unlink()
     assert (h['decks'],h['bans'],h['seed'])==(sc['decks'],sc['bans'],sc['seed']) and not f['ai_error']

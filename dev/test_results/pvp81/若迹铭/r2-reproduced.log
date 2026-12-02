@@ -1,0 +1,35 @@
+RUN timeout81
+CASE 81.host_deadline
+C++ original throw stack (before unwinding):
+  00007FFA90576DF6 exe-relative=36fed6df6 RtlWow64GetCurrentMachine+ac6
+  00007FFA90576595 exe-relative=36fed6595 RtlWow64GetCurrentMachine+265
+  00007FFA904C9F3D exe-relative=36fe29f3d RtlRaiseException+18d
+  00007FFA8DBA569A exe-relative=36d50569a RaiseException+8a
+  00007FF723CDADCF exe-relative=363adcf _CxxThrowException+97 D:\a\_work\1\s\src\vctools\crt\vcruntime\src\eh\throw.cpp:80
+  00007FF72081E488 exe-relative=17e488 std::_Throw_system_error_from_std_win_error+38 C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.43.34808\include\system_error:724
+  00007FF720717AA7 exe-relative=77aa7 std::filesystem::u8path<char *,0>+1b7 C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.43.34808\include\filesystem:1420
+  00007FF72078048F exe-relative=e048f `pvz::seat_policy::installed'::`2'::<lambda_1>::operator()+15f C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\core\seat_policy.h:58
+  00007FF72089BE6F exe-relative=1fbe6f pvz::seat_policy::installed+5f C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\core\seat_policy.h:55
+  00007FF72077F019 exe-relative=df019 `pvz::ranked_fast_heads::configured'::`2'::<lambda_1>::operator()+59 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\hand\ranked_fast_heads.h:75
+  00007FF720843C1F exe-relative=1a3c1f pvz::ranked_fast_heads::configured+5f C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\hand\ranked_fast_heads.h:71
+  00007FF7208C0A79 exe-relative=220a79 pvz::ranked_fast_heads::recommendation+69 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\hand\ranked_fast_heads.h:161
+  00007FF72107B5E2 exe-relative=9db5e2 pvz::pm_draft_advisor::f_recommend+73e2 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_draft_advisor.cpp:268
+  00007FF720901065 exe-relative=261065 std::_Func_impl_no_alloc<pvz::V (__cdecl*)(pvz::Args const &),pvz::V,pvz::Args const &>::_Do_call+15 C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.43.34808\include\functional:881
+  00007FF7222754DA exe-relative=1bd54da pvz::V::call+ea C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\core\pyobj.cpp:266
+  00007FF720C36782 exe-relative=596782 pvz::pm_room::C_Room::m__default_deck+232 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:1239
+  00007FF720C089C0 exe-relative=5689c0 `pvz::pm_room::C_Room::m__timeout_pick'::`2'::<lambda_8>::operator()+230 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:1208
+  00007FF720C5824F exe-relative=5b824f pvz::pm_room::C_Room::m__timeout_pick+54f C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:1208
+  00007FF720BEF2C0 exe-relative=54f2c0 `pvz::pm_room::C_Room::m_update'::`40'::<lambda_32>::operator()+230 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:2508
+  00007FF720C7B559 exe-relative=5db559 pvz::pm_room::C_Room::m_update+2129 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:2508
+  00007FF720C14DDA exe-relative=574dda pvz::pm_room::C_Room::call_method+94a C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\ui\gen\pm_room.cpp:247
+  00007FF72227D89C exe-relative=1bdd89c pvz::callm_instance+fc C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\core\pyobj.cpp:288
+  00007FF72227631A exe-relative=1bd631a pvz::callm+7a C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\core\pyobj.cpp:298
+  00007FF72078E642 exe-relative=ee642 `timeout81_checks'::`2'::<lambda_1>::operator()+f62 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\uitools\pvp81_checks.inc:24
+  00007FF7207046FD exe-relative=646fd `anonymous namespace'::scenario<`timeout81_checks'::`2'::<lambda_1> >+1ad C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\uitools\pvp76r3_audit.cpp:93
+  00007FF7208F0C04 exe-relative=250c04 timeout81_checks+a4 C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\uitools\pvp81_checks.inc:3
+  00007FF7208FD7EC exe-relative=25d7ec main+e6c C:\Users\xiech\Downloads\PVZ_rougePvP_native\src\uitools\pvp76r3_audit.cpp:1529
+  00007FF723CD9A64 exe-relative=3639a64 __scrt_common_main_seh+10c D:\a\_work\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+  00007FFA8FECDDA7 exe-relative=36f82dda7 BaseThreadInitThunk+17
+  00007FFA90579C5C exe-relative=36fed9c5c RtlUserThreadStart+2c
+81.host_deadline host deadline native error 1113
+{"name":"timeout81","evidence":[{"id":"81.host_deadline","passed":false,"error":"host deadline native error 1113"}],"passed":false}

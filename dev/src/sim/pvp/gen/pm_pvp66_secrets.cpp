@@ -214,9 +214,8 @@ V C_PlantSecrets66::m_doom(const Args& A) {
     return V::none();
 }
 
-V C_PlantSecrets66::m_lantern(const Args& A) {
-    return V(py::in(SV("secret:光疗"), a_secrets));
-    return V::none();
+V C_PlantSecrets66::m_lantern(const Args&) {
+    return V(false);
 }
 
 V C_PlantSecrets66::m_lantern_pulses(const Args& A) {

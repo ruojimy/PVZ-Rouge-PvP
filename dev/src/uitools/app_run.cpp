@@ -31,12 +31,8 @@ int main(int argc, char** argv) {
     data::set_data_dir("extract/data");
     py::g_real_clock = true;
     // isolated save folder: never touch the Python release's %APPDATA%/PVZ-Rouge-PvP67 data
-    if (!std::getenv("PVP_USERDATA")) {
-        const char* appdata = std::getenv("APPDATA");
-        std::string dir = std::string(appdata ? appdata : ".") + "/PVZ-PvP-Native/pvp_userdata";
-        _putenv_s("PVP_USERDATA", dir.c_str());
-        SetEnvironmentVariableA("PVP_USERDATA", dir.c_str());
-    }
+    if (environment_path("PVP_USERDATA").empty())
+        env_set_u8("PVP_USERDATA",p8(environment_path("APPDATA")/"PVZ-PvP-Native"/"pvp_userdata"));
     pg::install_pygame();
     int frames = argc > 1 ? std::atoi(argv[1]) : 0;
     try {
@@ -111,6 +107,12 @@ int main(int argc, char** argv) {
                     if (!tok.empty()) { std::ofstream(tokenfile, std::ios::binary) << tok; st->joined = true; fprintf(stderr, "NET host relay room code=%s\n", tok.c_str()); }
                     if (fr % 120 == 0) fprintf(stderr, "NET host relay waiting msg=%s\n", py_str(py::m_get(state, V("message"), V(""))).c_str());
                 }
+                const bool timed_duo=mode=="duo_deadline";
+                if(timed_duo && fr==1){
+                    const V name(role=="host"?"房主若迹铭":role=="guest"?"队友𠮷":role=="guest2"?"青苔":"玩家𠀀");
+                    setattr(getattr(app,Sym("player_profile")),Sym("name"),name);
+                    state.at(V("player_name"))=name;
+                }
                 if (fr == 2 && role == "host" && relay) {
                     state.at(V("network_mode")) = V("relay");
                     state.at(V("room_public")) = V(false);
@@ -128,6 +130,7 @@ int main(int argc, char** argv) {
                         state.at(V("coop78_variant"))=V(mode.substr(5));
                         callm(app,Sym("action"),Args{V::tuple({V("coop_create")})});
                     }else callm(app, Sym("create"), Args{});
+                    if(timed_duo)callm(getattr(app,Sym("room")),Sym("set_mode"),Args{V("duo")});
                     if (coop&&!special) {
                         V err = callm(pvz::getattr(app, Sym("room")), Sym("set_mode"), Args{V("coop")});
                         fprintf(stderr, "NET host set_mode coop -> '%s'\n", py_str(err).c_str());
@@ -135,7 +138,7 @@ int main(int argc, char** argv) {
                     std::ofstream(tokenfile, std::ios::binary) << py_str(py::m_get(state, V("token"), V("")));
                     fprintf(stderr, "NET host listening token=%s\n", py_str(py::m_get(state, V("token"), V(""))).c_str());
                 }
-                if ((role == "guest" || role == "spectate") && !st->joined && fr > 2 && fr % 10 == 0) {
+                if ((role == "guest" || role == "spectate" || (timed_duo && role!="host")) && !st->joined && fr > 2 && fr % 10 == 0) {
                     std::ifstream f(tokenfile, std::ios::binary);
                     std::string tok; if (f) std::getline(f, tok);
                     if (tok.size() >= 4) {
@@ -167,7 +170,30 @@ int main(int argc, char** argv) {
                     if(coop&&std::getenv("PVP741_NIGHT_DIR")&&role=="host")callm(app,Sym("start_pve_day"),Args{});
                     callm(app, Sym("action"), Args{V::tuple({V("confirm_map")})});
                 }
-                if ((phase == "banning" || phase == "picking") && fr % 6 == 0) {
+                if(timed_duo && role=="host" && (phase=="banning"||phase=="picking")){
+                    const auto room=getattr(app,Sym("room"));
+                    setattr(room,Sym("deadline"),getattr(room,Sym("clock")));
+                }
+                if(timed_duo && (phase=="ready"||phase=="loading"||phase=="battle")){
+                    const auto history=py::m_get(view,V("draft_history"),V::list());
+                    int picks=0;for(const auto& row:history.items())if(py::m_get(row,V("kind"))==V("pick") && py::m_get(row,V("automatic")).truthy())++picks;
+                    const auto profiles=py::m_get(view,V("player_profiles"),V::dict());
+                    bool names=true;
+                    for(const char* wanted:{"房主若迹铭","队友𠮷","青苔","玩家𠀀"}){
+                        const auto entries=py::items_vec(profiles);
+                        names=names && std::any_of(entries.begin(),entries.end(),[&](const auto& e){
+                            return py::m_get(e.second,V("name"))==V(wanted);
+                        });
+                    }
+                    if(names && picks>0 && fr%10==0){
+                        fprintf(stderr,"TIMED_DUO %s picks=%d profiles=%s\n",role.c_str(),picks,dump(profiles).c_str());
+                        std::ofstream(tokenfile+"."+role+".done")<<picks;
+                    }
+                    bool all=true;for(const char* peer:{"host","guest","guest2","guest3"})
+                        if(!std::filesystem::exists(u8p(tokenfile+"."+peer+".done")))all=false;
+                    if(all){st->result=0;setattr(app,Sym("running"),V(false));return V::none();}
+                }
+                if (!timed_duo && (phase == "banning" || phase == "picking") && fr % 6 == 0) {
                     V side = py::m_get(view, V("current_side"), V::none());
                     V act = py::m_get(view, V("current_action"), V::none());
                     double step = py::m_get(view, V("remaining"), V(0.0)).num();
@@ -301,7 +327,7 @@ int main(int argc, char** argv) {
                         st->result=0;pvz::setattr(app,Sym("running"),V(false));
                     }
                 }
-                if (!special && phase == "battle" && ++st->battle_frames == (mode == "duel" ? 100000 : 240) && !std::getenv("NETWATCH_SECONDS")) {
+                if (!timed_duo && !special && phase == "battle" && ++st->battle_frames == (mode == "duel" ? 100000 : 240) && !std::getenv("NETWATCH_SECONDS")) {
                     fprintf(stderr, "NET %s PASS battle reached (received_snapshots=%s)\n", role.c_str(), dump(pvz::getattr(app, Sym("received_snapshots"), V(0.0))).c_str());
                     st->result = 0;
                     pvz::setattr(app, Sym("running"), V(false));

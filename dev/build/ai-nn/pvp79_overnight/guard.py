@@ -28,11 +28,12 @@ class Extended(ct.Structure):
 def checked(v):
     if not v:raise ct.WinError(ct.get_last_error())
     return v
-def new_job(argv,log):
+def new_job(argv,log,configure=None):
     handle=checked(create(None,None));p=None
     try:
         rule=Extended();rule.basic.flags=0x2000
         checked(set_info(handle,9,ct.byref(rule),ct.sizeof(rule)))
+        if configure is not None:configure(handle)
         p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=log,stderr=subprocess.STDOUT,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW)
         checked(assign(handle,int(p._handle)))
         p.stdin.write(b'G');p.stdin.close()

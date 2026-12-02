@@ -868,7 +868,7 @@ V C_AIRoom::m___init__(const Args& A) {
     V L_PlayerProfile;
     a_app = L_app;
     a_autofill = L_autofill;
-    a_rng = py_or(L_rng, [&]() -> V { return py::stdlib_call(SV("random.Random"), Args{}); });
+    a_rng = py_or(L_rng, [&]() -> V { return py::stdlib_call(SV("random.SystemRandom"), Args{}); });
     L_PlayerProfile = pm_player_profile::cls_PlayerProfile();
     a_profile = (L_PlayerProfile).call(Args{(callm(pvz::getattr(L_app, SY("profiles")), SY("folder"), Args{}) / pm_lobby_room::RECORD_FILE)});
     a_seats = py_dict({});
@@ -1251,7 +1251,7 @@ void init() {
     pm_lobby_room::RECORD_FILE = SV("rival_record.json");
     pm_lobby_room::STAR_NAME = SV("张雪碧");
     pm_lobby_room::STAR_RATE = V(0.25);
-    pm_lobby_room::NAMES = V::tuple({SV("王可乐"), SV("李芬达"), SV("赵冰红茶"), SV("陈酸梅汤"), SV("周豆浆"), SV("吴椰汁"), SV("孙北冰洋"), SV("钱橙汁"), SV("郑绿茶"), SV("冯美年达"), SV("种豆得豆"), SV("僵尸不吃辣"), SV("夜猫子戴夫"), SV("向日葵大王"), SV("坚果墙墙"), SV("豌豆射不准"), SV("墓碑守夜人"), SV("樱桃小炸"), SV("阿呆的锅"), SV("菜狗也想赢"), SV("小鬼当家"), SV("撑杆跳跳"), SV("玉米加农炮手"), SV("今天不上分"), SV("路障张三"), SV("铁桶李四"), SV("晚安蘑菇"), SV("阳光收集者"), SV("大喷菇不喷"), SV("冰瓜冰冰"), SV("倭瓜压一压"), SV("寒冰射手小王"), SV("花盆里的猫"), SV("ZzBrain"), SV("sunflower77"), SV("PeaShooter"), SV("Dave_Crazy"), SV("gargantuar"), SV("imp_rush"), SV("Lily_pad")});
+    pm_lobby_room::NAMES = V::tuple({SV("雾港船灯"), SV("松果来信"), SV("阿栗"), SV("芽芽队长"), SV("晴天收割机"), SV("拾露人"), SV("岸边豌豆"), SV("海盐吐司"), SV("正在挖土"), SV("铁桶快递员"), SV("小满"), SV("长街夜巡"), SV("南瓜邮差"), SV("屋顶种植员"), SV("闹钟没响"), SV("月下蘑菇"), SV("蓝莓纸杯"), SV("院子里的风"), SV("草坪来客"), SV("迟到的伴舞"), SV("风铃渡"), SV("半块云"), SV("糖渍柚子"), SV("听雨的木桶"), SV("转角有玉米"), SV("白露"), SV("笔帽飞了"), SV("雪糕不化"), SV("纸飞机"), SV("青苔木箱")});
     pm_lobby_room::ANDROID_CONTROL_HZ = V(10.0);
     pm_lobby_room::DESKTOP_CONTROL_HZ = V(15.0);
     pm_lobby_room::DIAGNOSTIC_FILE = SV("diagnostics/fixed-room.log");

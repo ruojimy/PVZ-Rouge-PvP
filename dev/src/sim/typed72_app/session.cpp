@@ -185,6 +185,23 @@ public:
         }
         const auto view=ai_control_view(owner);
         AiServices services(*this,owner,view);
+        if(m.battle.solo.lottery() && side==Seat::plant && view.time>=slot->campaign_deploy_at){
+            const auto* me=view.player("plant");
+            constexpr auto key="plant:模仿者";
+            slot->campaign_deploy_at=view.time+.5;
+            if(me && me->hp>0 && !me->absent && std::find(me->deck.begin(),me->deck.end(),key)!=me->deck.end()
+               && std::none_of(me->cooldowns.begin(),me->cooldowns.end(),[&](const auto& cd){return cd.first==key && cd.second>view.time;})){
+                const int zone=std::clamp(int(me->x/view.width*ai::Field::ZONES),0,ai::Field::ZONES-1);
+                for(const auto& spot:field_->candidates(zone,me->x,me->y,32)){
+                    if(!services.preview(key,spot.x,spot.y,{},false).empty())continue;
+                    if(send("deploy",{{"card",std::string(key)},{"x",spot.x},{"y",spot.y},{"facing",me->facing}}).empty()){
+                        slot->campaign_deploy_at=view.time+2.;
+                        ++slot->controller->log.v["lottery_imitater"];
+                    }
+                    break;
+                }
+            }
+        }
         slot->send=std::move(send);
         auto* ctl=slot->controller.get();
         if(donated)ctl->log.v["team_gift"]+=1.;

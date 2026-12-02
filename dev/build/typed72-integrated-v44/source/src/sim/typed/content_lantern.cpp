@@ -44,7 +44,17 @@ void ContentLantern::burn(const PlantRef& plant) {
         ++queries_.range_exact_tests;
         const auto p=targets_.point(target);
         if(std::abs(wrap_delta(center.x,p.x,world_.world_width.get()))>half || std::abs(p.y-center.y)>half)continue;
-        targets_.damage(source_ref(plant),target,2.,plant->facing);++hit;
+        const auto* unit=std::get_if<CombatTarget>(&target);
+        bool reinforced=false;
+        if(unit && !unit->is_hero()){
+            const auto seat=unit->unit->source.seat ? unit->unit->source.seat : world_.heroes.owner(source_ref(unit->unit));
+            if(seat){
+                const auto& books=world_.heroes.players.at(seat_index(*seat)).value().secrets;
+                reinforced=std::find(books.begin(),books.end(),"zsecret:僵王出品")!=books.end()
+                    && unit->unit->body.hand_hp>0. && UnitProtection::class_two_armor(unit->unit->damage_target().hand);
+            }
+        }
+        targets_.damage(source_ref(plant),target,2.,plant->facing,reinforced);++hit;
     }
     if(hit)events_.lantern_burn(plant->source.id,hit);
 }

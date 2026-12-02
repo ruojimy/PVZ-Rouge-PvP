@@ -65,13 +65,15 @@ def emit_package(path,side,parameters,draft=None):
     return path,revision
 
 def native_openings(seed,bundles,side,foe,style):
+    from gpu_draft import qualified_scorer
+    scorer=qualified_scorer()
     pure=[e.opposite(side)] if foe=='r22' else []
     rejected=[]
     for attempt in range(8):
         actual=seed+attempt*1000000
         cohort={}
         for name,(bundle,heads) in bundles.items():
-            sc,err=e.draft_api.draft(actual,bundle,heads,pure,style,fast_room=EXE)
+            sc,err=e.draft_api.draft(actual,bundle,heads,pure,style,fast_room=EXE,gpu_ranker=scorer)
             if err:
                 rejected.append(dict(seed=actual,arm=name,reason=err))
                 break
@@ -196,7 +198,8 @@ def crossplay(blind,new_draft,width):
             outcomes={'shipped':r['results']['shipped']}
             if r['side']=='plant':
                 outcomes['plant']=r['results']['combat']
-                sc,err=e.draft_api.draft(seed,*new_draft,[],style,fast_room=EXE)
+                from gpu_draft import qualified_scorer
+                sc,err=e.draft_api.draft(seed,*new_draft,[],style,fast_room=EXE,gpu_ranker=qualified_scorer())
                 if err:
                     opens,extra=native_openings(seed+9000000,{'base':e.BASE,'new':new_draft},'plant','shipped',style)
                     rejected=[dict(seed=seed,arm='new',reason=err)]+extra
@@ -284,6 +287,10 @@ def run():
             if side=='zombie':scores[side][foe]['joint_vs_draft']=metrics(group,side,'joint','draft')
     assert freeze['crossplay_plan']==sha(ROOT/'crossplay-plan.json')
     crossed=crossplay(blind,new_draft,battle_width)
+    from gpu_draft import save_runtime
+    save_runtime()
+    if e.NATIVE_BUDGET is not None:
+        save(ROOT/'native-budget.json',dict(time=timestamp(),**e.NATIVE_BUDGET.stats()))
     save(ROOT/'results.json',dict(time=timestamp(),freeze=sha(ROOT/'freeze.json'),scores=scores,training=freeze['training'],
         independent_seeds=len(blind_seeds),training_matches=2*len(rows),blind_matches=sum(len(r['results']) for r in blind),
         crossplay=crossed,

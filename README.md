@@ -1,27 +1,28 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP80 r2**（`1.6.0.80-typed.20261201-r2`）。Android versionCode 为 **1201093**。英文版为 PvP64。
+中文版最新正式版为 **PvP81 r1**（`1.6.0.81-typed.20261202-r1`）。Android versionCode 为 **1202094**。英文版为 PvP64。
 
 ## 下载
 
-[PvP80 r2 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.80-pvp80-r2) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP81 r1 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.81-pvp81-r1) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r2/PvZ-PvP-Native-20261201-pvp80-r2.zip) | 完整解压后运行「启动PvP.cmd」 |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r2/PvZ-PvP-Native-1.6.0.80-typed.20261201-r2-1201093-pvp80r2-20261201-b.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r2/PvZ-PvP-Native-20261201-pvp80-r2-Developer-Package.zip) | 源码、生成器、冻结生产阶段和配套验证 |
-| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r2/PvZ-PvP80-AI-v1.zip) | 独立更新选卡和席位策略，包含使用说明 |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.80-pvp80-r2/zh-SHA256SUMS.txt) | 核对上述四个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.81-pvp81-r1/PvZ-PvP-Native-20261202-pvp81-r1.zip) | 完整解压后运行「启动PvP.cmd」 |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.81-pvp81-r1/PvZ-PvP-Native-1.6.0.81-typed.20261202-r1-1202094-pvp81-20261202-a.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.81-pvp81-r1/develop-PvZ-PvP-Native-20261202-pvp81-r1.zip) | 源码、生成器、冻结生产阶段和配套验证 |
+| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.81-pvp81-r1/PvZ-PvP80-AI-v1.zip) | 独立更新选卡和席位策略，包含使用说明（与 PvP81 内置策略一致） |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.81-pvp81-r1/zh-SHA256SUMS.txt) | 核对上述四个包 |
 
-## PvP80 更新
+## PvP81 更新
 
-- r2 调整钢地刺、双生脑光墓碑和豌豆杂交等卡牌规则；场上没有存活植物时加快自然阳光掉落。
-- 修复海蘑菇保护壳、联机预览和密植下模仿者变身后的铲除问题，调整水兵海蘑菇和空中植物的保护壳规则。
-- 游戏内置选卡与席位 AI，合作我是僵尸和合作抽奖可由房主邀请 AI 到空席；策略包支持独立更新。
-- 完整改动与验证范围见[版本说明](dev/更新说明-PvP80.md)和[验证摘要](docs/pvp80-r2-validation.json)。
+- 海盗船长冷却 32 秒；光疗路灯花 100 阳光、可空中种植，7×7 范围每秒 2 点伤害并穿过二类防具。
+- 2v2 共享天降阳光整颗记给拾取席位；合作抽奖 AI 固定携带随机模仿者；AI 名称每个新房间独立抽取。
+- 单人、合作我是僵尸所有地图从第五行开始生成植物；空中植物的藤蔓、南瓜预览读取实际套种状态。
+- 修复 Windows 房主在中文用户目录下超时选卡时的系统错误 1113；开发者压缩包改以 develop 开头。
+- 完整改动与验证范围见[版本说明](dev/更新说明-PvP81.md)和[验证摘要](docs/pvp81-r1-validation.json)。
 
-r2 已进行 46 个定向场景、Windows 成包冒烟及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。
+r1 已进行 52 个定向场景、Windows 成包冒烟、四进程联机选卡及 Android 签名连续性核验；本版未重跑全量回归，未完成 Android 真机及产品验收。
 
 ## 神经网络 AI 研究
 
@@ -33,7 +34,7 @@ r2 已进行 46 个定向场景、Windows 成包冒烟及 Android 签名连续�
 
 ## 源码与升级
 
-`dev/` 对应 PvP80 r2 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP80.json](dev/MANIFEST-PvP80.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP81 r1 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP81.json](dev/MANIFEST-PvP81.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

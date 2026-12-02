@@ -16,7 +16,7 @@ public:
     void track_max_hp();
     bool heal_zombie(const CombatTarget&,double);
     bool heal_plant(const PlantRef&,double);
-    int multiplier()const;
+    
     bool in_range(Point center,Point point,double tiles=3.)const;
     void effects(Point,int64_t count=1);
     size_t heal_targets(const ZombieRef&,Point);

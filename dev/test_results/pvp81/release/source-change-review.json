@@ -1,0 +1,189 @@
+{
+  "baseline": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\dist\\PvZ-PvP-Native-20261201-pvp80-r2-Developer-Package.zip",
+  "files": {
+    "src/app/diagnostic72.cpp": {
+      "before": "d27253d0dd384a856e8f801fe9187a9b95872c6c143256510db28471d23a473b",
+      "after": "383f8032c11d24de4cfd91a384a61434348d1a0f756deda1ac06233891093b67"
+    },
+    "src/core/fsutil.h": {
+      "before": "6ba9548a8f464d0be5309f110d67415ec4c2a5bf80318a0dae5e65a000eeefc8",
+      "after": "5e0dd2811a77ad349144788f9d6dbe88b89935522b552ff820d24da6c2a93431"
+    },
+    "src/core/resource_paths.cpp": {
+      "before": "7757c79523b9eae525d423ab1ea10de84dd572f175476c06ab0fe1637ec7779a",
+      "after": "40a60026ea5e669ae5747963daa5554bc91e66176cb811c2be8e1291d8618208"
+    },
+    "src/core/seat_policy.h": {
+      "before": "3d4ea641f45f98005c787cec4d1f23deec30c0c58bac3f47e9e4730e987edf01",
+      "after": "f9cdaea68b16fcb7262a0c5a19bd636b7088a3b415abe85491a7e12eb3f4a10b"
+    },
+    "src/uitools/app_run.cpp": {
+      "before": "8bde3719810b23a471f428ca480aa91bd326d16118a9136ff9bab510abc927e3",
+      "after": "c366349429ea5d2527d1366c90a152e65d451c4389c1598b00739b3b8287cf17"
+    },
+    "src/uitools/flying80_checks.inc": {
+      "before": "218d7f8f43e2ff4c925fb88e0eccec2dd44198565d5630bc5c1b4e747e24a195",
+      "after": "801beabd55ae28065cc1f4b93b0854cec901bc3e7b5fd1f7d09a254b8adc51ca"
+    },
+    "src/uitools/pvp76r3_audit.cpp": {
+      "before": "37262d0356d1a13dcd7a54091e2ef1cd98fa3bba25095635432dce0566bcd6a2",
+      "after": "70f55ff7e0b608151b8e219e12c8dcbb86e746dd322317174e85b77365e57e8d"
+    },
+    "src/uitools/pvp79_checks.inc": {
+      "before": "e67321bbc78c3f1b81401dc6251bf63bbb71abe77fa3c2548067ea467bdb66cc",
+      "after": "0c9a83a835fcc219fe40ce61d958c721c33be3399ba1d14d7e71313a88778989"
+    },
+    "src/uitools/pvp80_checks.inc": {
+      "before": "5996598fc279a4ae1f399dbd33dfa8216add45a6dcddd9e5820ee730e484b3c6",
+      "after": "44be380075f14f590f8b39b417924b5f6597e27215f917386e3cc1c4b49d7e6b"
+    },
+    "src/uitools/pvp81_checks.inc": {
+      "before": null,
+      "after": "1ef87cacd81f6e20fa67833d42b43172212a1544c178b8a191aa83e9d0a609e1"
+    },
+    "src/ui/gen/pm_lobby_room.cpp": {
+      "before": "9dbd6a63472ea1453ef01e650f1ead79a147098a1da281ab8e8dfc0eda75130d",
+      "after": "058b9f52a432e884ba6a1533f229cac87cb78f5d1b4d1060c8ca0dbac2d12a3a"
+    },
+    "src/ui/hand/ranked_fast_heads.h": {
+      "before": "ea4e0e8b5faf062427d58ba867941eaf2af6c69f5a31c76c13d8c59a3995aa3a",
+      "after": "ca74705c093c9ba02c269567688905c1de7248d976fe6cb1a2550716064164db"
+    },
+    "src/ui/hand/solo77.cpp": {
+      "before": "a6471b7ed09141d3e4d0abbcbbc6bd32e374df9ba239d0e33fa18da8d5c3f3e2",
+      "after": "39055d04108240daa9d289a26b544c1ef9a1233f264a2ae443a67fa71935f9b0"
+    },
+    "src/sim/typed72_app/metadata_projection.h": {
+      "before": "401230d7a64320994e286e69f3e056ee858dcbf785d3c9c7eb4b5442ffcd212b",
+      "after": "a717abb979f09e4362127f595bd112e7a3e7906b790e53dbb3533d67757071eb"
+    },
+    "src/sim/typed72_app/session.cpp": {
+      "before": "83c6bd673b3e47e2356be5ce3df84b355374725ece3af3349d485714119e65d6",
+      "after": "dde9944c355cef409305c560277295b7d9ae49538dbc6a5abc0935b8b9f9f694"
+    },
+    "src/sim/pvp/gen/pm_almanac_text.cpp": {
+      "before": "a3a7456253d42a6ea7c575cc68f2bc7f4524d70a0858f57d89d61007b12097ed",
+      "after": "31470cfef2470fdc9832761d5dcf5bd411c10d3c00eb5f6fe46c16ffe75d55ba"
+    },
+    "src/sim/pvp/gen/pm_catalog.cpp": {
+      "before": "2e42a6dcd8e2030cf65cdcfea6cf9b44f4da91c5afc75eb49c20b47d108a2245",
+      "after": "9cb94bcd2c71ef31b8446a7573be273386883314a566f924328bf8936e7f58cb"
+    },
+    "src/sim/pvp/gen/pm_native_battle.cpp": {
+      "before": "6551f5ba44afc02dc8d4860177a357f7a74cc9bdcd68333bc06ff6923ee8dc57",
+      "after": "d32788bc71d4881f0a6ac7edcd31a65e1374886d5340e1c7f794e815960ab899"
+    },
+    "src/sim/pvp/gen/pm_pvp66_secrets.cpp": {
+      "before": "caa70723733e947843942e26299923120050d8b54ae3638200de560c5fd8643e",
+      "after": "9d64959c8c0294985c70a228c301540f68d742598675bc15116266fd8df437c9"
+    },
+    "tools/pvp81_release.py": {
+      "before": null,
+      "after": "b3fc3c145f04af200c7ac8f78af26f09cef6d0bba3afeaca8a0ab74accde6052"
+    },
+    "tools/pvp72_sources/almanac_text.py": {
+      "before": "fc879c0af89ef1641731e379281ca95d193723114dfdfac0d4210d052ad256f6",
+      "after": "74af7d61a6b958cc2b16b3e7111ee439984a226898ac01d70ea519ab5be42b5f"
+    },
+    "tools/pvp72_sources/balance.py": {
+      "before": "da1afd06270f0796d019b2ae3e7ef352d98dbf662b7ec145e1187ed7c972d122",
+      "after": "c1e696ba26fb66e4780a9053b0a699befcc559134a10bcc2dabbde0bccc4c97e"
+    },
+    "tools/pvp72_sources/catalog.py": {
+      "before": "662007fb0c6e977b262ed461ca188a0ab2a2d6bb083f3c972ca61e200ce064d0",
+      "after": "0e64a212170209553063f408ff04036a972a3be5be5dc9f3050e2fec4d063e59"
+    },
+    "tools/pvp72_sources/lobby_room.py": {
+      "before": "ac4af281a32813ad69e67df6e2718cebbf0d03511e30dfaca9555f691097ea97",
+      "after": "c35e6bce063189ef42edff0ac14131bb91aa143114a89e7dbc177ef571b32ee2"
+    },
+    "tools/pvp72_sources/native_battle.py": {
+      "before": "cacf71934afdbf80f95a44f7101ad29971231b42ab2645526bbc016bdfa2c8d3",
+      "after": "13c43c2545ea58790dc76f1aacc310fcaaebdc8cefff68f608f4a47686fdc598"
+    },
+    "tools/pvp72_sources/pvp66_secrets.py": {
+      "before": "e6e1313248af325d880ea7e48a539f25437be6e635b8f2e7d0e6b6065f3dc704",
+      "after": "a30f9b84cd0ee0523e4be6398d4eddfd86f69c2fa5afac03588f1c74bd328153"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_catalog.cpp": {
+      "before": "7dfe8363976114ab19e6bc6b567129bbfc53dc1e9c0c34f088c025a1dd67110e",
+      "after": "13e4bd7c297fe9b59f2ff9d146dfb05bd3fc9135a18815cd612056c1985f8ddb"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_catalog_data.cpp": {
+      "before": "d8a248df353dae61d012aac2d879ccbdb5e980852479629e7a132ea2afd45533",
+      "after": "9df72fa0742a06b7b9068ebcd055ba8b415d7043f61a13f2e17db9cf6e74cf28"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_registration.cpp": {
+      "before": "16990102daca76fc4042c7e0d21e6f9cfb897223daab3554ad3e64823493323d",
+      "after": "c404485acc45564393290e5b76b703ee422608cf865fdd0c0109a39d935b2f09"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/content_lantern.cpp": {
+      "before": "af128095acf8b5a5e338599650fcd2a62d9d29cf18254352171d0108e0e677a9",
+      "after": "793f27139bf29122a0f65b8e5550912d3d58215bb46fba13b473e40296837627"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/expansion_garden.cpp": {
+      "before": "2f72cdc1fb1bcb45895694d652ae34b6dd76693cd1957f0656c8fa432518132f",
+      "after": "5b59fe50b156e2a02cb7c56f893f372b589ce8911f8d89907bcb30697294a7b6"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/lantern_effects.cpp": {
+      "before": "43c8ef96ddac8d5e198eec1dbbe02281bb4721798872df8b3ec30670d27eba10",
+      "after": "744f9e342f68eaf73c1c8d6484fb7a2fcd6e5206e9208c04f165c942d05c7cfa"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/lantern_effects.h": {
+      "before": "7f5412f06982034759619b280725c74e0dcb510ea0a956d6cd7629ed8cea2f65",
+      "after": "9ed34bfd076fe1f1e27991946afd73448bedc98693684aa3cf2fcc5f9d0b58fc"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/plant_region.cpp": {
+      "before": "baf585c399660d0a3a823ece06b92b99c7b9ca2925aa086dc11c21ba5932fb61",
+      "after": "d496955a3b25b39c83f432ebaf48d9c3d8360d8f9d5a68b6ba578864990028fd"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/resources.cpp": {
+      "before": "fdd627ba46f8f947f1ff5470ed724ef7201d325a7e69eaf4c2802f3d96b2c549",
+      "after": "a3cbf63e80e5415bcbdd7c08ed1b458682b5556e8b44b5cb66f5e717af10b5e1"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/solo_board.h": {
+      "before": "2ffc26225b5ff2f7ff024d3f3976515bd2c0d7cf3260f9bdfae8bda7ffdf2c67",
+      "after": "82a5efa0712f7fd5a488a850bc801a95c56b49a4d6c855250b8a5c9af8cce969"
+    },
+    "build/typed72-match-v1/build/cmake_install.cmake": {
+      "before": null,
+      "after": "0c7db5671b996426983506aa8f76b93a0bb745ec037058902feae38787093c0c"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeCXXCompiler.cmake": {
+      "before": null,
+      "after": "a6750cd8e71d2c337eef2aab626dc0fa3f8c43ab8da446f0da6e261fdea9b584"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeRCCompiler.cmake": {
+      "before": null,
+      "after": "85223e3627ab66035651f1bc87d7ab01c67bccd4c1132ea0ebcf6fd87de0c7d1"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeSystem.cmake": {
+      "before": null,
+      "after": "cb655f074177502b26612fa979ee72c606731a0b59f300e936ebba161d8cce09"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "before": null,
+      "after": "9a626dbff6d2a66fd7a8ea916abbd361129799867015ff02f1c53e6de16fe89c"
+    },
+    "extract/data/almanac_text.json": {
+      "before": "7a0c5b084e2c986dfabd29c40154f85555edcb40283edceb2df6f49cd8e5ad74",
+      "after": "78efbce41bc5f29a9537c6bd6a818c7940c2ee0eacc99c97d25a3ac254c01340"
+    },
+    "extract/data/balance.json": {
+      "before": "556a709efe7d93046713a3d23a0ef41a8f033a78055aff01d1557383d91e358e",
+      "after": "ee4dd2bff24c1d0037ff22543ed0d2162e05866e13ef51d82f734a923210bff8"
+    },
+    "extract/data/catalog.json": {
+      "before": "cd19db6ffcebb9756d5a23b146042ed8bc233e68506cc72c1bdc359864eba9ea",
+      "after": "89dfc6a612f1ca9eb172f72f5371d4930080ce3c4664e3dde575a736d6072a70"
+    },
+    "extract/data/__init__.json": {
+      "before": "a4976d882b077d56d19b1e12ca2791c676364d4c785b2d75ffbcf85d55d04a70",
+      "after": "2bd4f02037d1513cb32a7b5847c3273012d604b29242a6e4820d804ecc638eb4"
+    },
+    "extract/data/pvp/ai/ranked-fast-heads.json": {
+      "before": "f0fc9071c6acfee96ac0aedaab6d8754997ce1c27f147f433d91a1478415e42e",
+      "after": "3dbc38f485c19450ddc2b16ae0bfc757bd8b45da9b349c30e6d6fe64fe8d7bcf"
+    }
+  }
+}

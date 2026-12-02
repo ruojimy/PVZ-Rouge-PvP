@@ -8,7 +8,7 @@ import subprocess
 def full_package_draft(sc,package):
     env=dict(os.environ,PVZ_AI_POLICY=str(package),PVZ_TEST_ROOT=str(RELEASE),PVP_USERDATA=str(OUT/'scratch'/'isolated-user'))
     env.pop('PVZ_RANKED_FAST_HEADS',None)
-    with subprocess.Popen([BIN/'ranked_draft_room.exe'],cwd=RELEASE,env=env,stdin=subprocess.PIPE,
+    with e.games.native_popen([BIN/'ranked_draft_room.exe'],cwd=RELEASE,env=env,stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW) as room:
         def ask(**data):
             room.stdin.write(json.dumps(data,ensure_ascii=False).encode()+b'\n');room.stdin.flush()

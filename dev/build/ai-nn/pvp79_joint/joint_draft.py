@@ -22,11 +22,11 @@ def representation(heads,side,action,decks,bans,options,include_inputs=False):
         return ctx,z,z*ndtr(z)
     return layer(pair,'score')
 
-def draft(seed,bundle,heads,builtin,style,branch=None,fast_room=None,intervention=None):
+def draft(seed,bundle,heads,builtin,style,branch=None,fast_room=None,intervention=None,gpu_ranker=None):
     env={**os.environ,'PVZ_RANKED_FAST_HEADS':str(bundle)}
     weights=[.60,.23,.12,.05] if style=='top4' else [.29,.20,.15,.12,.09,.07,.05,.03]
     rng=random.Random(seed)
-    with subprocess.Popen([fast_room or ROOM],cwd=RELEASE,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+    with games.native_popen([fast_room or ROOM],cwd=RELEASE,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                           creationflags=subprocess.CREATE_NO_WINDOW) as room:
         def ask(op,**args):
             room.stdin.write(json.dumps(dict(op=op,**args),ensure_ascii=False).encode()+b'\n');room.stdin.flush()
@@ -44,7 +44,10 @@ def draft(seed,bundle,heads,builtin,style,branch=None,fast_room=None,interventio
                 else:
                     focal=intervention is not None and intervention.step==len(trace)
                     if fast_room:
-                        opts=ask('ranked_options',count=1 if style=='greedy' else len(weights),groups=intervention.groups if focal else [])
+                        count=1 if style=='greedy' else len(weights)
+                        groups=intervention.groups if focal else []
+                        opts=(gpu_ranker.options(ask,bundle,heads,st,a,count,groups) if gpu_ranker is not None
+                              else ask('ranked_options',count=count,groups=groups))
                         top=opts['top'];first=top[0]
                     else:first=ask('selected')['card']
                     key=first;rank=1

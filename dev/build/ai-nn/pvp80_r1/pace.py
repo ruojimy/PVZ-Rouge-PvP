@@ -101,8 +101,16 @@ def supervise(script,tag):
         checked(awake(0x80000001))
         try:
             with (DEST/(tag+'.log')).open('ab') as log:
-                job,child=new_job([sys.executable,'-X','utf8',str(HERE/script),'--worker'],log)
+                from cool_pool import LIMITS
+                from cpu_budget import configure_job,query_limits,query_rate
+                config=read(LIMITS) if LIMITS.exists() else {}
+                setup=(lambda job:configure_job(job,config)) if config.get('job_cpu_percent') else None
+                job,child=new_job([psutil.Process().exe(),'-X','utf8',str(HERE/script),'--worker'],log,configure=setup)
                 try:
+                    if setup:
+                        save(DEST/(tag+'-cpu-cap.json'),dict(time=timestamp(),worker=child.pid,
+                            hard_cap_percent=config['job_cpu_percent'],rate_readback=query_rate(job),
+                            affinity_mask=query_limits(job).basic.affinity,readback_verified=True))
                     psutil.cpu_percent()
                     while child.poll() is None:
                         if THERMAL_HOLD.exists():

@@ -24,6 +24,9 @@ def public_features(sc,step,keys,heads):
     return e.draft_api.representation(heads,'zombie',action,decks,bans,keys,include_inputs=True)
 
 def examples(rows,anchors=False):
+    from batch_features import qualified_batch
+    batch=qualified_batch()
+    if batch is not None:return batch.examples(rows,anchors)
     contexts=[];pre=[];features=[];advantages=[];foes=[];sources=[];seeds=[]
     for r in rows:
         sc=r['openings']['sample'];step=r['step'];keys=[v['chosen'] for v in r['choices']]
@@ -46,8 +49,8 @@ def jacobian(b,w,center,axes):
     phi=(b['ctx']-center)@axes.T
     return np.column_stack([b['diff'],bias,bias*phi[:,0,None],bias*phi[:,1,None]]).astype(np.float32)
 
-def bootstrap(b):
-    rng=np.random.default_rng(801420)
+def bootstrap(b,seed=801420):
+    rng=np.random.default_rng(seed)
     n=len(b['y']);weights=np.zeros((MEMBERS,n),np.float32)
     # Balance both opposing policies in every ensemble member. Anchors constrain
     # collateral changes and contribute no invented terminal preferences.

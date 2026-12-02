@@ -3637,9 +3637,6 @@ V C_NativeBattle::m__apply_pvp_health(const Args& A) {
     if (py::in(SV("secret:硬化"), rd(a_team_secrets, SV("plant")))) {
         L_base = ((L_base > pm_balance::HARDENING_MIN_BASE_HP) ? V((L_base * pm_balance::HARDENING_HP_FACTOR)) : V((L_base + V(3.0))));
     }
-    if (((L_name == SV("路灯花")) && py::in(SV("secret:光疗"), rd(a_team_secrets, SV("plant"))))) {
-        L_base = (L_base * V(2.0));
-    }
     setm(L_native, &Obj::植物血上限, SV("植物血上限"), L_base);
     setm(L_native, &Obj::植物血, SV("植物血"), L_base);
     setm(L_native, &Obj::_pvp_health_form, SV("_pvp_health_form"), L_name);

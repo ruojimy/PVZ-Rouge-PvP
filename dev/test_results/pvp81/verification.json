@@ -1,0 +1,103 @@
+{
+  "build": "1.6.0.81-typed.20261202-r1",
+  "directed_only": true,
+  "scenarios": {
+    "timeout81": {
+      "scenarios": 1,
+      "report": "test_results/pvp81/release/packaged-gift-timeout81-94bd392b54b9-fa1d4e2a/results.json"
+    },
+    "pvp81": {
+      "scenarios": 5,
+      "report": "test_results/pvp81/release/packaged-gift-pvp81-94bd392b54b9-fa1d4e2a/results.json"
+    },
+    "pvp80": {
+      "scenarios": 14,
+      "report": "test_results/pvp81/release/packaged-gift-pvp80-94bd392b54b9-fa1d4e2a/results.json"
+    },
+    "flying80": {
+      "scenarios": 28,
+      "report": "test_results/pvp81/release/packaged-gift-flying80-94bd392b54b9-fa1d4e2a/results.json"
+    },
+    "pvp78ai": {
+      "scenarios": 4,
+      "report": "test_results/pvp81/release/packaged-gift-pvp78ai-94bd392b54b9-fa1d4e2a/results.json"
+    }
+  },
+  "network": {
+    "ascii": {
+      "transport": "TCP loopback",
+      "automatic_picks": {
+        "host": 28,
+        "guest": 28,
+        "guest2": 28,
+        "guest3": 28
+      },
+      "profiles": [
+        "房主若迹铭",
+        "队友𠮷",
+        "青苔",
+        "玩家𠀀"
+      ],
+      "cwd": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp81\\network\\ascii\\game",
+      "logs": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp81\\network\\ascii\\1796146024810493700"
+    },
+    "若迹铭": {
+      "transport": "TCP loopback",
+      "automatic_picks": {
+        "host": 28,
+        "guest": 28,
+        "guest2": 28,
+        "guest3": 28
+      },
+      "profiles": [
+        "房主若迹铭",
+        "队友𠮷",
+        "青苔",
+        "玩家𠀀"
+      ],
+      "cwd": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp81\\network\\若迹铭\\game",
+      "logs": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp81\\network\\若迹铭\\1796146024809291100"
+    }
+  },
+  "unicode_error": {
+    "baseline_build": "pvp80-r2",
+    "code": 1113,
+    "stack": "test_results/pvp81/若迹铭/r2-reproduced.log",
+    "fixed_same_path": "test_results/pvp81/若迹铭/fixed-deadline/results.json"
+  },
+  "sky": {
+    "touch_and_manual_full_amount": 25,
+    "other_seat_delta": 0,
+    "old_12_5_reproduced": false,
+    "no_contact_book_payout_each": 15
+  },
+  "android": {
+    "before": {
+      "versionCode": "1201093 minSdk=23 targetSdk=35",
+      "versionName": "1.6.0.80-typed.20261201-r2",
+      "firstInstallTime": "2026-12-01 17:27:36"
+    },
+    "after": {
+      "versionCode": "1202094 minSdk=23 targetSdk=35",
+      "versionName": "1.6.0.81-typed.20261202-r1",
+      "firstInstallTime": "2026-12-01 17:27:36"
+    },
+    "sha256": "179d506c49e3db87783da7614968d3892c4024eeea46bf874788eb3ea033c925",
+    "installed_apk_byte_match": true,
+    "device": "Android API 35 emulator-5562",
+    "real_device": false,
+    "passed": true,
+    "profile_name_preserved": "玩家P81Upgrade",
+    "touch_checks": [
+      "saved profile in PvP80 r2",
+      "PvP81 retained profile on main screen",
+      "opened zombie almanac and selected Sea Captain, 32 s cooldown"
+    ],
+    "screens": {
+      "r2-profile.png": "795c580ee790f241c1d5cc053d24b30d5e435a902050116c801cc23425cdaf43",
+      "r2-home.png": "aa580d3a148d63996c198cf2214a3dccbec184d9a047b16a101e412068d9f940",
+      "pvp81-home.png": "c407d17c4fd83a6de40f224be05bdfc47855b4fb7b26066cff098724dac2a37f",
+      "pvp81-captain.png": "390233e35a6a9c334859eb1d0c9a236a997af504dcfbb20fc09b812eea731bab"
+    }
+  }
+}

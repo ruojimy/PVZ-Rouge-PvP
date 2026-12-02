@@ -58,16 +58,12 @@ template<class M> void project_metadata(M& m,SnapshotSink& w){
     }
     w.end();
     w.object("native_placement_state");w.put("version",1);w.array("plants");
-    for(const auto& p:*m.battle.plant_roster){
-        const std::string content=p->source.content.present()&&!p->source.content.is_null()?p->source.content.get():std::string{};
-        if(content=="抓人草触手")continue;
-        const std::string copy=p->copy_card.present()&&!p->copy_card.is_null()?p->copy_card.get():std::string{};
-        const bool shell=p->kind=="南瓜头"||content=="阳光藤蔓"||content=="忧郁藤蔓"||content=="抓人草"||(p->kind=="模仿者"&&copy=="plant:抓人草");
-        w.object("");w.put("植物",shell?std::string("南瓜头"):p->kind);w.array("坐标");w.put("",p->cell.y);w.put("",p->cell.x);w.end();
-        if(content=="水盆")w.put("basin",true);
-        if(p->sleep.present())w.put("睡觉",true);
-        if(content=="阳光藤蔓"||content=="忧郁藤蔓"||content=="抓人草")w.put("vine",true);
-        if(content=="旋转芜菁"||content=="芦笋战机"||(p->kind=="模仿者"&&(copy=="plant:旋转芜菁"||copy=="plant:芦笋战机")))w.put("air",true);
+    for(const auto& p:m.cold_deployment.placement_roster()){
+        w.object("");w.put("植物",p.name);w.array("坐标");w.put("",p.cell.y);w.put("",p.cell.x);w.end();
+        if(p.basin)w.put("basin",true);
+        if(p.sleeping)w.put("睡觉",true);
+        if(p.vine)w.put("vine",true);
+        if(p.air)w.put("air",true);
         w.end();
     }
     w.end();w.strings("secrets",*m.tick_state.native_secrets);w.strings("empty_blocks",m.battle.terrain.empty_blocks);

@@ -1,5 +1,6 @@
 #pragma once
 #include "core/resource_paths.h"
+#include "core/fsutil.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <tuple>
@@ -54,8 +55,8 @@ inline bool compatible(const Json& p){
 inline const Json& installed(){
     static const Json bundle=[]{
         std::vector<std::filesystem::path> paths;
-        if(auto p=std::getenv("PVZ_AI_POLICY");p&&*p)paths.push_back(std::filesystem::u8path(p));
-        if(auto p=std::getenv("PVP_USERDATA");p&&*p)paths.push_back(std::filesystem::u8path(p)/"ai"/"seat-policy-v1.json");
+        if(auto p=environment_path("PVZ_AI_POLICY");!p.empty())paths.push_back(p);
+        if(auto p=environment_path("PVP_USERDATA");!p.empty())paths.push_back(p/"ai"/"seat-policy-v1.json");
         paths.push_back(native_workspace()/"extract"/"data"/"pvp"/"ai"/"seat-policy-v1.json");
         for(const auto& path:paths){
             std::ifstream f(path,std::ios::binary);if(!f)continue;

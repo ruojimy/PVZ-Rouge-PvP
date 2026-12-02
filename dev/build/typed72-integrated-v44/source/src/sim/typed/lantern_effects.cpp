@@ -31,10 +31,6 @@ bool LanternEffects::heal_plant(const PlantRef& plant,double amount) {
     const double hp=number(p.hp),maximum=number(p.max_hp,hp);if(hp<=0.||maximum<=hp)return false;
     const double healed=std::min(maximum,hp+amount);if(healed<=hp)return false;p.hp.set(healed);p.hurt.set(1.);return true;
 }
-int LanternEffects::multiplier()const {
-    const auto& f=world_.heroes.globals.secrets;
-    return f.present()&&!f.is_null()&&f.get()&&std::find(f.get()->begin(),f.get()->end(),"光疗")!=f.get()->end()?2:1;
-}
 bool LanternEffects::in_range(Point center,Point point,double tiles)const {
     const double radius=std::max(1.,world_.runtime.tile)*tiles;
     return std::abs(point.x-center.x)<=radius&&std::abs(point.y-center.y)<=radius;
@@ -51,20 +47,20 @@ void LanternEffects::effects(Point point,int64_t count) {
     }catch(const std::exception&){}
 }
 size_t LanternEffects::heal_targets(const ZombieRef& source,Point center) {
-    size_t healed=0;const int factor=source->source.charmed.present()?multiplier():1,effect_count=factor>1?2:1;
+    size_t healed=0;
     if(source->source.charmed.present()) {
         const auto plants=*world_.plant_roster;
         for(const auto& p:plants)try {
             if(p->kind=="大蒜")continue;const auto visible=patch_plant_point(world_,*p);if(!visible)continue;const auto point=*visible;
-            if(in_range(center,point)&&heal_plant(p,6.*factor)){effects(point,effect_count);++healed;}
+            if(in_range(center,point)&&heal_plant(p,6.)){effects(point);++healed;}
         }catch(const std::exception&){}
     }
     const auto targets=*world_.targets;
     for(const auto& t:targets)try {
         const auto& body=t.is_hero()?static_cast<const ZombieRecordFields&>(world_.heroes.cached_proxy(t.hero)):t.unit->body;
         if(body.ash.present()||charmed(t)!=source->source.charmed.present())continue;
-        const double amount=60.*(source->source.charmed.present()?factor:1);const auto point=aim_.zombie_point(t);
-        if(in_range(center,point)&&heal_zombie(t,amount)){effects(point,source->source.charmed.present()?effect_count:1);++healed;}
+        const double amount=60.;const auto point=aim_.zombie_point(t);
+        if(in_range(center,point)&&heal_zombie(t,amount)){effects(point);++healed;}
     }catch(const std::exception&){}
     return healed;
 }
@@ -77,7 +73,7 @@ void LanternEffects::raw_update(const ZombieRef& source,const PlantZombieConfig&
     p.fire_animation.set(double(std::max<int64_t>(1,int64_t(number(config.fire_anim,125.)))));p.shoot.set(1.);
     p.aim_angle.set(native_direction_angle(direction));p.lantern_cooldown.set(double(std::max<int64_t>(1,int64_t(number(config.cooldown,300.)))));
     world_.runtime.sound("治疗",{center.x,center.y,0.,0.});const auto healed=heal_targets(source,center);
-    effects(center,source->source.charmed.present()&&multiplier()>1?2:1);zombie_heals+=healed;
+    effects(center);zombie_heals+=healed;
 }
 void LanternEffects::update(const ZombieRef& source,const PlantZombieConfig& config) {
     SourcedContext scope(world_,source_ref(source),CombatPhase::zombies);raw_update(source,config);scope.finish();
@@ -86,7 +82,7 @@ void LanternEffects::native_charmed_healing() {
     const auto captured=world_.targets;bool any=false;
     for(const auto& t:*captured)if(charmed(t)&&!t.unit->body.dead.present()&&!t.unit->body.ash.present()&&t.unit->body.hp>0.){any=true;break;}
     if(!any)return;
-    const int factor=multiplier(),effect_count=factor>1?2:1;const double amount=60.*factor;
+    constexpr double amount=60.;
     const auto plants=*world_.plant_roster;
     for(const auto& p:plants)try {
         if(p->kind!="路灯花")continue;const auto active=int64_t(number(p->burst));
@@ -96,7 +92,7 @@ void LanternEffects::native_charmed_healing() {
         size_t healed=0;const auto targets=*captured;
         for(const auto& t:targets)try {
             if(!charmed(t)||t.unit->body.ash.present())continue;const auto point=aim_.zombie_point(t);
-            if(in_range(center,point)&&heal_zombie(t,amount)){effects(point,effect_count);++healed;}
+            if(in_range(center,point)&&heal_zombie(t,amount)){effects(point);++healed;}
         }catch(const std::exception&){}
         p->lantern_charm_healed.set(true);native_charmed_heals+=healed;
     }catch(const std::exception&){}

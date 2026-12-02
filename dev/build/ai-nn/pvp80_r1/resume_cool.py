@@ -21,6 +21,7 @@ def main():
             ready=0
             while ready<2:
                 if hold.exists():return
+                cfg=read(LIMITS)
                 mem=psutil.virtual_memory().available/2**30;temp=gpu_temperature()
                 ready=ready+1 if mem>=cfg['start_ram_gib'] and (temp is None or temp<=cfg['gpu_resume_c']) else 0
                 save(DIR/'continuation.json',dict(time=timestamp(),stage=script,status='waiting_to_start',

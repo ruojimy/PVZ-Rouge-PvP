@@ -50,7 +50,13 @@ J flying80_checks(){
             auto balance=[&](Seat seat){return m.resources.accounts[seat_index(seat)].balance;};
             auto preview=[&](){
                 m.publish(true);
-                return pm_preview::new_PreviewBattle(Args({py::json_loads(V(m.snapshot_json(false,true).dump())),terrain,rules},{{SY("bridge"),base.bridge}}));
+                auto snapshot=py::json_loads(V(m.snapshot_json(false,true).dump()));
+                typed72app::ValueSnapshotSink sink;
+                typed72app::project_metadata(m,sink);
+                const auto field=V("native_placement_state");
+                expect(rd(snapshot,field)==rd(sink.result(),field),"streamed placement differs from wire snapshot");
+                setitem(snapshot,field,rd(sink.result(),field));
+                return pm_preview::new_PreviewBattle(Args({snapshot,terrain,rules},{{SY("bridge"),base.bridge}}));
             };
             auto predict=[&](const V& view,const std::string& side,const std::string& key,Point p){
                 return callm(view,SY("placement"),Args{V(side),V(key),V(p.x),V(p.y)});

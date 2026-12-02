@@ -62,7 +62,6 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     if(value(c.native_hp))c.hp.set(c.native_hp.get());
     if((data_.health.contains(base)&&c.resolved_id==base)||c.resolved_id=="plant:石果子"){
         c.hp.set(data_.health.at(c.resolved_id));
-        if(base=="plant:路灯花"&&secret("secret:光疗"))c.hp.get()*=2.;
         if(c.side=="plant"&&secret("secret:硬化"))c.hp.set(c.hp.get()>data_.hardening_min_base_hp?c.hp.get()*data_.hardening_hp_factor:c.hp.get()+3.);
     }
     if(data_.costs.contains(base)&&c.resolved_id==base)c.cost=data_.costs.at(base);

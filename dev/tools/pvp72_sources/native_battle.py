@@ -2070,8 +2070,6 @@ class NativeBattle(RoomContract):
             return
         if "secret:硬化" in self.team_secrets["plant"]:
             base = base * HARDENING_HP_FACTOR if base > HARDENING_MIN_BASE_HP else base + 3
-        if name == "路灯花" and "secret:光疗" in self.team_secrets["plant"]:
-            base *= 2
         native["植物血上限"] = base
         native["植物血"] = base
         native["_pvp_health_form"] = name

@@ -389,7 +389,7 @@ void PlantRegion::lantern(const Frame& frame) {
         std::abs(p.cell.y-frame.cell.y)<=3 && p.hp.get()<p.max_hp.get();};
     if(plant(index).burst.get()>0.) {
         if(++plant(index).burst.get()==125.) {
-            sound("治疗",index);int amount=rules_.lantern_secret?12:6;const auto count=world_.plant_roster->size();
+            sound("治疗",index);int amount=6;const auto count=world_.plant_roster->size();
             for(size_t target=0;target<count;++target) {
                 globals.xx.set(double(plant(target).cell.x));globals.yy.set(double(plant(target).cell.y));
                 if(!needy(target))continue;

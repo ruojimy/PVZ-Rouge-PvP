@@ -140,6 +140,7 @@ PVP79_REVISED_ZOMBIE_COOLDOWNS = {'zombie:'+name: seconds for name,seconds in {
 }.items()}
 COSTS.update(PVP79_REVISED_COSTS)
 ZOMBIE_COOLDOWNS.update(PVP79_REVISED_ZOMBIE_COOLDOWNS)
+ZOMBIE_COOLDOWNS["zombie:海盗船长"]=32.
 
 # The magnet family re-arms on the engine's own constant (magnet 13000 ticks,
 # gold magnet 9000).  PvP caps that re-arm to a shorter clock; the cap is only

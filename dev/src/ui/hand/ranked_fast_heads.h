@@ -69,12 +69,12 @@ struct Bundle {
 
 inline const std::optional<Bundle>& configured(){
     static const auto loaded=[]()->std::optional<Bundle>{
-        const char* path=std::getenv("PVZ_RANKED_FAST_HEADS");
-        if(!path || !*path){
+        const auto path=environment_path("PVZ_RANKED_FAST_HEADS");
+        if(path.empty()){
             const auto& p=seat_policy::installed();
             if(!p.is_null())return Bundle(p.at("draft"));
         }
-        const auto source=path&&*path?std::filesystem::u8path(path):
+        const auto source=!path.empty()?path:
             native_workspace()/"extract"/"data"/"pvp"/"ai"/"ranked-fast-heads.json";
         std::ifstream file(source,std::ios::binary);
         if(!file)return {};

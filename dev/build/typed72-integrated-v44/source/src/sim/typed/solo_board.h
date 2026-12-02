@@ -57,6 +57,11 @@ template<class Match> void advance_solo_board(Match& match){
         }
         match.sync_terrain();solo.board_ready=true;
     }
+    std::erase_if(cells,[&](Cell c){
+        if(c.y<4)return true;
+        const auto& floor=world.terrain.native_at(c.y+1,c.x).block;
+        return c.y==4 && !world.terrain.water(c.y+1,c.x) && floor.or_missing("")!="草" && floor.or_missing("")!="土";
+    });
     const int objectives=solo.boss()?1:3;
     const int density=solo.multiplayer?2:1;
     const int opening_slots=objectives+density*(16+3*solo.stage-objectives);
@@ -103,7 +108,7 @@ template<class Match> void advance_solo_board(Match& match){
                 std::vector<Cell> overlays;
                 for(const auto& p:*world.plant_roster){
                     const auto it=find_plant(*world.plant_roster,p->cell);
-                    if(it&&world.plant_roster->at(*it)->kind!="南瓜头")overlays.push_back(p->cell);
+                    if(p->cell.y>=4&&it&&world.plant_roster->at(*it)->kind!="南瓜头")overlays.push_back(p->cell);
                 }
                 if(!overlays.empty()){
                     cells.push_back(c);c=overlays[size_t(rng.randrange(overlays.size()))];call(key,c);++solo.pumpkins;

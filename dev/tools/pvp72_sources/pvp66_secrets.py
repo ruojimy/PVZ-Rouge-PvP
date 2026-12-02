@@ -152,9 +152,8 @@ class PlantSecrets66(object):
 
     # ------------------------------------------------------------- 光疗
     def lantern(self):
-        """Native heal-branch predicate: 光疗 doubles the heal. The burn is not
-        here - this branch only runs when a plant actually needs healing."""
-        return "secret:光疗" in self.secrets
+        """Phototherapy retains the base heal amount."""
+        return False
 
     def lantern_pulses(self):
         """Burn on every native lantern pulse (its 路灯 timer resetting), healed

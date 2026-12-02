@@ -630,13 +630,18 @@ V coop_command(const V& room,const V& peer,const V& payload){
         if(py::in(peer,getattr(room,SY("ai_peers")))){
             auto draft=c;draft.deck.clear();
             const auto& pools=campaign_pools();
-            for(int n=0;n<c.slots();++n){
+            if(!c.zombie()){
+                if(!has(draft.owned,"plant:模仿者"))draft.owned.push_back("plant:模仿者");
+                draft.deck.push_back("plant:模仿者");
+            }
+            const int reserved=int(draft.deck.size());
+            for(int n=reserved;n<c.slots();++n){
                 V offers=V::list(),preferred=V::list();
                 for(const auto& candidate:c.owned){
                     if(has(draft.deck,candidate))continue;
                     auto trial=draft;if(!trial.toggle(pools,candidate).empty())continue;
                     offers.append(V::tuple({V(0),V(candidate)}));
-                    if(n==0&&!c.zombie()&&get(card(candidate),"producer").truthy())preferred.append(V(candidate));
+                    if(n==reserved&&!c.zombie()&&get(card(candidate),"producer").truthy())preferred.append(V(candidate));
                 }
                 if(!offers.len())break;
                 auto choice=ranked_fast_heads::recommendation(V(c.zombie()?"zombie":"plant"),list(draft.deck),

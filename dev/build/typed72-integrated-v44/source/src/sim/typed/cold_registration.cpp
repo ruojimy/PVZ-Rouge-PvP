@@ -84,7 +84,7 @@ void ColdRegistration::health(const PlantRef& plant,std::span<const std::string>
     if(found==catalog_.data().health.end()||is(plant->registration.health_form,plant->kind))return;
     double hp=found->second;
     if(has(secrets,"secret:硬化"))hp=hp>catalog_.data().hardening_min_base_hp?hp*catalog_.data().hardening_hp_factor:hp+3.;
-    if((plant->kind=="路灯花"&&has(secrets,"secret:光疗")) || (plant->kind=="仙人掌"&&has(secrets,"secret:尖刺")))hp*=2.;
+    if(plant->kind=="仙人掌"&&has(secrets,"secret:尖刺"))hp*=2.;
     if((plant->kind=="土豆地雷"||plant->kind=="原始土豆地雷"||is(plant->source.content,"原始土豆地雷"))&&has(secrets,"secret:地雷"))hp*=1.5;
     plant->max_hp.set(hp);plant->hp.set(hp);plant->registration.health_form.set(plant->kind);
 }

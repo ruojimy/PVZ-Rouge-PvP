@@ -267,6 +267,10 @@ J pvp80_checks(){
                 callm(bot,SY("tick"),Args{});
             }
             expect(getattr(room,SY("phase"))==V("battle"),std::string(variant)+" AI did not launch: "+py_str(getattr(room,SY("phase"))));
+            if(!iz){
+                const auto prepared=rd(rd(pve,V("campaign78_seats")),seat);
+                expect(py::in(V("plant:模仿者"),rd(prepared,V("deck"))),"missing mandatory lottery imitater");
+            }
             runs.push_back({{"campaign",variant},{"bot",py_str(seat)},{"phase","battle"}});callm(app,SY("close_room"),Args{});
         }return J{{"runs",runs}};
     }));
@@ -283,8 +287,8 @@ J pvp80_checks(){
             auto session=typed72app::Session::create(typed72app::export_cold(h.battle,94),"性能固定场景");
             const auto owner=iz?Seat::zombie2:Seat::plant2;const std::string seat(seat_name(owner));
             session->fixture_player(seat,{{"resource",1500.}});
-            int seq=0,commands=0,deployed=0;bool loaded=false;std::string last_error;
-            for(int frame=0;frame<360 && !session->finished() && !deployed;++frame){
+            int seq=0,commands=0,deployed=0,imitations=0;bool loaded=false;std::string last_error;
+            for(int frame=0;frame<720 && !session->finished() && (iz?!deployed:!imitations);++frame){
                 if(frame%6==0){
                     session->ai_observe(owner);session->ai_plan(owner,false);
                     const auto& log=session->ai_control(owner,"r22",[&](const std::string& k,const typed72app::ai::Args& args){
@@ -296,7 +300,10 @@ J pvp80_checks(){
                             }else if constexpr(!std::is_same_v<T,std::monostate>)cmd[key]=value;
                         },v);
                         auto error=session->command(seat,cmd);++commands;
-                        if(k=="deploy"){if(error.empty())++deployed;else last_error=error;}
+                        if(k=="deploy"){
+                            if(error.empty()){++deployed;if(cmd.value("card",std::string())=="plant:模仿者")++imitations;}
+                            else last_error=error;
+                        }
                         return error;
                     });
                     loaded=log.count("policy_decisions")>0;
@@ -304,7 +311,8 @@ J pvp80_checks(){
                 session->step();
             }
             expect(loaded&&deployed,seat+" no accepted bot deployment: "+last_error+", commands="+std::to_string(commands));
-            runs.push_back({{"seat",seat},{"accepted_deployments",deployed},{"commands",commands}});
+            expect(iz||imitations>0,"lottery AI did not deploy a random imitater");
+            runs.push_back({{"seat",seat},{"accepted_deployments",deployed},{"random_imitaters",imitations},{"commands",commands}});
         }return J{{"runs",runs}};
     }));
     rows.push_back(scenario("80.policy",[](){

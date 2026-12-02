@@ -104,7 +104,8 @@
   "zombie:黑蹦蹦僵尸": 36,
   "zombie:雪人僵尸": 28,
   "zombie:黑旗帜僵尸": 60,
-  "zombie:水上双生脑光墓碑": 24
+  "zombie:水上双生脑光墓碑": 24,
+  "zombie:海盗船长": 32
  },
  "GRAVE_BALANCE": {
   "zombie:脑光墓碑": {
@@ -4504,7 +4505,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": true,
    "native_deploy_cd": 1500,
-   "native_description": "移速 60，极快。普通近战骨架的辅助进攻单位。没有独立经济或召唤规则。"
+   "native_description": "普通近战骨架的辅助进攻单位。没有独立经济或召唤规则。"
   },
   "zombie:舞王僵尸": {
    "id": "zombie:舞王僵尸",
@@ -6953,7 +6954,7 @@
    "ban_protected": false,
    "family": "secret:光疗",
    "asset": "路灯花",
-   "description": "携带时路灯花费用100阳光。路灯花可在空中种植，生命与治疗量翻倍。每秒对以自身为中心的7×7格内所有敌人造成2点伤害，对僵尸戴夫同样生效。治疗脉冲还会唤醒范围内沉睡的己方植物。",
+   "description": "路灯花100阳光，可在空中种植。每秒对自身周围7×7格的所有敌人造成2点伤害，对僵尸戴夫同样生效。伤害穿过二类防具，僵王出品强化的二类防具会先承伤。治疗脉冲可唤醒范围内沉睡的己方植物。",
    "economy": "none",
    "selectable": true,
    "dependency": "plant:路灯花",
@@ -6977,7 +6978,7 @@
    "resolved_id": "secret:光疗",
    "native_input_name": "光疗",
    "native_source": "native-secret; not a spawned entity",
-   "native_description": "携带时路灯花费用100阳光。路灯花可在空中种植，生命与治疗量翻倍。每秒对以自身为中心的7×7格内所有敌人造成2点伤害，对僵尸戴夫同样生效。治疗脉冲还会唤醒范围内沉睡的己方植物。",
+   "native_description": "路灯花100阳光，可在空中种植。每秒对自身周围7×7格的所有敌人造成2点伤害，对僵尸戴夫同样生效。伤害穿过二类防具，僵王出品强化的二类防具会先承伤。治疗脉冲可唤醒范围内沉睡的己方植物。",
    "native_shop_cost": 1000
   },
   "secret:龙蒺藜": {
@@ -8113,7 +8114,7 @@
    "range": 55,
    "speed": 28,
    "behavior": "bite",
-   "cooldown": 16.0,
+   "cooldown": 32,
    "category": "zombie",
    "producer": false,
    "ban_protected": false,
@@ -8125,7 +8126,7 @@
    "native_cost": 275,
    "native_hp": 160.0,
    "native_speed": 40,
-   "native_cd": 4000,
+   "native_cd": 8000,
    "native_name": "海盗船长",
    "native_armor_hp": 0,
    "native_handheld_hp": 0,
@@ -8141,7 +8142,7 @@
    "native_input_name": "普通僵尸",
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": true,
-   "native_deploy_cd": 4000,
+   "native_deploy_cd": 8000,
    "native_description": "160生命，啃咬植物或戴夫造成4伤害，每8秒召唤一只海盗鹦鹉。魅惑后咬敌方僵尸40伤害，咬僵尸戴夫4伤害，享受魅惑秘籍。连续25秒未受到伤害时暂停召唤海盗鹦鹉，再次受伤后继续累计召唤时间。",
    "content": "海盗船长",
    "content_art": "captain",
@@ -14808,7 +14809,7 @@
   "sky_max_scale": 2.0,
   "command_key": "f",
   "page_key": "tab",
-  "build": "1.6.0.80-typed.20261201-r2",
+  "build": "1.6.0.81-typed.20261202-r1",
   "ruleset": "pvp76",
   "rule_schema": 2,
   "mechanics72": {

@@ -364,7 +364,7 @@ PVP_ZOMBIE_DESCRIPTIONS = {
  '鸭子路障僵尸': '水路的路障版本，路障先承伤；适合在水面为潜水、海豚或后续鸭子单位提供掩护。',
  '鸭子铁桶僵尸': '水路的铁桶版本，拥有金属头部防具；面对磁力或专门水路火力时需要配合推进。',
  '旗帜僵尸': '高机动的号令单位。部署时会以每座存活且出口可用的己方墓碑为源额外召来一只普通僵尸，不额外扣费。召唤不受禁选影响，只受单位上限与墓碑出口限制。',
- '伴舞僵尸': '移速 60，极快。普通近战骨架的辅助进攻单位。没有独立经济或召唤规则。',
+ '伴舞僵尸': '普通近战骨架的辅助进攻单位。没有独立经济或召唤规则。',
  '巨人僵尸': '高生命重型攻城单位，近战砸击威胁大，并会按原逻辑投掷小鬼施压远处目标；部署间隔很长。',
  '小鬼僵尸': '低成本、高机动的小型近战单位。适合补刀、绕侧或在巨人投掷后迅速接近，但本体很脆。',
  '雪橇车僵尸': '重型载具单位，依靠车体生命与近战冲击推进。投入较高，适合在已有墓碑出口和前排掩护下发起压力。',
@@ -902,7 +902,7 @@ for _id,_hp in PVP80_HEALTH.items():
 PVP80_PLANT_COOLDOWNS={"plant:冰冻生菜":16}
 PLANT_COOLDOWNS.update(PVP80_PLANT_COOLDOWNS)
 CARDS["plant:冰冻生菜"].update(cooldown=16,native_cd=4000,native_deploy_cd=4000)
-PVP80_ZOMBIE_COOLDOWNS = {"zombie:双生脑光墓碑":24, "zombie:水上双生脑光墓碑":24}
+PVP80_ZOMBIE_COOLDOWNS = {"zombie:海盗船长":32, "zombie:双生脑光墓碑":24, "zombie:水上双生脑光墓碑":24}
 ZOMBIE_COOLDOWNS.update(PVP80_ZOMBIE_COOLDOWNS)
 for _id, _seconds in PVP80_ZOMBIE_COOLDOWNS.items():
     CARDS[_id].update(cooldown=_seconds, native_cd=250*_seconds, native_deploy_cd=250*_seconds)
@@ -913,7 +913,7 @@ PVP80_TEXT={
     "secret:三叶草":"三叶草吹风持续4秒，部署冷却缩短25%。锁定前体：三叶草。",
     "secret:压顶":"窝瓜长时间坐晕僵尸，对直接目标及其附近半径2.4格内的敌人造成750点伤害。英雄伤害与控制沿用英雄规则。窝瓜部署冷却缩短25%。",
     "zsecret:三五成群":CARDS["zsecret:三五成群"]["description"].replace("100%","50%"),
-    "secret:光疗":"携带时路灯花费用100阳光。"+CARDS["secret:光疗"]["description"],
+    "secret:光疗":'路灯花100阳光，可在空中种植。每秒对自身周围7×7格的所有敌人造成2点伤害，对僵尸戴夫同样生效。伤害穿过二类防具，僵王出品强化的二类防具会先承伤。治疗脉冲可唤醒范围内沉睡的己方植物。',
     "secret:地雷":"土豆地雷8秒出土，原始土豆地雷12秒出土。两者部署冷却缩短25%，生命提升50%。无需携带前体。",
     "plant:芦笋战机":CARDS["plant:芦笋战机"]["description"].split("对僵尸戴夫")[0].rstrip("，。；")+"。线弹可穿透普通目标，不能穿透二类防具。对僵尸戴夫每次命中造成2点伤害，不会击倒。",
 }
@@ -1085,8 +1085,6 @@ def actual_card(card_id, secrets=(), night=False):
     # catalogue showing 18 for a plant that fights at 22.5.
     if base_id in HEALTH and c["resolved_id"]==base_id or c["resolved_id"]=="plant:石果子":
         c["hp"]=HEALTH[c["resolved_id"]]
-        if base_id=="plant:路灯花" and "secret:光疗" in s:
-            c["hp"]*=2
         if c['side']=='plant' and "secret:硬化" in s:
             c["hp"]=c["hp"]*HARDENING_HP_FACTOR if c["hp"]>HARDENING_MIN_BASE_HP else c["hp"]+3
     if base_id in COSTS and c["resolved_id"]==base_id:

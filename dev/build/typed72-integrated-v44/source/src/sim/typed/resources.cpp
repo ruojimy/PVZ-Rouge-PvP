@@ -85,7 +85,18 @@ bool Resources::auto_shared_sky(const std::string& id){
     for(auto s:seats_for(world_.mode))if(team_of(s)==Seat::plant)seats.push_back(s);
     if(world_.heroes.time<120. || seats.size()!=2 || std::none_of(seats.begin(),seats.end(),[&](Seat s){return secret(world_.heroes.players.at(seat_index(s)).value(),"secret:阳光");}))return false;
     const auto copy=*r;expire(id);remove_motion(id);
-    for(const auto seat:seats){income(copy,seat,15.,true);}
+    if(world_.mode==MatchMode::duo){
+        // A sky drop has one collector. Physical contact takes precedence over the book.
+        auto recipient=std::find_if(seats.begin(),seats.end(),[&](Seat s){
+            const auto& player=world_.heroes.players.at(seat_index(s)).value();
+            return player.hp>0. && touching(copy,player);
+        });
+        if(recipient!=seats.end()){
+            income(copy,*recipient,copy.amount,true);
+            return true;
+        }
+    }
+    for(const auto seat:seats)income(copy,seat,15.,true);
     return true;
 }
 bool Resources::touching(const MatchResource& r,const HeroPlayer& p)const{

@@ -13,6 +13,8 @@ TOOLS=PIN/'b/Release'
 ATLAS=TRANSFER/'atlas.bin'
 HEADS=None
 ATLAS_HASH=None
+native_popen=subprocess.Popen
+native_run=subprocess.run
 def initialize():
     global HEADS,ATLAS_HASH
     prepare.VERSION=VERSION;prepare.BUILD=PIN/'b'
@@ -47,7 +49,7 @@ def signatures(sc):
 def corpus(sc):
     with TemporaryDirectory(prefix='seed-',dir=WORK) as tmp:
         p=Path(tmp);save(p/'opening.json',sc)
-        proc=subprocess.run([TOOLS/'native_cold_export.exe',p/'opening.json',p/'cold.json','--draw-only',p/'draw.json'],
+        proc=native_run([TOOLS/'native_cold_export.exe',p/'opening.json',p/'cold.json','--draw-only',p/'draw.json'],
                             cwd=RELEASE,capture_output=True,check=True,timeout=120)
         assert json.loads(proc.stdout.splitlines()[-1])['atlas_sha256']==ATLAS_HASH
         cold=read(p/'cold.json');rules=sc['rules']

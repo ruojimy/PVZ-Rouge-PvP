@@ -1073,7 +1073,7 @@ J pvp79_r5_checks(){
         const double x=20.5*tile,y=12.5*tile;const auto err=deploy(f,Seat::plant,"plant:路灯花",x,y,1);
         expect(err.empty(),"air placement "+err);
         auto it=std::find_if(m.battle.plant_roster->begin(),m.battle.plant_roster->end(),[](const auto& p){return p->kind=="路灯花";});
-        expect(it!=m.battle.plant_roster->end(),"light source");auto lamp=*it;near(lamp->hp.get(),36.,"lantern health");
+        expect(it!=m.battle.plant_roster->end(),"light source");auto lamp=*it;near(lamp->hp.get(),18.,"lantern health");
         auto a=f.zombie("普通僵尸",x,-1.,y+tile),b=f.zombie("普通僵尸",x+3.*tile,-1.,y+tile),out=f.zombie("普通僵尸",x+4.*tile,-1.,y+tile);
         auto ally=f.zombie("普通僵尸",x,-1.,y+tile);ally->source.charmed.set(true);ally->source.owner.set("plant");
         const double hp=a->body.hp,ally_hp=ally->body.hp;f.hero_at(Seat::zombie,x,y+tile);h.hero(Seat::zombie).frame.hp.set(40.);h.sync_proxies();

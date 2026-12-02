@@ -21,8 +21,7 @@ std::filesystem::path native_executable_directory() {
     return std::filesystem::current_path();
 }
 std::filesystem::path native_workspace() {
-    if (const char* fixture = std::getenv("PVZ_TEST_ROOT")) {
-        auto path = u8p(fixture);
+    if (auto path = environment_path("PVZ_TEST_ROOT"); !path.empty()) {
         if (!std::filesystem::is_directory(path)) throw PyError("FileNotFoundError", "Native test fixture root is unavailable");
         return path;
     }

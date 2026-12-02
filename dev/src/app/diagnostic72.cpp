@@ -55,8 +55,7 @@ int run_diagnostic72(const std::string& raw) {
     json config=json::parse(raw);
     if(!config.is_object())throw std::runtime_error("Diagnostic config must be an object");
     const bool audit_saves=config.value("audit_userdata",false);
-    const char* original_userdata=std::getenv("PVP_USERDATA");
-    const fs::path save_folder=original_userdata?u8p(original_userdata):fs::path{};
+    const fs::path save_folder=environment_path("PVP_USERDATA");
     if(audit_saves&&save_folder.empty())throw std::runtime_error("Userdata audit requires an explicit original directory");
     const json saves_before=audit_saves?diagnostic_save_hashes(save_folder):json();
     // Explicit per-process diagnostic controls, shared by PC and Android.
