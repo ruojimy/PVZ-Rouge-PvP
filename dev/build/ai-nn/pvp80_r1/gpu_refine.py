@@ -65,11 +65,18 @@ class Sensor:
 
     def gate(self):
         held = False
+        failures = 0
         while True:
             temp, power = ctypes.c_uint(), ctypes.c_uint()
             utilization = self.Utilization()
-            assert self.lib.nvmlDeviceGetTemperature(self.device, 0, ctypes.byref(temp)) == 0
-            assert self.lib.nvmlDeviceGetUtilizationRates(self.device, ctypes.byref(utilization)) == 0
+            if self.lib.nvmlDeviceGetTemperature(self.device, 0, ctypes.byref(temp)) != 0:
+                failures += 1
+                if failures >= 30:raise RuntimeError('NVML temperature unavailable after retries')
+                time.sleep(min(2., .25 * failures))
+                continue
+            failures = 0
+            util_reading = self.lib.nvmlDeviceGetUtilizationRates(self.device, ctypes.byref(utilization))
+            if util_reading != 0:utilization.gpu = 0
             reading = self.lib.nvmlDeviceGetPowerUsage(self.device, ctypes.byref(power))
             self.samples.append([e.timestamp(), temp.value, utilization.gpu, None if reading else power.value / 1000])
             if temp.value < self.limit:

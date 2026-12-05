@@ -488,8 +488,11 @@ bool draw_coop(const V& app,const V& r,const V& view){
         const double x=.55+i*4.5;const auto c=seat_campaign(pve,seat);
         auto box=p.rect(x,1.65,4.25,3.7);callm(r,SY("native_frame"),Args{V("选卡板"),box,V(8)});
         callm(r,SY("icon"),Args{V(zombie?"僵尸戴夫":"疯狂戴夫"),p.rect(x+.24,2.02,1.25,2.)});
-        p.label(peer.truthy()?py_str(get(get(profiles,py_str(peer).c_str()),"name",V("戴夫"))):"待加入",x+1.52,2.1,1,2.4);
-        p.label(std::to_string(i+1)+" 号席 · "+std::to_string(c.deck.size())+" 张",x+1.52,2.85,.82,2.5);
+        // PvP82: same seat labels as regular co-op (AI teammate prefix, host marker).
+        std::string name=peer.truthy()?py_str(get(get(profiles,py_str(peer).c_str()),"name",V("戴夫"))):"待加入";
+        if(peer.truthy()&&py::in(peer,get(view,"ai_peers",V::list())))name="AI · "+name;
+        p.label(name,x+1.52,2.1,1,2.4);
+        p.label(std::to_string(i+1)+" 号席"+(peer==V("host")?" · 房主":"")+" · "+std::to_string(c.deck.size())+" 张",x+1.52,2.85,.82,2.5);
         const auto connected=get(view,"connected",V::dict());
         const bool online=peer.truthy()&&get(connected,py_str(peer).c_str(),V(true)).truthy();
         const bool prepared=online&&get(ready,py_str(seat).c_str()).truthy();
@@ -507,6 +510,8 @@ bool draw_coop(const V& app,const V& r,const V& view){
         callm(r,SY("button"),Args{V("转为观战"),p.rect(.55,5.6,4.2,.68),V::tuple({V("spectator_role"),V("spectator")})});
     p.label(map_label(first)+" · "+stage_title(first),9.9,1.9,1.05,9.);
     if(ended)p.label(get(get(view,"result"),"winner")==V(zombie?"zombie":"plant")?"本关通过":"本关失败",9.9,2.7,1.1);
+    if(const auto left=get(view,"disconnect_remaining");left.truthy())  // PvP82: reconnect countdown as in regular co-op
+        pm_pve_ui::f_label(Args{r,V("有玩家断线，"+std::to_string(int(left.num()))+" 秒内可重连"),p.pos(9.9,3.1),V::tuple({V(235),V(90),V(80)}),p.fs,p.black});
     if(get(state,"token").truthy()){
         p.label("邀请码 "+py_str(get(state,"token")),9.9,3.6,1.,6.7);
         callm(r,SY("button"),Args{V("复制邀请码"),p.rect(16.,3.42,3.2,.7),V::tuple({V("copy_relay_code")})});
@@ -520,7 +525,9 @@ bool draw_coop(const V& app,const V& r,const V& view){
     }
     if(mine.truthy()){
         p.plaque("走啦","选卡 · 商店",10.1,8.65,V::tuple({V("pve_open")}));
-        p.plaque("开始干",ended?"准备下一关":"确认作战",16.35,8.65,V::tuple({V("pve_start")}));
+        if(!ended&&get(ready,py_str(mine).c_str()).truthy())  // PvP82: already ready, wait for the teammate
+            pm_pve_ui::f_label(Args{r,V("已准备，等待队友"),p.pos(16.1,8.9),p.white,p.fs,p.black});
+        else p.plaque("开始干",ended?"准备下一关":"确认作战",16.35,8.65,V::tuple({V("pve_start")}));
     }
     p.plaque("返回菜单","离开房间",.45,8.65,V::tuple({V("leave")}));
     callm(r,SY("button"),Args{V("聊天"),p.rect(4.8,9.45,2.5,.72),V::tuple({V("chat_open")})});
@@ -620,6 +627,10 @@ V coop_command(const V& room,const V& peer,const V& payload){
         for(const auto& [id,_]:py::items_vec(get(p,"campaign78_seats")))setitem(seats,id,pack(J(c)));
         store_seats(room,seats);callm(room,SY("_reset_selection"),Args{});setup_coop_board(room);
         return V("");
+    }
+    if(operation==V("unready")){
+        if(phase!=V("config"))return V("");
+        setitem(getattr(room,SY("confirmed")),seat,V(false));setattr(room,SY("revision"),getattr(room,SY("revision"))+V(1));return V("");
     }
     if(operation==V("deck"))error=c.toggle(campaign_pools(),key);
     else if(operation==V("buy"))error=c.buy(key);
@@ -983,7 +994,12 @@ bool action(const V& app,const V& input){
                 const auto error=callm(app,SY("command"),Args{py_dict({{V("type"),V("campaign78")},{V("operation"),V(action)},{V("key"),V(arg)},{V("stage"),V(c.stage)},{V("match"),V(c.last_result)}}),seat});
                 if(error.truthy())callm(app,SY("message"),Args{error});return !error.truthy();
             };
-            if(op=="pve_open"||op=="run"){screen(s,"solo_run");return true;}
+            if(op=="pve_open"||op=="run"){
+                // PvP82: opening 备战 withdraws this seat's ready state, as regular co-op does.
+                const auto view=getattr(app,SY("view"));
+                if(get(view,"phase")==V("config")&&get(get(view,"confirmed",V::dict()),py_str(seat).c_str()).truthy())send("unready");
+                screen(s,"solo_run");return true;
+            }
             if(op=="reset"){if(send("restart"))screen(s,"room");return true;}
             if(op=="solo_difficulty"){
                 if(getattr(app,SY("mode"))==V("guest"))return true;
@@ -1014,6 +1030,7 @@ bool action(const V& app,const V& input){
             const auto key=get(s,"pvp78_adventure").truthy()?std::string("adventure78_level"):
                 "coop78_level_"+py_str(get(s,"coop78_variant",V("adventure")));
             setitem(s,V(key),V(factor));setitem(s,V("pvp78_health"),V(factor));
+            try{callm(app,SY("save_settings"),Args{});}catch(const std::exception&){}  // PvP82: keep the level across restarts
             auto room=getattr(app,SY("room"));
             if(room.truthy()&&getattr(room,SY("phase"))==V("config")){
                 setitem(getattr(room,SY("rules")),V("pvp78_health"),V(factor));

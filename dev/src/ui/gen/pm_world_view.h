@@ -57,6 +57,8 @@ struct C_WorldView : PyObj {
     virtual V m_point(const Args& A);
     virtual V m_world_point(const Args& A);
     virtual V m_flag(const Args& A);
+    static V m_minimap_rect(const Args& A);
+    virtual V m_minimap_view(const Args& A);
     virtual V m_minimap_flags(const Args& A);
     virtual V m_rain(const Args& A);
     virtual V m_render(const Args& A);

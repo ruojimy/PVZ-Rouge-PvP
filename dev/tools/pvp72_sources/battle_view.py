@@ -140,6 +140,22 @@ def mark_grave(r,fitted,terrain,game,state):
     r.pg.draw.rect(r.screen,(255,214,92),(int(px)-4,int(py)-7,8,8),2)
 
 
+def draw_minimap(r,game,terrain,players,state,base,anchor='center'):
+    """PvP82: minimap sized to the map's aspect ratio. A 解除封印 holder sees its
+    camera window on it and can click/tap it to move the camera there."""
+    from .world_view import WorldView
+    box=WorldView.minimap_rect(base,terrain,anchor)
+    fitted=r.world.preview(r.screen,terrain,box,players)
+    r.world.minimap_flags(r.screen,game,terrain,fitted)
+    r.controls.append((r.pg.Rect(box),("hud_block",)))
+    r.minimap_fit=None
+    if state.get("seal_side") and terrain and fitted:
+        r.world.minimap_view(r.screen,terrain,fitted,getattr(r,"camera",None))
+        r.minimap_fit=(fitted.x,fitted.y,fitted.w,fitted.h,terrain["width"],terrain["height"])
+        r.controls.append((r.pg.Rect(fitted),("seal_minimap",)))
+    return fitted
+
+
 def draw_touch(r,view,state):
     """Thumb-first battle layout: taller banks, corner virtual pads, wide targets."""
     from .rendering import COLORS
@@ -213,9 +229,7 @@ def draw_touch(r,view,state):
     plaque=hud["timer"]
     r.box(plaque,(40,31,24));r.text(timer+(" 死斗" if game.get("deathmatch") else ""),(plaque[0]+8,plaque[1]+4),COLORS["gold"],max(10,int(20*plaque[3]/30)),plaque[2]-16)
     r.controls.append((r.pg.Rect(plaque),("hud_block",)))
-    fitted=r.world.preview(r.screen,terrain,hud["minimap"],players)
-    r.world.minimap_flags(r.screen,game,terrain,fitted)
-    r.controls.append((r.pg.Rect(hud["minimap"]),("hud_block",)))
+    draw_minimap(r,game,terrain,players,state,hud["minimap"])
     move,column=thumb_clusters(width,height,state)
     x0=move[0]+move[2]+10;x1=column[0]-10
     r.box((x0,height-30,max(120,x1-x0),26),(34,30,24))
@@ -334,11 +348,7 @@ def _draw_desktop(r,view,state):
         r.box((plaque[0]-20,plaque[1]+30,168,24),(70,22,18))
         r.text("最后攻势 %d 秒"%int(left+.99),(plaque[0]-12,plaque[1]+33),COLORS["bad"],16,152)
     r.controls.append((r.pg.Rect(plaque),("hud_block",)))
-    minimap=(mx-178,121,168,62)
-    fitted=r.world.preview(r.screen,terrain,minimap,players)
-    r.world.minimap_flags(r.screen,game,terrain,fitted)
-    mark_grave(r,fitted,terrain,game,state)
-    r.controls.append((r.pg.Rect(minimap),("hud_block",)))
+    draw_minimap(r,game,terrain,players,state,(mx-178,121,168,62),'right')
     if "zombie" in local:
         key=r.pg.key.name(state.get("bindings",{}).get("command",r.pg.K_f)).upper()
         r.button(key+" · "+("跟随戴夫" if game.get("command")=="follow" else "追击敌方"),(10,121,162,27),("command",),size=14)

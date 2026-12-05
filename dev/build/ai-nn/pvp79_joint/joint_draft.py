@@ -1,6 +1,19 @@
 from joint_env import *
-import random,subprocess
+import random,subprocess,hashlib
 from scipy.special import ndtr
+
+def coupled_pick(seed,step,top,scores):
+    """Gumbel-max over standardised model scores. The noise depends only on (seed, step, card),
+    so two models compared on one seed share every random draw and differ only where their scores do."""
+    s=np.asarray(scores,np.float64)
+    sd=float(s.std())
+    z=(s-s.mean())/sd if sd>1e-9 else np.zeros_like(s)
+    def gumbel(card):
+        h=hashlib.blake2b(f'{seed}|{step}|{card}'.encode('utf8'),digest_size=8).digest()
+        u=(int.from_bytes(h,'little')+.5)/2**64
+        return -np.log(-np.log(u))
+    best=int(np.argmax(z+np.asarray([gumbel(k) for k in top])))
+    return top[best]
 
 def representation(heads,side,action,decks,bans,options,include_inputs=False):
     model,keys,ids,owners=heads;h=model[side];enemy=opposite(side)
@@ -51,7 +64,11 @@ def draft(seed,bundle,heads,builtin,style,branch=None,fast_room=None,interventio
                         top=opts['top'];first=top[0]
                     else:first=ask('selected')['card']
                     key=first;rank=1
-                    if style!='greedy':
+                    if style=='coupled':
+                        assert fast_room and gpu_ranker is not None and branch is None and not focal
+                        scores=opts.get('scores') or [-float(r) for r in range(len(top))]
+                        key=coupled_pick(seed,len(trace),top,scores);rank=top.index(key)+1
+                    elif style!='greedy':
                         if not fast_room:
                             target=a.get('target',a['category'])
                             offers=[k for k,owner in zip(heads[1],heads[3]) if owner==target and (not ban or (a['category']=='secret')==k.startswith(('secret:','zsecret:')))]

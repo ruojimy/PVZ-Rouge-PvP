@@ -126,8 +126,10 @@ class DraftScorer:
         assert top
         if any(abs(value(k)-value(l)) <= .00015+.00002*max(abs(value(k)),abs(value(l))) for k,l in zip(top,top[1:])):
             with self.lock:self.fallbacks+=1
-            return ask('ranked_options',count=count,groups=[])
-        return dict(top=top[:count],groups=[])
+            native=ask('ranked_options',count=count,groups=[])
+            # Scores ride along for coupled sampling; the native order stays authoritative.
+            return dict(native,scores=[value(k) for k in native['top']])
+        return dict(top=top[:count],groups=[],scores=[value(k) for k in top[:count]])
 
     def report(self):
         with self.lock:

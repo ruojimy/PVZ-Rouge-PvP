@@ -3,6 +3,9 @@
 
 namespace pvz::typed72 {
 bool pvp_shell(const CombatPlant&);
+// PvP82 密植: cells holding a living shell, and whether a non-shell plant is behind one.
+std::vector<Cell> live_shell_cells(const TypedBattleState& world);
+bool shell_covered(const std::vector<Cell>& shells,const CombatPlant& plant);
 bool september_targetable(const CombatPlant&);
 bool untargetable_plant(const CombatPlant&);
 std::optional<size_t> lookup_pvp_plant(const TypedBattleState&,Cell,bool skip_shell);

@@ -19,13 +19,14 @@ struct MarkCommand {};
 struct GiftCommand {InputField<int64_t> amount;};
 enum class SurrenderAction {request,accept,decline,cancel};
 struct SurrenderCommand {SurrenderAction action;InputField<double> request;};
-enum class NativeCommandKind {turn,detonate,select_grave,wake,teleport,deploy,cannon,cannon_cancel,shovel,laser,laser_cancel};
+enum class NativeCommandKind {turn,detonate,select_grave,wake,teleport,deploy,cannon,cannon_cancel,shovel,laser,laser_cancel,seal_view};
 struct NativeCommand {
     NativeCommandKind kind;
     InputField<std::string> card,target,grave,copy;
     InputField<double> x,y;
     InputField<int64_t> facing;
     InputField<bool> right;
+    InputField<double> w,h;  // PvP82 seal_view: camera window size in world pixels
 };
 struct UnknownCommand {};
 using CommandPayload=std::variant<MoveCommand,RallyCommand,RallyGroupCommand,ToggleCommand,CollectCommand,

@@ -46,5 +46,6 @@ private:
     std::string shovel(Seat,const NativeCommand&);
     std::string detonate(Seat,const NativeCommand&);
     std::string select_grave(Seat,const NativeCommand&);
+    std::string seal_view(Seat,const NativeCommand&);
 };
 } // namespace pvz::typed72

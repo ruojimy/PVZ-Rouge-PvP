@@ -730,8 +730,11 @@ void SecretExecutor::run(const std::function<std::string(const std::string&,cons
                 return std::make_tuple(near,-g->hp/std::max(1.,g->max_hp),g->id);
             };
             const Unit* target=graves[0];for(const auto* g:graves)if(pressure(g)>pressure(target))target=g;
-            if(std::get<0>(pressure(target))!=0.&&me.selected_grave!=std::optional<std::string>(target->id))
-                if(send("select_grave",{{"grave",target->id}}).empty())count("shield");
+            // PvP82 解除封印: the AI points its view window at the most pressed grave
+            // (own zombies and graves inside take 15% less damage); else it follows its Dave.
+            if(std::get<0>(pressure(target))!=0.){
+                if(send("seal_view",{{"x",target->x},{"y",target->y-2.*tile},{"w",20.*tile},{"h",12.5*tile}}).empty())count("shield");
+            }
         }
     }
     if(std::find(b.last_stand.begin(),b.last_stand.end(),seat)!=b.last_stand.end()&&b.command=="follow"&&due("stand",t,1.))

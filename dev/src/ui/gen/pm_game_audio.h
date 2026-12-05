@@ -4,6 +4,10 @@
 namespace pvz { namespace pm_game_audio {
 V module_ns();
 void init();
+extern V MUSIC_FADE_OUT;
+extern V MUSIC_FADE_IN;
+extern V PICKUP_SOUNDS;
+extern V PICKUP_GAIN;
 V f_music_track(const Args& A);
 struct C_GameAudio;
 V new_GameAudio(const Args& A);
@@ -22,6 +26,9 @@ struct C_GameAudio : PyObj {
     V a_session;
     V a_track;
     V a_music_paused;
+    V a_pending;
+    V a_fade_until;
+    V a_music_volume;
     V a_retry_at;
     V a_last_error;
     const char* type_name() const override { return "GameAudio"; }

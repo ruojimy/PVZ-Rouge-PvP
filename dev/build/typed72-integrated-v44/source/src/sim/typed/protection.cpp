@@ -82,11 +82,14 @@ bool UnitProtection::selected(const DamageTarget& target) const {
 }
 double UnitProtection::multiplier(const DamageTarget& target) const {
     if(double(heroes_.tick)<target.state.anchor_until.or_missing(0.))return 0.;
-    if(secrets.enabled&&target.state.grave&&secrets.has(DamageSecret::seal)&&selected(target))return .25;
-    if(!(0<=heroes_.tick&&heroes_.tick<until))return 1.;
-    if(!target.state.card.present()||target.state.card.is_null())return 1.;
+    // PvP82 解除封印: own zombies and graves inside a holder's view window.
+    const double seal=secrets.enabled&&secrets.has(DamageSecret::seal)&&target.state.seal_view&&!target.state.hero?seal_factor:1.;
+    // PvP82 遗骸: the zombie team's producer graves keep the opening protection after it ends.
+    const bool relic_producer=secrets.enabled&&secrets.has(DamageSecret::relic)&&target.state.grave&&until>0&&heroes_.tick>=until;
+    if(!(0<=heroes_.tick&&heroes_.tick<until)&&!relic_producer)return seal;
+    if(!target.state.card.present()||target.state.card.is_null())return seal;
     const auto card=cards.find(target.state.card.get());
-    return card!=cards.end()&&card->second.producer?producer_factor:1.;
+    return (card!=cards.end()&&card->second.producer?producer_factor:1.)*seal;
 }
 double UnitProtection::amount(DamageTarget target,double amount) {
     if(amount<=0)return amount;

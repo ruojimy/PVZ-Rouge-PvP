@@ -47,8 +47,8 @@ bool ColdZombieSecrets::scale_speed(const ZombieRef& z,std::string tag,double bo
 }
 void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const ColdParent* parent){
     if(!enabled()||card.side!="zombie"||z->protection.grave)return;const auto& key=card.base_id;const Seat seat=z->source.seat.value_or(Seat::zombie);
-    if(key=="zombie:萝卜伞僵尸"&&seat_has(seat,"萝卜伞")){scale_hp(z,2.);z->patch.umbrella_secret.set(true);}
-    if(has("散弹攻击")&&key=="zombie:机枪僵尸")scale_hp(z,2.);
+    if(key=="zombie:萝卜伞僵尸"&&seat_has(seat,"萝卜伞")){scale_hp(z,2.);z->patch.umbrella_secret.set(true);scale_speed(z,"萝卜伞",.5);}  // PvP82: +50% speed
+    if(has("散弹攻击")&&key=="zombie:机枪僵尸"){scale_hp(z,2.);scale_speed(z,"散弹攻击",.5);}  // PvP82: +50% speed
     if(has("大运！小子")&&one(key,{"zombie:雪橇车僵尸","zombie:滚桶僵尸","zombie:投篮车僵尸","zombie:小鬼炮"}))scale_speed(z,"大运",1.);  // PvP76 r2: carts
     if(has("体育生")&&one(key,{"zombie:撑杆跳僵尸","zombie:橄榄球僵尸","zombie:黑撑杆僵尸","zombie:黑橄榄僵尸"})){
         scale_hp(z,1.25);scale_speed(z,"体育生",.25);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);

@@ -886,6 +886,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         else if(kind=="shovel"){row["x"]=payload.at("x");row["y"]=payload.at("y");row["right"]=payload.value("right",false);}
         else if(kind=="teleport"||kind=="detonate")row["target"]=payload.at("target");
         else if(kind=="wake"||kind=="select_grave")row["grave"]=payload.at("grave");
+        else if(kind=="seal_view"){for(const char* k:{"x","y","w","h"})if(payload.contains(k))row[k]=payload.at(k);}  // PvP82 解除封印
         else if(kind=="turn"){row["target"]=payload.at("target");row["facing"]=payload.at("facing");}
         else if(kind=="surrender"||kind=="surrender_accept"||kind=="surrender_decline"||kind=="surrender_cancel"){
             if(room.result)row["winner"]=room.result->winner==RoomWinner::plant?"plant":room.result->winner==RoomWinner::zombie?"zombie":"draw";
@@ -1215,7 +1216,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
                 auto& deck=deployment.players[seat_index(seat)].deck;auto next=deck;
                 // A card can occupy only one slot, matching ordinary deck semantics.
                 if(!key.empty())for(auto& old:next)if(old==key)old.clear();next[size_t(slot)]=key;
-                const auto hp_bonus=[](const std::vector<std::string>& d){return (std::find(d.begin(),d.end(),"zombie:坚固脑光墓碑")!=d.end()?8.:0.)+(std::find(d.begin(),d.end(),"zsecret:石更！")!=d.end()?20.:0.);};
+                const auto hp_bonus=[](const std::vector<std::string>& d){return (std::find(d.begin(),d.end(),"zombie:坚固脑光墓碑")!=d.end()?8.:0.)+(std::find(d.begin(),d.end(),"zsecret:石更！")!=d.end()?20.:0.)-(std::find(d.begin(),d.end(),"zsecret:解除封印")!=d.end()?16.:0.);};  // PvP82
                 const double hp_delta=hp_bonus(next)-hp_bonus(deck);deck=std::move(next);
                 player.secrets.clear();for(const auto& k:deck)if(!k.empty()&&catalog.at(k).category=="secret")player.secrets.push_back(k);
                 auto native=catalog.native_secrets(player.secrets,deployment.bans);std::erase(native,std::string("硬化"));hero.frame.secrets.set(std::make_shared<std::vector<std::string>>(native));

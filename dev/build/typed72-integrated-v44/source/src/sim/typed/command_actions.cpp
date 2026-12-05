@@ -1,6 +1,8 @@
 #include "sim/typed/command_actions.h"
 #include "sim/typed/pvp75_content.h"
 #include "core/pymath.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 namespace pvz::typed72 {
@@ -42,6 +44,19 @@ std::string NativeRoomCommands::select_grave(Seat seat,const NativeCommand& c){
     auto& selected=world_.protection.selected_grave[seat_index(seat)];
     if(selected!=c.grave.value){selected=c.grave.value;services_.emit(RoomActionEvent{RoomActionKind::select_grave,seat,c.grave.value});}
     return {};
+}
+// PvP82 解除封印: the holder reports its camera window; units inside take 15% less damage.
+// x/y absent means the camera follows its Dave again. Sizes are clamped to the map.
+std::string NativeRoomCommands::seal_view(Seat seat,const NativeCommand& c){
+    if(team_of(seat)!=Seat::zombie||!world_.protection.secrets.seat_has(seat,DamageSecret::seal))return "需要携带解除封印秘籍";
+    const double width=world_.world_width.get(),height=world_.world_height.get(),tile=world_.runtime.tile;
+    if(!c.w.valid()||!c.h.valid()||!std::isfinite(c.w.value)||!std::isfinite(c.h.value)||c.w.value<tile||c.h.value<tile)return "视野大小无效";
+    UnitProtection::SealView view;view.w=std::min(c.w.value,width);view.h=std::min(c.h.value,height);
+    if(c.x.valid()||c.y.valid()){
+        if(!c.x.valid()||!c.y.valid()||!std::isfinite(c.x.value)||!std::isfinite(c.y.value))return "视野坐标无效";
+        view.follow=false;view.x=py::mod(c.x.value,width);view.y=std::clamp(c.y.value,0.,height);
+    }
+    world_.protection.seal_view[seat_index(seat)]=view;return {};
 }
 std::string NativeRoomCommands::detonate(Seat seat,const NativeCommand& c){
     if(!c.target.valid())return "目标编号无效";
@@ -183,6 +198,7 @@ std::string NativeRoomCommands::apply(Seat seat,const NativeCommand& c){
     case NativeCommandKind::turn:return turn(seat,c);
     case NativeCommandKind::detonate:return detonate(seat,c);
     case NativeCommandKind::select_grave:return select_grave(seat,c);
+    case NativeCommandKind::seal_view:return seal_view(seat,c);
     case NativeCommandKind::teleport:return teleport(seat,c);
     case NativeCommandKind::cannon:case NativeCommandKind::cannon_cancel:return cannon(seat,c);
     case NativeCommandKind::shovel:return shovel(seat,c);

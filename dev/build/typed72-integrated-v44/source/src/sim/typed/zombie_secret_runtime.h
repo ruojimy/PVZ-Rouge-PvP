@@ -67,7 +67,7 @@ private:
     bool berserk()const;
     void crowd();void steady_giants();void slow_charmed();void rally_dave_speed();
     void heal(Seat);void taco(Seat);void fast_shots();void basket_lock();void pole_smash();void smash(const ZombieRef&);
-    void relic_expiry();void convert();void take_pickups();
+    void relic_expiry();void convert();void take_pickups();void seal_views();
     bool wearer(const CombatZombie&,const ZombieSecretPickup&)const;
     bool riding_wearer(const ZombieRef&,const ZombieSecretPickup&)const;
     void pay(Seat,double amount,Point,const std::string& reason);

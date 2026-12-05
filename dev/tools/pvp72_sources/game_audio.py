@@ -3,6 +3,13 @@ import math
 import time
 from pathlib import Path
 
+# PvP82: track changes fade the old music out, then fade the new one in.
+MUSIC_FADE_OUT = .6
+MUSIC_FADE_IN = .8
+# PvP82: resource pickups are quieter and only the collecting seat hears them.
+PICKUP_SOUNDS = ('捡阳光',)
+PICKUP_GAIN = .4
+
 
 def music_track(view,state):
     screen=state.get('screen','home');phase=view.get('phase')
@@ -26,6 +33,7 @@ class GameAudio:
         self.files={p.stem:p for p in (self.root/'音效').glob('*') if p.suffix.lower() in ('.ogg','.wav')}
         self.music_files={p.stem:p for p in (self.root/'音乐').glob('*') if p.suffix.lower() in ('.mp3','.ogg','.wav')}
         self.channels=[];self.playing={};self.cursor=0;self.tick=None;self.session=None;self.track=None;self.music_paused=False
+        self.pending=None;self.fade_until=0.;self.music_volume=None
         self.retry_at=0.;self.last_error=''
         self._ensure_ready()
 
@@ -34,6 +42,7 @@ class GameAudio:
             # A transient device failure must not leave this instance without
             # channels forever. Retry in the foreground, with bounded frequency.
             self.channels=[];self.playing.clear();self.sounds.clear();self.track=None
+            self.pending=None;self.music_volume=None
             now=time.monotonic()
             if now<self.retry_at:return False
             self.retry_at=now+2.
@@ -55,13 +64,28 @@ class GameAudio:
 
     def _music(self,view,state):
         name=music_track(view,state) if state.get('music',True) else None
-        if name!=self.track:
-            self.pg.mixer.music.stop();self.track=None;self.music_paused=False
-            if name in self.music_files:
+        if name not in self.music_files:name=None
+        now=time.monotonic()
+        if name!=self.track and (self.pending is None or self.pending[0]!=name):
+            # Fade the current track out first; the next one starts when it is silent.
+            if self.track is not None and self.pg.mixer.music.get_busy():
+                self.pg.mixer.music.fadeout(int(MUSIC_FADE_OUT*1000))
+                self.fade_until=now+MUSIC_FADE_OUT
+            else:
+                self.fade_until=now
+            self.pending=(name,);self.track=None;self.music_paused=False
+        if self.pending is not None and now>=self.fade_until:
+            name=self.pending[0];self.pending=None
+            self.pg.mixer.music.stop()
+            if name is not None:
                 try:
-                    self.pg.mixer.music.load(str(self.music_files[name]));self.pg.mixer.music.play(-1);self.track=name
+                    self.pg.mixer.music.load(str(self.music_files[name]))
+                    self.pg.mixer.music.play(-1,0.,int(MUSIC_FADE_IN*1000));self.track=name
                 except self.pg.error:self.missing.add('音乐:'+name)
-        self.pg.mixer.music.set_volume(max(0.,min(1.,float(state.get('music_volume',.25)))))
+        volume=max(0.,min(1.,float(state.get('music_volume',.25))))
+        if volume!=self.music_volume:
+            # Set only on change: a per-frame call would override SDL's fade steps.
+            self.pg.mixer.music.set_volume(volume);self.music_volume=volume
         paused=bool(view.get('paused') or state.get('focused') is False)
         if paused!=self.music_paused:
             (self.pg.mixer.music.pause if paused else self.pg.mixer.music.unpause)();self.music_paused=paused
@@ -118,6 +142,10 @@ class GameAudio:
                 distance=math.hypot(dx,pos[1]-listener[1]);gain*=max(0.,1.-distance/(tile*36.))
                 pan=max(-1.,min(1.,dx/(tile*8.)))
             if name.startswith('吃'):gain*=.5
+            if name in PICKUP_SOUNDS:
+                mine=state.get('audio_seats')
+                if event.get('seat') and mine is not None and event['seat'] not in mine:continue
+                gain*=PICKUP_GAIN
             if gain>.005:self.play(name,gain,pan)
         self.cursor=max(self.cursor,sequence)
         self.playing={name:[c for c in channels if c.get_busy() and c.get_sound() is self.sounds.get(name)]

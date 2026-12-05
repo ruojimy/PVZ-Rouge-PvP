@@ -1,0 +1,87 @@
+{
+ "build": "1.6.0.82-typed.20261205-r1",
+ "directed_only": true,
+ "scenarios": {
+  "pvp82": {
+   "scenarios": 10,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-pvp82-5e252d1cd52a-3f64e67a/results.json"
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-pvp81-5e252d1cd52a-3f64e67a/results.json"
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-timeout81-5e252d1cd52a-3f64e67a/results.json"
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-pvp80-5e252d1cd52a-3f64e67a/results.json"
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-flying80-5e252d1cd52a-3f64e67a/results.json"
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true,
+   "report": "test_results/pvp82/release/packaged-gift-pvp78ai-5e252d1cd52a-3f64e67a/results.json"
+  }
+ },
+ "development_tree_extra_groups": {
+  "pvp79": {
+   "scenarios": 22,
+   "failed": [
+    "pvp79r2.r22_squad_tactics"
+   ]
+  },
+  "pvp79_r5": {
+   "scenarios": 7,
+   "failed": []
+  },
+  "charm79": {
+   "scenarios": 470,
+   "failed": []
+  },
+  "zombies": {
+   "scenarios": 4,
+   "failed": []
+  },
+  "heroes": {
+   "scenarios": 4,
+   "failed": []
+  },
+  "plants": {
+   "scenarios": 2,
+   "failed": []
+  }
+ },
+ "notes": {
+  "pvp79r2.r22_squad_tactics": "fails on the current tree (passed at PvP79 r4, 11-30); deck has no zombie secret or dense planting so no PvP82 code path runs; not root-caused, not a release group since PvP80"
+ },
+ "android": {
+  "device": "Android API 35 emulator-5562 (AVD PvZ_PvP_API35, fresh data)",
+  "before": [
+   "    versionCode=1202094 minSdk=23 targetSdk=35",
+   "    versionName=1.6.0.81-typed.20261202-r1",
+   "      firstInstallTime=2026-12-05 14:02:08",
+   ""
+  ],
+  "after": [
+   "    versionCode=1205095 minSdk=23 targetSdk=35",
+   "    versionName=1.6.0.82-typed.20261205-r1",
+   "    lastUpdateTime=2026-12-05 14:02:38",
+   "      firstInstallTime=2026-12-05 14:02:08",
+   ""
+  ],
+  "upgrade": "adb install -r over PvP81 1202094; firstInstallTime unchanged",
+  "launch": "process alive after 30 s; 3908 assets unpacked, 0 missing, 0 failed; screenshot test_results/pvp82/android/launch.png",
+  "apk_sha256": "27debdfe74a7e8885cea28483b841074e3feedc32f4aca2b711c115be1c140c4",
+  "real_device": false
+ }
+}

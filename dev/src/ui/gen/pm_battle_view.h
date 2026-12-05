@@ -12,6 +12,7 @@ V f_pause_label(const Args& A);
 V f_draw(const Args& A);
 V f_draw_placement_ring(const Args& A);
 V f_mark_grave(const Args& A);
+V f_draw_minimap(const Args& A);
 V f_draw_touch(const Args& A);
 V f__draw_desktop(const Args& A);
 }}  // namespace pvz::pm_battle_view

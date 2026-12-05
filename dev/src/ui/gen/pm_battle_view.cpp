@@ -274,6 +274,32 @@ V f_mark_grave(const Args& A) {
     return V::none();
 }
 
+V f_draw_minimap(const Args& A) {
+    V L_r = A.get(0, SY("r"), nullptr, "draw_minimap");
+    V L_game = A.get(1, SY("game"), nullptr, "draw_minimap");
+    V L_terrain = A.get(2, SY("terrain"), nullptr, "draw_minimap");
+    V L_players = A.get(3, SY("players"), nullptr, "draw_minimap");
+    V L_state = A.get(4, SY("state"), nullptr, "draw_minimap");
+    V L_base = A.get(5, SY("base"), nullptr, "draw_minimap");
+    V L_anchor = (A.size() > 6 || A.has_kw(SY("anchor"))) ? A.get(6, SY("anchor"), nullptr) : V(SV("center"));
+    V L_WorldView;
+    V L_box;
+    V L_fitted;
+    L_WorldView = pm_world_view::cls_WorldView();
+    L_box = callm(L_WorldView, SY("minimap_rect"), Args{L_base, L_terrain, L_anchor});
+    L_fitted = callm(pvz::getattr(L_r, SY("world")), SY("preview"), Args{pvz::getattr(L_r, SY("screen")), L_terrain, L_box, L_players});
+    (void)(callm(pvz::getattr(L_r, SY("world")), SY("minimap_flags"), Args{pvz::getattr(L_r, SY("screen")), L_game, L_terrain, L_fitted}));
+    (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{L_box}), V::tuple({SV("hud_block")})})));
+    pvz::setattr(L_r, SY("minimap_fit"), V::none());
+    if (((py::m_get(L_state, SV("seal_side"))).truthy() && (L_terrain).truthy() && (L_fitted).truthy())) {
+        (void)(callm(pvz::getattr(L_r, SY("world")), SY("minimap_view"), Args{pvz::getattr(L_r, SY("screen")), L_terrain, L_fitted, pvz::getattr(L_r, (SV("camera")).sym(), V::none())}));
+        pvz::setattr(L_r, SY("minimap_fit"), V::tuple({pvz::getattr(L_fitted, SY("x")), pvz::getattr(L_fitted, SY("y")), pvz::getattr(L_fitted, SY("w")), pvz::getattr(L_fitted, SY("h")), rd(L_terrain, SV("width")), rd(L_terrain, SV("height"))}));
+        (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{L_fitted}), V::tuple({SV("seal_minimap")})})));
+    }
+    return L_fitted;
+    return V::none();
+}
+
 V f_draw_touch(const Args& A) {
     V L_r = A.get(0, SY("r"), nullptr, "draw_touch");
     V L_view = A.get(1, SY("view"), nullptr, "draw_touch");
@@ -297,7 +323,6 @@ V f_draw_touch(const Args& A) {
     V L_faction;
     V L_feedback;
     V L_fill;
-    V L_fitted;
     V L_game;
     V L_height;
     V L_hint;
@@ -473,9 +498,7 @@ V f_draw_touch(const Args& A) {
     (void)(callm(L_r, SY("box"), Args{L_plaque, V::tuple({V(40.0), V(31.0), V(24.0)})}));
     (void)(callm(L_r, SY("text"), Args{(L_timer + ((py::m_get(L_game, SV("deathmatch"))).truthy() ? V(SV(" 死斗")) : V(SV("")))), V::tuple({(rd(L_plaque, V(0.0)) + V(8.0)), (rd(L_plaque, V(1.0)) + V(4.0))}), rd(L_COLORS, SV("gold")), py::max_it(V::list({V(10.0), py::int_(((V(20.0) * rd(L_plaque, V(3.0))) / V(30.0)))}), py::Key(), V()), (rd(L_plaque, V(2.0)) - V(16.0))}));
     (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{L_plaque}), V::tuple({SV("hud_block")})})));
-    L_fitted = callm(pvz::getattr(L_r, SY("world")), SY("preview"), Args{pvz::getattr(L_r, SY("screen")), L_terrain, rd(L_hud, SV("minimap")), L_players});
-    (void)(callm(pvz::getattr(L_r, SY("world")), SY("minimap_flags"), Args{pvz::getattr(L_r, SY("screen")), L_game, L_terrain, L_fitted}));
-    (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{rd(L_hud, SV("minimap"))}), V::tuple({SV("hud_block")})})));
+    (void)(callm(pm_battle_view::module_ns(), SY("draw_minimap"), Args{L_r, L_game, L_terrain, L_players, L_state, rd(L_hud, SV("minimap"))}));
     { V ut8_ = py::as_seq((L_thumb_clusters).call(Args{L_width, L_height, L_state})); L_move = ut8_.idx(0); L_column = ut8_.idx(1); } 
     L_x0 = ((rd(L_move, V(0.0)) + rd(L_move, V(2.0))) + V(10.0));
     L_x1 = (rd(L_column, V(0.0)) - V(10.0));
@@ -558,7 +581,6 @@ V f__draw_desktop(const Args& A) {
     V L_faction;
     V L_feedback;
     V L_fill;
-    V L_fitted;
     V L_game;
     V L_gap;
     V L_height;
@@ -574,7 +596,6 @@ V f__draw_desktop(const Args& A) {
     V L_maximum;
     V L_member;
     V L_message;
-    V L_minimap;
     V L_mx;
     V L_my;
     V L_name;
@@ -740,11 +761,7 @@ V f__draw_desktop(const Args& A) {
         (void)(callm(L_r, SY("text"), Args{py::percent(SV("最后攻势 %d 秒"), py::int_((L_left + V(0.99)))), V::tuple({(rd(L_plaque, V(0.0)) - V(12.0)), (rd(L_plaque, V(1.0)) + V(33.0))}), rd(L_COLORS, SV("bad")), V(16.0), V(152.0)}));
     }
     (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{L_plaque}), V::tuple({SV("hud_block")})})));
-    L_minimap = V::tuple({(L_mx - V(178.0)), V(121.0), V(168.0), V(62.0)});
-    L_fitted = callm(pvz::getattr(L_r, SY("world")), SY("preview"), Args{pvz::getattr(L_r, SY("screen")), L_terrain, L_minimap, L_players});
-    (void)(callm(pvz::getattr(L_r, SY("world")), SY("minimap_flags"), Args{pvz::getattr(L_r, SY("screen")), L_game, L_terrain, L_fitted}));
-    (void)(pm_battle_view::f_mark_grave(Args{L_r, L_fitted, L_terrain, L_game, L_state}));
-    (void)(py::m_append(pvz::getattr(L_r, SY("controls")), V::tuple({callm(pvz::getattr(L_r, SY("pg")), SY("Rect"), Args{L_minimap}), V::tuple({SV("hud_block")})})));
+    (void)(callm(pm_battle_view::module_ns(), SY("draw_minimap"), Args{L_r, L_game, L_terrain, L_players, L_state, V::tuple({(L_mx - V(178.0)), V(121.0), V(168.0), V(62.0)}), SV("right")}));
     if (py::in(SV("zombie"), L_local)) {
         L_key = callm(callm(pvz::getattr(pvz::getattr(L_r, SY("pg")), SY("key")), SY("name"), Args{py::m_get(py::m_get(L_state, SV("bindings"), py_dict({})), SV("command"), pvz::getattr(pvz::getattr(L_r, SY("pg")), SY("K_f")))}), SY("upper"), Args{});
         (void)(callm(L_r, SY("button"), Args({((L_key + SV(" · ")) + ((py::m_get(L_game, SV("command")) == SV("follow")) ? V(SV("跟随戴夫")) : V(SV("追击敌方")))), V::tuple({V(10.0), V(121.0), V(162.0), V(27.0)}), V::tuple({SV("command")})}, {{SY("size"), V(14.0)}})));
@@ -858,6 +875,7 @@ static V modattr_(Sym n) {
     if (s == "draw") return V::func(f_draw);
     if (s == "draw_placement_ring") return V::func(f_draw_placement_ring);
     if (s == "mark_grave") return V::func(f_mark_grave);
+    if (s == "draw_minimap") return V::func(f_draw_minimap);
     if (s == "draw_touch") return V::func(f_draw_touch);
     if (s == "_draw_desktop") return V::func(f__draw_desktop);
     if (s == "CARDS") return pm_catalog::CARDS;

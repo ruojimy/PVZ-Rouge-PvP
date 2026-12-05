@@ -922,6 +922,19 @@ for _id in ("zombie:成长脑光墓碑","zombie:水上成长脑光墓碑"):
 for _id,_text in PVP80_TEXT.items():
     CARDS[_id].update(description=_text,native_description=_text)
 
+# PvP82 rule texts (12-05).
+PVP82_TEXT={
+    "zsecret:石更！":"僵尸戴夫生命 +20，倒地期间获得25%免伤。",
+    "zsecret:解除封印":"僵尸戴夫初始生命 -16。放置僵尸不再受距离限制。联机时可用方向键移动视角，也可点击小地图把视角移到该处（手机端点击小地图）；按取消键回到僵尸戴夫。视野窗口内的己方僵尸与墓碑获得15%免伤（不含僵尸戴夫）。",
+    "zsecret:遗骸":CARDS["zsecret:遗骸"]["description"]+"己方墓碑生产者的开局免伤不再限于前80秒。",
+    "zsecret:散弹攻击":CARDS["zsecret:散弹攻击"]["description"].replace("机枪僵尸生命翻倍，","机枪僵尸生命翻倍、移速提高50%，"),
+    "zsecret:萝卜伞":CARDS["zsecret:萝卜伞"]["description"].replace("萝卜伞僵尸生命值翻倍，","萝卜伞僵尸生命值翻倍、移速提高50%，").replace("这两项强化","这些强化"),
+    "zsecret:植物僵尸":"僵尸方（含僵尸戴夫）击倒植物时，若该卡有专属植物僵尸，则在原地生成该僵尸，生命值折半；火爆辣椒、毁灭菇、倭瓜自身生效后同样转化。借用其他植物底层的卡（如寒冰辣椒、幽灵辣椒、回旋镖射手、水盆）不会转化。",
+}
+for _id,_text in PVP82_TEXT.items():
+    assert _text!=CARDS[_id]["description"],_id
+    CARDS[_id].update(description=_text,native_description=_text)
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1232,7 +1245,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
         else:
             lines.append("PvP死斗开始后禁止新增；已有生产单位按原生产逻辑提速 1.5 倍。")
     if c["base_id"]=="zombie:坚固脑光墓碑":
-        lines.append("携带后僵尸戴夫生命上限 +8（48）；濒死气球在生命降到 12 时触发，每局一次。")
+        lines.append("携带后僵尸戴夫生命上限 +8；濒死气球在生命降到 12 时触发，每局一次。")
     if c["base_id"]=="plant:土豆地雷":
         lines.append("对战出土时间 16 秒；携带地雷秘籍时为 8 秒，部署冷却额外减少 25%。")
     if c["base_id"]=="plant:地刺" and "secret:地刺" in secrets:

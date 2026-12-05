@@ -591,6 +591,7 @@ void init() {
     pm_replay::INPUT_FIELDS = V::tuple({SV("type"), SV("seq"), SV("move"), SV("jump"), SV("edge"), SV("card"), SV("x"), SV("y"), SV("facing"), SV("grave"), SV("copy"), SV("resource"), SV("right"), SV("target"), SV("clear"), SV("request")});
     pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV("op"),SV("side"),SV("slot"),SV("value"),SV("max"),SV("what"),SV("night"),SV("id"),SV("field")}); // PvP744 recorded test commands
     pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV("units"),SV("color")});
+    pm_replay::INPUT_FIELDS=pm_replay::INPUT_FIELDS+V::tuple({SV("w"),SV("h")}); // PvP82 seal_view camera window size
 }
 static V modattr_(Sym n) {
     init();

@@ -24,6 +24,8 @@ class ReplayUI(ReplayTransfer):
             if manual:self.message('本局尚未开始，暂无可回放记录')
             return
         if not manual and not self.state.get('save_replays'):return
+        # PvP82: local practice and the local test mode (both mode "local") are never auto-saved.
+        if not manual and (self.mode=='local' or (getattr(room,'rules',None) or {}).get('local_test_mode')):return
         key=(recording.battle.tick,len(recording.log),json.dumps(room.result,sort_keys=True))
         if not manual and key==recording.last_saved:return
         try:

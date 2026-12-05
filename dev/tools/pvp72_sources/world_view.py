@@ -350,6 +350,35 @@ class WorldView:
             self.pg.draw.line(screen,(255,245,212),(px,y-size*.88),(px,y-size*.68),max(1,size//24))
         self.pg.draw.circle(screen,(255,227,119),(round(x),round(y-size)),2)
 
+    @staticmethod
+    def minimap_rect(rect, terrain, anchor='center'):
+        """PvP82: fit the minimap box to the map's aspect ratio with the same area.
+
+        Maps of other proportions no longer leave empty bands at the sides.
+        anchor 'right' keeps the right edge and top (desktop HUD)."""
+        x,y,w,h=rect
+        if not terrain or not terrain.get('width') or not terrain.get('height'):return (x,y,w,h)
+        aspect=terrain['width']/terrain['height'];area=w*h
+        fw=(area*aspect)**.5;fh=(area/aspect)**.5
+        shrink=min(1.,(w*1.6)/fw,(h*2.)/fh)
+        fw,fh=max(8,round(fw*shrink)),max(8,round(fh*shrink))
+        if anchor=='right':return (x+w-fw,y,fw,fh)
+        return (round(x+w/2-fw/2),round(y+h/2-fh/2),fw,fh)
+
+    def minimap_view(self, screen, terrain, fitted, camera):
+        """PvP82 解除封印: outline the current camera window on the minimap."""
+        if not terrain or not fitted or not camera:return
+        left,top,scale,rect,width=camera
+        W,H=terrain['width'],terrain['height']
+        fx,fy=fitted.w/W,fitted.h/H
+        vw,vh=min(W,rect.w/scale),min(H,rect.h/scale)
+        x=fitted.x+(left%W)*fx;y=fitted.y+max(0,top)*fy
+        w,h=max(2,vw*fx),max(2,min(vh,H-max(0,top))*fy)
+        clip=screen.get_clip();screen.set_clip(fitted)
+        for dx in (0,-fitted.w):
+            self.pg.draw.rect(screen,(255,236,140),(round(x+dx),round(y),round(w),round(h)),2)
+        screen.set_clip(clip)
+
     def minimap_flags(self, screen, battle, terrain, fitted):
         from .teams import rally_flags
         if not terrain or not fitted:return
@@ -397,6 +426,9 @@ class WorldView:
             cx,cy=settings['replay_camera'];left=cx-rect.w/scale/2;top=cy-rect.h/scale/2
         elif settings.get('outro_camera') is not None:
             cx,cy=settings['outro_camera'];left=cx-rect.w/scale/2;top=max(0,min(max_top,cy-rect.h/scale*.55))
+        elif not replay and settings.get('seal_camera') is not None and side==settings.get('seal_side'):
+            # PvP82 解除封印: the zombie holder's free camera; the plant view never reads it.
+            cx,cy=settings['seal_camera'];left=cx-rect.w/scale/2;top=max(0,min(max_top,cy-rect.h/scale/2))
         return left,top,scale,rect,terrain['width']
 
     def _render_full(self, screen, battle, rect, side="plant", settings=None, terrain=None, replay=False):

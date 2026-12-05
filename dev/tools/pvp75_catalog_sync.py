@@ -32,6 +32,7 @@ PATCH_CARDS = ['plant:杨桃', 'plant:三叶草', 'plant:玉米加农炮', 'zomb
                'zombie:三叶草僵尸', 'zombie:辣椒僵尸', 'plant:激光豆', 'secret:密植', 'secret:核平', 'zsecret:汇流',
                'zsecret:空输', 'zombie:飞贼僵尸', 'zombie:海盗船长', 'plant:弹簧草', 'plant:金盏花', 'plant:向日葵', 'plant:双子向日葵',
                'plant:阳光菇', 'plant:寒冰辣椒', 'plant:冰冻生菜', 'plant:阳光藤蔓']  # PvP76 r3
+PATCH_CARDS += ['zsecret:解除封印', 'zsecret:遗骸', 'zsecret:散弹攻击', 'zsecret:萝卜伞', 'zsecret:植物僵尸', 'zsecret:石更！']  # PvP82 texts
 # PvP76: per-card native health fields (雪橇车小队 30 per member); other cards keep their reviewed cold values.
 PATCH_EXTRA = {'zombie:雪橇车小队': ('native_hp', 'native_izombie_hp', 'native_hard_hp'),
                'zombie:雪橇车小队僵尸': ('native_hp', 'native_izombie_hp', 'native_hard_hp'),

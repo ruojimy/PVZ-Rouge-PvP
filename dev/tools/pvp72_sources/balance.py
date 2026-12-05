@@ -217,6 +217,7 @@ def cooldown_mask_scale(seconds, remaining, time, deathmatch=False):
 # and starts the native balloon escape at 12 HP instead of the native 10.
 STURDY_GRAVE = "zombie:坚固脑光墓碑"
 STURDY_GRAVE_HERO_HP = 8.
+SEAL_HERO_HP_PENALTY = 16.   # PvP82 解除封印
 STURDY_GRAVE_BALLOON_HP = 12
 NATIVE_BALLOON_HP = 10
 
@@ -225,6 +226,8 @@ def hero_hp(rules, side, deck):
     bonus = STURDY_GRAVE_HERO_HP if side == "zombie" and STURDY_GRAVE in deck else 0.
     if side == "zombie" and "zsecret:石更！" in deck:
         bonus += 20.     # PvP66 zombie secret 石更！, stacks with the sturdy grave
+    if side == "zombie" and "zsecret:解除封印" in deck:
+        bonus -= SEAL_HERO_HP_PENALTY     # PvP82, stacks with both bonuses
     return float(rules["hero_hp"]) + bonus
 
 

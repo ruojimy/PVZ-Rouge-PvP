@@ -49,6 +49,8 @@ struct CombatPlant {
     Field<bool> lantern_charm_healed;
     Field<DeathMarker> monochrome;
     Field<bool> crushed,secret_killed,temporary,transform_succeeded;
+    // PvP82: removed by its own mechanic (e.g. a grave eater losing its grave), not knocked down by zombies.
+    bool natural_end=false;
     Field<double> sun_due,rest_hp,rest_since,aura_factor;
 #define NUM(n,k) Field<double> n;
     PVZ72_PLANT_NUMBERS(NUM)

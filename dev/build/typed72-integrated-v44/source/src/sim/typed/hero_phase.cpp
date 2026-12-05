@@ -18,7 +18,7 @@ int jump_cap(Seat side,const HeroPlayer& player){
 void HeroPhase::initialize(Seat side,Point p,double rule_hp,const std::vector<std::string>& deck,std::vector<std::string> secrets){
     auto& heroes=world_.heroes;const auto team=team_of(side);auto& player=heroes.players.at(seat_index(side)).value();
     const bool sturdy=has(deck,"zombie:坚固脑光墓碑");
-    const auto hp=rule_hp+(side==Seat::zombie?((sturdy?8.:0.)+(has(deck,"zsecret:石更！")?20.:0.)):0.);
+    const auto hp=rule_hp+(side==Seat::zombie?((sturdy?8.:0.)+(has(deck,"zsecret:石更！")?20.:0.)-(has(deck,"zsecret:解除封印")?16.:0.)):0.);  // PvP82: 解除封印 -16
     std::erase(secrets,std::string("硬化"));
     HeroState avatar;
     avatar.frame=physics_.make_state(p,team==Seat::zombie?"我是僵尸":"正常模式",hp,std::move(secrets));

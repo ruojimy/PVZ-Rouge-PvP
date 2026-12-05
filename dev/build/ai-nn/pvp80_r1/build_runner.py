@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -8,9 +9,14 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-OUT = ROOT / 'test_results/ai-pvp80-r1'
+OUT = Path(os.environ.get('PVP80_STUDY_OUT', ROOT / 'test_results/ai-pvp80-r1'))
 BUILD = OUT / 'build'
 LIB = ROOT / 'build/app-typed72-v2/Release'
+VERSION = os.environ.get('PVP80_VERSION', '1.6.0.80-typed.20261201-r1')
+DEFAULT_MANIFEST = OUT / 'pinned-release.json'
+if not DEFAULT_MANIFEST.exists():
+    DEFAULT_MANIFEST = ROOT / 'dist/latest-native-release.json'
+RELEASE_MANIFEST = Path(os.environ.get('PVP80_RELEASE_MANIFEST', DEFAULT_MANIFEST))
 
 def read(p):
     return json.loads(Path(p).read_bytes())
@@ -24,8 +30,8 @@ def replace(src, old, new):
     return src.replace(old, new)
 
 def main():
-    release = read(ROOT/'dist/latest-native-release.json')
-    assert release['version'] == '1.6.0.80-typed.20261201-r1'
+    release = read(RELEASE_MANIFEST)
+    assert release['version'] == VERSION
     official = Path(release['release'])
     assert sha(release['target']) == sha(official/'PvZPvPNative.exe') == sha(LIB/'PvZPvPNative.exe') == release['exe_sha256']
     assert sha(release['developer_package']) == release['developer_sha256']

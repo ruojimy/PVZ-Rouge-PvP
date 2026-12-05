@@ -1,4 +1,4 @@
-"""Fit and evaluate PvP80 seat policies through the production draft and combat interfaces."""
+"""Fit and evaluate version-pinned seat policies through the production draft and combat interfaces."""
 from build_runner import HERE, ROOT, OUT, BUILD, read, sha
 import os
 import sys
@@ -22,8 +22,11 @@ import subprocess
 import numpy as np
 
 PINNED_RELEASE=OUT/'pinned-release.json'
-RELEASE_MANIFEST=read(PINNED_RELEASE if PINNED_RELEASE.exists() else ROOT/'dist/latest-native-release.json')
-VERSION='1.6.0.80-typed.20261201-r1'
+DEFAULT_RELEASE_MANIFEST=PINNED_RELEASE if PINNED_RELEASE.exists() else ROOT/'dist/latest-native-release.json'
+RELEASE_MANIFEST=read(Path(os.environ.get('PVP80_RELEASE_MANIFEST',DEFAULT_RELEASE_MANIFEST)))
+VERSION=os.environ.get('PVP80_VERSION','1.6.0.80-typed.20261201-r1')
+RUN_STORAGE_GIB=float(os.environ.get('PVP80_RUN_STORAGE_GIB','2'))
+FREE_FLOOR_GIB=float(os.environ.get('PVP80_FREE_FLOOR_GIB','40'))
 RELEASE=Path(RELEASE_MANIFEST['release'])
 SHIPPED=RELEASE/'extract/data/pvp/ai/seat-policy-v1.json'
 MODELS=OUT/'models'
@@ -38,7 +41,8 @@ NATIVE_BUDGET=None
 def disk():
     used=usage(OUT)
     free=shutil.disk_usage(OUT).free
-    reason=disk_reason(used,free)
+    reserve=256*1024**2
+    reason='run_storage_limit' if used>=RUN_STORAGE_GIB*2**30-reserve else ('disk_free_floor' if free<=FREE_FLOOR_GIB*2**30+reserve else '')
     if reason:raise RuntimeError((reason,used,free))
     return used,free
 
@@ -133,7 +137,8 @@ def game(p,sc,policy,pure,limit,reference=False,expected_revision=None):
     env=dict(os.environ,PVZ_AI_POLICY=str(policy),PVZ_STUDY_PURE_R22=pure)
     proc=games.native_run(cmd,cwd=RELEASE,env=env,capture_output=True,timeout=1500)
     if proc.returncode:raise RuntimeError((sc['seed'],proc.returncode,proc.stderr.decode('utf8','replace')[-600:]))
-    h,f=map(json.loads,dest.read_bytes().splitlines());dest.unlink()
+    h,f=map(json.loads,dest.read_bytes().splitlines())
+    if os.environ.get('PVP80_DELETE_SCRATCH','0')=='1':dest.unlink()
     assert (h['decks'],h['bans'],h['seed'])==(sc['decks'],sc['bans'],sc['seed']) and not f['ai_error']
     if reference:return f['log_sha256']
     revision=expected_revision if expected_revision is not None else read(policy)['revision']

@@ -56,6 +56,7 @@ void ZombieSecretRuntime::step(double dt){
     if(secrets_.has("坤坤"))basket_lock();
     if(secrets_.has("立棍！小子"))pole_smash();
     if(secrets_.has("遗骸"))relic_expiry();
+    if(secrets_.has("解除封印"))seal_views();
     if(!deaths_.conversions.empty())convert();
     if(!world_.heroes.last_stand_order.empty())world_.heroes.step_last_stand();
     if(!pickups.empty())take_pickups();
@@ -218,6 +219,37 @@ void ZombieSecretRuntime::relic_expiry(){
     for(const auto& entry:world_.native_objects.entries())if(const auto* z=std::get_if<ZombieRef>(&entry.object)){
         const auto& until=(*z)->protection.relic_until;
         if(until.present()&&!until.is_null()&&tick>=until.get()&&(*z)->body.hp>0.)(*z)->body.hp=0.;
+    }
+}
+// PvP82 解除封印: mark own zombies and graves inside any holder's view window.
+// A window follows its Dave (the client's camera rule: centred horizontally,
+// Dave at 60% height, clamped to the map) until the holder moves the camera.
+// Holders that never reported a window (AI seats) use a 20 x 12.5 tile one.
+void ZombieSecretRuntime::seal_views(){
+    const double width=world_.world_width.get(),height=world_.world_height.get(),tile=world_.runtime.tile;
+    struct Box{double left,top,w,h;};std::vector<Box> boxes;
+    for(const auto seat:holders("解除封印")){
+        const auto& view=world_.protection.seal_view[seat_index(seat)];
+        const double w=view.w>0.?view.w:20.*tile,h=view.h>0.?view.h:12.5*tile;
+        double cx=view.x,top=view.y-h/2.;
+        if(view.follow){
+            const auto& frame=world_.heroes.hero(seat).frame;
+            if(!frame.position.present()||frame.position.is_null()||!frame.position.get())continue;
+            const auto& p=*frame.position.get();cx=p.x;top=p.y-h*.60;
+        }
+        top=std::clamp(top,0.,std::max(0.,height-h));
+        boxes.push_back({cx-w/2.,top,w,h});
+    }
+    for(const auto& entry:world_.native_objects.entries())if(const auto* ref=std::get_if<ZombieRef>(&entry.object)){
+        const auto& z=*ref;bool inside=false;
+        if(!z->protection.hero&&z->body.hp>0.&&own(z)){
+            const auto& m=z->body.motion.get();
+            for(const auto& b:boxes){
+                const double dx=py::mod(m.x-b.left,width);
+                if(dx<=b.w&&m.y>=b.top&&m.y-tile*.5<=b.top+b.h){inside=true;break;}
+            }
+        }
+        z->protection.seal_view=inside;
     }
 }
 // _convert: queued plant-zombie forms, spawned for their holder at half life.

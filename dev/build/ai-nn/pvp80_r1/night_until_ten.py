@@ -19,12 +19,54 @@ from cpu_budget import cap_job, configure_job, query_rate
 from guard import awake, checked, disk_reason, finish_tree, new_job, usage
 from gpu_refine import Sensor
 
-BASE=study.STUDY/'night-20261202'
-DEADLINE='2026-12-02T10:00:00+08:00'
+BASE=Path(os.environ.get('PVP80_RUN_DIR',study.STUDY/'night-20261202')).resolve()
+DEADLINE=os.environ.get('PVP80_DEADLINE','2026-12-02T10:00:00+08:00')
 END=datetime.fromisoformat(DEADLINE).timestamp()
 SDK=Path(os.environ['ProgramFiles'])/'NVIDIA Corporation/FrameViewSDK/SDK/Public_Release'
 HERE=Path(__file__).resolve()
 CAPS=(4.17,8.33,12.5,16.67)
+RUN_TAG=os.environ.get('PVP80_RUN_TAG',BASE.name)
+RUN_PREFIX=os.environ.get('PVP80_RUN_PREFIX','pvp80-r1')
+COLLECT_SEED_BASE=int(os.environ.get('PVP80_COLLECT_SEED_BASE','311000000'))
+BLIND_SEED_BASE=int(os.environ.get('PVP80_BLIND_SEED_BASE','611000000'))
+CPU_PEAK_LIMIT=float(os.environ.get('PVP80_CPU_PEAK_C','97'))
+CPU_HOT_C=float(os.environ.get('PVP80_CPU_HOT_C','95'))
+CPU_SUSTAIN_SECONDS=float(os.environ.get('PVP80_CPU_SUSTAIN_SECONDS','10'))
+CPU_MEDIAN_LIMIT=float(os.environ.get('PVP80_CPU_MEDIAN_C','90'))
+CPU_MEDIAN_WINDOW=float(os.environ.get('PVP80_CPU_MEDIAN_WINDOW','55'))
+GPU_LIMIT=float(os.environ.get('PVP80_GPU_LIMIT_C','80'))
+GPU_RESUME_C=float(os.environ.get('PVP80_GPU_RESUME_C','79'))
+RUN_STORAGE_GIB=float(os.environ.get('PVP80_RUN_STORAGE_GIB','2'))
+FREE_FLOOR_GIB=float(os.environ.get('PVP80_FREE_FLOOR_GIB','40'))
+DELETE_SCRATCH=os.environ.get('PVP80_DELETE_SCRATCH','0')=='1'
+EVOLVE=os.environ.get('PVP80_EVOLVE','0')=='1'
+ANCHOR_DRIFT=float(os.environ['PVP80_ANCHOR_DRIFT']) if os.environ.get('PVP80_ANCHOR_DRIFT') else None
+BLIND_STYLE=os.environ.get('PVP80_BLIND_STYLE','top8')
+BLIND_COUNT=int(os.environ.get('PVP80_BLIND_COUNT','8'))
+CPU_PEAK_REASON=f'CPU above {CPU_PEAK_LIMIT:g} C'
+CPU_HOT_REASON=f'CPU sustained {CPU_HOT_C:g} C'
+GPU_REASON=f'GPU at {GPU_LIMIT:g} C'
+
+
+def save(path,obj):
+    path=Path(path)
+    tmp=path.with_suffix(path.suffix+'.part')
+    text=json.dumps(obj,ensure_ascii=False,separators=(',',':'))
+    for attempt in range(10):
+        try:
+            tmp.write_text(text,encoding='utf8')
+            os.replace(tmp,path)
+            return
+        except PermissionError:
+            if attempt==9:raise
+            time.sleep(.15)
+
+
+def run_disk_reason(used,free):
+    reserve=256*1024**2
+    if used>=RUN_STORAGE_GIB*2**30-reserve:return 'run_storage_limit'
+    if free<=FREE_FLOOR_GIB*2**30+reserve:return 'disk_free_floor'
+    return ''
 
 
 def event(kind,**fields):
@@ -33,6 +75,7 @@ def event(kind,**fields):
 
 
 def remove_own_scratch(work):
+    if not DELETE_SCRATCH:return
     dest=(work/'scratch').resolve()
     if dest != work.resolve()/'scratch' or work.resolve().parent.parent != BASE.resolve():
         raise ValueError('unexpected scratch directory')
@@ -84,9 +127,16 @@ class CpuSensor:
 def worker(index,phase,work):
     folder=work.parent
     study.D=folder;study.REC=folder/'receipts'
-    study.SEEDS={p:n+index*20000 for p,n in {'collect':311000000,'blind':611000000}.items()}
-    count=(4 if index==0 else (16 if phase=='collect' else 8))
-    sources=sorted(BASE.glob('round-*/collect.gz'))[-17:] if phase=='refit' else []
+    study.SEEDS={p:n+index*20000 for p,n in {'collect':COLLECT_SEED_BASE,'blind':BLIND_SEED_BASE}.items()}
+    study.BLIND_STYLE=BLIND_STYLE;study.ANCHOR_DRIFT=ANCHOR_DRIFT
+    if EVOLVE:
+        # The parent is the newest earlier generation that finished refitting.
+        earlier=[f/'refit-draft.json' for f in sorted(BASE.glob('round-*')) if f.name<folder.name and (f/'refit.json').exists()]
+        study.PARENT=earlier[-1] if earlier else None
+    count=(4 if index==0 else (16 if phase=='collect' else BLIND_COUNT))
+    prior=Path(os.environ['PVP80_SEED_COLLECT_DIR']) if os.environ.get('PVP80_SEED_COLLECT_DIR') else None
+    own=sorted(f/'collect.gz' for f in BASE.glob('round-*') if f.name<=folder.name and (f/'collect.gz').exists())
+    sources=((sorted(prior.glob('round-*/collect.gz')) if prior else [])+own)[-17:] if phase=='refit' else []
     def watch_cap(budget):
         def run():
             try:
@@ -101,7 +151,7 @@ def worker(index,phase,work):
                 os._exit(70)
         Thread(target=run,daemon=True).start()
     study.worker(phase,work,count=count,rotation=None if index==0 else index-1,
-        fresh_files=sources,revision=f'pvp80-r1-night1202-{index:03}',on_budget=watch_cap)
+        fresh_files=sources,revision=f'{RUN_PREFIX}-{RUN_TAG}-{index:03}',on_budget=watch_cap)
 
 
 def round_result(folder):
@@ -110,15 +160,20 @@ def round_result(folder):
     training=e.get(folder/'collect.gz')
     assert set(r['seed'] for r in rows).isdisjoint(r['seed'] for r in training)
     panels={}
-    for foe in ('all','r22','shipped'):
-        group=[r for r in rows if foe=='all' or r['foe']==foe]
+    def changed(r):
+        return [a['card'] for a in r['openings']['sample']['draft_history']]!=[a['card'] for a in r['openings']['alternative']['draft_history']]
+    for foe in ('all','r22','shipped','changed'):
+        group=[r for r in rows if foe=='all' or (changed(r) if foe=='changed' else r['foe']==foe)]
         wins=lambda arm:sum(r['games'][arm]['regular']=='zombie' for r in group)
         panels[foe]=dict(pairs=len(group),shipped=wins(0),candidate=wins(1),
             candidate_only=sum(r['games'][1]['regular']=='zombie' and r['games'][0]['regular']!='zombie' for r in group),
             shipped_only=sum(r['games'][0]['regular']=='zombie' and r['games'][1]['regular']!='zombie' for r in group),
             regular_results=[dict(Counter(r['games'][a]['regular'] for r in group)) for a in (0,1)])
-    e.save(folder/'result.json',dict(at=e.timestamp(),train_pairs=len(training),blind=panels,model=models['policy'],
+    save(folder/'result.json',dict(at=e.timestamp(),train_pairs=len(training),blind=panels,model=models['policy'],
         validation=models['candidate'],baseline=models['baseline'],trained_pairs=models['train'],
+        blind_style=BLIND_STYLE,parent_draft=models.get('parent_draft'),drift_from_shipped=models.get('drift_from_shipped'),
+        step_relative=models.get('step_relative'),drift_clipped=models.get('drift_clipped'),
+        holdout=({k:models['holdout_own_collect'][k] for k in ('rows','parent','shipped')} if models.get('holdout_own_collect') else None),
         receipts=[e.sha(folder/(k+'.gz')) for k in ('collect','blind')]))
 
 
@@ -133,6 +188,7 @@ class Active:
             self.log.close();raise
         self.root=psutil.Process(self.child.pid)
         self.paused={}
+        self.closed=False
 
     def freeze(self):
         # Stop the producer before enumerating children so it cannot launch a new simulation.
@@ -154,9 +210,13 @@ class Active:
         self.paused.clear()
 
     def close(self):
-        finish_tree(self.job,self.child)
-        self.log.close()
-        remove_own_scratch(self.work)
+        if self.closed:return
+        self.closed=True
+        try:
+            finish_tree(self.job,self.child)
+        finally:
+            self.log.close()
+            remove_own_scratch(self.work)
 
 
 def phase_for(folder):
@@ -169,28 +229,37 @@ def run(end=END):
     BASE.mkdir(exist_ok=True)
     lock=(BASE/'run.lock').open('a+b')
     lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-    cpu=CpuSensor();gpu=Sensor(80);active=None
+    cpu=CpuSensor();gpu=Sensor(GPU_LIMIT);active=None
     checked(awake(0x80000001))
     index=0;gear=3;errors=0;last_adjust=last_metrics=last_disk=0.
     previous_cap=BASE/'cpu-cap.json'
     if previous_cap.exists():gear=CAPS.index(e.read(previous_cap)['percent'])
     next_start=hold_since=cool_since=0.
-    current='';last_sample=None;recent=deque(maxlen=120)
+    current='';last_sample=None;recent=deque(maxlen=max(120,int(CPU_SUSTAIN_SECONDS*4)))
     disk_bytes=free=0;disk_hold='';state='starting';why=''
     hold='';current_cpu=current_gpu=None;counts=0
     cfg=dict(e.read(study.STUDY/'runtime-limits.json'),max_workers=8,
-             logical_cpus=[2,8,18,20],job_cpu_percent=16.67)
-    e.save(BASE/'plan.json',dict(deadline=DEADLINE,version=e.VERSION,config=cfg,source='NVIDIA FrameView eCPUPkgTemp',
-        seed_bases=[311000000,611000000],round_stride=20000,attempt_stride=1000,
+             logical_cpus=[2,8,18,20],job_cpu_percent=16.67,
+             gpu_pause_c=GPU_LIMIT,gpu_resume_c=GPU_RESUME_C,threshold_updated=e.timestamp(),
+             cpu_peak_limit=CPU_PEAK_LIMIT,sustained_hot_c=CPU_HOT_C,
+             sustained_seconds=CPU_SUSTAIN_SECONDS,rolling_median_limit=CPU_MEDIAN_LIMIT,
+             rolling_seconds=CPU_MEDIAN_WINDOW)
+    save(BASE/'plan.json',dict(deadline=DEADLINE,version=e.VERSION,config=cfg,source='NVIDIA FrameView eCPUPkgTemp',
+        seed_bases=[COLLECT_SEED_BASE,BLIND_SEED_BASE],round_stride=20000,attempt_stride=1000,
         first_round=[4,4],later_rounds=[16,8],replay_pairs=240,recent_train_cap=256,
-        cpu_peak_limit=97,sustained_hot_c=95,sustained_seconds=10,rolling_median_limit=90,
-        rolling_seconds=55,gpu_limit=80,disk_gib=2,free_floor_gib=40))
-    e.save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
+        cpu_peak_limit=CPU_PEAK_LIMIT,sustained_hot_c=CPU_HOT_C,sustained_seconds=CPU_SUSTAIN_SECONDS,
+        rolling_median_limit=CPU_MEDIAN_LIMIT,rolling_seconds=CPU_MEDIAN_WINDOW,
+        gpu_limit=GPU_LIMIT,gpu_resume_c=GPU_RESUME_C,disk_gib=RUN_STORAGE_GIB,free_floor_gib=FREE_FLOOR_GIB))
+    save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
     def status():
-        e.save(BASE/'status.json',dict(time=e.timestamp(),pid=os.getpid(),deadline=DEADLINE,state=state,
+        save(BASE/'status.json',dict(time=e.timestamp(),pid=os.getpid(),deadline=DEADLINE,state=state,
             reason=why,round=index,phase=current,cpu_c=current_cpu,gpu_c=current_gpu,cpu_source='FrameView CPU package',
             native_cpu_percent=CAPS[gear],worker_pid=active.child.pid if active else None,
-            phase_round_receipts=counts,study_bytes=disk_bytes,free_gib=round(free/2**30,2)))
+            phase_round_receipts=counts,study_bytes=disk_bytes,free_gib=round(free/2**30,2),
+            storage_limit_gib=RUN_STORAGE_GIB,
+            thermal=dict(cpu_peak_c=CPU_PEAK_LIMIT,cpu_sustained_c=CPU_HOT_C,
+                cpu_sustained_seconds=CPU_SUSTAIN_SECONDS,cpu_median_limit_c=CPU_MEDIAN_LIMIT,
+                gpu_limit_c=GPU_LIMIT,gpu_resume_c=GPU_RESUME_C)))
     try:
         while time.time()<end:
             now=time.monotonic()
@@ -198,44 +267,48 @@ def run(end=END):
             current_cpu=sample[1] if sample else None
             if sample and sample[0]!=last_sample:
                 recent.append(sample);last_sample=sample[0]
-            while recent and now-recent[0][0]>55:recent.popleft()
+            while recent and now-recent[0][0]>max(CPU_MEDIAN_WINDOW,CPU_SUSTAIN_SECONDS+5):recent.popleft()
             value=ctypes.c_uint()
             current_gpu=(value.value if gpu.lib.nvmlDeviceGetTemperature(gpu.device,0,ctypes.byref(value))==0 else None)
             if now-last_disk>=10 or not last_disk:
                 disk_bytes=usage(e.OUT);free=shutil.disk_usage(BASE).free;last_disk=now
-                disk_hold=disk_reason(disk_bytes,free)
+                disk_hold=run_disk_reason(disk_bytes,free)
             battery=psutil.sensors_battery()
             why=disk_hold or ('battery' if battery and not battery.power_plugged else '')
             if not why and psutil.virtual_memory().available<2.5*2**30:why='RAM reserve'
             if not why:
                 if current_cpu is None or current_gpu is None:why='waiting for fresh sensor'
-                elif current_gpu>=80:why='GPU at 80 C'
-                elif current_cpu>97:why='CPU above 97 C'
-            hot=[c for t,c in recent if now-t<=12]
-            if not why and len(hot)>=8 and recent[-1][0]-recent[0][0]>=10 and min(hot)>=95:why='CPU sustained 95 C'
-            median=statistics.median(c for _,c in recent) if recent else None
-            full=len(recent)>=35 and recent[-1][0]-recent[0][0]>49
-            if active and not hold and not why and full and median>90 and now-last_adjust>=55:
+                elif current_gpu>=GPU_LIMIT:why=GPU_REASON
+                elif current_cpu>CPU_PEAK_LIMIT:why=CPU_PEAK_REASON
+            hot=[c for t,c in recent if now-t<=CPU_SUSTAIN_SECONDS]
+            # The sensor reports about once a second or slower, so require coverage rather than 2 Hz.
+            if (not why and len(hot)>=max(8,int(CPU_SUSTAIN_SECONDS*.25)) and
+                    recent[-1][0]-recent[0][0]>=CPU_SUSTAIN_SECONDS and min(hot)>=CPU_HOT_C):
+                why=CPU_HOT_REASON
+            window=[(t,c) for t,c in recent if now-t<=CPU_MEDIAN_WINDOW]
+            median=statistics.median(c for _,c in window) if window else None
+            full=len(window)>=35 and window[-1][0]-window[0][0]>CPU_MEDIAN_WINDOW-6
+            if active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median>CPU_MEDIAN_LIMIT and now-last_adjust>=55:
                 if gear:
                     gear-=1;last_adjust=now
-                    e.save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
+                    save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                     event('reduced_cpu',percent=CAPS[gear],median=median)
                 else:why='sustained CPU heat at lowest quota'
-            elif active and not hold and not why and full and median<=82 and gear<3 and now-last_adjust>=180:
-                gear+=1;last_adjust=now;e.save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
+            elif active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median<=82 and gear<3 and now-last_adjust>=180:
+                gear+=1;last_adjust=now;save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                 event('increased_cpu',percent=CAPS[gear],median=median)
             if why:
                 if not hold:
                     hold_since=now;event('hold',reason=why,cpu_c=current_cpu,gpu_c=current_gpu)
-                    if active and gear and why in ('CPU above 97 C','CPU sustained 95 C'):
+                    if active and gear and why in (CPU_PEAK_REASON,CPU_HOT_REASON):
                         gear-=1;last_adjust=now
-                        e.save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
+                        save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                         event('reduced_cpu',percent=CAPS[gear],reason=why)
                 hold=why;cool_since=0
             elif hold:
                 startup=not current and hold=='waiting for fresh sensor'
                 cooling=[c for t,c in recent if now-t<=9]
-                cool=current_cpu<=90 and current_gpu<=76
+                cool=current_cpu<=90 and current_gpu<=GPU_RESUME_C
                 cool_since=(cool_since or now) if cool else 0
                 if cool_since and ((startup and now-cool_since>=4) or
                         (now-cool_since>=8 and len(cooling)>=6 and statistics.median(cooling)<=85)):
@@ -246,7 +319,7 @@ def run(end=END):
                     active.freeze()
                     if now-hold_since>180:
                         active.close();active=None
-                        if gear:gear-=1;e.save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
+                        if gear:gear-=1;save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
             else:
                 if active and active.paused:active.resume()
                 if active and active.child.poll() is not None:
@@ -266,7 +339,7 @@ def run(end=END):
                         if not (folder/'result.json').exists():round_result(folder)
                         index+=1;continue
                     work=folder/(current+'-'+str(time.time_ns()))
-                    work.mkdir();e.save(work/'limits.json',cfg)
+                    work.mkdir();save(work/'limits.json',cfg)
                     active=Active(index,current,work,cfg)
                     event('phase_start',round=index,phase=current,pid=active.child.pid,percent=CAPS[gear])
                 state='training' if active else 'retry_delay'

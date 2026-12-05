@@ -4,6 +4,10 @@
 
 namespace pvz { namespace py { inline void init_deps_game_audio() {  } } }
 namespace pvz { namespace pm_game_audio {
+V MUSIC_FADE_OUT;
+V MUSIC_FADE_IN;
+V PICKUP_SOUNDS;
+V PICKUP_GAIN;
 V f_music_track(const Args& A) {
     V L_view = A.get(0, SY("view"), nullptr, "music_track");
     V L_state = A.get(1, SY("state"), nullptr, "music_track");
@@ -45,7 +49,7 @@ V f_music_track(const Args& A) {
 
 bool C_GameAudio::isa(const char* c) const { std::string s(c); return s == "GameAudio" || s == "object"; }
 V* C_GameAudio::slot(Sym name) {
-    static const SymIndex idx_({SY("pg"), SY("root"), SY("sounds"), SY("missing"), SY("files"), SY("music_files"), SY("channels"), SY("playing"), SY("cursor"), SY("tick"), SY("session"), SY("track"), SY("music_paused"), SY("retry_at"), SY("last_error")});
+    static const SymIndex idx_({SY("pg"), SY("root"), SY("sounds"), SY("missing"), SY("files"), SY("music_files"), SY("channels"), SY("playing"), SY("cursor"), SY("tick"), SY("session"), SY("track"), SY("music_paused"), SY("pending"), SY("fade_until"), SY("music_volume"), SY("retry_at"), SY("last_error")});
     const int k_ = idx_.find(name);
     if (k_ < 0) return nullptr;
     switch (k_) {
@@ -62,8 +66,11 @@ V* C_GameAudio::slot(Sym name) {
         case 10: return &a_session;
         case 11: return &a_track;
         case 12: return &a_music_paused;
-        case 13: return &a_retry_at;
-        case 14: return &a_last_error;
+        case 13: return &a_pending;
+        case 14: return &a_fade_until;
+        case 15: return &a_music_volume;
+        case 16: return &a_retry_at;
+        case 17: return &a_last_error;
     }
     return nullptr;
 }
@@ -117,6 +124,9 @@ V C_GameAudio::m___init__(const Args& A) {
     a_session = V::none();
     a_track = V::none();
     a_music_paused = V(false);
+    a_pending = V::none();
+    a_fade_until = V(0.0);
+    a_music_volume = V::none();
     a_retry_at = V(0.0);
     a_last_error = SV("");
     (void)([&]() -> V { if (this->find_dyn(SY("__native_local_class__"))) return callm(self(), SY("_ensure_ready"), Args{}); if (V* replacement = this->find_dyn(SY("_ensure_ready"))) return replacement->call(Args{}); return m__ensure_ready(Args{}); }());
@@ -131,6 +141,8 @@ V C_GameAudio::m__ensure_ready(const Args& A) {
         (void)(callm(a_playing, SY("clear"), Args{}));
         (void)(callm(a_sounds, SY("clear"), Args{}));
         a_track = V::none();
+        a_pending = V::none();
+        a_music_volume = V::none();
         L_now = py::stdlib_call(SV("time.monotonic"), Args{});
         if ((L_now < a_retry_at)) {
             return V(false);
@@ -181,16 +193,33 @@ V C_GameAudio::m__music(const Args& A) {
     V L_view = A.get(0, SY("view"), nullptr, "_music");
     V L_state = A.get(1, SY("state"), nullptr, "_music");
     V L_name;
+    V L_now;
     V L_paused;
+    V L_volume;
     L_name = ((py::m_get(L_state, SV("music"), V(true))).truthy() ? V(pm_game_audio::f_music_track(Args{L_view, L_state})) : V(V::none()));
-    if ((L_name != a_track)) {
-        (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("stop"), Args{}));
+    if (!py::in(L_name, a_music_files)) {
+        L_name = V::none();
+    }
+    L_now = py::stdlib_call(SV("time.monotonic"), Args{});
+    if (((L_name != a_track) && (py_is(a_pending, V::none()) || (rd(a_pending, V(0.0)) != L_name)))) {
+        if ((!py_is(a_track, V::none()) && (callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("get_busy"), Args{})).truthy())) {
+            (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("fadeout"), Args{py::int_((pm_game_audio::MUSIC_FADE_OUT * V(1000.0)))}));
+            a_fade_until = (L_now + pm_game_audio::MUSIC_FADE_OUT);
+        } else {
+            a_fade_until = L_now;
+        }
+        a_pending = V::tuple({L_name});
         a_track = V::none();
         a_music_paused = V(false);
-        if (py::in(L_name, a_music_files)) {
+    }
+    if ((!py_is(a_pending, V::none()) && (L_now >= a_fade_until))) {
+        L_name = rd(a_pending, V(0.0));
+        a_pending = V::none();
+        (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("stop"), Args{}));
+        if (!py_is(L_name, V::none())) {
             try {
                 (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("load"), Args{py::str(rd(a_music_files, L_name))}));
-                (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("play"), Args{V(-1.0)}));
+                (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("play"), Args{V(-1.0), V(0.0), py::int_((pm_game_audio::MUSIC_FADE_IN * V(1000.0)))}));
                 a_track = L_name;
             } catch (PyError& exc_) {
                 if (exc_.matches("error")) {
@@ -200,7 +229,11 @@ V C_GameAudio::m__music(const Args& A) {
             }
         }
     }
-    (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("set_volume"), Args{py::max_it(V::list({V(0.0), py::min_it(V::list({V(1.0), py::float_(py::m_get(L_state, SV("music_volume"), V(0.25)))}), py::Key(), V())}), py::Key(), V())}));
+    L_volume = py::max_it(V::list({V(0.0), py::min_it(V::list({V(1.0), py::float_(py::m_get(L_state, SV("music_volume"), V(0.25)))}), py::Key(), V())}), py::Key(), V());
+    if ((L_volume != a_music_volume)) {
+        (void)(callm(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("set_volume"), Args{L_volume}));
+        a_music_volume = L_volume;
+    }
     L_paused = py::bool_(py_or(py::m_get(L_view, SV("paused")), [&]() -> V { return V(py_is(py::m_get(L_state, SV("focused")), V(false))); }));
     if ((L_paused != a_music_paused)) {
         (void)((((L_paused).truthy() ? V(pvz::getattr(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("pause"))) : V(pvz::getattr(pvz::getattr(pvz::getattr(a_pg, SY("mixer")), SY("music")), SY("unpause"))))).call(Args{}));
@@ -262,6 +295,7 @@ V C_GameAudio::m_update(const Args& A) {
     V L_gain;
     V L_hero;
     V L_listener;
+    V L_mine;
     V L_mode;
     V L_name;
     V L_pan;
@@ -350,6 +384,13 @@ V C_GameAudio::m_update(const Args& A) {
         if ((callm(L_name, SY("startswith"), Args{SV("吃")})).truthy()) {
             L_gain = (L_gain * V(0.5));
         }
+        if (py::in(L_name, pm_game_audio::PICKUP_SOUNDS)) {
+            L_mine = py::m_get(L_state, SV("audio_seats"));
+            if (((py::m_get(L_event, SV("seat"))).truthy() && !py_is(L_mine, V::none()) && !py::in(rd(L_event, SV("seat")), L_mine))) {
+                continue;
+            }
+            L_gain = (L_gain * pm_game_audio::PICKUP_GAIN);
+        }
         if ((L_gain > V(0.005))) {
             (void)(callm(self(), SY("play"), Args{L_name, L_gain, L_pan}));
         }
@@ -386,11 +427,18 @@ void init() {
     inited_ = true;
     py::note_module_loaded("pvp.game_audio");
     py::init_deps_game_audio();
-
+    pm_game_audio::MUSIC_FADE_OUT = V(0.6);
+    pm_game_audio::MUSIC_FADE_IN = V(0.8);
+    pm_game_audio::PICKUP_SOUNDS = V::tuple({SV("捡阳光")});
+    pm_game_audio::PICKUP_GAIN = V(0.4);
 }
 static V modattr_(Sym n) {
     init();
     const std::string& s = n.str();
+    if (s == "MUSIC_FADE_OUT") return pm_game_audio::MUSIC_FADE_OUT;
+    if (s == "MUSIC_FADE_IN") return pm_game_audio::MUSIC_FADE_IN;
+    if (s == "PICKUP_SOUNDS") return pm_game_audio::PICKUP_SOUNDS;
+    if (s == "PICKUP_GAIN") return pm_game_audio::PICKUP_GAIN;
     if (s == "music_track") return V::func(f_music_track);
     if (s == "GameAudio") return cls_GameAudio();
     if (s == "Path") return py::stdlib(SV("pathlib.Path"));

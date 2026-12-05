@@ -12,6 +12,20 @@ bool pvp_shell(const CombatPlant& plant) {
     return plant.kind=="南瓜头" || equals(tag,"阳光藤蔓") || equals(tag,"忧郁藤蔓") ||
            equals(tag,"抓人草") || (plant.kind=="模仿者" && equals(plant.copy_card,"plant:抓人草"));
 }
+std::vector<Cell> live_shell_cells(const TypedBattleState& world) {
+    std::vector<Cell> cells;
+    if(!world.dense_planting)return cells;
+    for(const auto& plant:*world.plant_roster)
+        if(pvp_shell(*plant) && plant->hp.or_missing(0.)>0. && !plant->dead.present() && !plant->shovel_dead.present())cells.push_back(plant->cell);
+    const auto less=[](Cell a,Cell b) {return a.y!=b.y?a.y<b.y:a.x<b.x;};
+    std::sort(cells.begin(),cells.end(),less);cells.erase(std::unique(cells.begin(),cells.end()),cells.end());
+    return cells;
+}
+bool shell_covered(const std::vector<Cell>& shells,const CombatPlant& plant) {
+    if(shells.empty() || pvp_shell(plant))return false;
+    const auto less=[](Cell a,Cell b) {return a.y!=b.y?a.y<b.y:a.x<b.x;};
+    return std::binary_search(shells.begin(),shells.end(),plant.cell,less);
+}
 bool untargetable_plant(const CombatPlant& plant) {
     // 幽灵辣椒 and (PvP75) 三叶草 are never selected or shot by the zombie side.
     return equals(plant.source.content,"幽灵辣椒") || (plant.kind=="三叶草"&&!plant.biteable_blover) ||
@@ -25,11 +39,16 @@ std::optional<size_t> lookup_pvp_plant(const TypedBattleState& world,Cell cell,b
     const bool hide=active && active->owner==Seat::zombie &&
         (active->phase==CombatPhase::zombies || active->phase==CombatPhase::entities);
     if(world.dense_planting && hide){
+        // PvP82 密植: a pumpkin, either vine or a 抓人草 root takes the hit first,
+        // whatever the planting order; otherwise the newest packet is exposed.
+        std::optional<size_t> newest;
         for(size_t i=world.plant_roster->size();i-->0;){
             const auto& p=*world.plant_roster->at(i);
-            if(p.cell==cell && september_targetable(p) && !(skip_shell && pvp_shell(p)))return i;
+            if(p.cell!=cell || !september_targetable(p))continue;
+            if(pvp_shell(p)){if(!skip_shell)return i;}
+            else if(!newest)newest=i;
         }
-        return {};
+        return newest;
     }
     std::optional<size_t> shell,found;
     for(size_t i=0;i<world.plant_roster->size();++i) {

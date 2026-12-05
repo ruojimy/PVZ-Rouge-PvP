@@ -1,0 +1,231 @@
+{
+  "checks": [
+    {
+      "name": "pvp78ai",
+      "evidence": [
+        {
+          "id": "ai78.native_drafts",
+          "ranked_coverage": {
+            "slots_per_seat": 7,
+            "seats": [
+              "plant",
+              "zombie"
+            ],
+            "legal_picks": [
+              "secret:三叶草",
+              "zsecret:蹦蹦"
+            ],
+            "legal_bans": [
+              "secret:三叶草",
+              "zsecret:蹦蹦"
+            ]
+          },
+          "ranked": [
+            "zombie:水上双生脑光墓碑",
+            "zsecret:船锚",
+            "plant:双子向日葵",
+            "secret:电疗",
+            "zombie:水上脑光墓碑",
+            "zsecret:最后攻势",
+            "plant:寒冰辣椒",
+            "secret:正午",
+            "zombie:路灯花僵尸",
+            "plant:甜椒投手",
+            "zombie:雪橇车小队",
+            "secret:卷心菜",
+            "zsecret:立棍！小子",
+            "secret:无土栽培",
+            "zsecret:僵王出品",
+            "secret:抖M",
+            "zombie:普通僵尸",
+            "zsecret:手雷",
+            "plant:杨桃",
+            "secret:毒气",
+            "zombie:双生脑光墓碑",
+            "zsecret:阿姆斯特朗",
+            "plant:西瓜投手",
+            "secret:强健",
+            "zsecret:专注啃咬",
+            "secret:触手",
+            "zombie:黑路障僵尸",
+            "plant:卷心菜投手",
+            "zombie:水上成长脑光墓碑",
+            "plant:抓人草"
+          ],
+          "duo_coverage": {
+            "slots_per_seat": 7,
+            "seats": [
+              "plant",
+              "plant2",
+              "zombie",
+              "zombie2"
+            ],
+            "legal_picks": [
+              "secret:三叶草",
+              "zsecret:蹦蹦"
+            ],
+            "legal_bans": [
+              "secret:三叶草",
+              "zsecret:蹦蹦"
+            ]
+          },
+          "duo": [
+            "zombie:水上双生脑光墓碑",
+            "zsecret:船锚",
+            "plant:双子向日葵",
+            "secret:电疗",
+            "zombie:水上脑光墓碑",
+            "zsecret:最后攻势",
+            "plant:寒冰辣椒",
+            "secret:正午",
+            "zombie:路灯花僵尸",
+            "plant:甜椒投手",
+            "zombie:雪橇车小队",
+            "secret:卷心菜",
+            "zsecret:立棍！小子",
+            "secret:无土栽培",
+            "zsecret:僵王出品",
+            "plant:向日葵",
+            "zsecret:守卫",
+            "secret:触手",
+            "zsecret:专注啃咬",
+            "plant:金盏花",
+            "zombie:黑路障僵尸",
+            "secret:尖刺",
+            "zsecret:蹦蹦",
+            "secret:大帝",
+            "zombie:传送带僵尸",
+            "zsecret:手雷",
+            "plant:三向射手",
+            "secret:抖M",
+            "zombie:黑旗帜僵尸",
+            "zsecret:阿姆斯特朗",
+            "plant:胆小菇",
+            "secret:水兵",
+            "zombie:黑橄榄僵尸",
+            "plant:向日葵",
+            "zsecret:萝卜伞",
+            "plant:杨桃",
+            "zombie:双生脑光墓碑",
+            "plant:仙人掌",
+            "zombie:双生脑光墓碑",
+            "plant:花盆",
+            "zombie:盾卫僵尸",
+            "plant:抓人草",
+            "zombie:萝卜伞僵尸",
+            "plant:卷心菜投手"
+          ],
+          "passed": true
+        },
+        {
+          "id": "ai78.advice",
+          "plant": [
+            "plant:激光豆",
+            "plant:甜椒投手",
+            "plant:向日葵",
+            "secret:无土栽培",
+            "plant:卷心菜投手",
+            "secret:卷心菜",
+            "secret:正午"
+          ],
+          "plant2": [
+            "plant:巴豆",
+            "plant:甜椒投手",
+            "plant:向日葵",
+            "secret:无土栽培",
+            "plant:卷心菜投手",
+            "secret:卷心菜",
+            "secret:正午"
+          ],
+          "zombie": [
+            "zombie:盾卫僵尸",
+            "zombie:钩索僵尸",
+            "zsecret:船锚",
+            "zombie:路灯花僵尸",
+            "zombie:黑橄榄僵尸",
+            "zombie:雪橇车小队",
+            "zombie:双生脑光墓碑"
+          ],
+          "zombie2": [
+            "zombie:克苏鲁之仆",
+            "zombie:路灯花僵尸",
+            "zombie:钩索僵尸",
+            "zsecret:船锚",
+            "zombie:黑橄榄僵尸",
+            "zombie:雪橇车小队",
+            "zombie:双生脑光墓碑"
+          ],
+          "coop_plant": [
+            "plant:花盆",
+            "secret:阳光",
+            "plant:坚果",
+            "plant:土豆地雷",
+            "plant:向日葵"
+          ],
+          "coop_plant2": [
+            "plant:花盆",
+            "secret:阳光",
+            "plant:坚果",
+            "plant:土豆地雷",
+            "plant:向日葵"
+          ],
+          "passed": true
+        },
+        {
+          "id": "ai78.test_mode",
+          "plant": [
+            "plant:双子向日葵",
+            "plant:向日葵",
+            "secret:无土栽培",
+            "plant:巴豆",
+            "plant:抓人草",
+            "secret:触手",
+            "plant:甜椒投手",
+            "secret:正午",
+            "plant:花盆",
+            "plant:杨桃",
+            "plant:阳光藤蔓",
+            "plant:土豆地雷",
+            "secret:电疗"
+          ],
+          "zombie": [
+            "zombie:钩索僵尸",
+            "zsecret:船锚",
+            "zsecret:遗骸",
+            "zombie:普通僵尸",
+            "zombie:盾卫僵尸",
+            "zombie:豌豆僵尸",
+            "zsecret:起床！",
+            "zombie:路灯花僵尸",
+            "zombie:黑蹦蹦僵尸",
+            "zsecret:鸦群",
+            "zsecret:专注啃咬",
+            "zsecret:解除封印",
+            "zombie:水上脑光墓碑"
+          ],
+          "passed": true
+        },
+        {
+          "id": "ai78.team_combat",
+          "coop": {
+            "own_beam": [
+              "plant",
+              "plant2"
+            ],
+            "crotons": 2
+          },
+          "duo": {
+            "own_beam": [
+              "plant",
+              "plant2"
+            ],
+            "crotons": 2
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

@@ -1,0 +1,229 @@
+{
+  "checks": [
+    {
+      "name": "pvp82",
+      "evidence": [
+        {
+          "id": "82.plant_zombie_conversion",
+          "cases": [
+            {
+              "card": "豌豆射手",
+              "death": "knocked",
+              "converted": "豌豆僵尸"
+            },
+            {
+              "card": "豌豆射手",
+              "death": "shovel",
+              "converted": null
+            },
+            {
+              "card": "坚果",
+              "death": "knocked",
+              "converted": "坚果僵尸"
+            },
+            {
+              "card": "回旋镖射手",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "弹簧草",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "冰冻生菜",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "幽灵辣椒",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "水盆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "巴豆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "激光豆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "火爆辣椒",
+              "death": "self",
+              "converted": "辣椒僵尸"
+            },
+            {
+              "card": "寒冰辣椒",
+              "death": "self",
+              "converted": null
+            },
+            {
+              "card": "寒冰辣椒",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "毁灭菇",
+              "death": "self",
+              "converted": "毁灭菇僵尸"
+            },
+            {
+              "card": "坚果",
+              "death": "self",
+              "converted": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.gloom_hero_damage",
+          "gloom_hero_damage": 2,
+          "passed": true
+        },
+        {
+          "id": "82.relic_producer_protection",
+          "control": {
+            "opening": 25.0,
+            "after_80s": 100.0
+          },
+          "relic": {
+            "opening": 25.0,
+            "after_80s": 25.0
+          },
+          "passed": true
+        },
+        {
+          "id": "82.secret_speed",
+          "机枪僵尸": {
+            "speed_ratio": 1.5,
+            "hp_ratio": 2.0
+          },
+          "萝卜伞僵尸": {
+            "speed_ratio": 1.5,
+            "hp_ratio": 2.0
+          },
+          "passed": true
+        },
+        {
+          "id": "82.seal_view_window",
+          "inside": 85,
+          "outside": 100,
+          "follow_window": true,
+          "seam_wrap": true,
+          "passed": true
+        },
+        {
+          "id": "82.dense_shell_priority",
+          "cases": [
+            {
+              "shell": "南瓜头",
+              "shell_planted_first": false,
+              "shell_damage": 2.0
+            },
+            {
+              "shell": "南瓜头",
+              "shell_planted_first": true,
+              "shell_damage": 2.0
+            },
+            {
+              "shell": "阳光藤蔓",
+              "shell_planted_first": false,
+              "shell_damage": 0.5
+            },
+            {
+              "shell": "阳光藤蔓",
+              "shell_planted_first": true,
+              "shell_damage": 0.5
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.pickup_audio_seat",
+          "seats": [
+            "plant",
+            "zombie"
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.minimap_aspect",
+          "cases": [
+            {
+              "map": "72x24",
+              "rect": [
+                491.0,
+                121.0,
+                177.0,
+                59.0
+              ]
+            },
+            {
+              "map": "96x32",
+              "rect": [
+                491.0,
+                121.0,
+                177.0,
+                59.0
+              ]
+            },
+            {
+              "map": "144x24",
+              "rect": [
+                418.0,
+                121.0,
+                250.0,
+                42.0
+              ]
+            },
+            {
+              "map": "48x48",
+              "rect": [
+                566.0,
+                121.0,
+                102.0,
+                102.0
+              ]
+            },
+            {
+              "map": "24x48",
+              "rect": [
+                606.0,
+                121.0,
+                62.0,
+                124.0
+              ]
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.seal_camera_app",
+          "commands": 8,
+          "arrow_pan_pixels": 864.0,
+          "minimap_click": true,
+          "cancel_recentres": true,
+          "plant_camera_independent": true,
+          "passed": true
+        },
+        {
+          "id": "82.seal_replay",
+          "recorded_seal_inputs": 2,
+          "verified": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

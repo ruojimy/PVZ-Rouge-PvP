@@ -25,6 +25,7 @@ V ABSORB_TICKS;
 V ENGINE_ABSORB_TICKS;
 V STURDY_GRAVE;
 V STURDY_GRAVE_HERO_HP;
+V SEAL_HERO_HP_PENALTY;
 V STURDY_GRAVE_BALLOON_HP;
 V NATIVE_BALLOON_HP;
 V DEATHMATCH_ALLOWED_PRODUCERS;
@@ -104,6 +105,9 @@ V f_hero_hp(const Args& A) {
     if (((L_side == SV("zombie")) && py::in(SV("zsecret:石更！"), L_deck))) {
         L_bonus = py::iadd(L_bonus, V(20.0));
     }
+    if (((L_side == SV("zombie")) && py::in(SV("zsecret:解除封印"), L_deck))) {
+        L_bonus = (L_bonus - pm_balance::SEAL_HERO_HP_PENALTY);
+    }
     return (py::float_(rd(L_rules, SV("hero_hp"))) + L_bonus);
     return V::none();
 }
@@ -178,6 +182,7 @@ void init() {
     pm_balance::ENGINE_ABSORB_TICKS = py_dict({{SV("磁力菇"), V(13000.0)}, {SV("吸金磁"), V(9000.0)}});
     pm_balance::STURDY_GRAVE = SV("zombie:坚固脑光墓碑");
     pm_balance::STURDY_GRAVE_HERO_HP = V(8.0);
+    pm_balance::SEAL_HERO_HP_PENALTY = V(16.0);
     pm_balance::STURDY_GRAVE_BALLOON_HP = V(12.0);
     pm_balance::NATIVE_BALLOON_HP = V(10.0);
     pm_balance::DEATHMATCH_ALLOWED_PRODUCERS = py::set_it(V::tuple({SV("zombie:坚固脑光墓碑"), SV("zombie:石化火炬")}));
@@ -207,6 +212,7 @@ static V modattr_(Sym n) {
     if (s == "ENGINE_ABSORB_TICKS") return pm_balance::ENGINE_ABSORB_TICKS;
     if (s == "STURDY_GRAVE") return pm_balance::STURDY_GRAVE;
     if (s == "STURDY_GRAVE_HERO_HP") return pm_balance::STURDY_GRAVE_HERO_HP;
+    if (s == "SEAL_HERO_HP_PENALTY") return pm_balance::SEAL_HERO_HP_PENALTY;
     if (s == "STURDY_GRAVE_BALLOON_HP") return pm_balance::STURDY_GRAVE_BALLOON_HP;
     if (s == "NATIVE_BALLOON_HP") return pm_balance::NATIVE_BALLOON_HP;
     if (s == "DEATHMATCH_ALLOWED_PRODUCERS") return pm_balance::DEATHMATCH_ALLOWED_PRODUCERS;
@@ -246,6 +252,7 @@ static V modwrite_(const Args& A) {
     if (s == "ENGINE_ABSORB_TICKS") { pm_balance::ENGINE_ABSORB_TICKS = A.pos.at(1); return V(true); }
     if (s == "STURDY_GRAVE") { pm_balance::STURDY_GRAVE = A.pos.at(1); return V(true); }
     if (s == "STURDY_GRAVE_HERO_HP") { pm_balance::STURDY_GRAVE_HERO_HP = A.pos.at(1); return V(true); }
+    if (s == "SEAL_HERO_HP_PENALTY") { pm_balance::SEAL_HERO_HP_PENALTY = A.pos.at(1); return V(true); }
     if (s == "STURDY_GRAVE_BALLOON_HP") { pm_balance::STURDY_GRAVE_BALLOON_HP = A.pos.at(1); return V(true); }
     if (s == "NATIVE_BALLOON_HP") { pm_balance::NATIVE_BALLOON_HP = A.pos.at(1); return V(true); }
     if (s == "DEATHMATCH_ALLOWED_PRODUCERS") { pm_balance::DEATHMATCH_ALLOWED_PRODUCERS = A.pos.at(1); return V(true); }

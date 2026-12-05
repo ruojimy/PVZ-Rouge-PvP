@@ -76,7 +76,7 @@ V C_WorldView::method(Sym name) {
     if (name == SY("__native_type__")) { V metadata=V::func([](const Args&) { return pm_world_view::cls_WorldView(); }); metadata.box->fattrs.emplace_back(Sym("__native_type_metadata__"),V(true)); return metadata; }
     if (name == SY("__native_slot_names__")) return V::func([](const Args&) { return V::tuple({SV("art"), SV("camera"), SV("_background_tiles"), SV("_tinted_tiles"), SV("last_visuals"), SV("native_error"), SV("_native_replay"), SV("_native_graphics"), SV("_native_runtime"), SV("_native_tile"), SV("_native_dynamic_loads"), SV("_native_error_font"), SV("_native_load_error"), SV("pg"), SV("bridge"), SV("_preview_cache"), SV("_distant"), SV("_world_layer"), SV("_outro_hide"), SV("_shield_font")}); });
     if (V replacement = py::class_method_override(pm_world_view::cls_WorldView(), name, self()); replacement.has()) return replacement;
-    static const SymIndex idx_({SY("__init__"), SY("reset_native_replay"), SY("_ensure_native_replay"), SY("_native_asset"), SY("_replay_native"), SY("draw_fallen_hero"), SY("_show_native_error"), SY("draw_background"), SY("_fence_asset"), SY("_tile"), SY("_tint_tile"), SY("_terrain"), SY("preview"), SY("point"), SY("world_point"), SY("flag"), SY("minimap_flags"), SY("rain"), SY("render"), SY("camera_for"), SY("_render_full")});
+    static const SymIndex idx_({SY("__init__"), SY("reset_native_replay"), SY("_ensure_native_replay"), SY("_native_asset"), SY("_replay_native"), SY("draw_fallen_hero"), SY("_show_native_error"), SY("draw_background"), SY("_fence_asset"), SY("_tile"), SY("_tint_tile"), SY("_terrain"), SY("preview"), SY("point"), SY("world_point"), SY("flag"), SY("minimap_rect"), SY("minimap_view"), SY("minimap_flags"), SY("rain"), SY("render"), SY("camera_for"), SY("_render_full")});
     const int k_ = idx_.find(name);
     if (k_ < 0) return V();
     auto sp = std::static_pointer_cast<C_WorldView>(shared_from_this());
@@ -97,17 +97,19 @@ V C_WorldView::method(Sym name) {
         case 13: { V method=V::func([sp](const Args& A) { return sp->m_point(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
         case 14: { V method=V::func([sp](const Args& A) { return sp->m_world_point(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
         case 15: { V method=V::func([sp](const Args& A) { return sp->m_flag(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
-        case 16: { V method=V::func([sp](const Args& A) { return sp->m_minimap_flags(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
-        case 17: { V method=V::func([sp](const Args& A) { return sp->m_rain(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
-        case 18: { V method=V::func([sp](const Args& A) { return sp->m_render(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
-        case 19: { V method=V::func([sp](const Args& A) { return sp->m_camera_for(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
-        case 20: { V method=V::func([sp](const Args& A) { return sp->m__render_full(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 16: return V::func([](const Args& A) { return pm_world_view::C_WorldView::m_minimap_rect(A); });
+        case 17: { V method=V::func([sp](const Args& A) { return sp->m_minimap_view(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 18: { V method=V::func([sp](const Args& A) { return sp->m_minimap_flags(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 19: { V method=V::func([sp](const Args& A) { return sp->m_rain(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 20: { V method=V::func([sp](const Args& A) { return sp->m_render(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 21: { V method=V::func([sp](const Args& A) { return sp->m_camera_for(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
+        case 22: { V method=V::func([sp](const Args& A) { return sp->m__render_full(A); }); method.box->fattrs.emplace_back(Sym("__self__"), V::inst(sp)); method.box->fattrs.emplace_back(Sym("__native_bound_name__"), V(name)); return method; }
     }
     return V();
 }
 bool C_WorldView::call_method(Sym name, const Args& A, V& out) {
     if (V replacement = py::class_method_override(pm_world_view::cls_WorldView(), name, self()); replacement.has()) { out = replacement.call(A); return true; }
-    static const SymIndex idx_({SY("__init__"), SY("reset_native_replay"), SY("_ensure_native_replay"), SY("_native_asset"), SY("_replay_native"), SY("draw_fallen_hero"), SY("_show_native_error"), SY("draw_background"), SY("_fence_asset"), SY("_tile"), SY("_tint_tile"), SY("_terrain"), SY("preview"), SY("point"), SY("world_point"), SY("flag"), SY("minimap_flags"), SY("rain"), SY("render"), SY("camera_for"), SY("_render_full")});
+    static const SymIndex idx_({SY("__init__"), SY("reset_native_replay"), SY("_ensure_native_replay"), SY("_native_asset"), SY("_replay_native"), SY("draw_fallen_hero"), SY("_show_native_error"), SY("draw_background"), SY("_fence_asset"), SY("_tile"), SY("_tint_tile"), SY("_terrain"), SY("preview"), SY("point"), SY("world_point"), SY("flag"), SY("minimap_rect"), SY("minimap_view"), SY("minimap_flags"), SY("rain"), SY("render"), SY("camera_for"), SY("_render_full")});
     const int k_ = idx_.find(name);
     if (k_ < 0) return false;
     switch (k_) {
@@ -127,11 +129,13 @@ bool C_WorldView::call_method(Sym name, const Args& A, V& out) {
         case 13: out = m_point(A); return true;
         case 14: out = m_world_point(A); return true;
         case 15: out = m_flag(A); return true;
-        case 16: out = m_minimap_flags(A); return true;
-        case 17: out = m_rain(A); return true;
-        case 18: out = m_render(A); return true;
-        case 19: out = m_camera_for(A); return true;
-        case 20: out = m__render_full(A); return true;
+        case 16: out = pm_world_view::C_WorldView::m_minimap_rect(A); return true;
+        case 17: out = m_minimap_view(A); return true;
+        case 18: out = m_minimap_flags(A); return true;
+        case 19: out = m_rain(A); return true;
+        case 20: out = m_render(A); return true;
+        case 21: out = m_camera_for(A); return true;
+        case 22: out = m__render_full(A); return true;
     }
     return false;
 }
@@ -636,6 +640,79 @@ V C_WorldView::m_flag(const Args& A) {
     return V::none();
 }
 
+V C_WorldView::m_minimap_rect(const Args& A) {
+    V L_rect = A.get(0, SY("rect"), nullptr, "minimap_rect");
+    V L_terrain = A.get(1, SY("terrain"), nullptr, "minimap_rect");
+    V L_anchor = (A.size() > 2 || A.has_kw(SY("anchor"))) ? A.get(2, SY("anchor"), nullptr) : V(SV("center"));
+    V L_area;
+    V L_aspect;
+    V L_fh;
+    V L_fw;
+    V L_h;
+    V L_shrink;
+    V L_w;
+    V L_x;
+    V L_y;
+    { V ut1_ = py::as_seq(L_rect); L_x = ut1_.idx(0); L_y = ut1_.idx(1); L_w = ut1_.idx(2); L_h = ut1_.idx(3); } 
+    if ((!(L_terrain).truthy() || !(py::m_get(L_terrain, SV("width"))).truthy() || !(py::m_get(L_terrain, SV("height"))).truthy())) {
+        return V::tuple({L_x, L_y, L_w, L_h});
+    }
+    L_aspect = (rd(L_terrain, SV("width")) / rd(L_terrain, SV("height")));
+    L_area = (L_w * L_h);
+    L_fw = pow((L_area * L_aspect), V(0.5));
+    L_fh = pow((L_area / L_aspect), V(0.5));
+    L_shrink = py::min_it(V::list({V(1.0), ((L_w * V(1.6)) / L_fw), ((L_h * V(2.0)) / L_fh)}), py::Key(), V());
+    { V tv2_0 = py::max_it(V::list({V(8.0), py::round((L_fw * L_shrink))}), py::Key(), V()); V tv2_1 = py::max_it(V::list({V(8.0), py::round((L_fh * L_shrink))}), py::Key(), V()); L_fw = std::move(tv2_0); L_fh = std::move(tv2_1); }
+    if ((L_anchor == SV("right"))) {
+        return V::tuple({((L_x + L_w) - L_fw), L_y, L_fw, L_fh});
+    }
+    return V::tuple({py::round(((L_x + (L_w / V(2.0))) - (L_fw / V(2.0)))), py::round(((L_y + (L_h / V(2.0))) - (L_fh / V(2.0)))), L_fw, L_fh});
+    return V::none();
+}
+
+V C_WorldView::m_minimap_view(const Args& A) {
+    V L_screen = A.get(0, SY("screen"), nullptr, "minimap_view");
+    V L_terrain = A.get(1, SY("terrain"), nullptr, "minimap_view");
+    V L_fitted = A.get(2, SY("fitted"), nullptr, "minimap_view");
+    V L_camera = A.get(3, SY("camera"), nullptr, "minimap_view");
+    V L_H;
+    V L_W;
+    V L_clip;
+    V L_dx;
+    V L_fx;
+    V L_fy;
+    V L_h;
+    V L_left;
+    V L_rect;
+    V L_scale;
+    V L_top;
+    V L_vh;
+    V L_vw;
+    V L_w;
+    V L_width;
+    V L_x;
+    V L_y;
+    if ((!(L_terrain).truthy() || !(L_fitted).truthy() || !(L_camera).truthy())) {
+        return V::none();
+    }
+    { V ut1_ = py::as_seq(L_camera); L_left = ut1_.idx(0); L_top = ut1_.idx(1); L_scale = ut1_.idx(2); L_rect = ut1_.idx(3); L_width = ut1_.idx(4); } 
+    { V tv2_0 = rd(L_terrain, SV("width")); V tv2_1 = rd(L_terrain, SV("height")); L_W = std::move(tv2_0); L_H = std::move(tv2_1); }
+    { V tv3_0 = (pvz::getattr(L_fitted, SY("w")) / L_W); V tv3_1 = (pvz::getattr(L_fitted, SY("h")) / L_H); L_fx = std::move(tv3_0); L_fy = std::move(tv3_1); }
+    { V tv4_0 = py::min_it(V::list({L_W, (pvz::getattr(L_rect, SY("w")) / L_scale)}), py::Key(), V()); V tv4_1 = py::min_it(V::list({L_H, (pvz::getattr(L_rect, SY("h")) / L_scale)}), py::Key(), V()); L_vw = std::move(tv4_0); L_vh = std::move(tv4_1); }
+    L_x = (pvz::getattr(L_fitted, SY("x")) + ((L_left % L_W) * L_fx));
+    L_y = (pvz::getattr(L_fitted, SY("y")) + (py::max_it(V::list({V(0.0), L_top}), py::Key(), V()) * L_fy));
+    { V tv5_0 = py::max_it(V::list({V(2.0), (L_vw * L_fx)}), py::Key(), V()); V tv5_1 = py::max_it(V::list({V(2.0), (py::min_it(V::list({L_vh, (L_H - py::max_it(V::list({V(0.0), L_top}), py::Key(), V()))}), py::Key(), V()) * L_fy)}), py::Key(), V()); L_w = std::move(tv5_0); L_h = std::move(tv5_1); }
+    L_clip = callm(L_screen, SY("get_clip"), Args{});
+    (void)(callm(L_screen, SY("set_clip"), Args{L_fitted}));
+    { V it6_ = py::iter_list(V::tuple({V(0.0), (-pvz::getattr(L_fitted, SY("w")))}));
+    for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) {
+        L_dx = it6_.idx(int64_t(i6_)); 
+        (void)(callm(pvz::getattr(a_pg, SY("draw")), SY("rect"), Args{L_screen, V::tuple({V(255.0), V(236.0), V(140.0)}), V::tuple({py::round((L_x + L_dx)), py::round(L_y), py::round(L_w), py::round(L_h)}), V(2.0)}));
+    }}
+    (void)(callm(L_screen, SY("set_clip"), Args{L_clip}));
+    return V::none();
+}
+
 V C_WorldView::m_minimap_flags(const Args& A) {
     V L_screen = A.get(0, SY("screen"), nullptr, "minimap_flags");
     V L_battle = A.get(1, SY("battle"), nullptr, "minimap_flags");
@@ -760,6 +837,10 @@ V C_WorldView::m_camera_for(const Args& A) {
         { V ut2_ = py::as_seq(rd(L_settings, SV("outro_camera"))); L_cx = ut2_.idx(0); L_cy = ut2_.idx(1); } 
         L_left = (L_cx - ((pvz::getattr(L_rect, SY("w")) / L_scale) / V(2.0)));
         L_top = py::max_it(V::list({V(0.0), py::min_it(V::list({L_max_top, (L_cy - ((pvz::getattr(L_rect, SY("h")) / L_scale) * V(0.55)))}), py::Key(), V())}), py::Key(), V());
+    } else if ((!(L_replay).truthy() && !py_is(py::m_get(L_settings, SV("seal_camera")), V::none()) && (L_side == py::m_get(L_settings, SV("seal_side"))))) {
+        { V ut3_ = py::as_seq(rd(L_settings, SV("seal_camera"))); L_cx = ut3_.idx(0); L_cy = ut3_.idx(1); } 
+        L_left = (L_cx - ((pvz::getattr(L_rect, SY("w")) / L_scale) / V(2.0)));
+        L_top = py::max_it(V::list({V(0.0), py::min_it(V::list({L_max_top, (L_cy - ((pvz::getattr(L_rect, SY("h")) / L_scale) / V(2.0)))}), py::Key(), V())}), py::Key(), V());
     }
     return test74::boss_camera(V::tuple({L_left,L_top,L_scale,L_rect,rd(L_terrain,SV("width"))}),L_battle,L_settings,L_replay.truthy(),L_hero); // PvP744 boss sky camera
     return V::none();
@@ -1132,7 +1213,7 @@ V new_WorldView(const Args& A) {
     callm(self, SY("__init__"), A);
     return self;
 }
-V cls_WorldView() { static V c = [] { V c = py::class_value(SV("WorldView"), [](const Args& A) { return new_WorldView(A); }); c.box->fattrs.emplace_back(Sym("__module__"), SV("pvp.world_view")); c.box->fattrs.emplace_back(Sym("__new__"), V::func([](const Args& A) { if (A.pos.size() != 1 || !py_is(A.pos[0], cls_WorldView())) throw PyError("TypeError", "native __new__ requires its exact class"); auto p = std::make_shared<C_WorldView>(); initcv_WorldView(p.get()); return V::inst(p); })); c.box->fattrs.emplace_back(Sym("_fence_asset"), V::func([](const Args& A) { return pm_world_view::C_WorldView::m__fence_asset(A); })); c.box->fattrs.emplace_back(Sym("__init__"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m___init__(args); }, A); })); c.box->fattrs.emplace_back(Sym("reset_native_replay"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_reset_native_replay(args); }, A); })); c.box->fattrs.emplace_back(Sym("_ensure_native_replay"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__ensure_native_replay(args); }, A); })); c.box->fattrs.emplace_back(Sym("_native_asset"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__native_asset(args); }, A); })); c.box->fattrs.emplace_back(Sym("_replay_native"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__replay_native(args); }, A); })); c.box->fattrs.emplace_back(Sym("draw_fallen_hero"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_draw_fallen_hero(args); }, A); })); c.box->fattrs.emplace_back(Sym("_show_native_error"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__show_native_error(args); }, A); })); c.box->fattrs.emplace_back(Sym("draw_background"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_draw_background(args); }, A); })); c.box->fattrs.emplace_back(Sym("_tile"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__tile(args); }, A); })); c.box->fattrs.emplace_back(Sym("_tint_tile"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__tint_tile(args); }, A); })); c.box->fattrs.emplace_back(Sym("_terrain"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__terrain(args); }, A); })); c.box->fattrs.emplace_back(Sym("preview"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_preview(args); }, A); })); c.box->fattrs.emplace_back(Sym("point"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_point(args); }, A); })); c.box->fattrs.emplace_back(Sym("world_point"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_world_point(args); }, A); })); c.box->fattrs.emplace_back(Sym("flag"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_flag(args); }, A); })); c.box->fattrs.emplace_back(Sym("minimap_flags"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_minimap_flags(args); }, A); })); c.box->fattrs.emplace_back(Sym("rain"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_rain(args); }, A); })); c.box->fattrs.emplace_back(Sym("render"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_render(args); }, A); })); c.box->fattrs.emplace_back(Sym("camera_for"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_camera_for(args); }, A); })); c.box->fattrs.emplace_back(Sym("_render_full"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__render_full(args); }, A); })); for (auto& item : c.box->fattrs) if (item.second.t == V::FUNC) item.second.box->fattrs.emplace_back(Sym("__native_declared_method__"), V(true)); c.box->fattrs.emplace_back(Sym("__native_class_dispatch__"), V(true)); c.box->fattrs.emplace_back(Sym("__native_static_methods__"), V::set({SV("__new__"), SV("_fence_asset")})); return c; }(); return c; }
+V cls_WorldView() { static V c = [] { V c = py::class_value(SV("WorldView"), [](const Args& A) { return new_WorldView(A); }); c.box->fattrs.emplace_back(Sym("__module__"), SV("pvp.world_view")); c.box->fattrs.emplace_back(Sym("__new__"), V::func([](const Args& A) { if (A.pos.size() != 1 || !py_is(A.pos[0], cls_WorldView())) throw PyError("TypeError", "native __new__ requires its exact class"); auto p = std::make_shared<C_WorldView>(); initcv_WorldView(p.get()); return V::inst(p); })); c.box->fattrs.emplace_back(Sym("_fence_asset"), V::func([](const Args& A) { return pm_world_view::C_WorldView::m__fence_asset(A); })); c.box->fattrs.emplace_back(Sym("minimap_rect"), V::func([](const Args& A) { return pm_world_view::C_WorldView::m_minimap_rect(A); })); c.box->fattrs.emplace_back(Sym("__init__"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m___init__(args); }, A); })); c.box->fattrs.emplace_back(Sym("reset_native_replay"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_reset_native_replay(args); }, A); })); c.box->fattrs.emplace_back(Sym("_ensure_native_replay"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__ensure_native_replay(args); }, A); })); c.box->fattrs.emplace_back(Sym("_native_asset"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__native_asset(args); }, A); })); c.box->fattrs.emplace_back(Sym("_replay_native"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__replay_native(args); }, A); })); c.box->fattrs.emplace_back(Sym("draw_fallen_hero"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_draw_fallen_hero(args); }, A); })); c.box->fattrs.emplace_back(Sym("_show_native_error"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__show_native_error(args); }, A); })); c.box->fattrs.emplace_back(Sym("draw_background"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_draw_background(args); }, A); })); c.box->fattrs.emplace_back(Sym("_tile"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__tile(args); }, A); })); c.box->fattrs.emplace_back(Sym("_tint_tile"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__tint_tile(args); }, A); })); c.box->fattrs.emplace_back(Sym("_terrain"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__terrain(args); }, A); })); c.box->fattrs.emplace_back(Sym("preview"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_preview(args); }, A); })); c.box->fattrs.emplace_back(Sym("point"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_point(args); }, A); })); c.box->fattrs.emplace_back(Sym("world_point"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_world_point(args); }, A); })); c.box->fattrs.emplace_back(Sym("flag"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_flag(args); }, A); })); c.box->fattrs.emplace_back(Sym("minimap_view"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_minimap_view(args); }, A); })); c.box->fattrs.emplace_back(Sym("minimap_flags"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_minimap_flags(args); }, A); })); c.box->fattrs.emplace_back(Sym("rain"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_rain(args); }, A); })); c.box->fattrs.emplace_back(Sym("render"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_render(args); }, A); })); c.box->fattrs.emplace_back(Sym("camera_for"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m_camera_for(args); }, A); })); c.box->fattrs.emplace_back(Sym("_render_full"), V::func([](const Args& A) { return py::unbound_call<pm_world_view::C_WorldView>([](pm_world_view::C_WorldView* self, const Args& args) { return self->pm_world_view::C_WorldView::m__render_full(args); }, A); })); for (auto& item : c.box->fattrs) if (item.second.t == V::FUNC) item.second.box->fattrs.emplace_back(Sym("__native_declared_method__"), V(true)); c.box->fattrs.emplace_back(Sym("__native_class_dispatch__"), V(true)); c.box->fattrs.emplace_back(Sym("__native_static_methods__"), V::set({SV("__new__"), SV("_fence_asset"), SV("minimap_rect")})); return c; }(); return c; }
 static bool inited_ = false;
 void init() {
     if (inited_) return;

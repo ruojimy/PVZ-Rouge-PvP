@@ -27,7 +27,7 @@ def src_of(name):
         return EXTRA_SOURCES_EARLY[name]
     # PvP72 owns its changed generation inputs. The frozen Python71 reference
     # remains read-only, including when collecting the legacy test suite.
-    native72 = ROOT / "tools" / "pvp72_sources" / (name + ".py")
+    native72 = Path(os.environ.get('PVZ_TRANSLATION_SOURCES') or (ROOT / "tools" / "pvp72_sources")) / (name + ".py")
     if native72.exists() and not os.environ.get('PVZ72_TRANSLATION_BASELINE'):
         return native72
     if name=='performance_probe':

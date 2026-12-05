@@ -97,8 +97,9 @@ size_t FumeEffects::raw_line(const ZombieRef& source,Point center,double angle,c
     const auto view_targets=world_.targets;const double length=number(c.attack_length,6.),scale=std::max(1.,world_.runtime.tile),direction=std::cos(angle*(pi/180.))>=0.?1.:-1.;size_t hits=0;
     if(!friendly){auto plants=*world_.plant_roster;
         if(world_.dense_planting)std::reverse(plants.begin(),plants.end());
+        const auto shells=live_shell_cells(world_);  // PvP82 密植: shells shield the packets behind them
         for(const auto& p:plants)try {
-        if(p->dead.present()||p->shovel_dead.present()||number(p->hp,1.)<=0.)continue;
+        if(p->dead.present()||p->shovel_dead.present()||number(p->hp,1.)<=0.||shell_covered(shells,*p))continue;
         const auto visible=patch_plant_point(world_,*p);if(!visible)continue;const auto point=*visible;
         if(ray(center,angle,point,scale*.56,length)&&damage_plant(p,1.)){++hits;splat(point);}
     }catch(const std::exception&){} }

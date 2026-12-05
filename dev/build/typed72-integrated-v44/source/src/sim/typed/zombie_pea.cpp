@@ -126,9 +126,15 @@ bool ZombiePeas::raw_hit(const EntityRef& e) {
     for(const auto& p:plants.values)try{if(!live(p)||p->kind=="火炬树桩"||(world_.dense_planting&&!september_targetable(*p)))continue;const auto center=patch_plant_point(world_,*p);if(!center)continue;++exact_tests;if(!segment_hits(start,end,*center,{scale*.55,scale*.65}))continue;
         PlantRef direct=p;
         if(world_.dense_planting){
-            // Preserve which cell the sweep reaches first. Within that cell the newest living packet is exposed.
+            // Preserve which cell the sweep reaches first. Within that cell a living shell
+            // (PvP82: 南瓜头, vines, 抓人草 root) takes the pea, else the newest packet is exposed.
+            PlantRef newest;
             for(auto it=plants.values.rbegin();it!=plants.values.rend();++it)
-                if((*it)->cell==p->cell && live(*it) && september_targetable(**it) && (*it)->kind!="火炬树桩"){direct=*it;break;}
+                if((*it)->cell==p->cell && live(*it) && september_targetable(**it) && (*it)->kind!="火炬树桩"){
+                    if(pvp_shell(**it)){newest=*it;break;}
+                    if(!newest)newest=*it;
+                }
+            if(newest)direct=newest;
         }
         if(direct->kind=="地刺"||direct->kind=="地刺王"){splat(end);return true;}plant_damage(direct,2.*fire_multiplier(e));splash(e,end,direct,{},false,view);splat(end);return true;
     }catch(const std::exception&){}

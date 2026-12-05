@@ -14,9 +14,11 @@
 #include "sim/pvp/gen/pm_pve.h"
 #include "sim/pvp/gen/pm_maps.h"
 #include "sim/pvp/gen/pm_balance.h"
+#include "sim/pvp/gen/pm_almanac_text.h"
 #include "sim/pvp/gen/pm_native_bridge.h"
 #include "sim/pvp/gen/pm_team_maps.h"
 #include "core/fsutil.h"
+#include "core/seat_policy.h"
 #include "core/trace.h"
 #include "sim/typed72_app/metadata_projection.h"
 #include "sim/typed72_app/value_snapshot_sink.h"
@@ -1515,6 +1517,7 @@ J campaign78_checks(){
 #include "pvp79_checks.inc"
 #include "pvp80_checks.inc"
 #include "pvp81_checks.inc"
+#include "pvp82_checks.inc"
 #include "flying80_checks.inc"
 #include "charm79_checks.inc"
 int main(int argc,char** argv){
@@ -1526,7 +1529,7 @@ int main(int argc,char** argv){
     SDL_SetMainReady();gil::init();data::set_data_dir("extract/data");pg::install_pygame();init_pvp_modules();
     J result={{"checks",J::array()},{"failures",0}};int failures=0;
     const char* only=std::getenv("PVP76R3_AUDIT_CASE");
-    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks},{"pvp79_postr3",pvp79_followup_checks},{"pvp79_crowds",pvp79_crowd_checks},{"pvp79_r5",pvp79_r5_checks},{"charm79",charm79_checks},{"pvp80",pvp80_checks},{"flying80",flying80_checks},{"timeout81",timeout81_checks},{"pvp81",pvp81_checks}}){
+    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks},{"pvp79_postr3",pvp79_followup_checks},{"pvp79_crowds",pvp79_crowd_checks},{"pvp79_r5",pvp79_r5_checks},{"charm79",charm79_checks},{"pvp80",pvp80_checks},{"flying80",flying80_checks},{"timeout81",timeout81_checks},{"pvp81",pvp81_checks},{"pvp82",pvp82_checks}}){
         if(only&&name!=only)continue;
         std::cerr<<"RUN "<<name<<std::endl;J check={{"name",name}};try{
             auto evidence=fn();bool passed=true;

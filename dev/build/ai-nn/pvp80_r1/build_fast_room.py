@@ -1,16 +1,16 @@
-from build_runner import HERE,ROOT,LIB,read,sha,replace
+from build_runner import HERE,ROOT,OUT,BUILD,LIB,read,sha,replace
 from pathlib import Path
 import re
 import json
 import shutil
 import subprocess
 
-DEST=ROOT/'test_results/ai-pvp80-r1/reinforce-economy/room'
+DEST=OUT/'reinforce-economy/room'
 EXE=DEST/'b/Release/fast_room.exe'
 
 def build():
     manifest=read(ROOT/'dist/latest-native-release.json')
-    previous=read(ROOT/'test_results/ai-pvp80-r1/build.json')
+    previous=read(OUT/'build.json')
     assert sha(manifest['target'])==sha(LIB/'PvZPvPNative.exe')==previous['exe']
     assert all(sha(LIB/(n+'.lib'))==h for n,h in previous['libraries'].items())
     src=DEST/'source';src.mkdir(exist_ok=True,parents=True)
@@ -30,7 +30,7 @@ def build():
     cm=re.search(r'^CMAKE_COMMAND:INTERNAL=(.+)$',(LIB.parent/'CMakeCache.txt').read_text(encoding='utf8'),re.M)[1]
     subprocess.run([cm,'-S',src,'-B',DEST/'b','-G','Visual Studio 17 2022','-A','x64','-DPIN_SOURCE='+ROOT.as_posix(),'-DPIN_LIB='+LIB.as_posix()],check=True)
     subprocess.run([cm,'--build',DEST/'b','--config','Release','--target','fast_room','--parallel','1'],check=True)
-    for p in (ROOT/'test_results/ai-pvp80-r1/build/Release').glob('*.dll'):
+    for p in (BUILD/'Release').glob('*.dll'):
         shutil.copyfile(p,EXE.parent/p.name)
     (DEST/'build.json').write_text(json.dumps(dict(exe=sha(EXE),release=previous['exe'],libs=previous['libraries'],header=sha(src/'study_ranked_heads.h'),source=sha(src/'fast_room.cpp'))),encoding='utf8')
 if __name__=='__main__':build()

@@ -1,7 +1,7 @@
 from common import *
 from collections import Counter
 from contextlib import contextmanager
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory,mkdtemp
 import hashlib
 import subprocess
 import prepare
@@ -46,8 +46,15 @@ def signatures(sc):
     return tuple(s+'|'+'|'.join(sorted(sc['decks'][s])) for s in ('plant','zombie'))
 
 @contextmanager
+def scratch_dir(prefix):
+    if os.environ.get('PVP80_DELETE_SCRATCH','0')=='1':
+        with TemporaryDirectory(prefix=prefix,dir=WORK) as tmp:yield Path(tmp)
+    else:
+        yield Path(mkdtemp(prefix=prefix,dir=WORK))
+
+@contextmanager
 def corpus(sc):
-    with TemporaryDirectory(prefix='seed-',dir=WORK) as tmp:
+    with scratch_dir('seed-') as tmp:
         p=Path(tmp);save(p/'opening.json',sc)
         proc=native_run([TOOLS/'native_cold_export.exe',p/'opening.json',p/'cold.json','--draw-only',p/'draw.json'],
                             cwd=RELEASE,capture_output=True,check=True,timeout=120)
@@ -70,7 +77,8 @@ def match(p,sc,side,path=(),model=None,probe=False,training_later=False):
                          '--limit-seconds','1200','--control-hz','15'],cwd=RELEASE,env={**os.environ,'PVZ_BRANCH_CONFIG':str(cf)},
                         capture_output=True,timeout=600)
     if proc.returncode:raise RuntimeError(proc.stderr.decode('utf8','replace')[-600:])
-    header,footer=[json.loads(line) for line in log.read_text(encoding='utf8').splitlines()];log.unlink()
+    header,footer=[json.loads(line) for line in log.read_text(encoding='utf8').splitlines()]
+    if os.environ.get('PVP80_DELETE_SCRATCH','0')=='1':log.unlink()
     assert not footer['ai_error'] and header['seed']==sc['seed'] and header['decks']==sc['decks'] and header['rules']==sc['rules']
     st=footer['study'][side];events=st['events']
     assert len(events)<=(2 if side=='plant' else 1)

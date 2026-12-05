@@ -35,19 +35,21 @@
     bool team_mode=false;
     // pvp native_audio.NativeAudio: bounded presentation sound events (never touches RNG).
     std::deque<J> audio_events;int64_t audio_sequence=0;std::map<std::pair<std::string,std::optional<int64_t>>,int64_t> audio_last;
-    void audio_emit(const std::string& name,std::optional<Point> position,std::optional<int64_t> at_tick={}){
+    // PvP82: `seat` marks a sound only its seat should hear (resource pickups).
+    void audio_emit(const std::string& name,std::optional<Point> position,std::optional<int64_t> at_tick={},const std::string& seat={}){
         if(name.empty()||name.size()>64*4||name.find_first_of("/\\.:")!=std::string::npos)return;
         J point=nullptr;std::optional<int64_t> column;
         if(position&&std::isfinite(position->x)&&std::isfinite(position->y)){
             point=J::array({pvz::py::roundn(position->x,1),pvz::py::roundn(position->y,1)});
             column=int64_t(point[0].get<double>()/(battle.runtime.tile*4.));
         }
-        const int64_t tick=at_tick.value_or(battle.heroes.tick);const auto bucket=std::pair{name,column};
+        const int64_t tick=at_tick.value_or(battle.heroes.tick);const auto bucket=std::pair{seat.empty()?name:name+"|"+seat,column};
         const auto found=audio_last.find(bucket);if(tick-(found==audio_last.end()?-1000:found->second)<20)return;
         audio_last[bucket]=tick;
         if(audio_last.size()>512)std::erase_if(audio_last,[&](const auto& item){return !(tick-item.second<500);});
         ++audio_sequence;
         audio_events.push_back({{"id",audio_sequence},{"tick",tick},{"name",name},{"position",point}});
+        if(!seat.empty())audio_events.back()["seat"]=seat;
         if(audio_events.size()>128)audio_events.pop_front();
     }
     // Native sounds played before journal row `mark` (Sound::journal_mark <= mark); all by default.
@@ -71,7 +73,7 @@
         // only an event delivered as it happens has that source (journal rows flush later).
         if(!at)at=source_at;
         if(!at&&mark==size_t(-1)&&battle.runtime.sound_source)at=battle.runtime.sound_source();
-        audio_emit(sound,at);
+        audio_emit(sound,at,{},kind=="income"?row.value("side",std::string{}):std::string{});
     }
     J audio_snapshot(){
         drain_sounds();const int64_t tick=battle.heroes.tick;

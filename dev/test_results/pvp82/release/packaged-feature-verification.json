@@ -1,0 +1,47 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "pvp82",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-pvp82-5e252d1cd52a-3f64e67a\\results.json"
+    },
+    {
+      "case": "pvp81",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-pvp81-5e252d1cd52a-3f64e67a\\results.json"
+    },
+    {
+      "case": "timeout81",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-timeout81-5e252d1cd52a-3f64e67a\\results.json"
+    },
+    {
+      "case": "pvp80",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-pvp80-5e252d1cd52a-3f64e67a\\results.json"
+    },
+    {
+      "case": "flying80",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-flying80-5e252d1cd52a-3f64e67a\\results.json"
+    },
+    {
+      "case": "pvp78ai",
+      "checks": 1,
+      "passed": true,
+      "executable_sha256": "3f64e67ab6630b950a13e5ef10b4c2fa86fcdc0e3c7702d2e5f8566a2b26fdf9",
+      "report": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\test_results\\pvp82\\release\\packaged-gift-pvp78ai-5e252d1cd52a-3f64e67a\\results.json"
+    }
+  ]
+}

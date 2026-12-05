@@ -1214,8 +1214,8 @@
    "production_changes": []
   },
   "match_probe.cpp": {
-   "source_sha256": "0403274676596d2efb0702265bc4ff76bffb667677f8c40f8086c8a3247c7107",
-   "generated_sha256": "e4d7c5f467d6daf46d61987f34e12a89f6f26ec1670c1ac1d1dc6071089cb1be",
+   "source_sha256": "059359e3bc389a270dc58064c47e696a4b89a34a78a5f8daf17a83a40cf72810",
+   "generated_sha256": "52ba727cf558095398d7d0cb3ce6649d86de0bfbb715a582a64e46ed27264941",
    "removed": [
     "spawn_events.push_back({\"black_armor\",name});",
     "spawn_events.push_back({\"spawn_blocked\",card});"
@@ -1246,8 +1246,8 @@
    "production_changes": []
   },
   "snapshot_layer.inc": {
-   "source_sha256": "c45fedb1290ec70ad9ab2788c8e03f7b1e92b6469d2843c50ff867ec9d922c11",
-   "generated_sha256": "c45fedb1290ec70ad9ab2788c8e03f7b1e92b6469d2843c50ff867ec9d922c11",
+   "source_sha256": "c3b7e30a09f7bd932799a4c65c1f2fb28f9212c7d9c459448e02fdf96918ad1b",
+   "generated_sha256": "e7e954bd3abf5720f9d6805130853cd67412a9765a3a2302a9a2fdd3579f1f52",
    "removed": [],
    "production_observers": [],
    "production_changes": []

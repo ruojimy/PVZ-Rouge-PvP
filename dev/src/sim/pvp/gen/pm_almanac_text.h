@@ -5,5 +5,6 @@ namespace pvz { namespace pm_almanac_text {
 V module_ns();
 void init();
 extern V NOTES;
+extern V BRIEF;
 V f_brief(const Args& A);
 }}  // namespace pvz::pm_almanac_text

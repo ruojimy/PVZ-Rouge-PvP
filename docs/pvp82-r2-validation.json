@@ -1,0 +1,438 @@
+{
+  "revision": "pvp82-r2",
+  "version": "1.6.0.82-typed.20261205-r2",
+  "android_version_code": 1205096,
+  "file_integrity": {
+    "PvZ-PvP-Native-20261205-pvp82-r2.zip": {
+      "sha256": "01dae80f5c40f9b9b1d2be968cf674059a66ca8dbfc1bac54e2e64b3af46b01c",
+      "bytes": 174710958
+    },
+    "PvZ-PvP-Native-1.6.0.82-typed.20261205-r2-1205096-pvp82r2-20261205-a.apk": {
+      "sha256": "7cf049ba4d3b4b34107cf3ceb452271efa77b7704c5026f106e3e8bd4bf33401",
+      "bytes": 197355304
+    },
+    "develop-PvZ-PvP-Native-20261205-pvp82-r2.zip": {
+      "sha256": "8bea05a54e3a821a85d1802ae569fa8f40d5cd8c931490bb882dc6bda39d02c2",
+      "bytes": 107327111
+    },
+    "PvZ-PvP80-AI-v1.zip": {
+      "sha256": "f64f626a7b6ebabce5fb7d1aced91eb773c5b101288a7e4d8b933d3c8432a8eb",
+      "bytes": 1542682
+    }
+  },
+  "targeted_checks": [
+    {
+      "name": "pvp82",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "82.plant_zombie_conversion",
+          "passed": true
+        },
+        {
+          "id": "82.gloom_hero_damage",
+          "passed": true
+        },
+        {
+          "id": "82.relic_producer_protection",
+          "passed": true
+        },
+        {
+          "id": "82.secret_speed",
+          "passed": true
+        },
+        {
+          "id": "82.seal_view_window",
+          "passed": true
+        },
+        {
+          "id": "82.dense_shell_priority",
+          "passed": true
+        },
+        {
+          "id": "82.pickup_audio_seat",
+          "passed": true
+        },
+        {
+          "id": "82.minimap_aspect",
+          "passed": true
+        },
+        {
+          "id": "82.seal_camera_app",
+          "passed": true
+        },
+        {
+          "id": "82.texture_switch_clears_world_tiles",
+          "passed": true
+        },
+        {
+          "id": "82.adventure_save_reload",
+          "passed": true
+        },
+        {
+          "id": "82.adventure_day_flow",
+          "passed": true
+        },
+        {
+          "id": "82.seal_hero_hp",
+          "passed": true
+        },
+        {
+          "id": "82.coop_variant_unready",
+          "passed": true
+        },
+        {
+          "id": "82.difficulty_persist",
+          "passed": true
+        },
+        {
+          "id": "82.almanac_brief",
+          "passed": true
+        },
+        {
+          "id": "82.seal_replay",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp81",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "81.catalog_and_lantern",
+          "passed": true
+        },
+        {
+          "id": "81.flight_rest",
+          "passed": true
+        },
+        {
+          "id": "81.defender_ceiling",
+          "passed": true
+        },
+        {
+          "id": "81.room_names",
+          "passed": true
+        },
+        {
+          "id": "81.duo_whole_sky",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "timeout81",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "81.host_deadline",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp80",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "80.catalog",
+          "passed": true
+        },
+        {
+          "id": "80.mine_hp",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus",
+          "passed": true
+        },
+        {
+          "id": "80.asparagus_hero",
+          "passed": true
+        },
+        {
+          "id": "80.squash_splash",
+          "passed": true
+        },
+        {
+          "id": "80.grave_status",
+          "passed": true
+        },
+        {
+          "id": "80.sky",
+          "passed": true
+        },
+        {
+          "id": "80.hybrid_soil",
+          "passed": true
+        },
+        {
+          "id": "80.cabbage_empty_lane",
+          "passed": true
+        },
+        {
+          "id": "80.empty_sky_interval",
+          "passed": true
+        },
+        {
+          "id": "80.air_shells",
+          "passed": true
+        },
+        {
+          "id": "80.host_invites",
+          "passed": true
+        },
+        {
+          "id": "80.campaign_bots",
+          "passed": true
+        },
+        {
+          "id": "80.policy",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "flying80",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "plant:旋转菠萝//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转菠萝//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:海蘑菇/secret:水兵/dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:旋转芜菁//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:芦笋战机//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:幽灵辣椒//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:三叶草//dense/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/single/copy",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/direct",
+          "passed": true
+        },
+        {
+          "id": "plant:路灯花/secret:光疗/dense/copy",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp78ai",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "ai78.native_drafts",
+          "passed": true
+        },
+        {
+          "id": "ai78.advice",
+          "passed": true
+        },
+        {
+          "id": "ai78.test_mode",
+          "passed": true
+        },
+        {
+          "id": "ai78.team_combat",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "pvp79",
+      "passed": true,
+      "evidence": [
+        {
+          "id": "pvp79.darts",
+          "passed": true
+        },
+        {
+          "id": "pvp79.poison",
+          "passed": true
+        },
+        {
+          "id": "pvp79r3.pineapple_health_bar",
+          "passed": true
+        },
+        {
+          "id": "pvp79.reflect",
+          "passed": true
+        },
+        {
+          "id": "pvp79.pogo",
+          "passed": true
+        },
+        {
+          "id": "pvp79.catalog_and_pools",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.deployment_prices",
+          "passed": true
+        },
+        {
+          "id": "pvp79.brains",
+          "passed": true
+        },
+        {
+          "id": "pvp79.sun",
+          "passed": true
+        },
+        {
+          "id": "pvp79.basin_layout",
+          "passed": true
+        },
+        {
+          "id": "pvp79.rooms",
+          "passed": true
+        },
+        {
+          "id": "pvp79.shop_pixels",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.secret_ranges",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.lethal_animations",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.hero_hits",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.equipment",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.butter_frames",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.rally_groups",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_cards",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_squad_tactics",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.dual_replay",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.tutorial_controls",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "android": {
+    "device": "Android API 35 emulator",
+    "upgrade": "in-place over 1205095, firstInstallTime unchanged, 3908 assets unpacked",
+    "real_device_verified": false
+  },
+  "full_suite_rerun": false,
+  "product_acceptance": false
+}

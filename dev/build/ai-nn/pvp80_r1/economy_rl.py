@@ -7,6 +7,7 @@ from experiment import OUT,SHIPPED,save,read,get,write_receipt,sha,timestamp,gam
 from collections import Counter
 from pathlib import Path
 import json
+import os
 import random
 import subprocess
 import sys
@@ -15,7 +16,7 @@ import time
 REC=DEST/'receipts'
 MODELS=DEST/'models'
 SPLITS={'train':(184210000,192),'validate':(184410000,32),'blind':(184610000,64)}
-REPLAY=OUT/'draft-branches'
+REPLAY=Path(os.environ.get('PVP80_REPLAY_DIR',OUT/'draft-branches'))
 CLASS_KEYS=[]
 ATTACK={'shoot','laser','mortar','chili','squash','ash','doom','cannon','chomp','mine','spike','flying56','reed61'}
 

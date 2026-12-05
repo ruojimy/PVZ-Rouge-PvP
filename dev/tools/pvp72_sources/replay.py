@@ -17,7 +17,8 @@ MAX_BYTES = 64 * 1024 * 1024
 SPEEDS = (.25, .5, 1., 2., 4., 8.)
 INPUT_FIELDS = ('type', 'seq', 'move', 'jump', 'edge', 'card', 'x', 'y',
                 'facing', 'grave', 'copy', 'resource', 'right', 'target', 'clear', 'request',
-                'op', 'side', 'slot', 'value', 'max', 'what', 'night', 'id', 'field', 'units', 'color')
+                'op', 'side', 'slot', 'value', 'max', 'what', 'night', 'id', 'field', 'units', 'color',
+                'w', 'h')  # PvP82 seal_view window size
 
 
 def _replay_snapshot(battle):

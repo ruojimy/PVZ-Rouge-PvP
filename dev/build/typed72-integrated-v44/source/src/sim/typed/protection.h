@@ -25,6 +25,8 @@ struct UnitProtectionState {
     Field<double> reaper_hurt;
     bool lock_done = false;
     Field<bool> locked;
+    // PvP82 解除封印: inside a holder's view window this tick (recomputed by ZombieSecretRuntime).
+    bool seal_view = false;
 };
 
 // Borrowed views point at a unit's authoritative fields. They do not clone a
@@ -50,7 +52,11 @@ public:
     // When unset (fixtures), the raw catalog policy in `cards` is used.
     std::function<const ProducerPolicy&(Seat,const std::string&)> resolve;
     const ProducerPolicy& policy(Seat side,const std::string& key)const{return resolve?resolve(side,key):cards.at(key);}
-    std::array<std::optional<std::string>,4> selected_grave;
+    std::array<std::optional<std::string>,4> selected_grave;  // pre-PvP82 解除封印 (no longer protects)
+    // PvP82 解除封印: each holder's camera window, centred on (x,y) or following its Dave.
+    struct SealView {bool follow=true;double x=0.,y=0.,w=0.,h=0.;};
+    std::array<SealView,4> seal_view{};
+    static constexpr double seal_factor=.85;
     int64_t until = 0;
     double producer_factor = 1.;
     bool deathmatch = false;

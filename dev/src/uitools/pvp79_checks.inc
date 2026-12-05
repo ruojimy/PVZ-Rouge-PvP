@@ -468,6 +468,16 @@ J pvp79_checks(){
         };
         for(int i=0;i<18;++i){control();session->step();}
         const auto view=session->ai_control_view(Seat::zombie);
+        if(!pvz::seat_policy::installed().is_null()){
+            // PvP80+ (PvP82 review): with the seat policy installed its "flags" head owns the
+            // two-flag split and FlagController blocks every scripted r22 rally/rally_group.
+            // Every accepted flag command therefore comes from the policy, never the scripted squads.
+            const auto log=control();
+            expect(log.count("dual_rally_two_targets")||log.count("dual_rally_pincer")||log.count("dual_rally_regroup"),"scripted squad layer did not run");
+            for(const auto& cmd:accepted)expect(cmd.at("type")=="rally"||cmd.at("type")=="rally_group","unexpected flag command "+cmd.dump());
+            const bool split=view.rally_point.has_value()&&view.blue_rally.has_value();
+            return J{{"policy_owned_flags",true},{"policy_split",split},{"accepted",accepted}};
+        }
         expect(view.rally_point&&view.blue_rally,"r22 missing two flags "+accepted.dump());
         int reds=0,blues=0;
         for(const auto& unit:view.units)if(unit.rally_group){

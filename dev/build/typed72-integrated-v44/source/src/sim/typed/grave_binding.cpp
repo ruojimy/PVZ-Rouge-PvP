@@ -59,7 +59,7 @@ void GraveBinding::erase(const PlantRef& plant) {
 void GraveBinding::cancel(const Link& link,GraveBindingReason reason) {
     erase(link.plant);
     cancelled_[link.plant.get()]=link.plant;
-    link.plant->hp.set(0.);link.plant->dead.set(DeathMarker(0.));
+    link.plant->natural_end=true;link.plant->hp.set(0.);link.plant->dead.set(DeathMarker(0.));
     event(GraveBindingEventKind::cancelled,link,reason);
 }
 void GraveBinding::before_native_tick() {
@@ -114,7 +114,7 @@ std::shared_ptr<const GraveBinding::Link> GraveBinding::draw_target(size_t index
 void GraveBinding::close() {
     if(closed_)return;
     for(const auto& link:links_) {
-        link->plant->hp.set(0.);link->plant->dead.set(DeathMarker(0.));
+        link->plant->natural_end=true;link->plant->hp.set(0.);link->plant->dead.set(DeathMarker(0.));
     }
     links_.clear();by_plant_.clear();cancelled_.clear();closed_=true;
 }

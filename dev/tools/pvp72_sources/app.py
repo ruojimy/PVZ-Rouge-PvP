@@ -32,6 +32,10 @@ from .teams import SEATS, scripted, team_of, local_perspective
 MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
 
 
+# PvP82: per-mode difficulty choices kept in settings.json (single adventure and co-op variants).
+DIFFICULTY_KEYS = ("adventure78_level", "coop78_level_adventure", "coop78_level_lottery", "coop78_level_izombie")
+
+
 def input_block_reason(state, view):
     """Why the local client is not sending input right now, or None if it is.
 
@@ -321,6 +325,10 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
                 self.state["numeric_cd"] = bool(value.get("numeric_cd", True))
                 for key in ("fullscreen", "low_effects", "sound", "music", "tutorial_seen", "save_replays"):
                     self.state[key] = bool(value.get(key, self.state[key]))
+                # PvP82: 单人闯关 / co-op difficulty levels survive a restart.
+                for key in DIFFICULTY_KEYS:
+                    if value.get(key) in (1, 2, 4):
+                        self.state[key] = value[key]
                 self.state["volume"] = min(1., max(0., _finite_float(value.get("volume", .35))))
                 self.state['music_volume']=min(1.,max(0.,_finite_float(value.get('music_volume',.25))))
                 from .display_pipeline import load_settings as load_display_settings
@@ -378,6 +386,9 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
                  "touch_layout": self.state.get("touch_layout") or {}}
         for key in ("fullscreen", "low_effects", "sound", "volume", "music", "music_volume", "tutorial_seen", "save_replays"):
             value[key] = self.state[key]
+        for key in DIFFICULTY_KEYS:
+            if self.state.get(key) in (1, 2, 4):
+                value[key] = self.state[key]
         for key in ('world_quality','display_filter','display_budget'):
             value[key]=self.state[key]
         self.settings_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1668,6 +1679,7 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
                 self.message(('铲子：左键铲除，右键跳过保护壳；水盆右键变花盆。触屏自动／左／右切换，长按右键；%s取消' % self.binding_name('cancel')) if self.state['shovel'] else '')
         elif kind == 'cancel_action':
             self.cancel_battle_action()
+            self.state['seal_camera']=None    # PvP82 解除封印: the camera returns to the zombie Dave
         elif kind == "select_card":
             self.state['rally']=False
             self.state['teleport']=False
@@ -1919,7 +1931,6 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
         graves = self.graves_at(x,y)
         if side == "zombie" and graves:
             self.state["grave"] = graves[0]["id"]
-            self.sync_selected_grave()
             if not self.state.get("selected_card"):
                 self.message("已选择出兵墓碑")
                 return
@@ -2076,6 +2087,7 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
             return
         if event.key == self.state["bindings"]["cancel"]:
             self.cancel_battle_action()
+            self.state["seal_camera"] = None    # PvP82 解除封印: back to the zombie Dave
         elif event.key == self.state["bindings"]["page"]:
             self.action(("battle_page",))
         elif event.key == self.state["bindings"]["command"]:
@@ -2083,8 +2095,8 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
         elif event.key in [self.state['bindings'].get(k) for k in ('teleport','rally','shovel','pause','gift')]:
             key=next(k for k in ('teleport','rally','shovel','pause','gift') if self.state['bindings'].get(k)==event.key)
             if not getattr(event,'repeat',False):self.action((key,))
-        elif self.grave_nav_key(event.key):
-            pass
+        elif self.seal_pan_key(event.key):
+            pass                          # held arrows pan the 解除封印 camera
         elif event.key == pg.K_h and self.mode == "local":
             self.action(("active_side", "zombie" if self.state["active_side"] == "plant" else "plant"))
         elif event.key == self.state["bindings"]["copy"]:
@@ -2116,48 +2128,100 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
                     self.state["selected_card"] = choices[index];self.state['shovel']=False
                     self.copy_hint()
 
-    def sync_selected_grave(self):
-        """解除封印: tell the authority which grave is chosen (it gets 75% protection)."""
-        grave = self.state.get("grave")
-        if grave and self.holds_secret("zombie", "zsecret:解除封印") and "zombie" in self.local_sides():
-            self.input("zombie", "select_grave", grave=grave)
+    def seal_side(self):
+        """PvP82 解除封印: the local zombie seat whose camera may leave its Dave."""
+        side = self.state.get("active_side")
+        if (self.state.get("screen") != "room" or self.view.get("phase") != "battle" or self.view.get("result")
+                or not str(side).startswith("zombie") or side not in self.local_sides()):
+            return None
+        return side if self.holds_secret(side, "zsecret:解除封印") else None
 
-    def grave_nav_key(self, key):
-        """解除封印: arrow-style keys step the chosen grave across the map.
-
-        Uses the zombie movement bindings (free online, where both factions
-        walk with the plant keys) plus 墓碑↓; the mouse still picks graves."""
-        if self.mode not in ("host", "guest") or self.state.get("active_side") != "zombie":
-            return False
+    def seal_pan_keys(self):
+        """Arrow-style bindings that pan the 解除封印 camera. Online both factions
+        walk with the plant keys, so the zombie keys are free; in a local match
+        they still move the zombie Dave and only the minimap moves the camera."""
+        if self.mode not in ("host", "guest") or not self.seal_side():
+            return {}
         binds = self.state["bindings"]
-        moves = {binds.get("zombie_left"): (-1, 0), binds.get("zombie_right"): (1, 0),
-                 binds.get("zombie_jump"): (0, -1), binds.get("grave_down"): (0, 1)}
-        if key not in moves or not self.holds_secret("zombie", "zsecret:解除封印"):
+        return {binds.get("zombie_left"): (-1, 0), binds.get("zombie_right"): (1, 0),
+                binds.get("zombie_jump"): (0, -1), binds.get("grave_down"): (0, 1)}
+
+    def seal_pan_key(self, key):
+        return key in self.seal_pan_keys()
+
+    def seal_camera_center(self):
+        camera = getattr(self.renderer, "camera", None)
+        if not camera:
+            return None
+        left, top, scale, rect, width = camera
+        return [(left + rect.w/scale/2) % width, top + rect.h/scale/2]
+
+    def set_seal_camera(self, point):
+        """Move (point) or recentre on Dave (None); the window is sent with the next sync."""
+        if point is None:
+            self.state["seal_camera"] = None
+            return
+        terrain = (self.view.get("battle") or {}).get("map") or self.view.get("map") or {}
+        width, height = terrain.get("width", 1), terrain.get("height", 1)
+        self.state["seal_camera"] = [point[0] % width, max(0., min(float(height), point[1]))]
+
+    def seal_minimap_click(self, position):
+        fit = getattr(self.renderer, "minimap_fit", None)
+        if not fit or not self.seal_side():
             return False
-        battle = self.view.get("battle") or {}
-        units = battle.get("units", [])
-        units = list(units.values()) if isinstance(units, dict) else units
-        graves = [u for u in units if u.get("side") == "zombie" and u.get("behavior") == "grave" and u.get("hp", 0) > 0]
-        if not graves:
-            self.message("没有可选择的己方墓碑")
-            return True
-        width = (battle.get("map") or self.view.get("map") or {}).get("width", 1)
-        current = next((u for u in graves if u["id"] == self.state.get("grave")), None)
-        if current is None:
-            hero = (battle.get("players") or {}).get("zombie") or {}
-            origin = (hero.get("x", 0), hero.get("y", 0))
-        else:
-            origin = (current["x"], current["y"])
-        dx, dy = moves[key]
-        def offset(u):
-            return ((u["x"]-origin[0]+width/2) % width-width/2, u["y"]-origin[1])
-        ahead = [u for u in graves if u is not current and (offset(u)[0]*dx > 1 if dx else offset(u)[1]*dy > 1)]
-        pool = ahead or [u for u in graves if u is not current] or graves
-        choice = min(pool, key=lambda u: (abs(offset(u)[0])+abs(offset(u)[1])*2 if dx else abs(offset(u)[1])+abs(offset(u)[0])*.5, u["id"]))
-        self.state["grave"] = choice["id"]
-        self.sync_selected_grave()
-        self.message("已选择墓碑：%s（小地图已标出）" % choice.get("card", {}).get("name", "墓碑"))
+        x, y, w, h, width, height = fit
+        self.set_seal_camera(((position[0]-x)/max(1, w)*width, (position[1]-y)/max(1, h)*height))
+        self.message("视角已移动，按取消键回到僵尸戴夫")
         return True
+
+    def update_seal_camera(self, dt):
+        """Pan with held keys and report the camera window to the authority.
+
+        The window (centre or "follow Dave", plus its world size at the current
+        zoom and screen) is resent only when it changes, at most 8 times a second."""
+        side = self.seal_side()
+        self.state["seal_side"] = side
+        if side is None:
+            self.state["seal_camera"] = None
+            self.state["seal_sent"] = None
+            return
+        keys = self.keys()
+        def pressed(key):
+            if key is None:
+                return False
+            if key in self.held_keys:
+                return True
+            try:
+                return bool(keys[key])
+            except (IndexError, KeyError, TypeError):
+                return False
+        dx = dy = 0
+        if input_block_reason(self.state, self.view) is None and not self.state.get("confirm_leave"):
+            for key, (kx, ky) in self.seal_pan_keys().items():
+                if pressed(key):
+                    dx += kx; dy += ky
+        camera = getattr(self.renderer, "camera", None)
+        if (dx or dy) and camera:
+            tile = ((self.view.get("battle") or {}).get("map") or {}).get("tile_size", 48)
+            center = self.state.get("seal_camera") or self.seal_camera_center()
+            if center:
+                step = tile * 18 * min(.1, dt)
+                self.set_seal_camera((center[0] + dx*step, center[1] + dy*step))
+        if not camera:
+            return
+        left, top, scale, rect, width = camera
+        size = (round(rect.w/scale), round(rect.h/scale))
+        point = self.state.get("seal_camera")
+        report = (side, size, None if point is None else (round(point[0]), round(point[1])))
+        self.state["seal_clock"] = self.state.get("seal_clock", 0.) + dt
+        if report == self.state.get("seal_sent") or self.state["seal_clock"] < .12:
+            return
+        data = dict(w=float(size[0]), h=float(size[1]))
+        if point is not None:
+            data.update(x=float(point[0]), y=float(point[1]))
+        if not self.input(side, "seal_view", **data):
+            self.state["seal_sent"] = report
+            self.state["seal_clock"] = 0.
 
     def navigate_controls(self, key, modifiers=0):
         """Navigate the current topmost renderer control list, never gameplay."""
@@ -2249,6 +2313,9 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
             return
         self.state["keyboard_focus"] = None
         action = self.renderer.hit(position)
+        if action == ('seal_minimap',) and button == 1 and self.seal_minimap_click(position):
+            self.pointer_capture = None
+            return
         if action == ('rally',) and button==1:
             self.begin_rally(position);self.pointer_capture=None;return
         if (action is None and self.view.get("phase") == "battle" and
@@ -2878,6 +2945,7 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
         self.touch.update(dt)
         self._sync_text_input()
         self.move_inputs(dt)
+        self.update_seal_camera(dt)
         if prof:prof.mark('input_network')
         if self.room:
             if self.ai_room is not None:
@@ -2904,6 +2972,9 @@ class Application(MapEditing, ReplayUI, SpectatorUI, PveUI):
                 seeking=p.target is not None
                 if seeking!=getattr(self,'_audio_seeking',False):self.game_audio.reset()
                 self._audio_seeking=seeking
+            # PvP82: a player hears only its own pickups; replays and spectators hear all.
+            self.state['audio_seats']=(None if self.state.get('screen')=='replay' or self.view.get('spectating')
+                                       else self.local_seats())
             self.game_audio.update(audio_view,self.state)
         if prof:prof.mark('network_publish')
         if self.state.get("leave_pending"):

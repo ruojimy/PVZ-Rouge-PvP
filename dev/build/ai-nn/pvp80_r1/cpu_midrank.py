@@ -16,6 +16,12 @@ D=STUDY/'cpu-midrank-01'
 REC=D/'receipts'
 SEEDS={'collect':210710000,'blind':210810000}
 CORES={3:[2,8,18],4:[2,8,18,20],5:[2,4,8,18,20],2:[2,18],1:[18]}
+# Continuous evolution: when PARENT names the previous generation's draft, both collection and
+# refitting start from it instead of the shipped heads. ANCHOR_DRIFT bounds the cumulative
+# relative change of the zombie output layer from the shipped weights.
+PARENT=None
+ANCHOR_DRIFT=None
+BLIND_STYLE='top8'
 
 
 def train(name, fresh_files=None, revision=None):
@@ -41,7 +47,14 @@ def train(name, fresh_files=None, revision=None):
                all(sc['rules'][s+'_slots']==len(sc['decks'][s])==7 for s in e.SIDES)
                for row in rows+valid for sc in row['openings'].values())
     x,y=features(rows);v,vy=features(valid)
-    draft=deepcopy(e.read(e.BASE[0]));w=np.asarray(draft['zombie']['output']['weights'][0],np.float32)
+    w0=np.asarray(e.read(e.BASE[0])['zombie']['output']['weights'][0],np.float32)
+    draft=deepcopy(e.read(PARENT or e.BASE[0]));w=np.asarray(draft['zombie']['output']['weights'][0],np.float32)
+    own=[r for r in e.get(D/'collect.gz')] if (D/'collect.gz').exists() else []
+    holdout=None
+    if own:
+        xh,yh=features(own)
+        holdout=dict(rows=len(own),parent=accuracy(xh,yh,w),shipped=accuracy(xh,yh,w0),
+                     parent_scores=(xh@w).tolist(),shipped_scores=(xh@w0).tolist(),utility=yh.tolist())
     scale=max(.001,float(np.sqrt(np.mean(np.sum(x*x,axis=1)))))
     tau=max(.02,float(np.median(abs(x@w))))
     def mid(r):
@@ -61,6 +74,9 @@ def train(name, fresh_files=None, revision=None):
     delta=residual*tau/scale
     trust=min(1.,.5*tau/max(1e-9,float(np.sqrt(np.mean((x@delta)**2)))))
     fitted=w+delta*trust
+    drift=float(np.linalg.norm(fitted-w0)/np.linalg.norm(w0));clipped=False
+    if ANCHOR_DRIFT is not None and drift>ANCHOR_DRIFT:
+        fitted=w0+(fitted-w0)*(ANCHOR_DRIFT/drift);clipped=True
     assert np.isfinite(fitted).all() and np.max(abs(fitted-w))>1e-6
     draft['zombie']['output']['weights']=[fitted.tolist()]
     dp=D/(name+'-draft.json');pp=D/(name+'-policy.json')
@@ -71,7 +87,12 @@ def train(name, fresh_files=None, revision=None):
     reread=e.games.prepare.load_heads(dp)[0]['zombie']['output'][0][0]
     np.testing.assert_array_equal(fitted,reread)
     e.save(D/(name+'.json'),dict(train=len(rows),midrank=sum(map(mid,rows)),validation=len(valid),
-        baseline=accuracy(v,vy,w),candidate=accuracy(v,vy,reread),parent=e.sha(e.SHIPPED),
+        baseline=accuracy(v,vy,w0),parent_validation=accuracy(v,vy,w),candidate=accuracy(v,vy,reread),parent=e.sha(e.SHIPPED),
+        parent_draft=str(PARENT) if PARENT else None,parent_draft_sha=e.sha(PARENT) if PARENT else None,
+        step_relative=float(np.linalg.norm(reread-w)/np.linalg.norm(w0)),
+        drift_from_shipped=float(np.linalg.norm(reread-w0)/np.linalg.norm(w0)),drift_clipped=clipped,
+        validation_scores=dict(shipped=(v@w0).tolist(),parent=(v@w).tolist(),candidate=(v@reread).tolist(),utility=vy.tolist()),
+        holdout_own_collect=holdout,
         policy=e.sha(pp),draft=e.sha(dp),gpu=trainer.stats,trust=trust,
         recent_fresh_pairs=min(256,len(fresh)),fresh_receipts=e.sha(D/'collect.gz') if name=='refit' else None,
         fresh_sources={str(p.relative_to(STUDY)):e.sha(p) for p in fresh_files}))
@@ -81,7 +102,7 @@ def matches(phase,cfg,workdir,count=4,rotation=None):
     import cool_pool as pool
     from branches import utility
     from live_batch_draft import LiveBatchDraft
-    models=[e.BASE]
+    models=[e.BASE] if (phase=='blind' or PARENT is None) else [(PARENT,e.games.prepare.load_heads(PARENT))]
     policies=[e.SHIPPED]
     if phase=='blind':
         report=e.read(D/'refit.json');dp=D/'refit-draft.json';pp=D/'refit-policy.json'
@@ -109,7 +130,8 @@ def matches(phase,cfg,workdir,count=4,rotation=None):
             if len(top)<max(ranks):return natural
             rank=ranks[arm];choice.update(top=top,chosen=top[rank-1],rank=rank,natural=natural)
             return rank
-        sc,err=e.draft_api.draft(seed,*models[model],builtin,'top8',branch=select if phase=='collect' else None,
+        sc,err=e.draft_api.draft(seed,*models[model],builtin,BLIND_STYLE if phase=='blind' else 'top8',
+                                 branch=select if phase=='collect' else None,
                                  fast_room=EXE,gpu_ranker=scorers[model])
         row=dict(seed=seed,foe='r22' if builtin else 'shipped',arm=arm,step=step,choice=choice,label=label)
         if err or (phase=='collect' and not choice):row['reject']=err or 'not enough legal ranks'
@@ -121,7 +143,7 @@ def matches(phase,cfg,workdir,count=4,rotation=None):
         return row
     rows=[];todo=list(range(count))
     try:
-        for model in models:scorers.append(LiveBatchDraft(*model,temperature_limit=80))
+        for model in models:scorers.append(LiveBatchDraft(*model,temperature_limit=cfg['gpu_pause_c']))
         for attempt in range(8):
             jobs=[(i,a,attempt) for i in todo for a in (0,1)]
             if not jobs:break

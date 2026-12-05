@@ -6,6 +6,7 @@ namespace pvz { namespace pm_app {
 V module_ns();
 void init();
 extern V MAX_SNAPSHOT_BYTES;
+extern V DIFFICULTY_KEYS;
 extern V SNAPSHOT_BACKLOG_BYTES;
 V f_input_block_reason(const Args& A);
 V f__finite_float(const Args& A);
@@ -160,8 +161,13 @@ struct C_Application : pm_replay_ui::C_ReplayUI {
     virtual V m_turn_plant_at(const Args& A);
     virtual V m_graves_at(const Args& A);
     virtual V m_keyboard(const Args& A);
-    virtual V m_sync_selected_grave(const Args& A);
-    virtual V m_grave_nav_key(const Args& A);
+    virtual V m_seal_side(const Args& A);
+    virtual V m_seal_pan_keys(const Args& A);
+    virtual V m_seal_pan_key(const Args& A);
+    virtual V m_seal_camera_center(const Args& A);
+    virtual V m_set_seal_camera(const Args& A);
+    virtual V m_seal_minimap_click(const Args& A);
+    virtual V m_update_seal_camera(const Args& A);
     virtual V m_navigate_controls(const Args& A);
     virtual V m_begin_rally(const Args& A);
     virtual V m_place_rally(const Args& A);

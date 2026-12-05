@@ -108,6 +108,9 @@ V C_ReplayUI::m_save_recording(const Args& A) {
     if ((!(L_manual).truthy() && !(py::m_get(pvz::getattr(self_v(), SY("state")), SV("save_replays"))).truthy())) {
         return V::none();
     }
+    if ((!(L_manual).truthy() && ((pvz::getattr(self_v(), SY("mode")) == SV("local")) || (py::m_get(py_or(pvz::getattr(L_room, (SV("rules")).sym(), V::none()), [&]() -> V { return py_dict({}); }), SV("local_test_mode"))).truthy()))) {
+        return V::none();
+    }
     L_key = V::tuple({pvz::getattr(pvz::getattr(L_recording, SY("battle")), SY("tick")), py::len(pvz::getattr(L_recording, SY("log"))), py::stdlib_call(SV("json.dumps"), Args({pvz::getattr(L_room, SY("result"))}, {{SY("sort_keys"), V(true)}}))});
     if ((!(L_manual).truthy() && (L_key == pvz::getattr(L_recording, SY("last_saved"))))) {
         return V::none();
