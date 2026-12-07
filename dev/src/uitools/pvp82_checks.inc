@@ -57,8 +57,8 @@ J pvp82_checks(){
         auto p=f.plant("忧郁蘑菇");auto& a=m.world.hero(Seat::zombie).frame;a.hp.set(40.);a.down.set(0.);
         {HeroContext scope(m.world,{Seat::zombie,Seat::plant,CombatPhase::plants,source_ref(p),{}});
          m.chain.damage.ordinary(CombatTarget::player(Seat::zombie),1.,20.);}
-        near(m.world.hero(Seat::zombie).frame.hp.get(),38.,"gloom hit on Zombie Dave");
-        return J{{"gloom_hero_damage",2}};
+        near(m.world.hero(Seat::zombie).frame.hp.get(),39.,"gloom hit on Zombie Dave");
+        return J{{"gloom_hero_damage",1}};
     }));
     // 第 11 项：遗骸让墓碑生产者的开局免伤延续到 80 秒以后。
     rows.push_back(scenario("82.relic_producer_protection",[](){

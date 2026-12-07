@@ -1168,9 +1168,10 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         // Lock-time secret switches, each from the same team set the source reads.
         const auto plant_has=[&](const char* key){return std::find(plant_team.begin(),plant_team.end(),std::string(key))!=plant_team.end();};
         battle.dense_planting=plant_has("secret:密植");
+        economy_rules.noon=plant_has("secret:正午");  // PvP82 r3: empty-field sky rate with 正午
         gas_secret=plant_has("secret:毒气");hardening=plant_has("secret:硬化");phototherapy=plant_has("secret:光疗");
         reeds.electrotherapy=plant_has("secret:电疗");
-        plant_rules.lantern_secret=phototherapy;navigation.cactus_secret=plant_has("secret:尖刺");navigation.charm_secret=plant_has("secret:魅惑");
+        plant_rules.lantern_secret=phototherapy;navigation.cactus_secret=plant_has("secret:尖刺");navigation.charm_secret=plant_has("secret:魅惑");zruntime.charm_secret=navigation.charm_secret;  /* PvP82 r3 */
         death_rules.nuclear_secret=plant_has("secret:核平");chain.doom.nuclear=death_rules.nuclear_secret;  /* PvP76 r3 */death_rules.zombie_secrets_enabled=zsecrets.enabled();
         death_rules.brain_holders.clear();death_rules.conversion_holders.clear();death_rules.conversion_forms.clear();
         for(const auto seat:tick_state.present)if(team_of(seat)==Seat::zombie){

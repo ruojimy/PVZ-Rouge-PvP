@@ -313,10 +313,12 @@ void PlantRegion::chomper(const Frame& frame) {
         }
         if(selected) {
             const auto target=*selected;
-            if(services_.edible(target) && !contains(rules_.bosses,body(target).kind)) {
+            // PvP82 r3: 龙蒺藜 also swallows the three giants, then digests for 500% (the 大嘴花 time).
+            const bool giant=frame.name=="龙蒺藜" && plant_giant_meal(world_,target);
+            if(giant || (services_.edible(target) && !contains(rules_.bosses,body(target).kind))) {
                 const auto record=world_.targets->at(target);
                 if(record.is_hero())world_.heroes.write_proxy_hp(record.hero,-1024.);else record.unit->body.hp=-1024.;
-                plant(index).eating.set(frame.name=="龙蒺藜"?1400.:7000.);
+                plant(index).eating.set(frame.name=="龙蒺藜"&&!giant?1400.:7000.);
             }else services_.ordinary(target,plant(index).facing,50.);
         }
     }

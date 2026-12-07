@@ -385,7 +385,7 @@ std::optional<double> balanced_hero_amount(const AttackSource* s, Seat side, con
 std::optional<double> HeroCombat::source_amount(Seat side) const {
     auto s=source();auto override=balanced_hero_amount(s.get(),side,globals);if(override)return override;
     const bool zombie=team_of(side)==Seat::zombie;
-    if(zombie&&s&&name(s->plant)=="忧郁蘑菇")return 2.;  // PvP82
+    if(zombie&&s&&name(s->plant)=="忧郁蘑菇")return 1.;  // PvP82 r3: 1 per hit
     if(!s||!s->projectile.present())return std::nullopt;
     const auto n=name(s->projectile),p=name(s->plant_kind),content=name(s->content);
     if(zombie) {

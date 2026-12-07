@@ -45,6 +45,7 @@ public:
         Resources& resources,ZombiePeas& peas,ZombieSecretRuntimeServices& services)
         :world_(world),secrets_(secrets),rally_(rally),deaths_(deaths),resources_(resources),peas_(peas),services_(services){}
     std::vector<Seat> present;
+    bool charm_secret=false;  // PvP82 r3: plant team 'secret:魅惑' halves zombie hits on charmed zombies
     std::vector<ZombieSecretPickup> pickups;
     // ZombieSecrets.effects: the 玉米卷 throw shown for .8 s (public snapshot only).
     struct Effect {std::string kind;Seat seat;std::string target;double x=0.,y=0.,tx=0.,ty=0.,born=0.,until=0.;};

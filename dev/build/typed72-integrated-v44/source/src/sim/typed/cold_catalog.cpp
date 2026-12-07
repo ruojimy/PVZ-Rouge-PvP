@@ -60,7 +60,8 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         c.cooldown=c.native_deploy_cd.get()/250.;
     }
     if(value(c.native_hp))c.hp.set(c.native_hp.get());
-    if((data_.health.contains(base)&&c.resolved_id==base)||c.resolved_id=="plant:石果子"){
+    if((data_.health.contains(base)&&c.resolved_id==base)||c.resolved_id=="plant:石果子"||
+       (c.resolved_id=="plant:蓝火树桩"&&data_.health.contains(c.resolved_id))){  // PvP82 r3: blue stump 72
         c.hp.set(data_.health.at(c.resolved_id));
         if(c.side=="plant"&&secret("secret:硬化"))c.hp.set(c.hp.get()>data_.hardening_min_base_hp?c.hp.get()*data_.hardening_hp_factor:c.hp.get()+3.);
     }
@@ -68,7 +69,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     if(secret("secret:三向蓝火")&&(base=="plant:三向射手"||base=="plant:裂荚射手"||base=="plant:豌豆迫击炮"))c.cost+=50.;
     if(base=="plant:咖啡豆"&&secret("secret:咖啡"))c.cost=0.;
     if(base=="plant:路灯花"&&secret("secret:光疗")){c.allow_air.set(true);c.cost=100.;}
-    if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.hp.get()*=1.5;
+    if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.hp.get()*=2.;  // PvP82 r3: +100%
     if(base=="plant:仙人掌"&&secret("secret:尖刺")&&value(c.hp))c.hp.get()*=2.;
     if(base=="plant:胆小菇"&&secret("secret:胆大"))c.cost+=25.;
     if(base=="plant:杨桃"&&secret("secret:大帝"))c.cost=data_.starfruit_cost;
@@ -96,6 +97,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         for(const auto& table:data_.zombie_hp_factor)if(secret("zsecret:"+table.secret))for(const auto& [id,factor]:table.values)if(id==base&&value(c.hp))c.hp.get()*=factor;
         if(secret("zsecret:加急")&&c.behavior!="grave"&&c.cooldown)c.cooldown*=data_.rush_cooldown;
         if(secret("zsecret:蹦蹦")&&(base=="zombie:蹦蹦僵尸"||base=="zombie:黑蹦蹦僵尸"))c.cooldown*=.75;
+        if(secret("zsecret:斩首行动")&&base=="zombie:雪人僵尸")c.cooldown*=.75;  // PvP82 r3
         if(secret("zsecret:暴怒")&&base=="zombie:石化火炬")c.asset=data_.rage_torch_art;
         if(secret("zsecret:黏糊糊")&&(base=="zombie:史莱姆僵尸"||base=="zombie:中型史莱姆"||base=="zombie:小型史莱姆"))c.slime_sticky.set(true);
         if(secret("zsecret:萝卜伞")&&base=="zombie:萝卜伞僵尸"){c.hp.get()*=2.;c.umbrella_secret.set(true);}

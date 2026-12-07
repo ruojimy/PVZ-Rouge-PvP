@@ -5,6 +5,8 @@
 namespace pvz::typed72 {
 struct EconomyRules {
     double day_interval=0.,day_amount=0.,sky_amount=0.,sun_lifetime=0.;
+    // PvP82 r3: 正午 (sky_interval already x0.75) adds its 25% to the empty-field 25%: x0.5 in all.
+    bool noon=false;
 };
 struct ProductionRules {
     double rest_seconds=0.,ramp_seconds=0.,rest_bonus=0.,multiplier=1.;

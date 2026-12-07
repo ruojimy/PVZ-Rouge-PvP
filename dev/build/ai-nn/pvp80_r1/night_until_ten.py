@@ -13,7 +13,9 @@ import sys
 from threading import Thread
 import time
 import psutil
-import cpu_midrank as study
+import importlib
+sys.path.insert(0,str(Path(__file__).resolve().parent.parent/'pvp83_unified'))
+study=importlib.import_module(os.environ.get('PVP80_STUDY_MODULE','cpu_midrank'))
 import experiment as e
 from cpu_budget import cap_job, configure_job, query_rate
 from guard import awake, checked, disk_reason, finish_tree, new_job, usage
@@ -43,6 +45,8 @@ EVOLVE=os.environ.get('PVP80_EVOLVE','0')=='1'
 ANCHOR_DRIFT=float(os.environ['PVP80_ANCHOR_DRIFT']) if os.environ.get('PVP80_ANCHOR_DRIFT') else None
 BLIND_STYLE=os.environ.get('PVP80_BLIND_STYLE','top8')
 BLIND_COUNT=int(os.environ.get('PVP80_BLIND_COUNT','8'))
+INITIAL_PARENT=Path(os.environ['PVP80_INITIAL_PARENT']) if os.environ.get('PVP80_INITIAL_PARENT') else None
+CPU_RAISE_C=float(os.environ.get('PVP80_CPU_RAISE_C','82'))
 CPU_PEAK_REASON=f'CPU above {CPU_PEAK_LIMIT:g} C'
 CPU_HOT_REASON=f'CPU sustained {CPU_HOT_C:g} C'
 GPU_REASON=f'GPU at {GPU_LIMIT:g} C'
@@ -82,7 +86,13 @@ def remove_own_scratch(work):
     if dest.exists():
         if any(p.is_symlink() or p.is_junction() for p in (dest,*dest.rglob('*'))):
             raise ValueError('unexpected link in scratch')
-        shutil.rmtree(dest)
+        for attempt in range(20):
+            try:
+                shutil.rmtree(dest);return
+            except PermissionError:
+                time.sleep(.5)
+        # A native child can hold a file briefly after exit; keep the scratch rather than stop the run.
+        event('scratch_kept',work=work.name)
 
 
 class CpuSensor:
@@ -132,11 +142,11 @@ def worker(index,phase,work):
     if EVOLVE:
         # The parent is the newest earlier generation that finished refitting.
         earlier=[f/'refit-draft.json' for f in sorted(BASE.glob('round-*')) if f.name<folder.name and (f/'refit.json').exists()]
-        study.PARENT=earlier[-1] if earlier else None
+        study.PARENT=earlier[-1] if earlier else INITIAL_PARENT
     count=(4 if index==0 else (16 if phase=='collect' else BLIND_COUNT))
-    prior=Path(os.environ['PVP80_SEED_COLLECT_DIR']) if os.environ.get('PVP80_SEED_COLLECT_DIR') else None
+    priors=[Path(x) for x in os.environ.get('PVP80_SEED_COLLECT_DIR','').split(';') if x]
     own=sorted(f/'collect.gz' for f in BASE.glob('round-*') if f.name<=folder.name and (f/'collect.gz').exists())
-    sources=((sorted(prior.glob('round-*/collect.gz')) if prior else [])+own)[-17:] if phase=='refit' else []
+    sources=([q for d in priors for q in sorted(d.glob('round-*/collect.gz'))]+own)[-17:] if phase=='refit' else []
     def watch_cap(budget):
         def run():
             try:
@@ -155,6 +165,7 @@ def worker(index,phase,work):
 
 
 def round_result(folder):
+    if hasattr(study,'round_result'):return study.round_result(folder)
     models=e.read(folder/'refit.json')
     rows=e.get(folder/'blind.gz')
     training=e.get(folder/'collect.gz')
@@ -294,7 +305,7 @@ def run(end=END):
                     save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                     event('reduced_cpu',percent=CAPS[gear],median=median)
                 else:why='sustained CPU heat at lowest quota'
-            elif active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median<=82 and gear<3 and now-last_adjust>=180:
+            elif active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median<=CPU_RAISE_C and gear<3 and now-last_adjust>=180:
                 gear+=1;last_adjust=now;save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                 event('increased_cpu',percent=CAPS[gear],median=median)
             if why:

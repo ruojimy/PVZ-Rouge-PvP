@@ -96,6 +96,8 @@ V f_apply_card(const Args& A) {
     }
     if(py::in(SV("蹦蹦"),L_active)&&(L_base_id==SV("zombie:蹦蹦僵尸")||L_base_id==SV("zombie:黑蹦蹦僵尸")))
         pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
+    if(py::in(SV("斩首行动"),L_active)&&L_base_id==SV("zombie:雪人僵尸"))  // PvP82 r3
+        pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
     if ((py::in(SV("暴怒"), L_active) && (L_base_id == SV("zombie:石化火炬")))) {
         pvz::setitem(L_c, SV("asset"), pm_zombie_secret_catalog::RAGE_TORCH_ART);
     }

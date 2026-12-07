@@ -77,8 +77,8 @@
   "zombie:路障僵尸": 50,
   "zombie:鸭子路障僵尸": 50,
   "zombie:豌豆僵尸": 75,
-  "zombie:伴舞僵尸": 75,
-  "zombie:撑杆跳僵尸": 60,
+  "zombie:伴舞僵尸": 60,
+  "zombie:撑杆跳僵尸": 25,
   "zombie:倭瓜僵尸": 100,
   "zombie:蹦蹦僵尸": 90,
   "zombie:普通僵尸": 25,
@@ -117,11 +117,11 @@
   "plant:西瓜投手": 275,
   "plant:冰瓜投手": 350,
   "plant:杨桃": 375,
-  "plant:玉米加农炮": 200,
+  "plant:玉米加农炮": 300,
   "zombie:雪橇车小队": 90,
   "zombie:成长脑光墓碑": 60,
   "zombie:水上成长脑光墓碑": 60,
-  "zombie:海豚僵尸": 60,
+  "zombie:海豚僵尸": 25,
   "plant:三叶草": 75,
   "plant:大嘴花": 100,
   "plant:金盏花": 60,
@@ -143,7 +143,8 @@
   "zombie:小鬼炮": 275,
   "plant:香蒲": 325,
   "plant:原始土豆地雷": 50,
-  "zombie:黑蹦蹦僵尸": 200
+  "zombie:黑蹦蹦僵尸": 200,
+  "plant:向日葵": 60
  },
  "cost": 300,
  "ZOMBIE_COOLDOWNS": {
@@ -198,7 +199,9 @@
   "zombie:传送带僵尸": 28,
   "zombie:史莱姆僵尸": 40,
   "zombie:水上双生脑光墓碑": 24,
-  "zombie:海盗船长": 32
+  "zombie:海盗船长": 32,
+  "zombie:雪人僵尸": 40,
+  "zombie:死神僵尸": 40
  },
  "GRAVE_BALANCE": {
   "zombie:脑光墓碑": {
@@ -230,7 +233,8 @@
   "plant:仙人掌": 54.0,
   "plant:南瓜头": 108.0,
   "plant:原始土豆地雷": 18.0,
-  "zombie:墓碑吞噬者僵尸": 300.0
+  "zombie:墓碑吞噬者僵尸": 300.0,
+  "plant:蓝火树桩": 72
  },
  "ABSORB_TICKS": {
   "磁力菇": 9000,

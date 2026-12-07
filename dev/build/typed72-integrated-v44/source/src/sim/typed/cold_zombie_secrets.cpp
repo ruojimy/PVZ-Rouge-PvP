@@ -53,7 +53,7 @@ void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const C
     if(has("体育生")&&one(key,{"zombie:撑杆跳僵尸","zombie:橄榄球僵尸","zombie:黑撑杆僵尸","zombie:黑橄榄僵尸"})){
         scale_hp(z,1.25);scale_speed(z,"体育生",.25);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);
     }
-    if(has("斩首行动")&&key=="zombie:雪人僵尸"){scale_hp(z,2.);z->source.no_hero_attack.erase();z->content.headhunt.set(true);}
+    if(has("斩首行动")&&key=="zombie:雪人僵尸"){scale_hp(z,2.);z->source.no_hero_attack.erase();z->content.headhunt.set(true);scale_speed(z,"斩首行动",.25);}  // PvP82 r3: +25% speed
     z->protection.hurt_tick.set(double(world_.heroes.tick));
     if(has("僵王出品")){if(z->body.armor_hp>0.)z->body.armor_hp*=1.25;if(z->body.hand_hp>0.)z->body.hand_hp*=1.25;if(z->armor_max.present()&&!z->armor_max.is_null()&&z->armor_max.get()!=0.)z->armor_max.get()*=1.25;}
     if(one(z->body.hand,{"报纸","钢门","梯子","铁栅门","传送带"})){z->registration.secret_hand.set(z->body.hand);z->hand_max.set(z->body.hand_hp);}

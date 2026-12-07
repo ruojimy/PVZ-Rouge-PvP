@@ -78,20 +78,27 @@ void ColdRegistration::apply_campaign_health(const NativeObject& object,Seat sid
         }
     }
 }
+namespace {
+// PvP82 r3: the 蓝火 stump stays a native 火炬树桩 but has its own health row.
+std::string health_key(const CombatPlant& plant,std::span<const std::string> secrets){
+    if(plant.kind=="火炬树桩"&&has(secrets,"secret:蓝火"))return "plant:蓝火树桩";
+    return "plant:"+plant.kind;
+}
+}
 void ColdRegistration::health(const PlantRef& plant,std::span<const std::string> secrets)const{
     if(!plant||plant->kind.empty())return;
-    const auto found=catalog_.data().health.find("plant:"+plant->kind);
+    const auto found=catalog_.data().health.find(health_key(*plant,secrets));
     if(found==catalog_.data().health.end()||is(plant->registration.health_form,plant->kind))return;
     double hp=found->second;
     if(has(secrets,"secret:硬化"))hp=hp>catalog_.data().hardening_min_base_hp?hp*catalog_.data().hardening_hp_factor:hp+3.;
     if(plant->kind=="仙人掌"&&has(secrets,"secret:尖刺"))hp*=2.;
-    if((plant->kind=="土豆地雷"||plant->kind=="原始土豆地雷"||is(plant->source.content,"原始土豆地雷"))&&has(secrets,"secret:地雷"))hp*=1.5;
+    if((plant->kind=="土豆地雷"||plant->kind=="原始土豆地雷"||is(plant->source.content,"原始土豆地雷"))&&has(secrets,"secret:地雷"))hp*=2.;  // PvP82 r3: +100%
     plant->max_hp.set(hp);plant->hp.set(hp);plant->registration.health_form.set(plant->kind);
 }
 void ColdRegistration::hardening(const PlantRef& plant,std::span<const std::string> secrets)const{
     if(!has(secrets,"secret:硬化")||!plant||plant->kind.empty()||is(plant->content_state.hardening_form,plant->kind))return;
     const auto key="plant:"+plant->kind;
-    if(catalog_.data().health.contains(key))return;
+    if(catalog_.data().health.contains(key)||catalog_.data().health.contains(health_key(*plant,secrets)))return;
     const auto* card=catalog_.find(key);
     if(!card||!card->native_hp.present()||card->native_hp.is_null()){plant->content_state.hardening_form.set(plant->kind);return;}
     double hp=card->native_hp.get();

@@ -87,6 +87,14 @@ bool plant_edible_target(const TypedBattleState& world,size_t index) {
        (unit.source.variant.present() && !unit.source.variant.is_null() && !unit.source.variant.get().empty()))return true;
     return number(unit.body.size,0.)==2.;
 }
+bool plant_giant_meal(const TypedBattleState& world,size_t index) {
+    const auto& target=world.targets->at(index);
+    if(target.is_hero())return false;
+    const auto& unit=*target.unit;
+    if(unit.terraria || unit.protection.grave || world.heroes.tick<unit.protection.anchor_until.or_missing(0.))return false;
+    return named(unit.source.variant,"角斗士巨人") || named(unit.source.content,"红眼巨人") ||
+           unit.body.kind=="巨人僵尸" || named(unit.source.content,"巨人僵尸");
+}
 bool plant_wind_target(const Entity& entity,std::span<const std::string> damaging) {
     return (entity.flying_plant.present() && !entity.flying_plant.is_null() && entity.flying_plant.get()) || contains(damaging,entity.kind);
 }

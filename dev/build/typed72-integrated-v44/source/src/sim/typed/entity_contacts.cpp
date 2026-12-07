@@ -179,7 +179,9 @@ bool EntityContacts::strike(size_t l,const std::string& name,double driving) {
     }
     if(name=="黄油") {
         w.sound("黄油",motion(target(z)));
-        set_status(z,HeroStatus::butter,1500.);
+        // PvP82 r3: 黄油 secret holds zombies 50% longer; Dave keeps the hero control time.
+        const bool longer=!target(z).is_hero() && contains(*world_.heroes.globals.secrets.get(),"黄油");
+        set_status(z,HeroStatus::butter,longer?2250.:1500.);
     }
     if(name=="火豆") {
         // HeroProxy has a write interceptor, but inherits raw delitem.

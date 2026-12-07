@@ -188,23 +188,28 @@ void ZombieSecretRuntime::pole_smash(){
 void ZombieSecretRuntime::smash(const ZombieRef& z){
     const auto& m=z->body.motion.get();const double x=m.x,y=m.y,facing=z->body.facing>=0.?1.:-1.,tile=world_.runtime.tile,width=world_.world_width.get();
     const auto owner=world_.heroes.owner(source_ref(z));
+    // PvP82 r3: friend or foe by team, so a second zombie seat spares its teammate and Daves.
+    const Seat team=team_of(owner.value_or(Seat::zombie));
+    const auto friendly=[&](const std::optional<Seat>& other){return other&&team_of(*other)==team;};
     const auto ahead=[&](double px,double py){const double dx=wrap_delta(x,px,width)*facing;return -tile*.3<=dx&&dx<=POLE_REACH*tile&&std::abs(py-y)<tile;};
     int64_t hit=0;static const std::string no_hand;
     for(const auto& plant:*world_.plant_roster){
-        if(plant->hp.or_missing(0.)<=0.||world_.heroes.owner(source_ref(plant))==owner)continue;
+        if(plant->hp.or_missing(0.)<=0.||friendly(world_.heroes.owner(source_ref(plant))))continue;
         if(ahead((plant->cell.x+.5)*tile,(plant->cell.y+1.)*tile)){
             double hp=plant->hp.get();plant->hp.set(hp-world_.protection.amount({hp,no_hand,plant->source,plant->protection},POLE_DAMAGE));plant->hurt.set(1.);
             if(plant->hp.get()<=0.){plant->hp.set(0.);plant->dead.set(DeathMarker(0.));}
             ++hit;
         }
     }
-    const auto foe=owner==Seat::zombie?Seat::plant:Seat::zombie;const auto extras=world_.omitted_targets();
+    const auto foe=team==Seat::zombie?Seat::plant:Seat::zombie;const auto extras=world_.omitted_targets();
     FullTargetsScope full(world_.targets,std::span<const CombatTarget>(extras));
     HeroContext context(world_.heroes,{foe,owner.value_or(Seat::zombie),CombatPhase::status,source_ref(z),{}});
     const auto roster=*world_.targets;
     for(size_t index=0;index<roster.size();++index){
-        const auto& other=roster[index];if(!other.unit||other.unit==z||other.unit->protection.hero||other.unit->body.hp<=0.||world_.heroes.owner(source_ref(other.unit))==owner)continue;
-        const auto& p=other.unit->body.motion.get();if(ahead(p.x,p.y)){services_.damage_zombie(index,facing,POLE_DAMAGE*10.);++hit;}
+        const auto& other=roster[index];if(!other.unit||other.unit==z||other.unit->protection.hero||other.unit->body.hp<=0.||friendly(world_.heroes.owner(source_ref(other.unit))))continue;
+        // 魅惑 secret: a charmed zombie takes half from an uncharmed one, as with bites.
+        const double share=charm_secret&&other.unit->source.charmed.present()&&!z->source.charmed.present()?.5:1.;
+        const auto& p=other.unit->body.motion.get();if(ahead(p.x,p.y)){services_.damage_zombie(index,facing,POLE_DAMAGE*10.*share);++hit;}
     }
     for(const auto seat:present){
         if(team_of(seat)!=foe)continue;world_.heroes.proxy(seat);const auto& proxy=world_.heroes.cached_proxy(seat);

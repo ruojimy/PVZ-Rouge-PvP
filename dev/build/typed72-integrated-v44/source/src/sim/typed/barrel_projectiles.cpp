@@ -68,7 +68,12 @@ void BarrelProjectiles::step() {
             services_.surface_zombie(index,entity->facing,damage);
             if(hit->orphan_barrel&&hit->body.hp>0.) {
                 if(entity->kind=="冰豆")hit->body.ice.set(1200.);
-                else if(entity->kind=="黄油")hit->body.butter.set(1500.);
+                else if(entity->kind=="黄油") {
+                    const auto& secret_list=world_.heroes.globals.secrets;  // PvP82 r3: 黄油 secret +50%
+                    const bool longer=secret_list.present()&&!secret_list.is_null()&&
+                        std::find(secret_list.get()->begin(),secret_list.get()->end(),"黄油")!=secret_list.get()->end();
+                    hit->body.butter.set(longer?2250.:1500.);
+                }
                 else if(entity->kind=="火豆"||entity->kind=="蓝火豆")hit->body.ice.erase();
             }
             if(smart(entity->service.smart)&&!yes(entity->bonus.damage_done)) {

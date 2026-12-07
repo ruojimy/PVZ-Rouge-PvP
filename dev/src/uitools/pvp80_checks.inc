@@ -32,7 +32,8 @@ J pvp80_checks(){
     rows.push_back(scenario("80.mine_hp",[](){
         Fixture f(decks({"plant:土豆地雷","plant:原始土豆地雷","secret:地雷","secret:硬化"},{"zombie:普通僵尸","zombie:脑光墓碑"}));
         J result;for(const char* name:{"土豆地雷","原始土豆地雷"}){
-            auto p=f.plant(name);near(p->hp.get(),13.5,name);near(p->max_hp.get(),13.5,name);result[name]=p->max_hp.get();
+            // PvP82 r3: mine HP (6+3) x2 with 地雷 + 硬化.
+            auto p=f.plant(name);near(p->hp.get(),18.,name);near(p->max_hp.get(),18.,name);result[name]=p->max_hp.get();
         }
         return result;
     }));
@@ -179,7 +180,8 @@ J pvp80_checks(){
             if(large)extra={{"fixture_flat",false},{"team_map","ea66000000000000000000000000000a"}};
             Fixture f(decks(deck,{"zombie:脑光墓碑"}),extra);auto& m=*f.match;auto& sky=m.economy_state;
             sky.night=false;sky.rain=false;
-            const auto base=(large?6.:8.)*(noon?.5:1.);
+            // PvP82 r3: 正午 x0.75 with plants; an empty field adds its 25%, x0.5 in all.
+            const auto base=(large?6.:8.)*(noon?.75:1.),k=noon?2./3.:.75;
             near(sky.sky_interval,base,"map and noon interval");
             auto tick=[&](double dt){m.economy.advance(m.present,dt,m.economy_rules);};
             auto due=[&](double seconds){
@@ -187,13 +189,13 @@ J pvp80_checks(){
                 tick(seconds-.001);expect(count==sky.sky_drop_index,"sky dropped early");
                 tick(.001);expect(count+1==sky.sky_drop_index,"sky dropped late");
             };
-            sky.sky_progress=base*.5;due(base*.375);due(base*.75);
-            tick(base*.375);
+            sky.sky_progress=base*.5;due(base*.5*k);due(base*k);
+            tick(base*.5*k);
             auto body=f.plant("坚果");due(base*.5);due(base);
-            body->hp.set(0.);due(base*.75);
+            body->hp.set(0.);due(base*k);
             sky.night=true;tick(base);near(sky.sky_progress,0.,"night accumulation");sky.night=false;
-            sky.rain=true;tick(base);near(sky.sky_progress,0.,"rain accumulation");sky.rain=false;due(base*.75);
-            rows.push_back({{"large",large},{"noon",noon},{"with_plant",base},{"empty",base*.75},{"first_empty",base*.375}});
+            sky.rain=true;tick(base);near(sky.sky_progress,0.,"rain accumulation");sky.rain=false;due(base*k);
+            rows.push_back({{"large",large},{"noon",noon},{"with_plant",base},{"empty",base*k},{"first_empty",base*.5*k}});
         }return J{{"intervals",rows}};
     }));
     rows.push_back(scenario("80.air_shells",[](){

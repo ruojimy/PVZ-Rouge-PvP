@@ -726,7 +726,7 @@ J pvp79_followup_checks(){
             near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");
             near(rd(actual(key),V("cooldown")).num(),seconds,key+" HUD");
         }
-        const std::map<std::string,int> prices={{"plant:香蒲",325},{"plant:原始土豆地雷",50},{"plant:金盏花",60},{"plant:玉米加农炮",200},{"zombie:雪橇车僵尸",300},{"zombie:黑蹦蹦僵尸",200},{"zombie:路灯花僵尸",150},{"zombie:萝卜伞僵尸",150}};
+        const std::map<std::string,int> prices={{"plant:香蒲",325},{"plant:原始土豆地雷",50},{"plant:金盏花",60},{"plant:玉米加农炮",300},{"zombie:雪橇车僵尸",300},{"zombie:黑蹦蹦僵尸",200},{"zombie:路灯花僵尸",150},{"zombie:萝卜伞僵尸",150}};
         for(const auto& [key,price]:prices){
             near(catalog.resolve(key).cost,price,key);near(rd(actual(key),V("cost")).num(),price,key+" HUD");
         }

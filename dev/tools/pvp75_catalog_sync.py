@@ -128,7 +128,7 @@ def balance_table(catalog, name):
             'ZOMBIE_COOLDOWNS': ['zombie:小鬼僵尸', 'zombie:盾卫僵尸', 'zombie:克苏鲁之仆', 'zombie:潜水僵尸'],
             'PLANT_COOLDOWNS': ['plant:巴豆', 'plant:激光豆'],
             'HEALTH': ['zombie:投篮车僵尸', 'zombie:小鬼炮']}[name]
-    keys = dict.fromkeys([*keys, *getattr(catalog, 'PVP79_' + name), *getattr(catalog, 'PVP80_' + name, {})])
+    keys = dict.fromkeys([*keys, *getattr(catalog, 'PVP79_' + name), *getattr(catalog, 'PVP80_' + name, {}), *getattr(catalog, 'PVP82R3_' + name, {})])  # PvP82 r3
     table = getattr(catalog, name)
     return {k: table[k] for k in keys}
 
@@ -193,7 +193,9 @@ def main():
     NEW.extend(k for k in catalog.PVP79_HEALTH if k not in NEW)
     PATCH_CARDS.extend(sorted((catalog.PVP79_COSTS.keys() | catalog.PVP79_PLANT_COOLDOWNS.keys() | catalog.PVP79_ZOMBIE_COOLDOWNS.keys() | {'zombie:报纸僵尸','zsecret:自爆','zsecret:汇流','plant:仙人掌','zombie:辣椒僵尸','zombie:倭瓜僵尸','plant:模仿者', 'plant:毒镖射手', 'secret:毒镖', 'plant:忧郁藤蔓', 'secret:毒气', 'secret:肆意模仿', 'zsecret:三五成群', 'zsecret:一大波僵尸', 'zsecret:黏糊糊', 'zsecret:狂野舞步'}) - set(NEW) - set(PATCH_CARDS)))
     PATCH_EXTRA['zombie:吸金磁僵尸'] = ('interval',)
-    for key in (*catalog.PVP79_REVISED_ZOMBIE_COOLDOWNS,*catalog.PVP80_PLANT_COOLDOWNS,*catalog.PVP80_ZOMBIE_COOLDOWNS,'plant:三叶草'):
+    # PvP82 r3: balance values and texts.
+    PATCH_CARDS.extend(sorted((catalog.PVP82R3_COSTS.keys() | catalog.PVP82R3_ZOMBIE_COOLDOWNS.keys() | catalog.PVP82R3_HEALTH.keys() | catalog.PVP82R3_TEXT.keys()) - set(PATCH_CARDS) - set(NEW)))
+    for key in (*catalog.PVP79_REVISED_ZOMBIE_COOLDOWNS,*catalog.PVP80_PLANT_COOLDOWNS,*catalog.PVP80_ZOMBIE_COOLDOWNS,*catalog.PVP82R3_ZOMBIE_COOLDOWNS,'plant:三叶草'):
         PATCH_EXTRA[key]=PATCH_EXTRA.get(key,())+('native_cd','native_deploy_cd')
     text = DATA.read_text(encoding='utf8')
     out = render(text, catalog, balance)
@@ -214,8 +216,9 @@ def main():
     tables['GRAVE_BALANCE'] = {'zombie:成长脑光墓碑':catalog.GRAVE_BALANCE['zombie:成长脑光墓碑']}
     tables['CARDS'] = {k: catalog.CARDS[k] for k in set(PATCH_CARDS) | set(NEW)}
     export_fields('balance', {
-        'COSTS': {'plant:地刺王':balance.COSTS['plant:地刺王']},
-        'ZOMBIE_COOLDOWNS': {key:balance.ZOMBIE_COOLDOWNS[key] for key in catalog.PVP80_ZOMBIE_COOLDOWNS},
+        'COSTS': {'plant:地刺王':balance.COSTS['plant:地刺王'], **{key:balance.COSTS[key] for key in catalog.PVP82R3_COSTS}},
+        'ZOMBIE_COOLDOWNS': {key:balance.ZOMBIE_COOLDOWNS[key] for key in (*catalog.PVP80_ZOMBIE_COOLDOWNS, *catalog.PVP82R3_ZOMBIE_COOLDOWNS)},
+        'HEALTH': {key:balance.HEALTH[key] for key in catalog.PVP82R3_HEALTH},  # PvP82 r3
     })
     export_fields('catalog', tables)
     export_fields('almanac_text', {'NOTES': NOTES})

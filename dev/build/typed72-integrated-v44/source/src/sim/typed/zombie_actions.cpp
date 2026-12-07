@@ -218,7 +218,9 @@ void ZombieActions::locomotion(const ZombieMotionFrame& f){
                             const auto& enemy=world_.targets->at(j).unit;
                             if(!enemy||enemy==u||enemy->body.hp<=0.||enemy->source.charmed.present()==charmed)continue;
                             if(player_flood_seed(point(enemy->body.motion.get()),w.tile)!=f.cell)continue;
-                            move_.ordinary(j,b.facing,black?30.:10.);hit=true;break;
+                            // PvP82 r3: 魅惑 secret halves the stomp on a charmed zombie, as with bites.
+                            const double share=nav_.charm_secret&&enemy->source.charmed.present()&&!charmed?.5:1.;
+                            move_.ordinary(j,b.facing,(black?30.:10.)*share);hit=true;break;
                         }
                         if(black && !hit && charmed && !world_.solo.izombie()){
                             auto& heroes=world_.heroes;

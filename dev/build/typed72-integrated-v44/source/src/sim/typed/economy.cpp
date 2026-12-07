@@ -67,7 +67,7 @@ void Economy::sky(double elapsed,const EconomyRules& rules,bool multi_plant){
         return plant->hp.or_missing(0.)>0. && !plant->dead.present();
     });
     // Keep progress in base-interval seconds so planting or losing a plant preserves the fraction earned.
-    state_.sky_progress+=has_plant?elapsed:elapsed/.75;
+    state_.sky_progress+=has_plant?elapsed:elapsed/(rules.noon?2./3.:.75);
     if(state_.sky_progress+1e-9<state_.sky_interval)return;
     state_.sky_progress=std::max(0.,state_.sky_progress-state_.sky_interval);
     const auto width=world_.world_width.get(),tile=world_.runtime.tile;

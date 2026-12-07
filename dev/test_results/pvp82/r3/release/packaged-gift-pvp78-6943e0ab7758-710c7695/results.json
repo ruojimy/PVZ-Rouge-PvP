@@ -1,0 +1,405 @@
+{
+  "checks": [
+    {
+      "name": "pvp78",
+      "evidence": [
+        {
+          "id": "campaign78.menu_and_difficulty",
+          "cards": [
+            [
+              241,
+              177,
+              150,
+              329
+            ],
+            [
+              457,
+              177,
+              150,
+              329
+            ],
+            [
+              673,
+              177,
+              150,
+              329
+            ],
+            [
+              889,
+              177,
+              150,
+              329
+            ]
+          ],
+          "mode": "pve",
+          "map": "遗迹",
+          "passed": true
+        },
+        {
+          "id": "campaign78.coop.lottery",
+          "seat_income": [
+            95.0,
+            115.0
+          ],
+          "mode": "lottery",
+          "seats": "('plant', 'plant2')",
+          "run": "27",
+          "grave_clicks": null,
+          "passed": true
+        },
+        {
+          "id": "campaign78.coop.izombie",
+          "seat_income": [
+            20.0,
+            60.0
+          ],
+          "mode": "izombie",
+          "seats": "['zombie', 'zombie2']",
+          "run": "10",
+          "grave_clicks": {
+            "zombie": {
+              "attempts": 50,
+              "replays": 50,
+              "before": 150.0,
+              "cost": 15.0,
+              "units": 10
+            },
+            "zombie2": {
+              "attempts": 50,
+              "replays": 50,
+              "before": 150.0,
+              "cost": 15.0,
+              "units": 10
+            }
+          },
+          "passed": true
+        },
+        {
+          "id": "campaign78.map_cycles",
+          "solo_lottery": {
+            "pool": 12,
+            "original": 960,
+            "rain": 0
+          },
+          "solo_izombie": {
+            "pool": 12,
+            "original": 960,
+            "rain": 262
+          },
+          "coop_lottery": {
+            "pool": 22,
+            "original": 960,
+            "rain": 0
+          },
+          "coop_izombie": {
+            "pool": 22,
+            "original": 960,
+            "rain": 266
+          },
+          "classic_room": {
+            "瀑布": 6,
+            "天堑": 9
+          },
+          "adventure_rain": {
+            "seeds": 512,
+            "wet": 128
+          },
+          "water_supports": [
+            "plant:忧郁藤蔓",
+            "plant:抓人草",
+            "plant:睡莲",
+            "plant:阳光藤蔓"
+          ],
+          "passed": true
+        },
+        {
+          "id": "campaign78.keyboard",
+          "dismissed_frames": 5,
+          "retap": true,
+          "android_back": true,
+          "passed": true
+        },
+        {
+          "id": "campaign78.trophies",
+          "solo_lottery": 24,
+          "coop_lottery": 24,
+          "solo_izombie": 19,
+          "coop_izombie": 19,
+          "solo_adventure": 24,
+          "coop_adventure": 24,
+          "passed": true
+        },
+        {
+          "id": "campaign78.mode_boundaries",
+          "coop_grades": [
+            4,
+            2,
+            1
+          ],
+          "solo_grades": [
+            1,
+            2,
+            4
+          ],
+          "pvp_seats": "('plant', 'zombie')",
+          "passed": true
+        },
+        {
+          "id": "campaign78.commander_targeting",
+          "duel-cannon": {
+            "painted": 3852,
+            "chromatic": 0
+          },
+          "lottery-cannon": {
+            "painted": 3852,
+            "chromatic": 0
+          },
+          "pvp": 2,
+          "izombie": 1,
+          "passed": true
+        },
+        {
+          "id": "campaign78.defender_density",
+          "solo": 16,
+          "coop": 32,
+          "brains": 3,
+          "passed": true
+        },
+        {
+          "id": "campaign78.waves",
+          "adventure": 564,
+          "coop_lottery": 564,
+          "days": [
+            {
+              "day": 1,
+              "map": "山地",
+              "ratio": 0.24324324324324326,
+              "runs": [
+                {
+                  "seed": 7,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 18,
+                    "ordinary": 16,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  },
+                  "lottery": {
+                    "total": 4,
+                    "ordinary": 2,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  },
+                  "adventure": {
+                    "total": 10,
+                    "ordinary": 8,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  },
+                  "coop_lottery": {
+                    "total": 10,
+                    "ordinary": 8,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  }
+                },
+                {
+                  "seed": 41,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 19,
+                    "ordinary": 17,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  },
+                  "lottery": {
+                    "total": 5,
+                    "ordinary": 3,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 0
+                  },
+                  "adventure": {
+                    "total": 9,
+                    "ordinary": 5,
+                    "flag": 1,
+                    "ladder": 3,
+                    "boss": 0
+                  },
+                  "coop_lottery": {
+                    "total": 9,
+                    "ordinary": 5,
+                    "flag": 1,
+                    "ladder": 3,
+                    "boss": 0
+                  }
+                }
+              ]
+            },
+            {
+              "day": 8,
+              "map": "绿洲",
+              "ratio": 0.2654462242562929,
+              "runs": [
+                {
+                  "seed": 7,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 220,
+                    "ordinary": 216,
+                    "flag": 1,
+                    "ladder": 3,
+                    "boss": 1
+                  },
+                  "lottery": {
+                    "total": 60,
+                    "ordinary": 57,
+                    "flag": 1,
+                    "ladder": 2,
+                    "boss": 1
+                  },
+                  "adventure": {
+                    "total": 115,
+                    "ordinary": 111,
+                    "flag": 1,
+                    "ladder": 3,
+                    "boss": 1
+                  },
+                  "coop_lottery": {
+                    "total": 115,
+                    "ordinary": 111,
+                    "flag": 1,
+                    "ladder": 3,
+                    "boss": 1
+                  }
+                },
+                {
+                  "seed": 41,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 217,
+                    "ordinary": 214,
+                    "flag": 1,
+                    "ladder": 2,
+                    "boss": 1
+                  },
+                  "lottery": {
+                    "total": 56,
+                    "ordinary": 54,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 1
+                  },
+                  "adventure": {
+                    "total": 115,
+                    "ordinary": 113,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 1
+                  },
+                  "coop_lottery": {
+                    "total": 115,
+                    "ordinary": 113,
+                    "flag": 1,
+                    "ladder": 1,
+                    "boss": 1
+                  }
+                }
+              ]
+            },
+            {
+              "day": 24,
+              "map": "大楼",
+              "ratio": 0.24290220820189273,
+              "runs": [
+                {
+                  "seed": 7,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 313,
+                    "ordinary": 301,
+                    "flag": 1,
+                    "ladder": 11,
+                    "boss": 1
+                  },
+                  "lottery": {
+                    "total": 75,
+                    "ordinary": 69,
+                    "flag": 1,
+                    "ladder": 5,
+                    "boss": 1
+                  },
+                  "adventure": {
+                    "total": 160,
+                    "ordinary": 154,
+                    "flag": 1,
+                    "ladder": 5,
+                    "boss": 1
+                  },
+                  "coop_lottery": {
+                    "total": 160,
+                    "ordinary": 154,
+                    "flag": 1,
+                    "ladder": 5,
+                    "boss": 1
+                  }
+                },
+                {
+                  "seed": 41,
+                  "map_points": 3,
+                  "coop": {
+                    "total": 321,
+                    "ordinary": 309,
+                    "flag": 1,
+                    "ladder": 11,
+                    "boss": 1
+                  },
+                  "lottery": {
+                    "total": 79,
+                    "ordinary": 74,
+                    "flag": 1,
+                    "ladder": 4,
+                    "boss": 1
+                  },
+                  "adventure": {
+                    "total": 155,
+                    "ordinary": 148,
+                    "flag": 1,
+                    "ladder": 6,
+                    "boss": 1
+                  },
+                  "coop_lottery": {
+                    "total": 155,
+                    "ordinary": 148,
+                    "flag": 1,
+                    "ladder": 6,
+                    "boss": 1
+                  }
+                }
+              ]
+            }
+          ],
+          "coop": 1108,
+          "lottery": 279,
+          "ratio": 0.2518050541516246,
+          "passed": true
+        },
+        {
+          "id": "campaign78.health",
+          "body": 200.0,
+          "armor": 250.0,
+          "boss": 11200.0,
+          "defender": 24.0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

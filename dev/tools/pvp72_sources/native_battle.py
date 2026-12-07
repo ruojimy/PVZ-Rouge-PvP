@@ -316,7 +316,7 @@ class NativeBattle(RoomContract):
         self.sky_interval = sky_interval(self.rules, len(tiles[0]) if tiles else 0, len(tiles))
         from .pvp66_secrets import SECRET_NOON
         if any(SECRET_NOON in self.players[seat]["secrets"] for seat in self.team_seats("plant")):
-            self.sky_interval /= 2.     # 正午: halved, the first drop included
+            self.sky_interval *= .75    # 正午 (PvP82 r3): 25% shorter, the first drop included
         self.sky_progress = self.sky_interval / 2.
         # Loading is done: freeze its survivors out of full GC passes.
         from . import gc_policy

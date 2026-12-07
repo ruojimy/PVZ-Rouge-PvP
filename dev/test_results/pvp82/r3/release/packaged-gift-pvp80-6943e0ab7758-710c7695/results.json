@@ -1,0 +1,372 @@
+{
+  "checks": [
+    {
+      "name": "pvp80",
+      "evidence": [
+        {
+          "id": "80.catalog",
+          "prices": {
+            "plant:冰瓜投手": 300.0,
+            "plant:地刺王": 125.0,
+            "plant:大蒜": 75.0,
+            "plant:弹簧草": 50.0,
+            "plant:忧郁蘑菇": 125.0,
+            "plant:杨桃": 275.0,
+            "plant:毁灭菇": 75.0,
+            "plant:甜椒投手": 175.0,
+            "plant:芦笋战机": 175.0,
+            "plant:西瓜投手": 250.0,
+            "plant:豌豆迫击炮": 200.0,
+            "zombie:盾卫僵尸": 175.0
+          },
+          "water_grave_pairs": 3,
+          "water_mobile_pairs": 3,
+          "passed": true
+        },
+        {
+          "id": "80.mine_hp",
+          "土豆地雷": 18.0,
+          "原始土豆地雷": 18.0,
+          "passed": true
+        },
+        {
+          "id": "80.asparagus",
+          "cases": [
+            {
+              "front_armor": 0,
+              "rear_damage": 10.0
+            },
+            {
+              "front_armor": 20,
+              "rear_damage": 0.0
+            },
+            {
+              "front_armor": 10,
+              "rear_damage": 0.0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.asparagus_hero",
+          "hp": 38.0,
+          "down": 0.0,
+          "passed": true
+        },
+        {
+          "id": "80.squash_splash",
+          "nearby_damage": 750,
+          "beyond_radius": 0,
+          "overlap_hits": 1,
+          "passed": true
+        },
+        {
+          "id": "80.grave_status",
+          "conditions": 6,
+          "passed": true
+        },
+        {
+          "id": "80.sky",
+          "drops": [
+            [
+              381.2201991299094,
+              912.0
+            ],
+            [
+              2096.224598231351,
+              912.0
+            ],
+            [
+              2096.224598231351,
+              912.0
+            ],
+            [
+              531.7173887356519,
+              912.0
+            ],
+            [
+              598.0084958717074,
+              912.0
+            ],
+            [
+              1909.5008778584413,
+              912.0
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.hybrid_soil",
+          "cases": [
+            {
+              "plant": "plant:豌豆射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:寒冰射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:双发射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:机枪射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:原始豌豆射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:裂荚射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:三向射手",
+              "secret": false,
+              "legal": false
+            },
+            {
+              "plant": "plant:豌豆射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:寒冰射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:双发射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:机枪射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:原始豌豆射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:裂荚射手",
+              "secret": true,
+              "legal": true
+            },
+            {
+              "plant": "plant:三向射手",
+              "secret": true,
+              "legal": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.cabbage_empty_lane",
+          "lanes": [
+            {
+              "card": "卷心菜投手",
+              "secret": true,
+              "target": false,
+              "facing": 1,
+              "volleys": 4,
+              "bounce": 5
+            },
+            {
+              "card": "卷心菜投手",
+              "secret": true,
+              "target": false,
+              "facing": -1,
+              "volleys": 4,
+              "bounce": 5
+            },
+            {
+              "card": "卷心菜投手",
+              "secret": false,
+              "target": false,
+              "facing": 1,
+              "volleys": 0,
+              "bounce": 0
+            },
+            {
+              "card": "卷心菜投手",
+              "secret": false,
+              "target": true,
+              "facing": 1,
+              "volleys": 4,
+              "bounce": 0
+            },
+            {
+              "card": "玉米投手",
+              "secret": true,
+              "target": false,
+              "facing": 1,
+              "volleys": 0,
+              "bounce": 0
+            },
+            {
+              "card": "西瓜投手",
+              "secret": true,
+              "target": false,
+              "facing": 1,
+              "volleys": 0,
+              "bounce": 0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.empty_sky_interval",
+          "intervals": [
+            {
+              "large": false,
+              "noon": false,
+              "with_plant": 8.0,
+              "empty": 6.0,
+              "first_empty": 3.0
+            },
+            {
+              "large": false,
+              "noon": true,
+              "with_plant": 6.0,
+              "empty": 4.0,
+              "first_empty": 2.0
+            },
+            {
+              "large": true,
+              "noon": false,
+              "with_plant": 6.0,
+              "empty": 4.5,
+              "first_empty": 2.25
+            },
+            {
+              "large": true,
+              "noon": true,
+              "with_plant": 4.5,
+              "empty": 3.0,
+              "first_empty": 1.5
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.air_shells",
+          "placements": [
+            {
+              "host": "海蘑菇",
+              "secret": "水兵",
+              "shell": "plant:南瓜头",
+              "ticks": 300
+            },
+            {
+              "host": "海蘑菇",
+              "secret": "水兵",
+              "shell": "plant:阳光藤蔓",
+              "ticks": 300
+            },
+            {
+              "host": "海蘑菇",
+              "secret": "水兵",
+              "shell": "plant:忧郁藤蔓",
+              "ticks": 300
+            },
+            {
+              "host": "路灯花",
+              "secret": "光疗",
+              "shell": "plant:南瓜头",
+              "ticks": 300
+            },
+            {
+              "host": "路灯花",
+              "secret": "光疗",
+              "shell": "plant:阳光藤蔓",
+              "ticks": 300
+            },
+            {
+              "host": "路灯花",
+              "secret": "光疗",
+              "shell": "plant:忧郁藤蔓",
+              "ticks": 300
+            },
+            {
+              "host": "海蘑菇",
+              "secret": "",
+              "shell": "plant:南瓜头",
+              "ticks": 300
+            },
+            {
+              "host": "海蘑菇",
+              "secret": "",
+              "shell": "plant:阳光藤蔓",
+              "ticks": 300
+            },
+            {
+              "host": "海蘑菇",
+              "secret": "",
+              "shell": "plant:忧郁藤蔓",
+              "ticks": 300
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.host_invites",
+          "runs": [
+            {
+              "campaign": "lottery",
+              "bot": "plant2",
+              "phase": "battle"
+            },
+            {
+              "campaign": "izombie",
+              "bot": "zombie2",
+              "phase": "battle"
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.campaign_bots",
+          "runs": [
+            {
+              "seat": "plant2",
+              "accepted_deployments": 2,
+              "random_imitaters": 1,
+              "commands": 4
+            },
+            {
+              "seat": "zombie2",
+              "accepted_deployments": 1,
+              "random_imitaters": 0,
+              "commands": 10
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "80.policy",
+          "revision": "joint-draft-old-combat-20261201",
+          "heads": {
+            "draft": "c051f88a4468490b832223ef618428fc2efb660b940243dc4c788eb236d406f6",
+            "flags": "04517e4c49345ce9a234d4b12bbb9e8c4a758c7cf77879888dfbc40ab0e9d7e0",
+            "plant": "8b2dd438196cee765e8b38fbd8318da77167c6038e78e9af86f694413ee56999",
+            "spawn": "e05a556b6036118cf871e779e1d7cb94afbd5cac7c777ca649f935cd451f09b8"
+          },
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

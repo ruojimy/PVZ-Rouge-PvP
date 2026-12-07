@@ -95,7 +95,7 @@ def train(name, fresh_files=None, revision=None):
         holdout_own_collect=holdout,
         policy=e.sha(pp),draft=e.sha(dp),gpu=trainer.stats,trust=trust,
         recent_fresh_pairs=min(256,len(fresh)),fresh_receipts=e.sha(D/'collect.gz') if name=='refit' else None,
-        fresh_sources={str(p.relative_to(STUDY)):e.sha(p) for p in fresh_files}))
+        fresh_sources={(str(p.relative_to(STUDY)) if p.is_relative_to(STUDY) else str(p)):e.sha(p) for p in fresh_files}))
 
 
 def matches(phase,cfg,workdir,count=4,rotation=None):

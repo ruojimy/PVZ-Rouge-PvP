@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "defaults": {
+    "candidate": true,
+    "fixed_guard": 0,
+    "local_frame": true,
+    "metadata_view": true,
+    "scale_floor": 0.15,
+    "state_view": true,
+    "step_budget_ms": 8,
+    "step_limit": 12,
+    "view_reuse": true
+  },
+  "explicit_opt_out_passed": true,
+  "default_userdata_path_isolated": true,
+  "actual_user_data_unchanged": true,
+  "exe_sha256": "6943e0ab77583214424f75a7d641d46a56ff76cbc1d816fe476f8ca3b9f3300e"
+}

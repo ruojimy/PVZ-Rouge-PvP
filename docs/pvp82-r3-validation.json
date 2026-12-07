@@ -1,0 +1,60 @@
+{
+ "version": "1.6.0.82-typed.20261207-r3",
+ "revision": "pvp82-r3",
+ "exe_sha256": "6943e0ab77583214424f75a7d641d46a56ff76cbc1d816fe476f8ca3b9f3300e",
+ "pc_zip_sha256": "129d1e9795ebdd915373b249e889b606a97507832ac5f30922ed82db8566a5c4",
+ "developer_sha256": "bdf42dd1101a87f91bcd75ed7076b38302ae8e0e1d09a94a96dc1e8962548e62",
+ "apk_sha256": "ba6bc20297fd8a28d48f0ad5e1567a2fe7f2fb700ae2b94943a7a0b2d19162d4",
+ "android_version_code": 1207097,
+ "directed_scenarios": 581,
+ "groups": {
+  "charm79": {
+   "scenarios": 470,
+   "passed": true
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true
+  },
+  "pvp78": {
+   "scenarios": 11,
+   "passed": true
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true
+  },
+  "pvp79": {
+   "scenarios": 22,
+   "passed": true
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "pvp82": {
+   "scenarios": 17,
+   "passed": true
+  },
+  "pvp82r3": {
+   "scenarios": 9,
+   "passed": true
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true
+  }
+ },
+ "windows_package_smoke": true,
+ "android_emulator_upgrade": true,
+ "android_real_device": false,
+ "full_regression_rerun": false,
+ "answers": {
+  "scarecrow_pressure_marigold": "三者合成同一 aura_factor（金盏花 0.8^层数 × 稻草人 1.15 × 威压 1.3），所有计时器读同一系数，无漏项；2v2 两名僵尸玩家的稻草人均生效（82r3.scarecrow_duo）。",
+  "pole_pogo_vs_zombies": "撑杆/黑撑杆砸击 40，蹦蹦 10、黑蹦蹦 30；被魅惑与攻击被魅惑僵尸两向一致；魅惑秘籍下被魅惑僵尸受踩踏/砸击减半（82r3.pole_smash_sides, 82r3.charm_stomp, charm79）。"
+ }
+}

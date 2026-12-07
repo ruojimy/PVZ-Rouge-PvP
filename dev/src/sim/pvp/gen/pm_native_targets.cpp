@@ -984,7 +984,7 @@ void init() {
     pm_native_targets::_MISSING = py::new_object();
     pm_native_targets::HERO_PROJECTILE_DAMAGE = py_dict({{SV("卷心菜"), V(12.0)}, {SV("火豆"), V(12.0)}, {SV("蓝火豆"), V(16.0)}, {SV("星星"), V(30.0)}, {SV("西瓜"), V(16.0)}, {SV("冰瓜"), V(16.0)}, {SV("窝瓜x"), V(16.0)}});
     pm_native_targets::HERO_MELON_SPLASH_DAMAGE = V(2.0);
-    pm_native_targets::HERO_GLOOM_DAMAGE = V(2.0);
+    pm_native_targets::HERO_GLOOM_DAMAGE = V(1.0);
     pm_native_targets::HERO_BLACK_BITE_DAMAGE = V(3.0);
     pm_native_targets::HERO_BITE_DAMAGE = py_dict({{SV("墓碑吞噬者僵尸"), V(6.0)}});
     pm_native_targets::BLACK_BITE_VARIANTS = py::set_it(V::tuple({SV("黑普通僵尸"), SV("黑路障僵尸"), SV("黑铁桶僵尸"), SV("黑旗帜僵尸"), SV("黑撑杆僵尸"), SV("黑橄榄僵尸")}));

@@ -31,7 +31,7 @@ HERO_PROJECTILE_DAMAGE = {"卷心菜": 12., "火豆": 12., "蓝火豆": 16., "�
                           "西瓜": 16., "冰瓜": 16., "窝瓜x": 16.}
 HERO_MELON_SPLASH_DAMAGE = 2.
 # PvP59: each gloom-shroom pulse (about every 0.2 s) hits the zombie Dave for 4.
-HERO_GLOOM_DAMAGE = 2.  # PvP82: 忧郁蘑菇 vs Zombie Dave
+HERO_GLOOM_DAMAGE = 1.  # PvP82 r3: 忧郁蘑菇 vs Zombie Dave
 # Zombie bites on a Dave hero. Native bites are 掉血(1); only that bite amount
 # is remapped, so explosions and patch plant-zombie attacks keep their values.
 HERO_BLACK_BITE_DAMAGE = 3.

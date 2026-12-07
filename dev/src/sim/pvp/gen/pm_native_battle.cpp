@@ -770,7 +770,7 @@ V C_NativeBattle::m___init__(const Args& A) {
     a_sky_interval = (L_sky_interval).call(Args{a_rules, ((L_tiles).truthy() ? V(py::len(rd(L_tiles, V(0.0)))) : V(V(0.0))), py::len(L_tiles)});
     L_SECRET_NOON = pm_pvp66_secrets::SECRET_NOON;
     if (([&]() -> V { V L_seat; { V it17_ = py::iter_list([&]() -> V { if (V* replacement = this->find_dyn(SY("team_seats"))) return replacement->call(Args{SV("plant")}); return m_team_seats(Args{SV("plant")}); }()); for (size_t i17_ = 0; i17_ < it17_.len(); ++i17_) { L_seat = it17_.idx(int64_t(i17_)); if (py::in(L_SECRET_NOON, rd(rd(a_players, L_seat), SV("secrets")))) return V(true); }}return V(false); }()).truthy()) {
-        a_sky_interval = (a_sky_interval / V(2.0));
+        a_sky_interval = (a_sky_interval * V(0.75));  // PvP82 r3
     }
     a_sky_progress = (a_sky_interval / V(2.0));
     L_gc_policy = pm_gc_policy::module_ns();

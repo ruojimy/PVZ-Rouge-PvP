@@ -1,0 +1,174 @@
+{
+  "checks": [
+    {
+      "name": "pvp81",
+      "evidence": [
+        {
+          "id": "81.catalog_and_lantern",
+          "captain_seconds": 32,
+          "ordinary_door_body_damage": 2,
+          "reinforced_door_damage": 2,
+          "passed": true
+        },
+        {
+          "id": "81.flight_rest",
+          "cases": [
+            {
+              "host": "芦笋战机",
+              "marigold": false,
+              "pressure": false,
+              "interval_factor": 1.0
+            },
+            {
+              "host": "芦笋战机",
+              "marigold": true,
+              "pressure": false,
+              "interval_factor": 0.8
+            },
+            {
+              "host": "芦笋战机",
+              "marigold": false,
+              "pressure": true,
+              "interval_factor": 1.3
+            },
+            {
+              "host": "芦笋战机",
+              "marigold": true,
+              "pressure": true,
+              "interval_factor": 1.04
+            },
+            {
+              "host": "旋转菠萝",
+              "marigold": false,
+              "pressure": false,
+              "interval_factor": 1.0
+            },
+            {
+              "host": "旋转菠萝",
+              "marigold": true,
+              "pressure": false,
+              "interval_factor": 0.8
+            },
+            {
+              "host": "旋转菠萝",
+              "marigold": false,
+              "pressure": true,
+              "interval_factor": 1.3
+            },
+            {
+              "host": "旋转菠萝",
+              "marigold": true,
+              "pressure": true,
+              "interval_factor": 1.04
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "81.defender_ceiling",
+          "maps": [
+            {
+              "coop": false,
+              "stage": 1,
+              "opening": 26,
+              "denied_refill": 3
+            },
+            {
+              "coop": false,
+              "stage": 19,
+              "opening": 95,
+              "denied_refill": 3
+            },
+            {
+              "coop": true,
+              "stage": 1,
+              "opening": 51,
+              "denied_refill": 3
+            },
+            {
+              "coop": true,
+              "stage": 19,
+              "opening": 159,
+              "denied_refill": 3
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "81.room_names",
+          "rooms": [
+            [
+              "雪糕不化",
+              "蓝莓纸杯",
+              "小满"
+            ],
+            [
+              "雾港船灯",
+              "蓝莓纸杯",
+              "转角有玉米"
+            ],
+            [
+              "拾露人",
+              "草坪来客",
+              "阿栗"
+            ],
+            [
+              "小满",
+              "草坪来客",
+              "海盐吐司"
+            ],
+            [
+              "月下蘑菇",
+              "院子里的风",
+              "青苔木箱"
+            ],
+            [
+              "岸边豌豆",
+              "笔帽飞了",
+              "张雪碧"
+            ],
+            [
+              "张雪碧",
+              "听雨的木桶",
+              "小满"
+            ],
+            [
+              "南瓜邮差",
+              "白露",
+              "蓝莓纸杯"
+            ]
+          ],
+          "passed": true
+        },
+        {
+          "id": "81.duo_whole_sky",
+          "cases": [
+            {
+              "recipient": "plant",
+              "book": false,
+              "credit": 25
+            },
+            {
+              "recipient": "plant2",
+              "book": false,
+              "credit": 25
+            },
+            {
+              "recipient": "plant",
+              "book": true,
+              "credit": 25
+            },
+            {
+              "recipient": "plant2",
+              "book": true,
+              "credit": 25
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

@@ -935,6 +935,37 @@ for _id,_text in PVP82_TEXT.items():
     assert _text!=CARDS[_id]["description"],_id
     CARDS[_id].update(description=_text,native_description=_text)
 
+# PvP82 r3 balance (12-07).
+PVP82R3_COSTS = {"plant:玉米加农炮":300, "plant:向日葵":60, "zombie:伴舞僵尸":60,
+                 "zombie:撑杆跳僵尸":25, "zombie:海豚僵尸":25}
+for _id,_price in PVP82R3_COSTS.items():
+    CARDS[_id]["cost"] = COSTS[_id] = _price
+PVP82R3_ZOMBIE_COOLDOWNS = {"zombie:雪人僵尸":40, "zombie:死神僵尸":40}
+ZOMBIE_COOLDOWNS.update(PVP82R3_ZOMBIE_COOLDOWNS)
+for _id,_seconds in PVP82R3_ZOMBIE_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250*_seconds, native_deploy_cd=250*_seconds)
+PVP82R3_HEALTH = {"plant:蓝火树桩":72}
+HEALTH.update(PVP82R3_HEALTH)
+for _id,_hp in PVP82R3_HEALTH.items():
+    CARDS[_id]["hp"]=_hp
+_caltrop="可吞噬巨人僵尸、红眼巨人与角斗士巨人，吞下巨人后的咀嚼时间与大嘴花相同（普通咀嚼的5倍）。"
+PVP82R3_TEXT={
+    "secret:正午":"植物方的天降阳光间隔缩短25%（包括第一次掉落的时间）；场上没有植物时，与原有的25%加快合计缩短50%。",
+    "secret:地雷":CARDS["secret:地雷"]["description"].replace("生命提升50%","生命提升100%"),
+    "zsecret:斩首行动":"雪人僵尸生命翻倍、移速提高25%、部署冷却缩短25%，只追踪植物戴夫、无视植物。锁定前体：雪人僵尸。",
+    "secret:黄油":"玉米投手黄油概率提高；黄油定住僵尸的时间延长50%，与不可撼动的减半相乘，站在传送带上的僵尸仍然免疫。对僵尸戴夫的控制时间不变。",
+    "secret:蓝火":CARDS["secret:蓝火"]["description"].replace("费用150阳光。","费用150阳光，生命72。"),
+    "secret:龙蒺藜":CARDS["secret:龙蒺藜"]["description"]+_caltrop,
+    "plant:龙蒺藜":CARDS["plant:龙蒺藜"]["description"]+_caltrop,
+    "secret:魅惑":"增强被魅惑的僵尸：受到普通僵尸的啃咬、蹦蹦踩踏和立棍砸击伤害减半。魅惑菇部署冷却额外减少75%，可与速植叠加。",
+    "zombie:死神僵尸":CARDS["zombie:死神僵尸"]["description"].replace("150脑光","125脑光").replace("36秒冷却","40秒冷却"),
+    "plant:玉米加农炮":CARDS["plant:玉米加农炮"]["description"].replace("阳光200","阳光300"),
+    "zombie:稻草人":CARDS["zombie:稻草人"]["description"].replace("（金盏花同款范围）","（范围与影响对象同金盏花）"),
+}
+for _id,_text in PVP82R3_TEXT.items():
+    assert _text!=CARDS[_id]["description"] or _id=="secret:正午",_id  # 正午 text also lives in pvp66_secrets
+    CARDS[_id].update(description=_text,native_description=_text)
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1096,7 +1127,7 @@ def actual_card(card_id, secrets=(), night=False):
     # the deployed object gets HEALTH x factor from `_apply_pvp_health`, so
     # letting the override overwrite the hardened number would leave the
     # catalogue showing 18 for a plant that fights at 22.5.
-    if base_id in HEALTH and c["resolved_id"]==base_id or c["resolved_id"]=="plant:石果子":
+    if base_id in HEALTH and c["resolved_id"]==base_id or c["resolved_id"]=="plant:石果子" or (c["resolved_id"]=="plant:蓝火树桩" and "plant:蓝火树桩" in HEALTH):  # PvP82 r3
         c["hp"]=HEALTH[c["resolved_id"]]
         if c['side']=='plant' and "secret:硬化" in s:
             c["hp"]=c["hp"]*HARDENING_HP_FACTOR if c["hp"]>HARDENING_MIN_BASE_HP else c["hp"]+3
@@ -1104,7 +1135,7 @@ def actual_card(card_id, secrets=(), night=False):
         c["cost"] = COSTS[base_id]
     if base_id=="plant:咖啡豆" and "secret:咖啡" in s:c["cost"]=0
     if base_id=="plant:路灯花" and "secret:光疗" in s:c.update(allow_air=True,cost=100)
-    if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:c["hp"]*=1.5
+    if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:c["hp"]*=2  # PvP82 r3: +100%
     if base_id=="plant:仙人掌" and "secret:尖刺" in s:c["hp"]*=2
     c["cost"] = _multi_blue_cost(base_id, c["cost"], s)
     if base_id=="plant:胆小菇" and "secret:胆大" in s:
