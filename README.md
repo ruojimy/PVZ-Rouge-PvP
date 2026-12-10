@@ -1,18 +1,18 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP82 r3**（`1.6.0.82-typed.20261207-r3`）。Android versionCode 为 **1207097**。英文版为 PvP64。
+中文版最新正式版为 **PvP82 r4**（`1.6.0.82-typed.20261210-r4`）。Android versionCode 为 **1210098**。英文版为 PvP64。
 
 ## 下载
 
-[PvP82 r3 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.82-pvp82-r3) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP82 r4 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.82-pvp82-r4) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r3/PvZ-PvP-Native-20261207-pvp82-r3.zip) | 完整解压后运行「启动PvP.cmd」 |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r3/PvZ-PvP-Native-1.6.0.82-typed.20261207-r3-1207097-pvp82r3-20261207-b.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r3/develop-PvZ-PvP-Native-20261207-pvp82-r3.zip) | 源码、生成器、冻结生产阶段和配套验证 |
-| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r3/PvZ-PvP80-AI-v1.zip) | 独立更新选卡和席位策略，包含使用说明（与 PvP82 内置策略一致） |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r3/zh-SHA256SUMS.txt) | 核对上述四个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r4/PvZ-PvP-Native-20261210-pvp82-r4.zip) | 完整解压后运行「启动PvP.cmd」 |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r4/PvZ-PvP-Native-1.6.0.82-typed.20261210-r4-1210098-pvp82r4-20261210-a.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r4/develop-PvZ-PvP-Native-20261210-pvp82-r4.zip) | 源码、生成器、冻结生产阶段和配套验证 |
+| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r4/PvZ-PvP82-AI-r4.zip) | 独立更新选卡与禁卡策略，包含使用说明（与 PvP82 r4 内置策略一致） |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.82-pvp82-r4/zh-SHA256SUMS.txt) | 核对上述四个包 |
 
 ## PvP82 更新
 
@@ -23,9 +23,10 @@
 - r3 秘籍：蓝火树桩生命 72；正午间隔 -25%（场上无植物时共 -50%）；龙蒺藜可吞三种巨人；地雷生命 +100%；斩首行动雪人冷却 -25%、移速 +25%；黄油定住僵尸时间 +50%；魅惑秘籍下被魅惑僵尸受踩踏与立棍砸击减半。
 - 拾取音效只播放自己的并降低音量；换曲淡出淡入；小地图按地图比例；本地演练与测试模式不自动存回放。
 - 图鉴默认精简版；合作抽奖、合作我是僵尸打开选卡自动取消准备；单人闯关与合作难度重启后保留；删除材质包后背景立即恢复。
-- 完整改动与验证范围见[版本说明](dev/更新说明-PvP82.md)和[验证摘要](docs/pvp82-r3-validation.json)。
+- r4 AI：选卡与禁卡换用新训练的选卡头，胜率模式配对测试对旧版只赢局 植物 37:14、僵尸 72:10；胜率模式 1v1 植物局内策略开局更重经济、中期多建防线，配对测试 114:66。规则不变。
+- 完整改动与验证范围见[版本说明](dev/更新说明-PvP82.md)和[验证摘要](docs/pvp82-r4-validation.json)。
 
-r3 在成包后进行了 10 组共 581 个定向场景、Windows 成包冒烟及 Android 模拟器覆盖升级核验；未完成 Android 真机及产品验收。
+r4 在成包后进行了 11 组共 584 个定向场景、Windows 成包冒烟及 Android 模拟器覆盖升级核验；未完成 Android 真机及产品验收。
 
 ## 神经网络 AI 研究
 
@@ -37,7 +38,7 @@ r3 在成包后进行了 10 组共 581 个定向场景、Windows 成包冒烟及
 
 ## 源码与升级
 
-`dev/` 对应 PvP82 r3 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP82.json](dev/MANIFEST-PvP82.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP82 r4 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP82.json](dev/MANIFEST-PvP82.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

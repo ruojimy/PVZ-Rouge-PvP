@@ -16,7 +16,38 @@ ROOT = HERE.parents[2]
 OUT = Path(os.environ.get('PVP80_STUDY_OUT', ROOT / 'test_results/ai-pvp82-r2'))
 if not OUT.is_absolute():OUT = ROOT / OUT
 BASE = OUT / 'build'
-BUILD = OUT / 'build-unified'
+BUILD_NAME = os.environ.get('UNIFIED_BUILD_NAME', 'build-unified')
+BUILD = OUT / BUILD_NAME
+# UNIFIED_PLAN_SCALE=1: the strategy plan of each seat (r22 planner output, every 1.5 s) is scaled
+# per knob by exp(theta) from PVZ_PLAN_SCALE_PLANT / PVZ_PLAN_SCALE_ZOMBIE (comma lists; unset = unchanged).
+PLAN_SCALE = os.environ.get('UNIFIED_PLAN_SCALE', '') == '1'
+PLAN_PHASES = [150., 420.]
+PLAN_KNOBS = {'plant': ['econ_goal', 'wall_goal', 'reserve', 'siege_gap', 'teleport_hp', 'panic_value', 'bomb_value',
+                        'siege_step', 'siege_dwell', 'siege_lobs', 'rich', 'vine_reserve'],
+              'zombie': ['grave_start', 'grave_max', 'grave_every', 'save_horizon', 'wave_base', 'wave_growth', 'wave_cap',
+                         'wave_hold_max', 'teleport_hp', 'tend_every', 'detonate_value']}
+PLAN_BLOCK = '''namespace unified_plan_scale {
+inline std::vector<double> parse(const char* name){
+    std::vector<double> v;const char* p=std::getenv(name);
+    if(!p||!*p)return v;
+    while(*p){char* end=nullptr;const double x=std::strtod(p,&end);if(end==p)throw std::runtime_error(std::string("bad ")+name);v.push_back(x);p=end;if(*p==',')++p;}
+    return v;
+}
+// theta has n values (whole game) or 3n (phases split at PVZ_PLAN_PHASES, default 150,420 s).
+inline void apply(AiPlanR22& p,double time){
+    static const std::vector<double> sp=parse("PVZ_PLAN_SCALE_PLANT"),sz=parse("PVZ_PLAN_SCALE_ZOMBIE");
+    static const std::vector<double> cuts=[]{auto c=parse("PVZ_PLAN_PHASES");if(c.empty())c={150.,420.};if(c.size()!=2)throw std::runtime_error("plan phases");return c;}();
+    const bool plant=p.side==typed72::Seat::plant;const auto& s=plant?sp:sz;
+    if(s.empty())return;
+    double* fp[]={%s};
+    double* fz[]={%s};
+    const size_t n=plant?std::size(fp):std::size(fz);
+    if(s.size()!=n&&s.size()!=3*n)throw std::runtime_error("plan scale size");
+    const size_t at=s.size()==n?0:n*size_t(time<cuts[0]?0:time<cuts[1]?1:2);
+    for(size_t i=0;i<n;++i){double* f=plant?fp[i]:fz[i];*f*=std::exp(s[at+i]);}
+}
+}
+''' % (','.join('&p.' + k for k in PLAN_KNOBS['plant']), ','.join('&p.' + k for k in PLAN_KNOBS['zombie']))
 LIB = ROOT / 'build/app-typed72-v2/Release'
 
 
@@ -153,6 +184,9 @@ def main():
                    'std::optional<unified::Monitor> umon;unified::FlagController uflags;unified::Mover mover;bool mover_on=false;unified::danger::DangerTracker dtrack;size_t dlog_seen=0;double tl_next=0;')
     session = once(session, '        if(layer=="r22"){', SESSION_BLOCK)
     session = once(session, BIND_OLD, BIND_NEW)
+    if PLAN_SCALE:
+        session = once(session, 'namespace pvz::typed72app {\nnamespace {', 'namespace pvz::typed72app {\n' + PLAN_BLOCK + 'namespace {')
+        session = once(session, '        auto plan=slot->plan(in);\n', '        auto plan=slot->plan(in);\n        unified_plan_scale::apply(plan,in.time);\n')
     (BUILD / 'session_control.cpp').write_text(session, encoding='utf8')
     runner = (BASE / 'event_match.cpp').read_text(encoding='utf8')
     runner = once(runner, '#include "core/seat_policy.h"', '#include "core/seat_policy.h"\n#include "unified_policy.h"')
@@ -184,7 +218,8 @@ def main():
     manifest = dict(event_match=sha(BUILD / 'Release/event_match.exe'), header=sha(HERE / 'unified_policy.h'),
                     session=sha(BUILD / 'session_control.cpp'), runner=sha(BUILD / 'event_match.cpp'),
                     base_build=json.loads((OUT / 'build.json').read_text(encoding='utf8')))
-    (OUT / 'build-unified.json').write_text(json.dumps(manifest, indent=2), encoding='utf8')
+    if PLAN_SCALE:manifest['plan_knobs'] = PLAN_KNOBS;manifest['plan_phases'] = PLAN_PHASES
+    (OUT / (BUILD_NAME + '.json')).write_text(json.dumps(manifest, indent=2), encoding='utf8')
     print(manifest['event_match'])
 
 

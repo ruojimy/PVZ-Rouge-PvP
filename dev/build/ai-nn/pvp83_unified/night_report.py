@@ -7,12 +7,12 @@ from pathlib import Path
 os.environ.setdefault('PVP80_STUDY_OUT', 'C:/Users/xiech/Downloads/PVZ_rougePvP_native/test_results/ai-pvp82-r2')
 os.environ.setdefault('PVP80_VERSION', '1.6.0.82-typed.20261205-r2')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-os.environ.setdefault('UNIFIED_LAYOUT', 'cross')
 _run = Path(sys.argv[1])
-if (_run / 'launch.cmd').exists():   # take the run's own UNIFIED_* settings (gate, init center ...)
+if (_run / 'launch.cmd').exists():   # take the run's own UNIFIED_* settings (layout, gate, base, init center ...)
     for _l in (_run / 'launch.cmd').read_text().splitlines():
         if _l.startswith('set UNIFIED_') and 'FREEZE' not in _l and 'BLIND_PAIRS' not in _l:
-            _k, _v = _l[4:].split('=', 1);os.environ.setdefault(_k, _v)
+            _k, _v = _l[4:].split('=', 1);os.environ[_k] = _v
+os.environ.setdefault('UNIFIED_LAYOUT', 'cross')
 import numpy as np  # noqa: E402
 import unified_study as u  # noqa: E402
 
@@ -39,8 +39,14 @@ for r in rounds[-last:]:
         c = json.loads((r / 'center.json').read_text())
         base = u.base_bundle()
         for s in u.SIDES:
-            cz = u.apply(base['battle'][s], np.asarray(c['theta'][s]))['move']['cross']
-            print(' ', s, 'threshold', round(cz['threshold'], 3), 'travel', round(cz['travel'], 4), 'w', [round(x, 2) for x in cz['w']], 'gate', cz.get('floor_gate'))
+            net = u.apply(base['battle'][s], np.asarray(c['theta'][s]));cz = net['move'].get('cross')
+            if getattr(u, 'EVENT', False):
+                ev, eb = net['event'], base['battle'][s]['event']
+                d = lambda k: round(float(np.linalg.norm(np.asarray(ev[k], float) - np.asarray(eb[k], float))), 3)
+                print(' ', s, 'event |dw2|', d('w2'), '|db2|', d('b2'), '|db1|', d('b1'), 'margin', round(ev['margin'], 3),
+                      'b2', [round(x, 2) for x in ev['b2']][:3])
+            if cz:
+                print(' ', s, 'threshold', round(cz['threshold'], 3), 'travel', round(cz['travel'], 4), 'w', [round(x, 2) for x in cz['w']], 'gate', cz.get('floor_gate'))
     if (r / 'collect.gz').exists():
         rows = u.e.get(r / 'collect.gz')
         for s in u.SIDES:

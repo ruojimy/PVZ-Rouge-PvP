@@ -54,6 +54,24 @@ if CROSS:
     LAYOUT = [(('move', 'cross', 'w'), (5,), .25), (('move', 'cross', 'threshold'), (), .10),
               (('move', 'cross', 'travel'), (), .02)]
     if PLANT_GATE is not None:LAYOUT.append((('move', 'cross', 'floor_gate'), (), .15))
+# UNIFIED_LAYOUT=event: wider per-seat layout on a fixed starting bundle (UNIFIED_BASE). Each entry may name its
+# seat (the other seat ignores those coordinates) and a selector into the base array. Trains the deploy decision
+# head's output layer, hidden biases and margin; the zombie also fine-tunes its cross-floor mover.
+EVENT = os.environ.get('UNIFIED_LAYOUT', '') == 'event'
+BASE_FILE = os.environ.get('UNIFIED_BASE')
+BLIND_REF = os.environ.get('UNIFIED_BLIND_REF', 'shipped')   # 'base': blind arm 0 is the starting bundle
+if EVENT:
+    LAYOUT = [(('event', 'w2'), (10, 3), .12, 'plant'), (('event', 'b2'), (3,), .08, 'plant'),
+              (('event', 'margin'), (), .08, 'plant'), (('event', 'b1'), (10,), .15, 'plant'),
+              (('event', 'w2'), (6,), .12, 'zombie', (slice(None), 0)), (('event', 'b2'), (), .08, 'zombie', 0),
+              (('event', 'margin'), (), .08, 'zombie'), (('event', 'b1'), (6,), .15, 'zombie'),
+              (('move', 'cross', 'w'), (5,), .12, 'zombie'), (('move', 'cross', 'threshold'), (), .05, 'zombie'),
+              (('move', 'cross', 'travel'), (), .01, 'zombie')]
+    # cadence knobs of the deploy event head (gen_header knob(); present in the base bundle at production values)
+    for _s in SIDES:
+        LAYOUT += [(('event', 'max_decisions'), (), .8, _s), (('event', 'until'), (), 60., _s),
+                   (('event', 'gap'), (), 4., _s), (('event', 'threat_tiles'), (), 1., _s)]
+    LAYOUT.append((('event', 'quiet_gap'), (), 8., 'plant'))
 
 
 def sha(p):
@@ -80,6 +98,7 @@ def convert(v1, revision, seed=8306):
 
 
 def base_bundle():
+    if BASE_FILE:return e.read(Path(BASE_FILE))
     path = STUDY / 'base-v2.json'
     if not path.exists():
         STUDY.mkdir(parents=True, exist_ok=True)
@@ -95,25 +114,43 @@ def base_bundle():
     return e.read(path)
 
 
+def _size(shape):
+    return int(np.prod(shape)) if shape else 1
+
+
 def dims():
-    return sum(int(np.prod(s)) if s else 1 for _, s, _ in LAYOUT)
+    return sum(_size(x[1]) for x in LAYOUT)
 
 
 def sigmas():
-    return np.concatenate([np.full(int(np.prod(s)) if s else 1, g) for _, s, g in LAYOUT])
+    return np.concatenate([np.full(_size(x[1]), x[2]) for x in LAYOUT])
+
+
+def side_mask(side):
+    """1 on the coordinates this seat uses (entries without a seat tag belong to both)."""
+    return np.concatenate([np.full(_size(x[1]), float(len(x) < 4 or x[3] == side)) for x in LAYOUT])
+
+
+def net_side(net):
+    return 'zombie' if 'flags' in net else 'plant'
 
 
 def apply(net, theta):
     """theta is in sigma units on top of the base network."""
-    net = deepcopy(net);i = 0;step = sigmas() * theta
-    for path, shape, _ in LAYOUT:
-        n = int(np.prod(shape)) if shape else 1
+    net = deepcopy(net);i = 0;step = sigmas() * theta;me = net_side(net)
+    for entry in LAYOUT:
+        path, shape = entry[0], entry[1];n = _size(shape)
+        seat = entry[3] if len(entry) > 3 else None;sel = entry[4] if len(entry) > 4 else None
         parent = net
-        for k in path[:-1]: parent = parent[k]
-        if path[-1] not in parent:   # e.g. floor_gate on the zombie: that coordinate is unused
+        for k in path[:-1]: parent = parent.get(k, {}) if isinstance(parent, dict) else {}
+        if path[-1] not in parent or (seat is not None and seat != me):   # unused coordinate for this seat
             i += n;continue
         base = np.asarray(parent[path[-1]], float)
-        parent[path[-1]] = (base + step[i:i + n].reshape(shape)).tolist() if shape else float(base + step[i])
+        if sel is not None:
+            base = base.copy();base[sel] = base[sel] + (step[i:i + n].reshape(shape) if shape else step[i])
+            parent[path[-1]] = base.tolist()
+        else:
+            parent[path[-1]] = (base + step[i:i + n].reshape(shape)).tolist() if shape else float(base + step[i])
         i += n
     return net
 
@@ -221,7 +258,7 @@ def collect(workdir, folder):
     pool = pool_setup(workdir, 'collect');ranker()
     base = base_bundle();centers, hist = centers_before(folder);r = round_index(folder)
     rng = np.random.default_rng(1000 + r)
-    eps = {s: rng.standard_normal((DIRECTIONS, dims())) for s in SIDES}
+    eps = {s: rng.standard_normal((DIRECTIONS, dims())) * side_mask(s) for s in SIDES}
     e.save(folder / 'directions.json', {s: eps[s].tolist() for s in SIDES})
     past = {s: (np.asarray(hist[max(0, len(hist) - 6)]['theta'][s]) if hist else centers[s]) for s in SIDES}
     pool_names = ['r22', 'shipped', 'self', 'past']
@@ -273,7 +310,7 @@ def refit(folder):
         E = np.asarray(eps[s])
         grad = (d[:, None] * E).mean(0) / 2.
         step = ALPHA * grad
-        norm = float(np.linalg.norm(step));cap = .6 * np.sqrt(dims()) / 4.
+        norm = float(np.linalg.norm(step));cap = .6 * np.sqrt(side_mask(s).sum()) / 4.
         if norm > cap:step *= cap / norm
         out[s] = np.clip(centers[s] + step, -3, 3)
         stats[s] = dict(differences=d.tolist(), nonzero=int(np.count_nonzero(d)), step_norm=float(np.linalg.norm(step)),
@@ -303,7 +340,7 @@ def blind(workdir, folder):
         foe = ('r22', 'shipped')[(r + i) % 2]
         seed = SEEDS['blind'] + r * 1000 + SIDES.index(side) * 100 + i
         sc, rejected = opening(seed)
-        me = cand['battle'][side] if arm == 1 else shipped_net(base, side)
+        me = cand['battle'][side] if arm == 1 else (base['battle'][side] if BLIND_REF == 'base' else shipped_net(base, side))
         path = bundles / f'blind-{side}-{i}-{arm}.json'
         e.save(path, bundle_for(base, {side: me, other: shipped_net(base, other)}, f'unified-blind-r{r}-{side}-{i}-{arm}'))
         with e.games.corpus(sc) as p:

@@ -1,0 +1,67 @@
+{
+ "build": "1.6.0.82-typed.20261210-r4",
+ "directed_only": true,
+ "scenarios": {
+  "charm79": {
+   "scenarios": 470,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-charm79-ea420fc44647-36388c8d/results.json"
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-flying80-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp78": {
+   "scenarios": 11,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp78-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp78ai-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp79": {
+   "scenarios": 22,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp79-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp80-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp81-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp82": {
+   "scenarios": 17,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp82-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp82r3": {
+   "scenarios": 9,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp82r3-ea420fc44647-36388c8d/results.json"
+  },
+  "pvp82r4": {
+   "scenarios": 3,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-pvp82r4-ea420fc44647-36388c8d/results.json"
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true,
+   "report": "test_results/pvp82/r4/release/packaged-gift-timeout81-ea420fc44647-36388c8d/results.json"
+  }
+ },
+ "ai": {
+  "draft_head": "test_results/ai-pvp82-r3/unified/draft-gate-20261210/frozen-iter2-r30-draft.json (sha 79f29e52)",
+  "draft_gate": "draft-gate-20261210: 128 pairs/side vs shipped head, only-wins plant 37:14 (p=.002), zombie 72:10 (p=1e-12); both-new-heads plant 50/zombie 63/T 15 vs shipped 67/58/3",
+  "plant_plan": "plan-fixed-20261209: 669 pairs, only-wins 114:66 (p=4e-4), timeouts 4/6; theta=fixed-plant-theta.json (battle-plan-20261209 rounds 53-104 mean), ranked duel plant only"
+ },
+ "total": 584
+}

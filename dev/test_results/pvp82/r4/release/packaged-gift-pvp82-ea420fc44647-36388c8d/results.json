@@ -1,0 +1,350 @@
+{
+  "checks": [
+    {
+      "name": "pvp82",
+      "evidence": [
+        {
+          "id": "82.plant_zombie_conversion",
+          "cases": [
+            {
+              "card": "豌豆射手",
+              "death": "knocked",
+              "converted": "豌豆僵尸"
+            },
+            {
+              "card": "豌豆射手",
+              "death": "shovel",
+              "converted": null
+            },
+            {
+              "card": "坚果",
+              "death": "knocked",
+              "converted": "坚果僵尸"
+            },
+            {
+              "card": "回旋镖射手",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "弹簧草",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "冰冻生菜",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "幽灵辣椒",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "水盆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "巴豆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "激光豆",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "火爆辣椒",
+              "death": "self",
+              "converted": "辣椒僵尸"
+            },
+            {
+              "card": "寒冰辣椒",
+              "death": "self",
+              "converted": null
+            },
+            {
+              "card": "寒冰辣椒",
+              "death": "knocked",
+              "converted": null
+            },
+            {
+              "card": "毁灭菇",
+              "death": "self",
+              "converted": "毁灭菇僵尸"
+            },
+            {
+              "card": "坚果",
+              "death": "self",
+              "converted": null
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.gloom_hero_damage",
+          "gloom_hero_damage": 1,
+          "passed": true
+        },
+        {
+          "id": "82.relic_producer_protection",
+          "control": {
+            "opening": 25.0,
+            "after_80s": 100.0
+          },
+          "relic": {
+            "opening": 25.0,
+            "after_80s": 25.0
+          },
+          "passed": true
+        },
+        {
+          "id": "82.secret_speed",
+          "机枪僵尸": {
+            "speed_ratio": 1.5,
+            "hp_ratio": 2.0
+          },
+          "萝卜伞僵尸": {
+            "speed_ratio": 1.5,
+            "hp_ratio": 2.0
+          },
+          "passed": true
+        },
+        {
+          "id": "82.seal_view_window",
+          "inside": 85,
+          "outside": 100,
+          "follow_window": true,
+          "seam_wrap": true,
+          "passed": true
+        },
+        {
+          "id": "82.dense_shell_priority",
+          "cases": [
+            {
+              "shell": "南瓜头",
+              "shell_planted_first": false,
+              "shell_damage": 2.0
+            },
+            {
+              "shell": "南瓜头",
+              "shell_planted_first": true,
+              "shell_damage": 2.0
+            },
+            {
+              "shell": "阳光藤蔓",
+              "shell_planted_first": false,
+              "shell_damage": 0.5
+            },
+            {
+              "shell": "阳光藤蔓",
+              "shell_planted_first": true,
+              "shell_damage": 0.5
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.pickup_audio_seat",
+          "seats": [
+            "plant",
+            "zombie"
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.minimap_aspect",
+          "cases": [
+            {
+              "map": "72x24",
+              "rect": [
+                491.0,
+                121.0,
+                177.0,
+                59.0
+              ]
+            },
+            {
+              "map": "96x32",
+              "rect": [
+                491.0,
+                121.0,
+                177.0,
+                59.0
+              ]
+            },
+            {
+              "map": "144x24",
+              "rect": [
+                418.0,
+                121.0,
+                250.0,
+                42.0
+              ]
+            },
+            {
+              "map": "48x48",
+              "rect": [
+                566.0,
+                121.0,
+                102.0,
+                102.0
+              ]
+            },
+            {
+              "map": "24x48",
+              "rect": [
+                606.0,
+                121.0,
+                62.0,
+                124.0
+              ]
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.seal_camera_app",
+          "commands": 8,
+          "arrow_pan_pixels": 864.0,
+          "minimap_click": true,
+          "cancel_recentres": true,
+          "plant_camera_independent": true,
+          "passed": true
+        },
+        {
+          "id": "82.texture_switch_clears_world_tiles",
+          "cleared": [
+            "_background_tiles",
+            "_tinted_tiles",
+            "_preview_cache",
+            "_distant"
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.adventure_save_reload",
+          "saved_day": 5,
+          "reloaded_day": 5.0,
+          "reloaded_coins": 37.0,
+          "passed": true
+        },
+        {
+          "id": "82.adventure_day_flow",
+          "trace": [
+            {
+              "step": "started",
+              "pve_day": "5",
+              "pvp77_mode": "None",
+              "flag": true
+            },
+            {
+              "step": "won",
+              "file_day": 5,
+              "file_rewards": [
+                "plant:杨桃",
+                "secret:硬化",
+                "plant:毁灭菇"
+              ],
+              "coins": 164
+            },
+            {
+              "step": "reward",
+              "file_day": 6,
+              "message": "已解锁：杨桃；商店已进新货"
+            },
+            {
+              "step": "reopened",
+              "day": 6.0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.seal_hero_hp",
+          "cases": [
+            {
+              "seal": false,
+              "sturdy": false,
+              "stone": false,
+              "hp": 40.0
+            },
+            {
+              "seal": true,
+              "sturdy": false,
+              "stone": false,
+              "hp": 24.0
+            },
+            {
+              "seal": false,
+              "sturdy": true,
+              "stone": false,
+              "hp": 48.0
+            },
+            {
+              "seal": true,
+              "sturdy": true,
+              "stone": false,
+              "hp": 32.0
+            },
+            {
+              "seal": false,
+              "sturdy": false,
+              "stone": true,
+              "hp": 60.0
+            },
+            {
+              "seal": true,
+              "sturdy": false,
+              "stone": true,
+              "hp": 44.0
+            },
+            {
+              "seal": false,
+              "sturdy": true,
+              "stone": true,
+              "hp": 68.0
+            },
+            {
+              "seal": true,
+              "sturdy": true,
+              "stone": true,
+              "hp": 52.0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.coop_variant_unready",
+          "variants": [
+            "lottery",
+            "izombie"
+          ],
+          "passed": true
+        },
+        {
+          "id": "82.difficulty_persist",
+          "adventure78_level": 4,
+          "passed": true
+        },
+        {
+          "id": "82.almanac_brief",
+          "cards": 232,
+          "longest_bytes": 190,
+          "passed": true
+        },
+        {
+          "id": "82.seal_replay",
+          "recorded_seal_inputs": 2,
+          "verified": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

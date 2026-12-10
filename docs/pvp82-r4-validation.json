@@ -1,0 +1,65 @@
+{
+ "version": "1.6.0.82-typed.20261210-r4",
+ "revision": "pvp82-r4",
+ "exe_sha256": "ea420fc446477e55bcc516e916e1bb60507763e138742be01332c23f0d6bccbf",
+ "pc_zip_sha256": "aaedd95cbbcbe1ed172ddad6e2360cc32e9b2abd0bf15afd020b828c01355fb7",
+ "developer_sha256": "4f25034a4920db98f088f35065e792d0862f1e93887c8716080813b7882b2f7b",
+ "apk_sha256": "c93ebd4430176458272ab8bb7e3789caa47ec8c194a7f14b94ec6cf854a6479b",
+ "android_version_code": 1210098,
+ "ai_policy_archive_sha256": "4c17a2243686ef9f109c49a16d1e8104ae6e3a4535879a330a11058dddfb155c",
+ "directed_scenarios": 584,
+ "groups": {
+  "charm79": {
+   "scenarios": 470,
+   "passed": true
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true
+  },
+  "pvp78": {
+   "scenarios": 11,
+   "passed": true
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true
+  },
+  "pvp79": {
+   "scenarios": 22,
+   "passed": true
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "pvp82": {
+   "scenarios": 17,
+   "passed": true
+  },
+  "pvp82r3": {
+   "scenarios": 9,
+   "passed": true
+  },
+  "pvp82r4": {
+   "scenarios": 3,
+   "passed": true
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true
+  }
+ },
+ "ai_changes": {
+  "draft_head": "test_results/ai-pvp82-r3/unified/draft-gate-20261210/frozen-iter2-r30-draft.json (sha 79f29e52)",
+  "draft_gate": "draft-gate-20261210: 128 pairs/side vs shipped head, only-wins plant 37:14 (p=.002), zombie 72:10 (p=1e-12); both-new-heads plant 50/zombie 63/T 15 vs shipped 67/58/3",
+  "plant_plan": "plan-fixed-20261209: 669 pairs, only-wins 114:66 (p=4e-4), timeouts 4/6; theta=fixed-plant-theta.json (battle-plan-20261209 rounds 53-104 mean), ranked duel plant only"
+ },
+ "full_regression_rerun": false,
+ "android_real_device_verified": false,
+ "product_acceptance_passed": false
+}

@@ -43,7 +43,16 @@ def main():
 ''')
     monitor = once(monitor, 'const int pick=policy(model,x,a);',
                    'const int pick=policy(model,x,a,trunk(model.at("trunk"),globals(v,seat,me,foe,r22_dir).g));')
-    monitor = once(monitor, '    size_t decisions=0;', '    size_t decisions=0;\n    int r22_dir=0;')
+    monitor = once(monitor, '    size_t decisions=0;', '    size_t decisions=0;\n    int r22_dir=0;\n'
+                   '    // optional cadence knobs in net.event (absent = production constants)\n'
+                   '    static double knob(const J& net,const char* k,double d){const J& ev=net.at("event");'
+                   'return ev.contains(k)&&ev.at(k).is_number()?ev.at(k).get<double>():d;}')
+    monitor = once(monitor, 'if(!phase && (decisions>=(plant?2u:1u) || t>450.))return;',
+                   'if(!phase && (double(decisions)>=std::round(knob(model,"max_decisions",plant?2.:1.)) || t>knob(model,"until",450.)))return;')
+    monitor = once(monitor, '(decisions!=0 && t-last_event<18.))return;', '(decisions!=0 && t-last_event<knob(model,"gap",18.)))return;')
+    monitor = once(monitor, 'const bool threatened=threat<=7. || hurt;', 'const bool threatened=threat<=knob(model,"threat_tiles",7.) || hurt;')
+    monitor = once(monitor, 'if(plant && decisions!=0 && !threatened && !mask && t-last_event<40.)return;',
+                   'if(plant && decisions!=0 && !threatened && !mask && t-last_event<knob(model,"quiet_gap",40.))return;')
     flags = once(flags, 'template<class Send> void before(int64_t tick,const ai::View& v,const J& model,Send emit){',
                  'template<class Send> void before(int64_t tick,const ai::View& v,const J& net,Send emit,const Vec& e){\n'
                  '        const J& model=net.at("flags");const J& cross_flags=net.at("cross_flags");\n'

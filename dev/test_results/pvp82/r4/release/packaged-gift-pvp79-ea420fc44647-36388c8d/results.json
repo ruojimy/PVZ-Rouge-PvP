@@ -1,0 +1,317 @@
+{
+  "checks": [
+    {
+      "name": "pvp79",
+      "evidence": [
+        {
+          "id": "pvp79.darts",
+          "sun": 100,
+          "hero_outbound_and_return": [
+            2,
+            4
+          ],
+          "ordinary_target": [
+            4,
+            8
+          ],
+          "poison_splash_hero": 4,
+          "passed": true
+        },
+        {
+          "id": "pvp79.poison",
+          "levels": [
+            1,
+            2
+          ],
+          "seats": 2,
+          "pulses_checked": 16,
+          "existing_knockdown_preserved": true,
+          "passed": true
+        },
+        {
+          "id": "pvp79r3.pineapple_health_bar",
+          "public_hp_and_max": [
+            {
+              "hp": 54.0,
+              "max": 54.0,
+              "green_pixels": 43
+            },
+            {
+              "hp": 51.0,
+              "max": 54.0,
+              "green_pixels": 40
+            },
+            {
+              "hp": 27.0,
+              "max": 54.0,
+              "green_pixels": 21
+            },
+            {
+              "hp": 10.0,
+              "max": 54.0,
+              "green_pixels": 7
+            },
+            {
+              "hp": 5.0,
+              "max": 54.0,
+              "green_pixels": 3
+            },
+            {
+              "hp": 67.5,
+              "max": 67.5,
+              "green_pixels": 43
+            },
+            {
+              "hp": 64.5,
+              "max": 67.5,
+              "green_pixels": 41
+            },
+            {
+              "hp": 33.75,
+              "max": 67.5,
+              "green_pixels": 21
+            },
+            {
+              "hp": 10.0,
+              "max": 67.5,
+              "green_pixels": 6
+            },
+            {
+              "hp": 5.0,
+              "max": 67.5,
+              "green_pixels": 3
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "pvp79.reflect",
+          "hp": 54.0,
+          "active_ticks": 1000,
+          "cooldown_ticks": 2000,
+          "forms": 3,
+          "passed": true
+        },
+        {
+          "id": "pvp79.pogo",
+          "black_jump": -3.5999999999999996,
+          "ordinary_jump": -2.4,
+          "stomp": 3.0,
+          "passed": true
+        },
+        {
+          "id": "pvp79.catalog_and_pools",
+          "defenders": 63,
+          "zombie_cards": 77,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.deployment_prices",
+          "charged": {
+            "zombie:垃圾桶僵尸": 25.0,
+            "zombie:稻草人": 25.0,
+            "zombie:报纸僵尸": 250.0,
+            "zombie:黑橄榄僵尸": 300.0
+          },
+          "passed": true
+        },
+        {
+          "id": "pvp79.brains",
+          "objective_forms": 2,
+          "passed": true
+        },
+        {
+          "id": "pvp79.sun",
+          "auto_start_seconds": 120,
+          "chills": 0,
+          "passed": true
+        },
+        {
+          "id": "pvp79.basin_layout",
+          "basins": 29,
+          "aquatic_occupants": 29,
+          "passed": true
+        },
+        {
+          "id": "pvp79.rooms",
+          "independent_seeds": [
+            219860973,
+            563125183,
+            786880666
+          ],
+          "passed": true
+        },
+        {
+          "id": "pvp79.shop_pixels",
+          "checked_cards": 3,
+          "image": "shop-pixels.png",
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.secret_ranges",
+          "taunt_tiles": 3,
+          "blast_tiles": 3.6,
+          "additive_factor": 1.75,
+          "dave_factor": 1.25,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.lethal_animations",
+          "normal_deaths": 2,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.hero_hits",
+          "cactus": 6,
+          "squash_zombie": 10,
+          "jalapeno_zombie": 12,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.equipment",
+          "variant_drops": 3,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.butter_frames",
+          "rendered_poses": 12,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.rally_groups",
+          "modes": [
+            {
+              "mode": "duel",
+              "dual": true
+            },
+            {
+              "mode": "izombie",
+              "dual": true
+            },
+            {
+              "mode": "duo",
+              "dual": false
+            },
+            {
+              "mode": "coop_adventure",
+              "dual": false
+            },
+            {
+              "mode": "coop_lottery",
+              "dual": false
+            },
+            {
+              "mode": "coop_izombie",
+              "dual": false
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_cards",
+          "draft_keys": 242,
+          "accepted_deployments": [
+            "plant:旋转菠萝",
+            "zombie:黑蹦蹦僵尸"
+          ],
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.r22_squad_tactics",
+          "policy_owned_flags": true,
+          "policy_split": false,
+          "accepted": [],
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.dual_replay",
+          "independent_flags": 2,
+          "group_input_roundtrip": true,
+          "verified": true,
+          "passed": true
+        },
+        {
+          "id": "pvp79r2.tutorial_controls",
+          "tutorial_steps": 12,
+          "mouse_groups": 2,
+          "touch_groups": 2,
+          "both_flags": true,
+          "C_preserves_group": true,
+          "workshop_preview_colors_and_qualities": 4,
+          "mouse_zoom_cases": [
+            {
+              "zoom": 0.65,
+              "quality": "native",
+              "window_scale": 1.0,
+              "rect": [
+                471,
+                470,
+                19,
+                46
+              ]
+            },
+            {
+              "zoom": 0.65,
+              "quality": "performance",
+              "window_scale": 0.75,
+              "rect": [
+                471,
+                470,
+                19,
+                46
+              ]
+            },
+            {
+              "zoom": 1.0,
+              "quality": "native",
+              "window_scale": 1.0,
+              "rect": [
+                466,
+                376,
+                29,
+                72
+              ]
+            },
+            {
+              "zoom": 1.0,
+              "quality": "performance",
+              "window_scale": 0.75,
+              "rect": [
+                466,
+                376,
+                29,
+                72
+              ]
+            },
+            {
+              "zoom": 1.5,
+              "quality": "native",
+              "window_scale": 1.0,
+              "rect": [
+                458,
+                244,
+                43,
+                108
+              ]
+            },
+            {
+              "zoom": 1.5,
+              "quality": "performance",
+              "window_scale": 0.75,
+              "rect": [
+                458,
+                244,
+                43,
+                108
+              ]
+            }
+          ],
+          "mouse_touch_hold_seconds": 0.3,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

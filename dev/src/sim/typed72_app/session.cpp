@@ -7,6 +7,7 @@
 #include "sim/typed72_app/metadata_projection.h"
 #include "sim/typed72_app/ai/layers19.h"
 #include "sim/typed72_app/ai/seat_policy.h"
+#include <cmath>
 #include <deque>
 #include <map>
 #include <algorithm>
@@ -14,6 +15,21 @@
 #include <optional>
 #include <stdexcept>
 namespace pvz::typed72app {
+namespace {
+// PvP82 r4: ranked 1v1 plant strategy plan, learned common offset (battle-plan-20261209 rounds 53-104,
+// frozen gate plan-fixed-20261209: 114:66 only-wins over 669 paired games). Each r22 plant knob is
+// multiplied by exp(theta) per phase: opening < 150 s, middle < 420 s (deathmatch start), deathmatch.
+constexpr double kRankedPlantPlanTheta[3][12]={
+    {0.2523,-0.0932,0.0022,0.0271,-0.0539,0.0784,0.0758,0.1052,0.1183,-0.0783,0.1233,-0.1829},
+    {-0.0388,0.1578,-0.0087,0.0835,-0.0709,-0.1269,0.0544,-0.0838,-0.0962,-0.0428,-0.0751,0.0735},
+    {0.0161,-0.1032,0.0983,0.0502,-0.0772,0.1036,-0.0535,0.0799,-0.1323,-0.0806,-0.0575,-0.0238}};
+void apply_ranked_plant_plan(AiPlanR22& p,double time){
+    double* knobs[]={&p.econ_goal,&p.wall_goal,&p.reserve,&p.siege_gap,&p.teleport_hp,&p.panic_value,&p.bomb_value,
+                     &p.siege_step,&p.siege_dwell,&p.siege_lobs,&p.rich,&p.vine_reserve};
+    const auto& row=kRankedPlantPlanTheta[time<150.?0:time<420.?1:2];
+    for(size_t i=0;i<std::size(knobs);++i)*knobs[i]*=std::exp(row[i]);
+}
+}
 namespace {
 class TypedSession final:public Session {
 public:
@@ -147,6 +163,7 @@ public:
         std::optional<AiPlannerMemory> before;
         if(plan_observer_)before=slot->memory();
         auto plan=slot->plan(in);
+        if(side==Seat::plant&&m.battle.mode==MatchMode::duel&&m.deployment.ranked)apply_ranked_plant_plan(plan,in.time);
         if(plan_observer_)plan_observer_(owner,in,*before,plan);
         last_plan_[i]=plan_dict(plan);
         return plan;

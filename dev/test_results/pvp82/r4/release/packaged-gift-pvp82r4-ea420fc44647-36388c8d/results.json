@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "name": "pvp82r4",
+      "evidence": [
+        {
+          "id": "82r4.ranked_plant_plan",
+          "ratios": [
+            1.286982073998638,
+            0.9110112798187364,
+            null,
+            1.027470544680776,
+            0.947526854449767,
+            1.0815551942348969,
+            1.0787468032202654,
+            1.1109327746934696,
+            1.1255817352418016,
+            0.9246869788348134,
+            1.131223737168662,
+            0.8328514367166442
+          ],
+          "scaled": 11,
+          "time": 0.1,
+          "passed": true
+        },
+        {
+          "id": "82r4.unranked_plan_unchanged",
+          "knobs": 12,
+          "passed": true
+        },
+        {
+          "id": "82r4.draft_policy",
+          "revision": "draft-value-iter2-r30-old-combat-20261210",
+          "build": "1.6.0.82-typed.20261210-r4",
+          "vocabulary": 242,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

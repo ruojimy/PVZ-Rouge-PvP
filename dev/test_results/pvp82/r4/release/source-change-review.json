@@ -1,0 +1,53 @@
+{
+  "baseline": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\dist\\develop-PvZ-PvP-Native-20261207-pvp82-r3.zip",
+  "files": {
+    "src/uitools/pvp76r3_audit.cpp": {
+      "before": "8249c13717f91eadeb5ca077cee08e04b6031771e504ff6a6e9d17f431df8ebe",
+      "after": "e81deb00095aacd4372586ad8f2bab694607c6e750149af865b28d9089f49fba"
+    },
+    "src/uitools/pvp82r4_checks.inc": {
+      "before": null,
+      "after": "fa8157c2e1d540e63fd4d53e408b5c320752762c3f9c982ab50539620939a709"
+    },
+    "src/sim/typed72_app/session.cpp": {
+      "before": "dde9944c355cef409305c560277295b7d9ae49538dbc6a5abc0935b8b9f9f694",
+      "after": "7df969512dbc1be4fd2570336f1b4ac5ee1f63d51f3c7e5d0724182d7719a609"
+    },
+    "tools/pvp82r4_release.py": {
+      "before": null,
+      "after": "a8283cfda58ff3c96b4c6af6d43c3fc2d39f6f098ec382bf80c72dfe3dd11695"
+    },
+    "build/typed72-match-v1/build/cmake_install.cmake": {
+      "before": null,
+      "after": "0c7db5671b996426983506aa8f76b93a0bb745ec037058902feae38787093c0c"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeCXXCompiler.cmake": {
+      "before": null,
+      "after": "a6750cd8e71d2c337eef2aab626dc0fa3f8c43ab8da446f0da6e261fdea9b584"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeRCCompiler.cmake": {
+      "before": null,
+      "after": "85223e3627ab66035651f1bc87d7ab01c67bccd4c1132ea0ebcf6fd87de0c7d1"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeSystem.cmake": {
+      "before": null,
+      "after": "cb655f074177502b26612fa979ee72c606731a0b59f300e936ebba161d8cce09"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "before": null,
+      "after": "9a626dbff6d2a66fd7a8ea916abbd361129799867015ff02f1c53e6de16fe89c"
+    },
+    "extract/data/__init__.json": {
+      "before": "9b71a159d7a5fce06c9cd03c714b8d6749d0f1513a980e4c26974ee34b57b18e",
+      "after": "5fe2a486f3d112cd8d86c89ae8c891847ea854f4c44727f479eccc3af4c2235d"
+    },
+    "extract/data/pvp/ai/ranked-fast-heads.json": {
+      "before": "674efc9b2e8d787758a80f72a804ebc28ddae96122b1d57306ea7d4f257d82b7",
+      "after": "7fe1c0b03df0cbfc0220d75899e990f7c40a2dd49b6329c3b5e34cbe694a62ea"
+    },
+    "extract/data/pvp/ai/seat-policy-v1.json": {
+      "before": "2b06a159dd8f5f2067770df27afbebaadf923c66995cfa0407ff857c6775a5d2",
+      "after": "3269ca80a3fe67d02434cb29d53673f6e212a7ef1076615fa305827fc85cc0d6"
+    }
+  }
+}

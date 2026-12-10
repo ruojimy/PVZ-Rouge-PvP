@@ -113,6 +113,8 @@ struct Monitor {
     std::map<std::string,bool> can_spawn;
     size_t decisions=0;
     int r22_dir=0;
+    // optional cadence knobs in net.event (absent = production constants)
+    static double knob(const J& net,const char* k,double d){const J& ev=net.at("event");return ev.contains(k)&&ev.at(k).is_number()?ev.at(k).get<double>():d;}
     explicit Monitor(Seat s):name(pvz::typed72::seat_name(pvz::typed72::team_of(s))),owner(s),seat(pvz::typed72::team_of(s)){}
     const J& card(Session& session,const std::string& key){
         if(!cards.count(key))cards[key]=session.resolved_unit_card(owner,key);
@@ -287,7 +289,7 @@ struct Monitor {
         if(v.time<next_sample)return;
         const double t=session.clock().time;
         const bool plant=seat==Seat::plant;
-        if(!phase && (decisions>=(plant?2u:1u) || t>450.))return;
+        if(!phase && (double(decisions)>=std::round(knob(model,"max_decisions",plant?2.:1.)) || t>knob(model,"until",450.)))return;
         next_sample=t+(phase?.2:.8);
         const auto* me_ptr=v.player(name);if(!me_ptr||me_ptr->absent||me_ptr->hp<=0)return;
         const auto& me=*me_ptr;
@@ -318,7 +320,7 @@ struct Monitor {
         }
         previous_cash=me.resource;initialized=true;
         if(phase){act(session,v,me,foe,sig,mask,send);return;}
-        if(t<(plant?starts[uint64_t(seed)%4]:34.) || (decisions!=0 && t-last_event<18.))return;
+        if(t<(plant?starts[uint64_t(seed)%4]:34.) || (decisions!=0 && t-last_event<knob(model,"gap",18.)))return;
         double threat=30., close=0, defenders=0;
         for(const auto& enemy:v.units)if(enemy.hp>0 && enemy.side!=seat && enemy.mobile){
             double near=std::hypot(dx(me.x,enemy.x,v),me.y-enemy.y)/v.tile;
@@ -327,7 +329,7 @@ struct Monitor {
             threat=std::min(threat,near);close+=near<=7.;
         }
         for(const auto& own:v.units)if(own.side==seat && own.hp>0 && own.card && !own.card->producer && own.card->damage>0)++defenders;
-        const bool threatened=threat<=7. || hurt;
+        const bool threatened=threat<=knob(model,"threat_tiles",7.) || hurt;
         if(!threatened && !mask && t<next_legal_check)return;
         next_legal_check=t+3.;
         auto a=candidates(session,v,me,foe,sig,focus);
@@ -335,7 +337,7 @@ struct Monitor {
         if(!plant && !a[1].valid)return;
         const bool response_funded=plant && a[3].valid && (mask&1);
         if(plant && decisions==0 && !threatened && !response_funded)return;
-        if(plant && decisions!=0 && !threatened && !mask && t-last_event<40.)return;
+        if(plant && decisions!=0 && !threatened && !mask && t-last_event<knob(model,"quiet_gap",40.))return;
         if(!plant && !mask && !(a[1].valid && a[3].valid))return;
         auto x=features(v,me,foe,sig,a,mask);
         double ready_in=90.,shortfall=500.,target_cost=0.;
