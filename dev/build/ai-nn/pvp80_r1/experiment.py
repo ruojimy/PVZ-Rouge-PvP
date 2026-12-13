@@ -46,6 +46,17 @@ def disk():
     if reason:raise RuntimeError((reason,used,free))
     return used,free
 
+def save_retry(path,value):
+    # two supervisors may prepare at the same moment (WinError 32 on the shared .part file)
+    import random as _r, time
+    for k in range(30):
+        try:return save(path,value)
+        except PermissionError:
+            time.sleep(.2+_r.random())
+            if path.exists() and read(path)==value:return
+    return save(path,value)
+
+
 def prepare():
     global BASE,PROFILE,NATIVE_BUDGET
     assert RELEASE_MANIFEST['version']==VERSION
@@ -65,7 +76,7 @@ def prepare():
     draft=deepcopy(PROFILE['draft'])
     draft['build']=VERSION
     base_path=MODELS/'starting-draft.json'
-    save(base_path,draft)
+    if not (base_path.exists() and read(base_path)==draft):save_retry(base_path,draft)
     for module in [draft_api,weights,games]:
         module.VERSION=VERSION;module.RELEASE=RELEASE
     os.environ['PVP_USERDATA']=str(WORK/'isolated-user')
@@ -94,7 +105,7 @@ def prepare():
               seed_starts=dict(fixed=180010000,basis=180030000,train=180050000,blind=180080000),reserve_stride=1000000,
               train_limit=600,eval_regular=600,eval_limit=1200,workers=2,cap_gib=2,free_floor_gib=40)
     if (OUT/'plan.json').exists():assert read(OUT/'plan.json')==plan
-    else:save(OUT/'plan.json',plan)
+    else:save_retry(OUT/'plan.json',plan)
     setup_atlas()
 
 def scenes(seed,bundles,builtin,style):

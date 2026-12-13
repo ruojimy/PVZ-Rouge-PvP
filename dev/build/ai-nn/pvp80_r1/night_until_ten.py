@@ -26,7 +26,7 @@ DEADLINE=os.environ.get('PVP80_DEADLINE','2026-12-02T10:00:00+08:00')
 END=datetime.fromisoformat(DEADLINE).timestamp()
 SDK=Path(os.environ['ProgramFiles'])/'NVIDIA Corporation/FrameViewSDK/SDK/Public_Release'
 HERE=Path(__file__).resolve()
-CAPS=(4.17,8.33,12.5,16.67)
+CAPS=tuple(float(x) for x in os.environ.get('PVP80_CAPS','4.17,8.33,12.5,16.67').split(','))
 RUN_TAG=os.environ.get('PVP80_RUN_TAG',BASE.name)
 RUN_PREFIX=os.environ.get('PVP80_RUN_PREFIX','pvp80-r1')
 COLLECT_SEED_BASE=int(os.environ.get('PVP80_COLLECT_SEED_BASE','311000000'))
@@ -242,15 +242,15 @@ def run(end=END):
     lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
     cpu=CpuSensor();gpu=Sensor(GPU_LIMIT);active=None
     checked(awake(0x80000001))
-    index=0;gear=3;errors=0;last_adjust=last_metrics=last_disk=0.
+    index=0;gear=len(CAPS)-1;errors=0;last_adjust=last_metrics=last_disk=0.
     previous_cap=BASE/'cpu-cap.json'
     if previous_cap.exists():gear=CAPS.index(e.read(previous_cap)['percent'])
     next_start=hold_since=cool_since=0.
     current='';last_sample=None;recent=deque(maxlen=max(120,int(CPU_SUSTAIN_SECONDS*4)))
     disk_bytes=free=0;disk_hold='';state='starting';why=''
     hold='';current_cpu=current_gpu=None;counts=0
-    cfg=dict(e.read(study.STUDY/'runtime-limits.json'),max_workers=8,
-             logical_cpus=[2,8,18,20],job_cpu_percent=16.67,
+    cfg=dict(e.read(study.STUDY/'runtime-limits.json'),max_workers=int(os.environ.get('PVP80_MAX_WORKERS','8')),
+             logical_cpus=[int(x) for x in os.environ.get('PVP80_LOGICAL_CPUS','2,8,18,20').split(',')],job_cpu_percent=CAPS[-1],
              gpu_pause_c=GPU_LIMIT,gpu_resume_c=GPU_RESUME_C,threshold_updated=e.timestamp(),
              cpu_peak_limit=CPU_PEAK_LIMIT,sustained_hot_c=CPU_HOT_C,
              sustained_seconds=CPU_SUSTAIN_SECONDS,rolling_median_limit=CPU_MEDIAN_LIMIT,
@@ -305,7 +305,7 @@ def run(end=END):
                     save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                     event('reduced_cpu',percent=CAPS[gear],median=median)
                 else:why='sustained CPU heat at lowest quota'
-            elif active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median<=CPU_RAISE_C and gear<3 and now-last_adjust>=180:
+            elif active and not hold and not why and CPU_MEDIAN_LIMIT<150 and full and median<=CPU_RAISE_C and gear<len(CAPS)-1 and now-last_adjust>=180:
                 gear+=1;last_adjust=now;save(BASE/'cpu-cap.json',dict(percent=CAPS[gear]))
                 event('increased_cpu',percent=CAPS[gear],median=median)
             if why:

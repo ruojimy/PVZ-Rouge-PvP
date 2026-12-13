@@ -1,20 +1,25 @@
-"""PvP byte relay. Python 3.8+, standard library; never imports game code.
+"""PvP frame relay. Python 3.8+, standard library; never imports game code.
 
 Control frames are length-prefixed JSON (maximum 2048 bytes). After paired,
-only bounded game frames are forwarded, unchanged. No payload/token logging.
+game frames are forwarded unchanged. Limited telemetry inspects existing
+headers and samples snapshots without logging their contents.
 """
 import argparse
 import asyncio
+import base64
+import binascii
 import collections
 import contextlib
 import hmac
 import json
 import logging
 import os
+import re
 import secrets
 import signal
 import struct
 import time
+import zlib
 
 VERSION = 1
 MAX_CONTROL = 2048
@@ -23,6 +28,14 @@ STREAM_CHUNK = 16384
 WRITE_HIGH = 32768
 WRITE_LOW = 8192
 ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+RELAY_REVISION = 'pvp67-network1-traffic2'
+METADATA_EDGE = 512
+SAMPLE_FRAME_MAX = 64 * 1024
+SAMPLE_JSON_MAX = 384 * 1024
+SNAPSHOT_MARKER = b'"type":"room_snapshot"'
+STREAM_MATCH = re.compile(rb'"snapshot_stream":\[\[[^\[\]]{1,160}\],"battle",([0-9]{1,9})[,\]]')
+BUILD_LABEL = re.compile(r'[A-Za-z0-9][A-Za-z0-9._+\-]{0,47}\Z')
+ROOM_MODES = {'duel': '1v1', 'coop': 'coop', 'duo': '2v2'}
 
 
 class RelayError(Exception):
@@ -32,6 +45,152 @@ class RelayError(Exception):
 def frame(value):
     data = json.dumps(value, separators=(',', ':'), allow_nan=False).encode('utf8')
     return struct.pack('!I', len(data)) + data
+
+
+class TrafficTotals:
+    __slots__ = ('started', 'connected', 'player_seconds', 'spectator_seconds',
+                 'player_bytes', 'spectator_bytes', 'snapshot_bytes',
+                 'host_bytes', 'guest_bytes')
+
+    def __init__(self, now):
+        self.started = now
+        self.connected = self.player_seconds = self.spectator_seconds = 0.
+        self.player_bytes = self.spectator_bytes = self.snapshot_bytes = 0
+        self.host_bytes = self.guest_bytes = 0
+
+    def time_step(self, elapsed, players, spectators):
+        if players or spectators:
+            self.connected += elapsed
+        self.player_seconds += elapsed * players
+        self.spectator_seconds += elapsed * spectators
+
+    def add(self, size, from_host, spectator, snapshot):
+        if spectator:
+            self.spectator_bytes += size
+        else:
+            self.player_bytes += size
+        if from_host:
+            self.host_bytes += size
+        else:
+            self.guest_bytes += size
+        if snapshot:
+            self.snapshot_bytes += size
+
+    def fields(self, now):
+        return dict(duration_s=round(now-self.started, 3), connected_s=round(self.connected, 3),
+                    player_lane_s=round(self.player_seconds, 3), spectator_lane_s=round(self.spectator_seconds, 3),
+                    bytes_out=self.player_bytes+self.spectator_bytes, player_bytes=self.player_bytes,
+                    spectator_bytes=self.spectator_bytes, snapshot_bytes=self.snapshot_bytes,
+                    host_to_peer_bytes=self.host_bytes, peer_to_host_bytes=self.guest_bytes)
+
+
+class RoomTraffic:
+    """One room and at most one match accumulator, including reconnects."""
+    __slots__ = ('key', 'build', 'visibility', 'mode', 'source', 'totals', 'outside',
+                 'match', 'number', 'mode_at_match', 'last', 'players', 'spectators',
+                 'next_sample', 'last_match_start', 'paired_lanes', 'finished', 'retired')
+
+    def __init__(self, room):
+        self.key = secrets.token_hex(8)
+        self.build = room.build if BUILD_LABEL.fullmatch(room.build) else 'unknown'
+        self.visibility = 'public' if room.public else 'private'
+        self.mode = 'unknown'
+        if room.name.startswith('[2v2] '):
+            self.mode = '2v2'
+        elif room.name.startswith('[合作] '):
+            self.mode = 'coop'
+        self.source = 'name_hint' if self.mode != 'unknown' else 'unknown'
+        self.last = time.monotonic()
+        self.totals = TrafficTotals(self.last)
+        self.outside = TrafficTotals(self.last)
+        self.match = None
+        self.number = 0
+        self.mode_at_match = (self.mode, self.source)
+        self.players = self.spectators = self.paired_lanes = 0
+        self.next_sample = 0.
+        self.last_match_start = float('-inf')
+        self.finished = self.retired = False
+
+    def advance(self, now):
+        elapsed = now-self.last
+        self.last = now
+        self.totals.time_step(elapsed, self.players, self.spectators)
+        (self.match or self.outside).time_step(elapsed, self.players, self.spectators)
+
+    def lane(self, spectator, change):
+        self.advance(time.monotonic())
+        if spectator:
+            self.spectators += change
+        else:
+            self.players += change
+
+    def record(self, scope, totals, now, **fields):
+        mode, source = self.mode_at_match if scope == 'match' else (self.mode, self.source)
+        logging.info('relay_traffic %s', json.dumps(dict(totals.fields(now), schema=1, scope=scope,
+                     room_id=self.key, build=self.build, visibility=self.visibility,
+                     mode=mode, mode_source=source, **fields), separators=(',', ':')))
+
+    def finish_match(self, now, reason):
+        if self.match is not None:
+            self.record('match', self.match, now, match_number=self.number, end=reason)
+            self.match = None
+
+    def observe(self, number, phase, mode, now):
+        if number < self.number:
+            return
+        if mode:
+            self.mode, self.source = mode, 'snapshot'
+        if phase == 'battle' and number > self.number:
+            if now-self.last_match_start < 1.:
+                return
+            self.advance(now)
+            self.finish_match(now, 'next_match')
+            self.number = number
+            self.last_match_start = now
+            self.match = TrafficTotals(now)
+            self.mode_at_match = (self.mode, self.source)
+        elif self.match is not None and number == self.number:
+            if mode:
+                self.mode_at_match = (mode, self.source)
+            if phase == 'result':
+                self.advance(now)
+                self.finish_match(now, 'result')
+
+    def finish(self, reason):
+        self.retired = reason
+        if self.finished or self.players or self.spectators:
+            return
+        self.finished = True
+        now = time.monotonic()
+        self.advance(now)
+        self.finish_match(now, reason)
+        self.record('room', self.totals, now, end=reason, paired_lanes=self.paired_lanes,
+                    outside_match_bytes=self.outside.player_bytes+self.outside.spectator_bytes)
+
+
+def sample_snapshot(payload):
+    """Return only numeric match, known phase and mode. Work and size are capped."""
+    try:
+        wrapper = json.loads(payload)
+        packet = wrapper.get('payload') if isinstance(wrapper, dict) else None
+        if not isinstance(packet, dict) or packet.get('type') != 'room_snapshot' or packet.get('encoding') != 'zlib-json':
+            return None
+        data = packet.get('data')
+        if not isinstance(data, str):
+            return None
+        inflater = zlib.decompressobj()
+        raw = inflater.decompress(base64.b64decode(data, validate=True), SAMPLE_JSON_MAX+1)
+        if len(raw) > SAMPLE_JSON_MAX or not inflater.eof or inflater.unused_data:
+            return None
+        state = json.loads(raw)
+        if not isinstance(state, dict):
+            return None
+        number, phase, mode = state.get('match_number'), state.get('phase'), state.get('mode')
+        if type(number) is int and 0 <= number < 10**9 and phase in ('config', 'banning', 'picking', 'battle', 'result', 'loading'):
+            return number, phase, ROOM_MODES.get(mode) if isinstance(mode, str) else None
+    except (ValueError, RecursionError, binascii.Error, zlib.error):
+        pass
+    return None
 
 
 class Room:
@@ -44,13 +203,14 @@ class Room:
         self.done = asyncio.Event()
         self.expires = time.monotonic() + 20
         self.active = False
-        self.bytes = 0
+        self.traffic = None
         self.public = False
         self.name = ''
         self.build = ''
         self.allow_spectators = False
         self.spectator_lanes = {}
         self.room_policy = None
+        self.traffic_spectator = False
 
 
 class RelayServer:
@@ -78,6 +238,9 @@ class RelayServer:
         self.listener = None
         self.sweeper = None
         self.started = time.monotonic()
+        self.sample_second = 0
+        self.samples_left = 0
+        self.active_samples = 0
 
     async def start(self):
         self.listener = await asyncio.start_server(self.handle, self.config['host'], self.config['port'], limit=STREAM_CHUNK)
@@ -96,7 +259,7 @@ class RelayServer:
             pass
         return dict(self.stats, rooms=len(self.rooms), active_rooms=sum(r.active for r in self.rooms.values()),
                     connections=len(self.connections), rss_bytes=rss,
-                    relay_revision='pvp67-network1',
+                    relay_revision=RELAY_REVISION,
                     read_buffer_bytes=sum(len(reader._buffer) for reader in self.readers.values()),
                     write_buffer_bytes=sum(w.transport.get_write_buffer_size() for w in self.connections),
                     stream_chunk_bytes=STREAM_CHUNK, write_high_bytes=WRITE_HIGH,
@@ -110,6 +273,7 @@ class RelayServer:
             for code, room in list(self.rooms.items()):
                 if room.host is None and now >= room.expires:
                     self.close_spectators(room)
+                    room.traffic.finish('room_expired')
                     del self.rooms[code]
                     self.stats['expired'] += 1
             # Rate-limit state is bounded both by time and count.
@@ -236,6 +400,7 @@ class RelayServer:
                     room.name = ''.join(c for c in data.get('name', '') if c.isprintable())[:24] or 'PVZ PvP'
                     room.build = data.get('build', '')[:48]
                     room.allow_spectators = data.get('allow_spectators',False)
+                    room.traffic = RoomTraffic(room)
                     self.rooms[code] = room
                     self.stats['created'] += 1
                 else:
@@ -258,7 +423,7 @@ class RelayServer:
                                                  spectators_supported=True,room_roles_supported=True))
                     await self.wait_pair(room)
                     raw = True  # No outer error frames may enter the game stream.
-                    await self.forward(room)
+                    await self.forward(room, room.traffic)
                 finally:
                     room.active = False
                     room.host = None
@@ -295,7 +460,7 @@ class RelayServer:
                     await self.send(writer,dict(status='watch_ready'))
                     await self.wait_pair(lane)
                     raw=True
-                    await self.forward(lane,spectator=True)
+                    await self.forward(lane, room.traffic, watch_lane=True)
                 finally:
                     lane.active=False;lane.host=None
                     if lane.guest:lane.guest[1].close()
@@ -316,6 +481,7 @@ class RelayServer:
                     if time.monotonic()>=deadline:raise RelayError('spectators_full')
                     await asyncio.sleep(.025)
                 lane.guest=(reader,writer)
+                lane.traffic_spectator = not player_lane
                 try:
                     response=dict(status='joined',secret=secrets.token_urlsafe(32))
                     if player_lane:response['player_lane']=True
@@ -405,7 +571,20 @@ class RelayServer:
             paired.cancel()
             await asyncio.gather(eof, paired, return_exceptions=True)
 
-    async def forward(self, room, spectator=False):
+    def reserve_sample(self, traffic, now):
+        if now < traffic.next_sample or self.active_samples >= 2:
+            return False
+        second = int(now)
+        if second != self.sample_second:
+            self.sample_second, self.samples_left = second, 4
+        if not self.samples_left:
+            return False
+        self.samples_left -= 1
+        self.active_samples += 1
+        traffic.next_sample = now + 2.
+        return True
+
+    async def forward(self, room, traffic, watch_lane=False):
         host, guest = room.host, room.guest
         if guest is None:
             return
@@ -414,7 +593,31 @@ class RelayServer:
         room.active = True
         self.stats['paired'] += 1
 
-        async def pipe(source, target, spectator_source=False):
+        spectator = room.traffic_spectator
+
+        def identify_role(payload):
+            nonlocal spectator
+            # Watch tunnels also carry seated players. The host's welcome and
+            # subsequent role transitions give the actual application role.
+            if b'"welcome"' not in payload and b'"role_changed"' not in payload:
+                return
+            try:
+                message = json.loads(payload)
+            except (ValueError, UnicodeError, RecursionError):
+                return
+            if not isinstance(message, dict) or message.get('type') not in ('welcome', 'role_changed'):
+                return
+            role = message.get('spectator')
+            if type(role) is bool and role != spectator:
+                traffic.lane(spectator, -1)
+                spectator = role
+                traffic.lane(spectator, 1)
+
+        def account(size, from_host, is_snapshot):
+            traffic.totals.add(size, from_host, spectator, is_snapshot)
+            (traffic.match or traffic.outside).add(size, from_host, spectator, is_snapshot)
+
+        async def pipe(source, target, from_host):
             first=True
             while True:
                 try:
@@ -428,7 +631,7 @@ class RelayServer:
                 size = struct.unpack('!I', header)[0]
                 if not 0 < size <= MAX_FRAME:
                     raise RelayError('invalid_game_frame')
-                if spectator_source and first:
+                if watch_lane and not from_host and first:
                     # Bind the read-only role before the stream reaches the
                     # host. The inner transport binds it to the session token.
                     if size>16384:raise RelayError('invalid_game_frame')
@@ -439,7 +642,9 @@ class RelayServer:
                         raise RelayError('invalid_spectator_role')
                     target.write(header+raw)
                     await asyncio.wait_for(target.drain(),self.config['drain_timeout'])
-                    self.stats['bytes_in']+=size+4;self.stats['bytes_out']+=size+4;room.bytes+=size+4
+                    self.stats['bytes_in'] += size+4
+                    self.stats['bytes_out'] += size+4
+                    account(size+4, from_host, False)
                     first=False
                     continue
                 first=False
@@ -448,18 +653,59 @@ class RelayServer:
                 deadline = time.monotonic() + self.config['idle_timeout']
                 self.stats['bytes_in'] += 4
                 self.stats['bytes_out'] += 4
-                room.bytes += 4
-                while size:
-                    chunk = await asyncio.wait_for(source.readexactly(min(size, STREAM_CHUNK)), max(.001, deadline-time.monotonic()))
-                    size -= len(chunk)
-                    target.write(chunk)
-                    self.stats['max_write_buffer'] = max(self.stats['max_write_buffer'], target.transport.get_write_buffer_size())
-                    await asyncio.wait_for(target.drain(), self.config['drain_timeout'])
-                    self.stats['bytes_in'] += len(chunk)
-                    self.stats['bytes_out'] += len(chunk)
-                    room.bytes += len(chunk)
+                forwarded = 4
+                first_chunk = True
+                is_snapshot = False
+                sample = None
+                can_sample = from_host and size <= SAMPLE_FRAME_MAX
+                try:
+                    while size:
+                        chunk = await asyncio.wait_for(source.readexactly(min(size, STREAM_CHUNK)), max(.001, deadline-time.monotonic()))
+                        size -= len(chunk)
+                        target.write(chunk)
+                        self.stats['max_write_buffer'] = max(self.stats['max_write_buffer'], target.transport.get_write_buffer_size())
+                        await asyncio.wait_for(target.drain(), self.config['drain_timeout'])
+                        self.stats['bytes_in'] += len(chunk)
+                        self.stats['bytes_out'] += len(chunk)
+                        forwarded += len(chunk)
+                        if from_host and first_chunk:
+                            prefix = chunk[:METADATA_EDGE]
+                            is_snapshot = SNAPSHOT_MARKER in prefix
+                            # Native dicts can serialize "data" ahead of
+                            # "type". Reserve across chunks on the zlib
+                            # Base64 prefix and confirm the type at the end.
+                            if size and can_sample and (is_snapshot or b'"data":"e' in prefix) and self.reserve_sample(traffic, time.monotonic()):
+                                sample = bytearray()
+                        if sample is not None:
+                            sample.extend(chunk)
+                        if from_host and not size:
+                            edge = chunk[-METADATA_EDGE:]
+                            is_snapshot = is_snapshot or SNAPSHOT_MARKER in edge
+                            if is_snapshot:
+                                now = time.monotonic()
+                                stream = STREAM_MATCH.search(edge)
+                                if stream is None and first_chunk:
+                                    stream = STREAM_MATCH.search(chunk[:METADATA_EDGE])
+                                if stream:
+                                    traffic.observe(int(stream[1]), 'battle', None, now)
+                                if sample is not None or (first_chunk and self.reserve_sample(traffic, now)):
+                                    metadata = sample_snapshot(sample if sample is not None else chunk)
+                                    if sample is None:
+                                        self.active_samples -= 1
+                                    if metadata is not None:
+                                        traffic.observe(*metadata, now)
+                            elif first_chunk and len(chunk) <= 2048:
+                                identify_role(chunk)
+                        first_chunk = False
+                finally:
+                    if sample is not None:
+                        self.active_samples -= 1
+                    account(forwarded, from_host, is_snapshot)
 
-        tasks = [asyncio.create_task(pipe(host[0], guest[1])), asyncio.create_task(pipe(guest[0], host[1],spectator))]
+        traffic.paired_lanes += 1
+        traffic.lane(spectator, 1)
+        tasks = [asyncio.create_task(pipe(host[0], guest[1], True)),
+                 asyncio.create_task(pipe(guest[0], host[1], False))]
         try:
             done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
             for task in done:
@@ -470,6 +716,9 @@ class RelayServer:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+            traffic.lane(spectator, -1)
+            if traffic.retired:
+                traffic.finish(traffic.retired)
 
     async def close(self):
         if self.listener:
@@ -483,6 +732,8 @@ class RelayServer:
         for task in list(self.tasks):
             task.cancel()
         await asyncio.gather(*list(self.tasks), return_exceptions=True)
+        for room in self.rooms.values():
+            room.traffic.finish('server_shutdown')
         self.rooms.clear()
 
 

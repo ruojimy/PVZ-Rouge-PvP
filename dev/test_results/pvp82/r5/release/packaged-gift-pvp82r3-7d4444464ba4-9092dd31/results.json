@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "name": "pvp82r3",
+      "evidence": [
+        {
+          "id": "82r3.catalog_values",
+          "plant:向日葵": 60.0,
+          "plant:玉米加农炮": 300.0,
+          "zombie:伴舞僵尸": 60.0,
+          "zombie:撑杆跳僵尸": 25.0,
+          "zombie:海豚僵尸": 25.0,
+          "snowman_cooldown_with_secret": 30,
+          "blue_stump_hp": 72,
+          "mine_hp": 12,
+          "passed": true
+        },
+        {
+          "id": "82r3.spawn_health",
+          "plain": {
+            "stump": 72.0,
+            "mine": 12.0,
+            "original_mine": 12.0
+          },
+          "hardened": {
+            "stump": 90.0,
+            "mine": 18.0,
+            "original_mine": 18.0
+          },
+          "plain_torch": 6.0,
+          "passed": true
+        },
+        {
+          "id": "82r3.headhunt_snowman",
+          "speed_ratio": 1.25,
+          "hp_ratio": 2.0,
+          "passed": true
+        },
+        {
+          "id": "82r3.caltrop_giants",
+          "cases": [
+            {
+              "zombie": "巨人僵尸",
+              "caltrop": true,
+              "eaten": true,
+              "start_hp": 1000.0,
+              "chew": 7000.0
+            },
+            {
+              "zombie": "巨人僵尸",
+              "caltrop": false,
+              "eaten": false,
+              "start_hp": 1000.0,
+              "chew": 0.0
+            },
+            {
+              "zombie": "红眼巨人",
+              "caltrop": true,
+              "eaten": true,
+              "start_hp": 2000.0,
+              "chew": 7000.0
+            },
+            {
+              "zombie": "红眼巨人",
+              "caltrop": false,
+              "eaten": false,
+              "start_hp": 2000.0,
+              "chew": 0.0
+            },
+            {
+              "zombie": "角斗士巨人",
+              "caltrop": true,
+              "eaten": true,
+              "start_hp": 1000.0,
+              "chew": 7000.0
+            },
+            {
+              "zombie": "角斗士巨人",
+              "caltrop": false,
+              "eaten": false,
+              "start_hp": 1000.0,
+              "chew": 0.0
+            },
+            {
+              "zombie": "普通僵尸",
+              "caltrop": true,
+              "eaten": true,
+              "start_hp": 50.0,
+              "chew": 1400.0
+            },
+            {
+              "zombie": "普通僵尸",
+              "caltrop": false,
+              "eaten": true,
+              "start_hp": 50.0,
+              "chew": 7000.0
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82r3.butter_duration",
+          "cases": [
+            {
+              "giant": false,
+              "secret": false,
+              "butter": 1497.0,
+              "hits": 1
+            },
+            {
+              "giant": false,
+              "secret": true,
+              "butter": 2247.0,
+              "hits": 1
+            },
+            {
+              "giant": true,
+              "secret": false,
+              "butter": 748.75,
+              "hits": 3
+            },
+            {
+              "giant": true,
+              "secret": true,
+              "butter": 1123.8671875,
+              "hits": 3
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82r3.scarecrow_duo",
+          "cases": [
+            {
+              "scarecrow": "zombie",
+              "plant": "plant",
+              "factor": 1.15
+            },
+            {
+              "scarecrow": "zombie",
+              "plant": "plant2",
+              "factor": 1.15
+            },
+            {
+              "scarecrow": "zombie2",
+              "plant": "plant",
+              "factor": 1.15
+            },
+            {
+              "scarecrow": "zombie2",
+              "plant": "plant2",
+              "factor": 1.15
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "82r3.pole_smash_sides",
+          "duo": {
+            "plant_dave_loss": 4.0,
+            "plant_loss": 4.0
+          },
+          "in": 40.0,
+          "out": 40.0,
+          "in_charm": 20.0,
+          "out_charm": 40.0,
+          "passed": true
+        },
+        {
+          "id": "82r3.charm_stomp",
+          "蹦蹦僵尸/in": 10.0,
+          "蹦蹦僵尸/out": 10.0,
+          "蹦蹦僵尸/in/charm": 5.0,
+          "蹦蹦僵尸/out/charm": 10.0,
+          "黑蹦蹦僵尸/in": 30.0,
+          "黑蹦蹦僵尸/out": 30.0,
+          "黑蹦蹦僵尸/in/charm": 15.0,
+          "黑蹦蹦僵尸/out/charm": 30.0,
+          "passed": true
+        },
+        {
+          "id": "82r3.noon_sky",
+          "intervals": [
+            {
+              "large": false,
+              "with_plant": 6.0,
+              "empty": 4.0
+            },
+            {
+              "large": true,
+              "with_plant": 4.5,
+              "empty": 3.0
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

@@ -43,7 +43,11 @@ SIGMA = float(os.environ.get('BP_SIGMA', '.35'))
 LAMBDA = float(os.environ.get('BP_LAMBDA', '.05'))
 EPOCHS = int(os.environ.get('BP_EPOCHS', '300'))
 FIXED = os.environ.get('BP_FIXED', '')   # frozen gate: json {side: flat theta} used for every deck, no training
+# iteration 2: every seat always plays BASE[side] + theta (theta = the learned delta, 0 = base plan);
+# blind arm 0 = base plan. BP_BASE json {side: flat theta} (e.g. the shipped r4 plant theta).
+BASE_THETA = json.loads(Path(os.environ['BP_BASE']).read_text(encoding='utf8')) if os.environ.get('BP_BASE') else {}
 BLIND_SIDES = tuple(os.environ.get('BP_BLIND_SIDES', 'plant,zombie').split(','))
+TRAIN_SIDES = tuple(os.environ.get('BP_TRAIN_SIDES', 'plant,zombie').split(','))  # collect focal seats
 LIMIT = 600
 KNOBS = None
 SEEDS = {'collect': 1001000000, 'blind': 1003000000}
@@ -78,7 +82,8 @@ def play(sc, theta):
         env.pop('PVZ_UNIFIED_POLICY', None)
         for s in SIDES:
             name = 'PVZ_PLAN_SCALE_' + s.upper();env.pop(name, None)
-            if theta.get(s) is not None:env[name] = ','.join(f'{x:.6f}' for x in theta[s])
+            full = full_theta(theta, s)
+            if full is not None:env[name] = ','.join(f'{x:.6f}' for x in full)
         proc = e.games.native_run(cmd, cwd=e.RELEASE, env=env, capture_output=True, timeout=1500)
         if proc.returncode:raise RuntimeError((sc['seed'], proc.returncode, proc.stderr.decode('utf8', 'replace')[-600:]))
         h, f = map(json.loads, dest.read_bytes().splitlines())
@@ -89,9 +94,17 @@ def play(sc, theta):
                 deploy=f['deploy'])
 
 
+def full_theta(theta, s):
+    base = BASE_THETA.get(s);delta = theta.get(s)
+    if base is None:return delta
+    if delta is None:return list(base)
+    assert len(base) == len(delta), (s, len(base), len(delta))
+    return np.clip(np.asarray(base) + np.asarray(delta), -1, 1).tolist()
+
+
 def draft_opening(seed):
     cand = dv.load(DRAFT)
-    sc, rejected = dv.opening(seed, {s: cand for s in SIDES}, 'coupled')
+    sc, rejected = dv.opening(seed, {s: cand for s in SIDES}, os.environ.get('BP_DRAFT_STYLE', 'coupled'))  # 'greedy' = in-game AI draft
     return sc
 
 
@@ -211,7 +224,7 @@ def collect(workdir, folder):
         label = f'collect-{j:03}-{"+-"[sign]}'
         receipt = REC / (label + '.gz')
         if receipt.exists():return e.get(receipt)
-        side = SIDES[(r + j) % 2]
+        side = TRAIN_SIDES[(r + j) % len(TRAIN_SIDES)]
         seed = SEEDS['collect'] + r * 1000 + j
         sc = draft_opening(seed)
         center = theta_for(model, sc['decks'], side)
@@ -225,7 +238,7 @@ def collect(workdir, folder):
         e.write_receipt(receipt, row)
         return row
 
-    rows = pool.collect(run, [(j, s) for j in range(N_COLLECT) for s in (0, 1)], 8)
+    rows = pool.collect(run, [(j, s) for j in range(N_COLLECT) for s in (0, 1)], int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'collect.gz', sorted(rows, key=lambda x: x['label']))
 
 
@@ -247,7 +260,7 @@ def blind(workdir, folder):
         return row
 
     jobs = [(s, i, a) for s in BLIND_SIDES for i in range(N_BLIND) for a in (0, 1)]
-    rows = pool.collect(run, jobs, 8)
+    rows = pool.collect(run, jobs, int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'blind.gz', sorted(rows, key=lambda x: x['label']))
 
 

@@ -1,0 +1,61 @@
+{
+  "baseline": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\dist\\develop-PvZ-PvP-Native-20261210-pvp82-r4.zip",
+  "files": {
+    "src/uitools/pvp76r3_audit.cpp": {
+      "before": "e81deb00095aacd4372586ad8f2bab694607c6e750149af865b28d9089f49fba",
+      "after": "d89b8bc207a03bcded97f51391bb700902fb59ddc265fbc2bbc4e1ba42e5565d"
+    },
+    "src/uitools/pvp82r4_checks.inc": {
+      "before": "fa8157c2e1d540e63fd4d53e408b5c320752762c3f9c982ab50539620939a709",
+      "after": "0857c88507eb5dd0e6bb47fb0a042315473660f9e5a752f9294522622d8989bb"
+    },
+    "src/uitools/pvp82r5_checks.inc": {
+      "before": null,
+      "after": "dfb1f7313fc5f81f2a82cf6e05b24d5fd5af8ac34965be8a6658abeb7bebc672"
+    },
+    "src/sim/typed72_app/session.cpp": {
+      "before": "7df969512dbc1be4fd2570336f1b4ac5ee1f63d51f3c7e5d0724182d7719a609",
+      "after": "6032e6a32168d93385071f298bebf4f8a24abe5f9869a8d560692ec12e5d7084"
+    },
+    "src/sim/typed72_app/ai/ranked_plan.h": {
+      "before": null,
+      "after": "c0d2525d3b101271f899d2a82570ed7e5d96e079b945f6a7a48822d8eeca9f3c"
+    },
+    "tools/pvp82r5_release.py": {
+      "before": null,
+      "after": "302f3b050ff96079aa45fce26f2e40a586189534daceb943c7cf6f91c3fe4254"
+    },
+    "build/typed72-match-v1/build/cmake_install.cmake": {
+      "before": null,
+      "after": "0c7db5671b996426983506aa8f76b93a0bb745ec037058902feae38787093c0c"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeCXXCompiler.cmake": {
+      "before": null,
+      "after": "a6750cd8e71d2c337eef2aab626dc0fa3f8c43ab8da446f0da6e261fdea9b584"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeRCCompiler.cmake": {
+      "before": null,
+      "after": "85223e3627ab66035651f1bc87d7ab01c67bccd4c1132ea0ebcf6fd87de0c7d1"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeSystem.cmake": {
+      "before": null,
+      "after": "cb655f074177502b26612fa979ee72c606731a0b59f300e936ebba161d8cce09"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "before": null,
+      "after": "9a626dbff6d2a66fd7a8ea916abbd361129799867015ff02f1c53e6de16fe89c"
+    },
+    "extract/data/__init__.json": {
+      "before": "5fe2a486f3d112cd8d86c89ae8c891847ea854f4c44727f479eccc3af4c2235d",
+      "after": "e81f61dde4aeea4677f6f6ce77936ba3779d105cb70c86c5679123b2ac39e5c8"
+    },
+    "extract/data/pvp/ai/ranked-fast-heads.json": {
+      "before": "7fe1c0b03df0cbfc0220d75899e990f7c40a2dd49b6329c3b5e34cbe694a62ea",
+      "after": "5c255728f3df5a36732a7c2f28b4ce26092b2f8788bb75325d133999160734e4"
+    },
+    "extract/data/pvp/ai/seat-policy-v1.json": {
+      "before": "3269ca80a3fe67d02434cb29d53673f6e212a7ef1076615fa305827fc85cc0d6",
+      "after": "a775ecf9fcbef9fde6a5a475fc0034caeac0a74182ca318315839f8ece174fbe"
+    }
+  }
+}

@@ -113,7 +113,7 @@ def collect(workdir, folder):
         e.write_receipt(receipt, row)
         return row
 
-    rows = pool.collect(run, [(j,) for j in range(PER_ROUND)], 8)
+    rows = pool.collect(run, [(j,) for j in range(PER_ROUND)], int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'collect.gz', sorted(rows, key=lambda x: x['label']))
 
 

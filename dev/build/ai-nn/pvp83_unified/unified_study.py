@@ -286,7 +286,7 @@ def collect(workdir, folder):
         return row
 
     jobs = [(s, k, sg) for s in TRAIN_SIDES for k in range(DIRECTIONS) for sg in ('plus', 'minus')]
-    rows = pool.collect(run, jobs, 8)
+    rows = pool.collect(run, jobs, int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'collect.gz', sorted(rows, key=lambda x: x['label']))
 
 
@@ -351,7 +351,7 @@ def blind(workdir, folder):
         return row
 
     jobs = [(s, i, a) for s in SIDES for i in range(BLIND_PAIRS) for a in (0, 1)]
-    rows = pool.collect(run, jobs, 8)
+    rows = pool.collect(run, jobs, int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'blind.gz', sorted(rows, key=lambda x: x['label']))
 
 

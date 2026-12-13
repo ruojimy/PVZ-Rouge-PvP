@@ -1,0 +1,72 @@
+{
+ "version": "1.6.0.82-typed.20261213-r5",
+ "revision": "pvp82-r5",
+ "exe_sha256": "7d4444464ba4fd813f891f93dcad6137bc0cf5a4b194af8975ae39f48603271e",
+ "pc_zip_sha256": "f6fcbea1b272ed9c3ef3aee8d44aebbc98ea411e08478a3beb66828e32421a6b",
+ "developer_sha256": "da3a26ef93665ca7e5dffea5fbaa56438e33d5935f3822fbd43e6583f8f19491",
+ "apk_sha256": "d1bab718a25e2392386e8854c6fd05c34a512e3d390a70d6056d4483afa5c6b2",
+ "android_version_code": 1213099,
+ "ai_policy_archive_sha256": "8b7a31631b0719bea2ba661f20dccf9e0ac99132912c9e4007b3c9e0ca1b7f0a",
+ "directed_scenarios": 589,
+ "groups": {
+  "charm79": {
+   "scenarios": 470,
+   "passed": true
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true
+  },
+  "pvp78": {
+   "scenarios": 11,
+   "passed": true
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true
+  },
+  "pvp79": {
+   "scenarios": 22,
+   "passed": true
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "pvp82": {
+   "scenarios": 17,
+   "passed": true
+  },
+  "pvp82r3": {
+   "scenarios": 9,
+   "passed": true
+  },
+  "pvp82r4": {
+   "scenarios": 3,
+   "passed": true
+  },
+  "pvp82r5": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true
+  }
+ },
+ "ai_changes": {
+  "plan_pack": "ranked 1v1 plan offsets read from seat-policy-v1.json 'plan' (src/sim/typed72_app/ai/ranked_plan.h); no section -> r4 built-in plant offset; malformed -> ignored",
+  "zombie_plan": "test_results/ai-pvp82-r3/unified/verify-20261211/zombie-delta.json; confirm-20261213 (zombie greedy draft, plant sampled, fresh seeds): 3424 pairs, only-wins 593:314 (p=1e-20), timeouts 320->168; verify-coupled-20261211 502:235",
+  "plant_plan": "unchanged from r4 (plan-fixed-20261209 114:66); in-game deck check plant-check-20261212 63:61, timeouts 84->63",
+  "draft_head": "unchanged from r4 (r30, sha 79f29e52)",
+  "pack_swap": "test_results/pvp82/r5/pack-swap-evidence.json"
+ },
+ "full_regression_rerun": false,
+ "android_real_device_verified": false,
+ "android_emulator_upgrade_run": false,
+ "product_acceptance_passed": false
+}

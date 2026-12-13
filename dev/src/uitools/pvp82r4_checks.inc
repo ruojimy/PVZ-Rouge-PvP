@@ -1,6 +1,6 @@
 // PvP82 r4 targeted regression (12-10 AI round). Included by pvp76r3_audit.cpp.
 // 1) Ranked 1v1 plant strategy plan: every r22 knob is scaled by exp(theta) of the learned common offset
-//    (frozen gate plan-fixed-20261209); unranked matches and the zombie plan are unchanged.
+//    (frozen gate plan-fixed-20261209); unranked matches are unchanged. (r5: the zombie offset is AI-pack data, see pvp82r5.)
 // 2) The packaged seat policy carries the new draft head and matches the running build.
 namespace pvp82r4 {
 // Independent copy of test_results/ai-pvp82-r3/unified/plan-fixed-20261209/fixed-plant-theta.json (phase 0: < 150 s).
@@ -46,8 +46,7 @@ J pvp82r4_checks(){
             if(std::abs(base[i])>1e-12){++scaled;ratios.push_back(live[i]/base[i]);}else ratios.push_back(nullptr);
         }
         expect(scaled>=8,"too few non-zero plant knobs");
-        const auto zb=pvp82r4::zombie_knobs(got[Seat::zombie].raw),zl=pvp82r4::zombie_knobs(got[Seat::zombie].plan);
-        for(size_t i=0;i<zb.size();++i)expect(zb[i]==zl[i],"zombie knob changed "+std::to_string(i));
+        // Since r5 the zombie plan offset comes from the AI pack (checked by pvp82r5).
         return J{{"ratios",ratios},{"scaled",scaled},{"time",got[Seat::plant].time}};
     }));
     // 非胜率对局：植物策略与 r22 完全一致。

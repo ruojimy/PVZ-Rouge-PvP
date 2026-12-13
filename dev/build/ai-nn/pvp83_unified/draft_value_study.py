@@ -50,6 +50,10 @@ ANCHOR = os.environ.get('DV_ANCHOR', '')      # iteration 2: this head replaces 
 CORPUS_BLIND = os.environ.get('DV_CORPUS_BLIND', '') == '1'   # also learn from the corpus runs' blind games
 BAN_Q = os.environ.get('DV_BAN_Q', '') == '1'
 BLIND_DRAFT = os.environ.get('DV_BLIND_DRAFT', 'coupled')  # 'greedy' = the in-game AI (argmax of the native shortlist)  # ban targets from Q (enemy final deck - banned candidate + actual ban)
+# iteration 3: battles run the build-plan simulator with BP_BASE plan offsets (r4: plant fixed theta)
+PLAN = os.environ.get('DV_PLAN', '') == '1'
+# Q = win - loss - T_PENALTY * P(timeout) for the deciding seat (timeouts count as a partial loss for both)
+T_PENALTY = float(os.environ.get('DV_T_PENALTY', '0'))
 WEIGHTS = [.29, .20, .15, .12, .09, .07, .05, .03]
 D = REC = None
 SEEDS = {'collect': 991000000, 'blind': 993000000}
@@ -114,11 +118,12 @@ def draft(seed, policy, style, explore=0.):
             st = ask('start', seed=seed, map='家院', night=False, weather='clear');trace = []
             while (a := st['action']) is not None:
                 side = a['side'];ban = a['kind'] == 'ban';bundle, heads = policy[side]
+                sty = dict(t.split(':') for t in style.split(',')).get(side, 'coupled') if ':' in style else style  # 'plant:greedy,zombie:coupled'
                 opts = sc_.options(ask, bundle, heads, st, a, len(WEIGHTS), [])
-                top = opts['top'];first = top[0];how = style
-                if style == 'greedy':
+                top = opts['top'];first = top[0];how = sty
+                if sty == 'greedy':
                     key = first
-                elif style == 'coupled':
+                elif sty == 'coupled':
                     key = coupled_pick(seed, len(trace), top, opts.get('scores') or [-float(r) for r in range(len(top))])
                 elif rng.random() < explore:
                     cand = offers(heads, a)
@@ -151,6 +156,10 @@ def opening(seed, policy, style, explore=0.):
 
 
 def play(sc):
+    if PLAN:
+        import battle_plan_study as bp
+        g = bp.play(sc, {})
+        return {k: g[k] for k in ('regular', 'extended', 'end', 'hp', 'digest')}
     with e.games.corpus(sc) as p:
         g = u.game(p, sc, None, '', LIMIT)
     return {k: g[k] for k in ('regular', 'extended', 'end', 'hp', 'digest')}
@@ -199,7 +208,7 @@ def blind(workdir, folder):
         return row
 
     jobs = [(s, i, a) for s in SIDES + (('both',) if BOTH else ()) for i in range(N_BLIND) for a in (0, 1)]
-    rows = pool.collect(run, jobs, 8)
+    rows = pool.collect(run, jobs, int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'blind.gz', sorted(rows, key=lambda x: x['label']))
 
 
@@ -330,7 +339,7 @@ def fit(rows, base_path, out_path, seed=0, log=print, tau=None):
                 S = Sfin[s][g][None, :] - H[j][d['ch']][None, :] + H[j][cand]
                 So = Sfin[SIDES[other]][g][None, :].expand(len(cand), -1)
                 P = V(S, So) if s == 'plant' else V(So, S)
-                q = sign * (P[:, 0] - P[:, 2])
+                q = sign * (P[:, 0] - P[:, 2]) - T_PENALTY * P[:, 1]
                 d['q'] = q.numpy()
             if BAN_Q:
                 # ban a instead of the actual ban ch: if a ended in the enemy deck, the enemy holds ch in its place
@@ -343,11 +352,11 @@ def fit(rows, base_path, out_path, seed=0, log=print, tau=None):
                     Se[hit] = Se[hit] - H[other][safe[hit]] + H[other][ch][None, :]
                     Sw = Sfin[s][g][None, :].expand(len(cand), -1)
                     P = V(Sw, Se) if s == 'plant' else V(Se, Sw)
-                    d['q'] = (sign * (P[:, 0] - P[:, 2])).numpy()
+                    d['q'] = (sign * (P[:, 0] - P[:, 2]) - T_PENALTY * P[:, 1]).numpy()
     # ---------------- train the head (both seats, all layers)
     gid_hold = set(np.nonzero(hold)[0].tolist())
     params = {s: {k: v.clone().requires_grad_(True) for k, v in head0[s].items()} for s in SIDES}
-    report = dict(value=value, tau=TAU, l2=L2, epochs=EPOCHS)
+    report = dict(value=value, tau=TAU, l2=L2, epochs=EPOCHS, t_penalty=T_PENALTY, plan=PLAN)
     for s in SIDES:
         tr_d = [d for d in dec[s] if d['g'] not in gid_hold];ho_d = [d for d in dec[s] if d['g'] in gid_hold]
         # shipped distributions (targets for bans, prior for picks)
@@ -434,7 +443,11 @@ def worker(phase, workdir, *, count=4, rotation=None, fresh_files=None, revision
     pool.restrict_worker(cfg)
     e.WORK = workdir / 'scratch'
     programs = [e.BIN / (n + '.exe') for n in ('event_match', 'reference_match', 'native_cold_export', 'ranked_draft_room')]
-    e.NATIVE_BUDGET = NativeBudget(cfg, [*programs, ROOM, u.EXE])
+    extra = []
+    if PLAN:
+        import battle_plan_study as bp
+        extra = [bp.EXE]
+    e.NATIVE_BUDGET = NativeBudget(cfg, [*programs, ROOM, u.EXE, *extra])
     if on_budget is not None:on_budget(e.NATIVE_BUDGET)
     e.games.native_popen = e.NATIVE_BUDGET.popen;e.games.native_run = e.NATIVE_BUDGET.run
     e.prepare()
