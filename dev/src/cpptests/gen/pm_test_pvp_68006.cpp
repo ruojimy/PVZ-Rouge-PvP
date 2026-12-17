@@ -247,7 +247,7 @@ V C_BattleBalance::m_test_prices_cooldowns_and_real_shotgun_body_health(const Ar
         L_c = callm(pm_test_pvp_68006::module_ns(), SY("actual_card"), Args{L_key});
         (void)(callm(self(), SY("assertEqual"), Args{V::tuple({L_cost, L_cd}), V::tuple({rd(L_c, SV("cost")), rd(L_c, SV("cooldown"))})}));
     }}
-    (void)(callm(self(), SY("assertEqual"), Args{V(200.0), rd(callm(pm_test_pvp_68006::module_ns(), SY("actual_card"), Args{SV("plant:火炬树桩"), V::list({SV("secret:蓝火")})}), SV("cost"))}));
+    (void)(callm(self(), SY("assertEqual"), Args{V(150.0), rd(callm(pm_test_pvp_68006::module_ns(), SY("actual_card"), Args{SV("plant:火炬树桩"), V::list({SV("secret:蓝火")})}), SV("cost"))}));
     L_b = callm(self(), SY("lane"), Args({}, {{SY("zombies"), V::list({SV("zombie:机枪僵尸"), SV("zsecret:散弹攻击")})}}));
     L_z = callm(self(), SY("zdeploy"), Args{L_b, SV("zombie:机枪僵尸"), V(20.0)});
     (void)(callm(self(), SY("assertEqual"), Args{(rd(rd(pm_catalog::CARDS, SV("zombie:机枪僵尸")), SV("hp")) * V(2.0)), rdm(L_z, &Obj::血量, SV("血量"))}));

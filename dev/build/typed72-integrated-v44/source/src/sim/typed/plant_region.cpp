@@ -79,6 +79,10 @@ void PlantRegion::cannon(const Frame& frame) {
         const auto cell=plant(index).cell;
         auto& entity=spawn("玉米炮",plant(index).facing,{cell.x*tile+tile*.5-plant(index).facing*tile*.2,cell.y*tile-tile,0.,0.});
         entity.cannon_column=plant(index).cannon_column;entity.gravity.set(0.);entity.cannon_lock.set(0.);
+        if(secret("透视")&&plant(index).cannon_target.present()&&!plant(index).cannon_target.is_null()){
+            entity.cannon_pierce.set(true);
+            entity.cannon_target=plant(index).cannon_target;
+        }
         if(plant(index).monochrome.present()){plant(index).dead.set(DeathMarker(0.));imitation_clouds(frame);}
     }
     if(plant(index).cannon_animation.get()==500.)plant(index).cannon_animation.set(0.);

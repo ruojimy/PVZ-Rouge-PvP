@@ -242,7 +242,7 @@ V C_PvP59Tests::m_test_masochist_dave_rises_after_3_seconds_instead_of_8(const A
     (void)(m_assertAlmostEqual(Args({(pm_pvp58_catalog::NATIVE_RISE_FRAMES - pm_pvp58_catalog::MASOCHIST_RISE_FRAMES), (L_plain - L_quick)}, {{SY("delta"), V(2.0)}})));
     (void)(m_assertGreaterEqual(Args{L_quick, (V(4.0) * V(250.0))}));
     (void)(m_assertLess(Args{L_quick, ((V(4.0) * V(250.0)) + V(100.0))}));
-    (void)(m_assertIn(Args{SV("4秒即开始起身"), pm_catalog::f_describe(Args{SV("secret:抖M")})}));
+    (void)(m_assertIn(Args{SV("4秒开始起身"), pm_catalog::f_describe(Args{SV("secret:抖M")})}));
     return V::none();
 }
 
@@ -384,7 +384,7 @@ V C_PvP59Tests::m_test_gloom_pulse_hits_zombie_dave_for_4(const Args& A) {
     (void)(m_assertEqual(Args{SV(""), m_dep(Args{L_b, SV("plant"), SV("plant:忧郁蘑菇"), V(10.0), V(9.0)})}));
     L_hits = m_hero_hits(Args{L_b, V(600.0)});
     (void)(m_assertGreaterEqual(Args{py::len(L_hits), V(8.0)}));
-    (void)(m_assertEqual(Args{V::set({V(4.0)}), py::set_it(L_hits)}));
+    (void)(m_assertEqual(Args{V::set({V(1.0)}), py::set_it(L_hits)}));
     L_z = m_zombie(Args({L_b, (V(11.0) * pvz::getattr(L_b, SY("tile")))}, {{SY("hp"), V(5000.0)}}));
     (void)(m_ticks(Args{L_b, V(300.0)}));
     (void)(m_assertLess(Args{rdm(L_z, &Obj::血量, SV("血量")), (V(5000.0) - V(40.0))}));

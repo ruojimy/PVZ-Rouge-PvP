@@ -164,7 +164,7 @@ V C_ReviewFollowupTests::m_test_replacement_hud_preview_and_authority_charge_agr
     V L_secret;
     V L_sk;
     V L_view;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("高坚果"), SV("石果"), V(175.0)}), V::tuple({SV("大嘴花"), SV("龙蒺藜"), V(150.0)}), V::tuple({SV("大喷菇"), SV("雷霆"), V(100.0)}), V::tuple({SV("火炬树桩"), SV("蓝火"), V(200.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("高坚果"), SV("石果"), V(175.0)}), V::tuple({SV("大嘴花"), SV("龙蒺藜"), V(150.0)}), V::tuple({SV("大喷菇"), SV("雷霆"), V(100.0)}), V::tuple({SV("火炬树桩"), SV("蓝火"), V(150.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_base = ut2_.idx(0); L_secret = ut2_.idx(1); L_cost = ut2_.idx(2); } 
         { V it3_ = py::iter_list(V::tuple({V(false), V(true)}));

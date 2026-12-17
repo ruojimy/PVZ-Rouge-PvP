@@ -2,8 +2,8 @@ J pvp80_checks(){
     J rows=J::array();
     rows.push_back(scenario("80.catalog",[](){
         Fixture f(decks({"plant:芦笋战机"},{"zombie:普通僵尸","zombie:脑光墓碑"}));auto& m=*f.match;
-        std::map<std::string,double> prices={{"plant:大蒜",75},{"plant:毁灭菇",75},{"plant:弹簧草",50},{"plant:忧郁蘑菇",125},{"plant:甜椒投手",175},
-            {"plant:豌豆迫击炮",200},{"plant:西瓜投手",250},{"plant:杨桃",275},{"plant:冰瓜投手",300},{"plant:芦笋战机",175},{"plant:地刺王",125},{"zombie:盾卫僵尸",175}};
+        std::map<std::string,double> prices={{"plant:大蒜",75},{"plant:毁灭菇",75},{"plant:弹簧草",50},{"plant:忧郁蘑菇",150},{"plant:甜椒投手",175},
+            {"plant:豌豆迫击炮",200},{"plant:西瓜投手",250},{"plant:杨桃",275},{"plant:冰瓜投手",300},{"plant:芦笋战机",225},{"plant:地刺王",125},{"zombie:盾卫僵尸",175}};
         for(const auto& [id,cost]:prices){
             near(m.catalog.resolve(id,{}).cost,cost,id);
             near(rd(pm_catalog::f_actual_card(Args{V(id),V::list()}),V("cost")).num(),cost,id+" UI");
@@ -11,18 +11,19 @@ J pvp80_checks(){
         near(m.catalog.resolve("plant:冰冻生菜",{}).cooldown,16,"lettuce");
         near(m.catalog.resolve("plant:三叶草",std::vector<std::string>{"secret:三叶草"}).cooldown,30,"blover");
         near(m.catalog.resolve("plant:路灯花",std::vector<std::string>{"secret:光疗"}).cost,100,"lantern");
-        for(const auto pair:{std::pair{"普通僵尸",6.}, {"路障僵尸",8.},{"铁桶僵尸",12.}}){
+        for(const auto pair:{std::pair{"普通僵尸",6.}, {"路障僵尸",8.},{"铁桶僵尸",16.}}){
             near(m.catalog.resolve(std::string("zombie:鸭子")+pair.first,{}).cooldown,pair.second,"water-mobile");
             near(m.catalog.resolve(std::string("zombie:")+pair.first,{}).cooldown,2*pair.second,"land-mobile");
         }
-        for(const char* name:{"脑光墓碑","双生脑光墓碑","成长脑光墓碑"}){
+        for(const auto& [name,land_cd,water_cd]:std::vector<std::tuple<const char*,double,double>>{
+            {"脑光墓碑",12.,8.},{"双生脑光墓碑",24.,16.},{"成长脑光墓碑",12.,8.}}){
             auto land=m.catalog.resolve(std::string("zombie:")+name,{}),water=m.catalog.resolve(std::string("zombie:水上")+name,{});
-            near(water.cost,land.cost,name);near(water.hp.get(),land.hp.get(),name);near(water.cooldown,land.cooldown,name);
+            near(water.cost,land.cost,name);near(water.hp.get(),land.hp.get(),name);
+            near(land.cooldown,land_cd,std::string(name)+" land cd");near(water.cooldown,water_cd,std::string(name)+" water cd");
             near(water.period.get(),land.period.get(),name);
             if(std::string(name)=="双生脑光墓碑"){
-                near(land.cooldown,24.,"land twin cooldown");
-                for(const auto& key:{land.id,water.id})
-                    near(rd(pm_catalog::f_actual_card(Args{V(key),V::list()}),V("cooldown")).num(),24.,key+" UI");
+                near(rd(pm_catalog::f_actual_card(Args{V(land.id),V::list()}),V("cooldown")).num(),24.,land.id+" UI");
+                near(rd(pm_catalog::f_actual_card(Args{V(water.id),V::list()}),V("cooldown")).num(),16.,water.id+" UI");
             }
             if(std::string(name)=="成长脑光墓碑"){near(land.cost,50,name);near(land.hp.get(),50,name);near(land.mature_hp.get(),100,name);near(water.mature_hp.get(),100,name);}
             else if(std::string(name)=="脑光墓碑")near(land.cost,60,name);

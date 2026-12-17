@@ -14,6 +14,7 @@
 #include "sim/pvp/gen/pm_pvp58_vines.h"
 #include "cpptests/gen/pm_pvzunit.h"
 #include "ui/gen/pm_replay.h"
+#include "sim/typed72_app/typed_battle.h"
 #include "cpptests/gen/pm_test_pvp_native_battle_combat.h"
 #include "ui/gen/pm_world_view.h"
 namespace pvz { namespace py { inline void init_deps_test_pvp_58_features() { pm_app::init(); pm_balance::init(); pm_catalog::init(); pm_custom_maps::init(); pm_maps::init(); pm_native_battle::init(); pm_native_bridge::init(); pm_native_projectiles::init(); pm_preview::init(); pm_pvp56_plants::init(); pm_pvp58_vines::init(); pm_pvzunit::init(); pm_replay::init(); pm_test_pvp_native_battle_combat::init(); pm_world_view::init(); } } }
@@ -282,7 +283,7 @@ V C_PvP58Tests::m_test_balance_values(const Args& A) {
     (void)(m_assertEqual(Args{V::tuple({V(75.0), V(30.0)}), V::tuple({rd(pm_catalog::f_actual_card(Args{SV("zombie:双生脑光墓碑")}), SV("cost")), rd(pm_catalog::f_actual_card(Args{SV("zombie:双生脑光墓碑")}), SV("hp"))})}));
     (void)(m_assertEqual(Args{V::tuple({V(75.0), V(30.0)}), V::tuple({rd(pm_catalog::f_actual_card(Args{SV("zombie:水上双生脑光墓碑")}), SV("cost")), rd(pm_catalog::f_actual_card(Args{SV("zombie:水上双生脑光墓碑")}), SV("hp"))})}));
     (void)(m_assertEqual(Args{V(75.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车小队")}), SV("cost"))}));
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:伴舞僵尸"), V(75.0), V(8.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:伴舞僵尸"), V(60.0), V(6.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         (void)(m_assertEqual(Args{V::tuple({L_cost, L_cd}), V::tuple({rd(pm_catalog::f_actual_card(Args{L_key}), SV("cost")), rd(pm_catalog::f_actual_card(Args{L_key}), SV("cooldown"))}), L_key}));
@@ -352,7 +353,7 @@ V C_PvP58Tests::m_test_grown_grave_yields_40_and_carries_the_gold_frame_flag(con
     pvz::setitem(pvz::getattr(L_b, SY("_grave_progress")), L_uid, V(15.9));
     (void)(callm(L_b, SY("step"), Args{V(15.0)}));
     (void)(m_assertTrue(Args{rd(rd(pvz::getattr(L_b, SY("units")), L_uid), SV("mature"))}));
-    (void)(m_assertEqual(Args{V(200.0), rdm(L_grave, &Obj::_pvp_max_hp, SV("_pvp_max_hp"))}));
+    (void)(m_assertEqual(Args{V(100.0), rdm(L_grave, &Obj::_pvp_max_hp, SV("_pvp_max_hp"))}));
     L_paid = [&]() -> V { V out_ = V::list(); V L_e; { V it2_ = py::iter_list(pvz::getattr(L_b, SY("events"))); for (size_t i2_ = 0; i2_ < it2_.len(); ++i2_) { L_e = it2_.idx(int64_t(i2_)); if (!(((py::m_get(L_e, SV("event")) == SV("income")) && (py::m_get(L_e, SV("source")) == L_uid)))) continue; out_.append(rd(L_e, SV("amount"))); }}return out_; }();
     (void)(m_assertEqual(Args{V::list({V(20.0), V(40.0)}), L_paid}));
     return V::none();
@@ -374,7 +375,7 @@ V C_PvP58Tests::m_test_replay_rebuilds_the_grown_grave_flag(const Args& A) {
     L_Recording = pm_replay::cls_Recording();
     L_Playback = pm_replay::cls_Playback();
     L_read_recording = V::func(pm_replay::f_read_recording);
-    L_b = m_battle(Args({}, {{SY("zombies"), V::list({SV("zombie:成长脑光墓碑"), SV("zombie:普通僵尸")})}, {SY("opening_cooldowns"), V(true)}}));
+    L_b = pvz::typed72app::wrap_battle(m_battle(Args({}, {{SY("zombies"), V::list({SV("zombie:成长脑光墓碑"), SV("zombie:普通僵尸")})}, {SY("opening_cooldowns"), V(true)}})));
     L_recording = (L_Recording).call(Args{L_b, V(1.0), py_dict({{SV("plant"), py::list_it(rd(rd(pvz::getattr(L_b, SY("players")), SV("plant")), SV("deck")))}, {SV("zombie"), py::list_it(rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("deck")))}}), V::list({}), pvz::getattr(L_b, SY("map"))});
     while ((m_cmd(Args({L_b, SV("zombie"), SV("deploy")}, {{SY("card"), SV("zombie:成长脑光墓碑")}, {SY("x"), (V(20.5) * pvz::getattr(L_b, SY("tile")))}, {SY("y"), (V(9.5) * pvz::getattr(L_b, SY("tile")))}}))).truthy()) {
         (void)(callm(L_b, SY("step"), Args{V(30.0)}));
@@ -1103,14 +1104,14 @@ V C_PvP58Tests::m_test_masochist_pays_15_then_25_with_a_3_second_cooldown(const 
     return (rd(rd(pvz::getattr(L_b, SY("players")), SV("plant")), SV("resource")) - L_before);
     return V::none();
 });
-    (void)(m_assertEqual(Args{V(15.0), (L_hit).call(Args{})}));
+    (void)(m_assertEqual(Args{V(20.0), (L_hit).call(Args{})}));
     (void)(m_assertEqual(Args{V(0.0), (L_hit).call(Args{})}));
-    (void)(callm(L_b, SY("step"), Args{(V(3.0) * V(30.0))}));
-    (void)(m_assertEqual(Args{V(15.0), (L_hit).call(Args{})}));
+    (void)(callm(L_b, SY("step"), Args{(V(2.0) * V(30.0))}));
+    (void)(m_assertEqual(Args{V(20.0), (L_hit).call(Args{})}));
     pvz::setattr(L_b, SY("tick"), py::int_((V(121.0) * V(30.0))));
     pvz::setattr(L_b, SY("time"), (pvz::getattr(L_b, SY("tick")) * pvz::getattr(L_b, SY("dt"))));
-    (void)(callm(L_b, SY("step"), Args{(V(3.0) * V(30.0))}));
-    (void)(m_assertEqual(Args{V(25.0), (L_hit).call(Args{})}));
+    (void)(callm(L_b, SY("step"), Args{(V(2.0) * V(30.0))}));
+    (void)(m_assertEqual(Args{V(20.0), (L_hit).call(Args{})}));
     L_plain = m_battle(Args({}, {{SY("plants"), V::list({SV("plant:豌豆射手")})}}));
     L_before = rd(rd(pvz::getattr(L_plain, SY("players")), SV("plant")), SV("resource"));
     { V ab1_ = rd(pvz::getattr(L_plain, SY("avatars")), SV("plant")); setm(ab1_, &Obj::玩家血量, SV("玩家血量"), (rdm(ab1_, &Obj::玩家血量, SV("玩家血量")) - V(1.0))); }

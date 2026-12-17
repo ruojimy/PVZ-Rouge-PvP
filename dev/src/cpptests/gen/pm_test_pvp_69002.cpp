@@ -238,8 +238,8 @@ V C_Rules::m_test_every_card_and_secret_has_both_almanac_versions(const Args& A)
         (void)(m_assertTrue(Args{callm(L_long_, SY("strip"), Args{}), L_key}));
         (void)(m_assertLessEqual(Args{py::len(L_short_), V(300.0), V::tuple({L_key, L_short_})}));
     }}
-    (void)(m_assertIn(Args{SV("120秒"), pm_catalog::f_describe(Args({SV("secret:猫尾")}, {{SY("detailed"), V(false)}}))}));
-    (void)(m_assertIn(Args{SV("当前生命"), pm_catalog::f_describe(Args({SV("zsecret:自爆")}, {{SY("detailed"), V(false)}}))}));
+    (void)(m_assertIn(Args{SV("两分钟"), pm_catalog::f_describe(Args({SV("secret:猫尾")}, {{SY("detailed"), V(false)}}))}));
+    (void)(m_assertIn(Args{SV("剩余生命"), pm_catalog::f_describe(Args({SV("zsecret:自爆")}, {{SY("detailed"), V(false)}}))}));
     return V::none();
 }
 

@@ -426,7 +426,7 @@ V C_PvP66Screens::m_test_zombie_secret_ban_tab_and_battle_bank(const Args& A) {
     }}
     (void)(m_run_frames(Args{L_app, V(40.0)}));
     (void)(m_assertEqual(Args{SV("battle"), pvz::getattr(L_room, SY("phase"))}));
-    (void)(m_assertEqual(Args{(py::in(SV("zombie:坚固脑光墓碑"), rd(pvz::getattr(L_room, SY("decks")), SV("zombie"))) ? V(V(68.0)) : V(V(60.0))), rd(rd(pvz::getattr(pvz::getattr(L_room, SY("battle")), SY("players")), SV("zombie")), SV("max_hp"))}));
+    (void)(m_assertEqual(Args{(py::in(SV("zombie:坚固脑光墓碑"), rd(pvz::getattr(L_room, SY("decks")), SV("zombie"))) ? V(V(52.0)) : V(V(44.0))), rd(rd(pvz::getattr(pvz::getattr(L_room, SY("battle")), SY("players")), SV("zombie")), SV("max_hp"))}));
     pvz::setitem(pvz::getattr(L_app, SY("state")), SV("active_side"), SV("zombie"));
     (void)(m_shot(Args{L_app, SV("zsecret-battle-bank")}));
     L_battle = pvz::getattr(L_room, SY("battle"));

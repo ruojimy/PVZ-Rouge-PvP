@@ -224,7 +224,7 @@ V C_BalanceTests::m_test_anchor_and_sticky_prices_are_charged_only_to_carriers(c
     V L_name;
     V L_price;
     V L_secret;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, pm_pvp70_catalog::ANCHOR_SECRET, V(90.0), V(125.0)}), V::tuple({SV("史莱姆僵尸"), pm_pvp70_catalog::STICKY_SECRET, V(150.0), V(325.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, pm_pvp70_catalog::ANCHOR_SECRET, V(100.0), V(150.0)}), V::tuple({SV("史莱姆僵尸"), pm_pvp70_catalog::STICKY_SECRET, V(150.0), V(325.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_secret = ut2_.idx(1); L_base = ut2_.idx(2); L_price = ut2_.idx(3); } 
         L_key = (SV("zombie:") + L_name);

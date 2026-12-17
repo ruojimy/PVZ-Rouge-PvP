@@ -187,7 +187,7 @@ V C_LanternPulse::m_test_lantern_burns_on_every_pulse_even_with_nothing_to_heal(
     L_z = m_zombie(Args{L_b, SV("zombie:普通僵尸"), V(12.0)});
     setm(L_z, &Obj::血量, SV("血量"), V(5000.0));
     (void)(m_ticks(Args{L_b, V(3000.0)}));
-    (void)(m_assertEqual(Args{V(36.0), (V(5000.0) - rdm(L_z, &Obj::血量, SV("血量")))}));
+    (void)(m_assertEqual(Args{V(6.0), (V(5000.0) - rdm(L_z, &Obj::血量, SV("血量")))}));
     (void)(m_assertEqual(Args{V(3.0), py::sum_it([&]() -> V { V out_ = V::list(); V L_e; { V it1_ = py::iter_list(pvz::getattr(L_b, SY("log"))); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_e = it1_.idx(int64_t(i1_)); out_.append(V((py::m_get(L_e, SV("event")) == SV("lantern_burn")))); }}return out_; }())}));
     return V::none();
 }
@@ -542,7 +542,7 @@ V C_Native70005::m_test_almanac_states_pvp_traits_of_original_plants(const Args&
     V L_text;
     V L_word;
     V L_words;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:路灯花"), V::tuple({SV("标记"), SV("僵尸戴夫")})}), V::tuple({SV("plant:大蒜"), V::tuple({SV("海盗鹦鹉"), SV("眩晕")})}), V::tuple({SV("plant:南瓜头"), V::tuple({SV("保护壳"), SV("铲子")})}), V::tuple({SV("plant:咖啡豆"), V::tuple({SV("同一格"), SV("沉睡")})}), V::tuple({SV("plant:花盆"), V::tuple({SV("可以作为")})}), V::tuple({SV("plant:水盆"), V::tuple({SV("可以作为")})}), V::tuple({SV("secret:光疗"), V::tuple({SV("无论是否"), SV("12")})})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:路灯花"), V::tuple({SV("标记"), SV("僵尸戴夫")})}), V::tuple({SV("plant:大蒜"), V::tuple({SV("海盗鹦鹉"), SV("眩晕")})}), V::tuple({SV("plant:南瓜头"), V::tuple({SV("保护壳"), SV("铲子")})}), V::tuple({SV("plant:咖啡豆"), V::tuple({SV("同一格"), SV("沉睡")})}), V::tuple({SV("plant:花盆"), V::tuple({SV("可以作为")})}), V::tuple({SV("plant:水盆"), V::tuple({SV("可以作为")})}), V::tuple({SV("secret:光疗"), V::tuple({SV("2点伤害"), SV("二类防具")})})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_words = ut2_.idx(1); } 
         L_text = pm_catalog::f_describe(Args({L_key}, {{SY("detailed"), V(true)}}));

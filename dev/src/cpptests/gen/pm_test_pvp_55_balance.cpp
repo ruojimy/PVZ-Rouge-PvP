@@ -162,7 +162,7 @@ V C_PvP55BalanceTests::m_spawn(const Args& A) {
 }
 
 V C_PvP55BalanceTests::m_test_card_cooldowns_and_almanac_match(const Args& A) {
-    (void)(m_assertEqual(Args{V(32.0), rd(pm_catalog::f_actual_card(Args{SV("plant:三叶草")}), SV("cooldown"))}));
+    (void)(m_assertEqual(Args{V(40.0), rd(pm_catalog::f_actual_card(Args{SV("plant:三叶草")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(16.0), rd(pm_catalog::f_actual_card(Args{SV("plant:土豆地雷")}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(12.0), rd(pm_catalog::f_actual_card(Args{SV("plant:土豆地雷"), V::list({SV("secret:地雷")})}), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V(9.0), rd(pm_catalog::f_actual_card(Args{SV("plant:土豆地雷"), V::list({SV("secret:地雷"), SV("secret:速植")})}), SV("cooldown"))}));

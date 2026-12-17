@@ -37,6 +37,8 @@
     "tools/relay/config.example.json",
     "tools/relay/health.py",
     "tools/relay/relay_server.py",
+    "tools/relay/test_traffic.py",
+    "tools/relay/traffic_report.py",
     "validation/results.json",
     "manifest.json",
     "SHA256SUMS.txt"

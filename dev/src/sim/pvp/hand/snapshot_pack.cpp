@@ -3,6 +3,7 @@
 #include "sim/pvp/gen/pm_native_snapshot_worker.h"
 #include "sim/pvp/hand/native_marshal.h"
 #include "core/gil.h"
+#include "core/snapshot_compression.h"
 #include "core/snapshot_json.h"
 #define Z_PREFIX
 #include "zlib-1.3.2-compress/zlib.h"
@@ -51,7 +52,7 @@ V pack(const Args& a, bool profile) {
             {Sym("separators"),V::tuple({V(","),V(":" )})},{Sym("allow_nan"),V(false)}}));
         return callm(text,Sym("encode"),Args{V("utf-8")});
     });
-    V compressed=stage("zlib_compress",[&] { return py::stdlib_call(V("zlib.compress"),Args{raw,V(4)}); });
+    V compressed=stage("zlib_compress",[&] { return py::stdlib_call(V("zlib.compress"),Args{raw,V(network_snapshot_compression_level())}); });
     V encoded=stage("base64_encode",[&] {
         return callm(py::stdlib_call(V("base64.b64encode"),Args{compressed}),Sym("decode"),Args{V("ascii")});
     });
@@ -76,7 +77,7 @@ V pack_detached(const Args& a,bool profile){
         stage(0,[&]{supported=snapshot_json_from_marshal(frozen,raw);});
         if(supported){
             std::string compressed;
-            stage(1,[&]{uLongf size=compressBound(uLong(raw.size()));compressed.resize(size);error=compress2(reinterpret_cast<Bytef*>(compressed.data()),&size,reinterpret_cast<const Bytef*>(raw.data()),uLong(raw.size()),4);if(error==Z_OK)compressed.resize(size);});
+            stage(1,[&]{uLongf size=compressBound(uLong(raw.size()));compressed.resize(size);error=compress2(reinterpret_cast<Bytef*>(compressed.data()),&size,reinterpret_cast<const Bytef*>(raw.data()),uLong(raw.size()),network_snapshot_compression_level());if(error==Z_OK)compressed.resize(size);});
             if(error==Z_OK)stage(2,[&]{
                 static constexpr char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
                 encoded.reserve((compressed.size()+2)/3*4);

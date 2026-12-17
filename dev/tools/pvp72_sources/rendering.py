@@ -267,6 +267,23 @@ class Renderer:
                 floating=name.startswith("水上"), blue=name.endswith("-蓝火"))
             self.images[name] = image
             return image
+        if name == "腐化草坪":
+            # PvP83 腐化 secret icon: brown-tinted lawn block (same RGB tint as map editor 棕).
+            base = self.artwork("草")
+            if base is not None:
+                image = base.copy()
+                image.fill((195, 155, 115), special_flags=self.pg.BLEND_RGB_MULT)
+                self.images[name] = image
+                return image
+        if name == "疾行戴夫":
+            dave = self.artwork("疯狂戴夫")
+            clover = self.artwork("三叶草")
+            if dave is not None and clover is not None:
+                image = self.pg.Surface((128, 128), self.pg.SRCALPHA)
+                image.blit(self.pg.transform.smoothscale(dave, (97, 87)), (15, 41))
+                image.blit(self.pg.transform.smoothscale(clover, (59, 54)), (35, 0))
+                self.images[name] = image
+                return image
         from .pvp66_icons import artwork as secret_artwork
         image = secret_artwork(self.pg, name, self.artwork)
         if image is not None:

@@ -256,6 +256,7 @@ V C_PlantZombieAllegianceTests::m_test_charmed_peas_cross_torch_at_head_height_a
                 L_source = m_obj(Args{L_b, (SV("zombie:") + L_name), V(500.0)});
                 (void)(callm(L_source, SY("update"), Args({}, {{SY("魅惑"), V(200.0)}, {SY("血量"), V(10000.0)}, {SY("啃咬"), V(100000.0)}})));
                 L_torch = m_obj(Args{L_b, SV("plant:火炬树桩"), V(650.0)});
+                V L_torch_hp = rdm(L_torch, &Obj::植物血, SV("植物血"));
                 L_target = m_obj(Args{L_b, SV("zombie:普通僵尸"), V(850.0)});
                 (void)(callm(L_target, SY("update"), Args({}, {{SY("血量"), V(10000.0)}, {SY("啃咬"), V(100000.0)}})));
                 L_ally = m_obj(Args{L_b, SV("zombie:普通僵尸"), V(850.0)});
@@ -286,7 +287,7 @@ V C_PlantZombieAllegianceTests::m_test_charmed_peas_cross_torch_at_head_height_a
                 (void)(m_assertTrue(Args{L_lit, V::tuple({L_name,L_secret,py::sorted(seen),rdm(L_target,&Obj::血量,SV("血量")),rdm(L_torch,&Obj::坐标,SV("坐标")),closest})}));
                 (void)(m_assertLessEqual(Args{rdm(L_target, &Obj::血量, SV("血量")), (V(10000.0) - L_minimum)}));
                 (void)(m_assertEqual(Args{V(10000.0), rdm(L_ally, &Obj::血量, SV("血量"))}));
-                (void)(m_assertEqual(Args{rd(callm(L_b, SY("_card"), Args{SV("plant"), SV("plant:火炬树桩")}), SV("hp")), rdm(L_torch, &Obj::植物血, SV("植物血"))}));
+                (void)(m_assertEqual(Args{L_torch_hp, rdm(L_torch, &Obj::植物血, SV("植物血"))}));
             }
         }}
     }}

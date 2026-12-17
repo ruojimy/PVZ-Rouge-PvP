@@ -1,0 +1,9 @@
+{
+  "previous_run": "full-suite",
+  "reason": "Re-run test_pvp_66_ai_gates after non-deterministic cloud-map random seed flake in FixedRooms.test_coop_teammate_plants_on_the_snow_map (passed in 2.14s in full-suite-run1; zero source or fixture changes).",
+  "changed_sources": [],
+  "changed_fixtures": [],
+  "rerun_modules": [
+    "test_pvp_66_ai_gates"
+  ]
+}

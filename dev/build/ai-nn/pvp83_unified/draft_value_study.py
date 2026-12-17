@@ -49,11 +49,12 @@ BOTH = os.environ.get('DV_BOTH', '') == '1'  # extra panel: both seats candidate
 ANCHOR = os.environ.get('DV_ANCHOR', '')      # iteration 2: this head replaces the shipped head as prior, opponent and blind arm 0
 CORPUS_BLIND = os.environ.get('DV_CORPUS_BLIND', '') == '1'   # also learn from the corpus runs' blind games
 BAN_Q = os.environ.get('DV_BAN_Q', '') == '1'
-BLIND_DRAFT = os.environ.get('DV_BLIND_DRAFT', 'coupled')  # 'greedy' = the in-game AI (argmax of the native shortlist)  # ban targets from Q (enemy final deck - banned candidate + actual ban)
+BLIND_DRAFT = os.environ.get('DV_BLIND_DRAFT', 'coupled')  # 'greedy' = the in-game AI (argmax of the native shortlist); 'focal' = focal seat greedy, other seat coupled ('both' panel coupled)  # ban targets from Q (enemy final deck - banned candidate + actual ban)
 # iteration 3: battles run the build-plan simulator with BP_BASE plan offsets (r4: plant fixed theta)
 PLAN = os.environ.get('DV_PLAN', '') == '1'
 # Q = win - loss - T_PENALTY * P(timeout) for the deciding seat (timeouts count as a partial loss for both)
 T_PENALTY = float(os.environ.get('DV_T_PENALTY', '0'))
+BLIND_SIDES = tuple(os.environ.get('DV_BLIND_SIDES', 'plant,zombie').split(','))
 WEIGHTS = [.29, .20, .15, .12, .09, .07, .05, .03]
 D = REC = None
 SEEDS = {'collect': 991000000, 'blind': 993000000}
@@ -200,14 +201,16 @@ def blind(workdir, folder):
         if receipt.exists():return e.get(receipt)
         seed = SEEDS['blind'] + r * 1000 + (2 if side == 'both' else SIDES.index(side)) * 100 + i
         policy = {s: (cand if ((s == side or side == 'both') and arm == 1) else anchor()) for s in SIDES}
-        sc, rejected = opening(seed, policy, BLIND_DRAFT)
+        style = BLIND_DRAFT
+        if style == 'focal':style = 'coupled' if side == 'both' else f'{side}:greedy'  # seats not named draft coupled
+        sc, rejected = opening(seed, policy, style)
         row = dict(label=label, side=side, i=i, arm=arm, seed=sc['seed'], decks=sc['decks'], bans=sc['bans'], history=sc['draft_history'])
         try:row['game'] = play(sc)
         except Exception as exc:row['error'] = str(exc)[-600:]
         e.write_receipt(receipt, row)
         return row
 
-    jobs = [(s, i, a) for s in SIDES + (('both',) if BOTH else ()) for i in range(N_BLIND) for a in (0, 1)]
+    jobs = [(s, i, a) for s in BLIND_SIDES + (('both',) if BOTH else ()) for i in range(N_BLIND) for a in (0, 1)]
     rows = pool.collect(run, jobs, int(os.environ.get('PVP80_LANES', '8')))
     e.write_receipt(folder / 'blind.gz', sorted(rows, key=lambda x: x['label']))
 

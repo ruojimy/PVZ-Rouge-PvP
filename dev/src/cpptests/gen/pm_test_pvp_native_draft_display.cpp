@@ -177,7 +177,7 @@ V C_NativeDraftDisplayTests::m_test_locked_secrets_resolve_bank_grid_and_detail_
     V L_turn;
     V L_validator;
     V L_wanted;
-    L_cases = V::tuple({V::tuple({SV("三向射手"), SV("三向蓝火"), SV("三向射手"), V(225.0)}), V::tuple({SV("高坚果"), SV("石果"), SV("石果子"), V(175.0)}), V::tuple({SV("大喷菇"), SV("雷霆"), SV("雷蘑菇"), V(100.0)}), V::tuple({SV("火炬树桩"), SV("蓝火"), SV("蓝火树桩"), V(200.0)}), V::tuple({SV("大嘴花"), SV("龙蒺藜"), SV("龙蒺藜"), V(150.0)})});
+    L_cases = V::tuple({V::tuple({SV("三向射手"), SV("三向蓝火"), SV("三向射手"), V(225.0)}), V::tuple({SV("高坚果"), SV("石果"), SV("石果子"), V(175.0)}), V::tuple({SV("大喷菇"), SV("雷霆"), SV("雷蘑菇"), V(100.0)}), V::tuple({SV("火炬树桩"), SV("蓝火"), SV("蓝火树桩"), V(150.0)}), V::tuple({SV("大嘴花"), SV("龙蒺藜"), SV("龙蒺藜"), V(150.0)})});
     L_catalog_before = py::stdlib_call(SV("copy.deepcopy"), Args{pm_catalog::CARDS});
     { V it1_ = py::iter_list(L_cases);
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {

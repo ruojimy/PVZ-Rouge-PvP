@@ -2,6 +2,7 @@
 #include "sim/typed/entity_region.h"
 #include "sim/typed/flood.h"
 #include "sim/typed/plant_lookup.h"
+#include "sim/typed/zombie_pea.h"
 #include "core/pymath.h"
 #include <algorithm>
 #include <cmath>
@@ -15,6 +16,34 @@ bool has(const std::vector<std::string>& values,std::string_view value){
 }
 std::string frame_number(double timer){
     return std::to_string(int(py::mod(py::floordiv(timer,10.),3.)));
+}
+bool cannon_pierce(const Entity& e){
+    return e.kind=="玉米炮"&&yes(e.cannon_pierce)&&e.cannon_target.present()&&!e.cannon_target.is_null();
+}
+void corrupt_block(TypedBattleState& world,PlantLifecycle& plants,Cell cell){
+    auto& map=world.terrain;
+    if(!map.valid_row(cell.y)||map.cols()<=0||cell.y==map.rows()-1)return;
+    const Cell target{cell.y,map.wrap(cell.x)};
+    auto& tile=map.native_at(target.y,target.x);
+    if(!tile.block.present()||tile.block.is_null())return;
+    const auto name=tile.block.get();
+    if(name!="草"&&name!="石")return;
+    if(target.y<map.water_surface){
+        destroy_pvp_block(world,plants,target);
+        tile.block_color.erase();
+        return;
+    }
+    auto& rt=world.runtime;
+    const Point center{target.x*rt.tile+rt.tile*.5,target.y*rt.tile+rt.tile*.5};
+    rt.emit_particles(name,center,9);
+    tile.inner_block.set(name);
+    rt.sound("方块"+std::to_string(rt.rng.randint(1,4)),{center.x,center.y,0.,0.});
+    const auto is_water=[&](int row,int64_t col){return map.valid_row(row)&&map.water(row,col);};
+    const bool wet=is_water(target.y,target.x-1)||is_water(target.y,target.x+1)||is_water(target.y-1,target.x);
+    tile.block.set(wet?"水":"空");
+    tile.block_color.erase();
+    tile.destroyed.set(0.);
+    if(tile.plant.present())plants.clear(target);
 }
 }
 Motion& EntityRegion::position(const CombatTarget& t)const {
@@ -32,7 +61,10 @@ TileRef EntityRegion::tile_at(Cell c)const {
 void EntityRegion::move(Frame& f) {
     const auto e=entity(f.index);
     auto& p=e->motion.get();auto& w=world_.runtime;
-    if(e->gravity.present()) {
+    if(cannon_pierce(*e)) {
+        p.vy+=w.plk*4.;
+        p.x+=p.vx;p.y+=p.vy;
+    } else if(e->gravity.present()) {
         f.collision=displace_body(p,e->gravity.get(),world_.terrain,w.tile,w.plk,true);
         env_.last_landing=f.collision;
         if(f.collision>0 && !e->expires.present())f.remove=true;
@@ -60,7 +92,14 @@ void EntityRegion::special(Frame& f) {
             if(p.y<env_.camera_y-world_.world_height.get()*3.){
                 e->cannon_lock.set(1.);p.vy=300.*w.plk;
             }
-        } else {f.name="下玉米炮";p.x=e->cannon_column.get()*tile+tile*.5;}
+        } else {
+            f.name="下玉米炮";
+            if(cannon_pierce(*e)){
+                const auto target=e->cannon_target.get();
+                p.x=target.x;
+                if(p.y>=target.y){p.y=target.y;f.remove=true;}
+            }else p.x=e->cannon_column.get()*tile+tile*.5;
+        }
     }
     if(f.name=="窝瓜x") {
         f.name="窝瓜";world_.heroes.globals.xx.get()+=tile*.5;world_.heroes.globals.yy.get()-=tile*.3;
@@ -158,12 +197,20 @@ void EntityRegion::environment(Frame& f) {
     const auto e=entity(f.index);auto& p=e->motion.get();auto& w=world_.runtime;
     f.cell=terrain_cell(xy(p),w.tile);
     const auto cell=tile_at(f.cell);
+    if(cannon_pierce(*e)){
+        if(e->cannon_lock.get()!=0. && f.cell.y>=world_.terrain.rows())f.remove=true;
+        return;
+    }
     if(e->expires.present()) {
         world_.heroes.globals.xx.get()-=w.tile*.5;
         const double age=e->expires.get()+1.;e->expires.set(age);
         if(age==1025.)f.remove=true;
         if(age>1000.)bindings_.alpha(e->flat_sprite.present()?EntitySprite(e->flat_sprite.get()):EntitySprite(f.name+f.suffix),(1025.-age)*10.);
-    } else if(cell && !world_.terrain.is_empty(cell->block.get())) f.remove=true;
+    } else if(cell && !world_.terrain.is_empty(cell->block.get())) {
+        f.remove=true;
+        if(world_.zombie_peas.corrupt && ZombiePeas::is_pea(e) && !yes(e->pea.charmed_pea))
+            corrupt_block(world_,plants_,f.cell);
+    }
     if(f.cell.y>=world_.terrain.rows())f.remove=true;
     if(!e->gravity.present() || !cell)return;
     const bool water=cell->block.get()=="水";
@@ -259,7 +306,7 @@ void EntityRegion::run() {
         if(flight_.expired(entity(l))){entities.erase_at(l);continue;}
         special(f);basketball(f);
         if(f.name=="窝瓜")contacts_.invalidate_spatial();
-        if(contacts_.strike(l,f.name,env_.driving))f.remove=true;
+        if(!cannon_pierce(*entity(l)) && contacts_.strike(l,f.name,env_.driving))f.remove=true;
         if(f.name=="篮球x"){f.name="篮球";world_.heroes.globals.xx.get()+=world_.runtime.tile*.5;}
         contacts_.home(l,bindings_.nearest_target());
         if(f.name=="火"){

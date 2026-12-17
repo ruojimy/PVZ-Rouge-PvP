@@ -1029,7 +1029,7 @@ V C_RoomTests::m_test_affordable_grave_bans_both_orders_preserve_turn(const Args
                     (void)(m_assertEqual(Args{m_cmd(Args({SV("remote"), SV("ban")}, {{SY("card"), py::next([&]() -> V { V out_ = V::list(); V L_k; { V it9_ = py::iter_list(pm_catalog::CARDS); for (size_t i9_ = 0; i9_ < it9_.len(); ++i9_) { L_k = it9_.idx(int64_t(i9_)); if (!(!(callm(a_room, SY("_ban_error"), Args{SV("zombie"), L_k})).truthy())) continue; out_.append(L_k); }}return out_; }())}})), SV("")}));
                     (void)(m_assertEqual(Args{m_cmd(Args({SV("remote"), SV("ban")}, {{SY("card"), V::none()}})), SV("")}));
                 } else {
-                    (void)(m_assertIn(Args{SV("脑光墓碑和成长脑光墓碑最多禁用一个"), L_error}));
+                    (void)(m_assertIn(Args{SV("脑光墓碑、双生脑光墓碑、成长脑光墓碑三者中最多禁用一个"), L_error}));
                     (void)(m_assertEqual(Args{pvz::getattr(a_room, SY("draft_index")), L_before}));
                     (void)(m_assertNotIn(Args{L_last, pvz::getattr(a_room, SY("bans"))}));
                 }
@@ -1057,7 +1057,7 @@ V C_RoomTests::m_test_water_map_protects_only_land_basics_even_with_rich_start(c
         L_last = it5_.idx(int64_t(i5_)); 
         pvz::setattr(a_room, SY("bans"), [&]() -> V { V out_ = V::list(); V L_k; { V it6_ = py::iter_list(L_basic); for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) { L_k = it6_.idx(int64_t(i6_)); if (!((L_k != L_last))) continue; out_.append(L_k); }}return out_; }());
         L_before = V::tuple({pvz::getattr(a_room, SY("draft_index")), py::list_it(pvz::getattr(a_room, SY("bans")))});
-        (void)(m_assertIn(Args{SV("脑光墓碑和成长脑光墓碑最多禁用一个"), m_cmd(Args({SV("host"), SV("ban")}, {{SY("card"), L_last}}))}));
+        (void)(m_assertIn(Args{SV("脑光墓碑、双生脑光墓碑、成长脑光墓碑三者中最多禁用一个"), m_cmd(Args({SV("host"), SV("ban")}, {{SY("card"), L_last}}))}));
         (void)(m_assertEqual(Args{V::tuple({pvz::getattr(a_room, SY("draft_index")), pvz::getattr(a_room, SY("bans"))}), L_before}));
     }}
     (void)(m_assertEqual(Args{V(2.0), py::len(L_basic)}));
@@ -1071,7 +1071,7 @@ V C_RoomTests::m_test_water_map_protects_only_land_basics_even_with_rich_start(c
             (void)(m_assertEqual(Args{callm(a_room, SY("_ban_error"), Args{SV("plant"), L_water}), SV("")}));
             (void)(py::m_append(pvz::getattr(a_room, SY("bans")), L_water));
         }}
-        (void)(m_assertIn(Args{SV("脑光墓碑和成长脑光墓碑最多禁用一个"), callm(a_room, SY("_ban_error"), Args{SV("plant"), L_last})}));
+        (void)(m_assertIn(Args{SV("脑光墓碑、双生脑光墓碑、成长脑光墓碑三者中最多禁用一个"), callm(a_room, SY("_ban_error"), Args{SV("plant"), L_last})}));
     }}
     return V::none();
 }
@@ -1096,13 +1096,13 @@ V C_RoomTests::m_test_expensive_grave_cannot_fill_last_slot_and_timeout_picks_st
 V C_RoomTests::m_test_starter_affordability_uses_actual_budget_and_prices(const Args& A) {
     V L_budget;
     V L_valid;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({V(49.0), V(false)}), V::tuple({V(50.0), V(true)}), V::tuple({V(75.0), V(true)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({V(59.0), V(false)}), V::tuple({V(60.0), V(true)}), V::tuple({V(75.0), V(true)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_budget = ut2_.idx(0); L_valid = ut2_.idx(1); } 
         (void)(m_assertEqual(Args{V(!(pm_catalog::f_validate_deck(Args({SV("zombie"), V::list({SV("zombie:脑光墓碑")})}, {{SY("starter_budget"), L_budget}}))).truthy()), L_valid}));
     }}
     (void)(m_assertFalse(Args{pm_catalog::f_validate_deck(Args({SV("zombie"), V::list({SV("zombie:坚固脑光墓碑")})}, {{SY("starter_budget"), V(125.0)}}))}));
-    pvz::setitem(pvz::getattr(a_room, SY("rules")), SV("zombie_start"), V(50.0));
+    pvz::setitem(pvz::getattr(a_room, SY("rules")), SV("zombie_start"), V(60.0));
     (void)(m_assertFalse(Args{callm(a_room, SY("_completion_error"), Args{SV("zombie"), V::list({}), V::list({SV("zombie:脑光墓碑")})})}));
     (void)(m_assertFalse(Args{pm_catalog::f_validate_deck(Args({SV("zombie"), V::list({SV("zombie:成长脑光墓碑")})}, {{SY("starter_budget"), V(60.0)}}))}));
     pvz::setitem(pvz::getattr(a_room, SY("rules")), SV("zombie_start"), V(125.0));
@@ -1131,10 +1131,10 @@ V C_RoomTests::m_test_sunflower_and_sunshroom_bans_mutually_protect_in_both_orde
             (void)(m_assertEqual(Args{m_cmd(Args({SV("host"), SV("ban")}, {{SY("card"), SV("zombie:路障僵尸")}})), SV("")}));
             (void)(m_assertEqual(Args{m_cmd(Args({SV("host"), SV("ban")}, {{SY("card"), V::none()}})), SV("")}));
             L_before = pvz::getattr(a_room, SY("draft_index"));
-            (void)(m_assertEqual(Args{m_cmd(Args({SV("remote"), SV("ban")}, {{SY("card"), L_last}})), SV("向日葵和阳光菇最多禁用一个")}));
+            (void)(m_assertEqual(Args{m_cmd(Args({SV("remote"), SV("ban")}, {{SY("card"), L_last}})), SV("阳光菇、向日葵、双子向日葵三者中最多禁用一个")}));
             (void)(m_assertEqual(Args{L_before, pvz::getattr(a_room, SY("draft_index"))}));
             (void)(m_assertNotIn(Args{L_last, pvz::getattr(a_room, SY("bans"))}));
-            (void)(m_assertEqual(Args{callm(a_room, SY("_ban_error"), Args{SV("zombie"), SV("plant:双子向日葵")}), SV("")}));
+            (void)(m_assertEqual(Args{callm(a_room, SY("_ban_error"), Args{SV("zombie"), SV("plant:双子向日葵")}), SV("阳光菇、向日葵、双子向日葵三者中最多禁用一个")}));
             pvz::setattr(a_room, SY("clock"), pvz::getattr(a_room, SY("deadline")));
             (void)(callm(a_room, SY("update"), Args{V(0.0)}));
             (void)(m_assertEqual(Args{(L_before + V(1.0)), pvz::getattr(a_room, SY("draft_index"))}));

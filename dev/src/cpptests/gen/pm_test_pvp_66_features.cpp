@@ -644,13 +644,13 @@ V C_PlantSecretEnhancementTests::m_test_catalog_numbers_and_new_noon_secret(cons
     L_actual_card = V::func(pm_catalog::f_actual_card);
     (void)(m_assertEqual(Args{V(100.0), rd((L_actual_card).call(Args{SV("plant:大喷菇"), V::list({SV("secret:雷霆")})}), SV("cost"))}));
     (void)(m_assertEqual(Args{V(300.0), rd((L_actual_card).call(Args{SV("plant:杨桃"), V::list({SV("secret:大帝")})}), SV("cost"))}));
-    (void)(m_assertEqual(Args{V(300.0), rd((L_actual_card).call(Args{SV("plant:杨桃")}), SV("cost"))})); // PvP75: 杨桃 300, 大帝 keeps the price
+    (void)(m_assertEqual(Args{V(275.0), rd((L_actual_card).call(Args{SV("plant:杨桃")}), SV("cost"))})); // PvP80: 杨桃 275, 大帝 sets 300
     (void)(m_assertEqual(Args{V(18.0), rd((L_actual_card).call(Args{SV("plant:大嘴花"), V::list({SV("secret:龙蒺藜")})}), SV("hp"))}));
     (void)(m_assertTrue(Args{py::m_get((L_actual_card).call(Args{SV("plant:海蘑菇"), V::list({SV("secret:水兵")})}), SV("allow_air"))}));
     (void)(m_assertFalse(Args{py::m_get((L_actual_card).call(Args{SV("plant:海蘑菇")}), SV("allow_air"))}));
     (void)(m_assertIn(Args{SV("secret:正午"), L_CARDS}));
     (void)(m_assertEqual(Args{SV(""), rd(rd(L_CARDS, SV("secret:正午")), SV("dependency"))}));
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("尖刺"), SV("250%")}), V::tuple({SV("压顶"), SV("2.4")}), V::tuple({SV("核平"), SV("秒杀")}), V::tuple({SV("光疗"), SV("12")}), V::tuple({SV("补光"), SV("25")})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("尖刺"), SV("200%")}), V::tuple({SV("压顶"), SV("2.4")}), V::tuple({SV("核平"), SV("秒杀")}), V::tuple({SV("光疗"), SV("2点伤害")}), V::tuple({SV("补光"), SV("25")})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_text = ut2_.idx(1); } 
         (void)(m_assertIn(Args{L_text, rd(rd(L_CARDS, (SV("secret:") + L_name)), SV("description"))}));
@@ -663,7 +663,7 @@ V C_PlantSecretEnhancementTests::m_test_noon_halves_sky_interval(const Args& A) 
     V L_normal;
     L_normal = m_lane(Args{V::list({SV("plant:豌豆射手")})});
     L_noon = m_lane(Args{V::list({SV("plant:豌豆射手"), SV("secret:正午")})});
-    (void)(m_assertAlmostEqual(Args{(pvz::getattr(L_normal, SY("sky_interval")) / V(2.0)), pvz::getattr(L_noon, SY("sky_interval"))}));
+    (void)(m_assertAlmostEqual(Args{(pvz::getattr(L_normal, SY("sky_interval")) * V(0.75)), pvz::getattr(L_noon, SY("sky_interval"))}));
     (void)(m_assertAlmostEqual(Args{(pvz::getattr(L_noon, SY("sky_interval")) / V(2.0)), pvz::getattr(L_noon, SY("sky_progress"))}));
     return V::none();
 }
@@ -747,7 +747,7 @@ V C_PlantSecretEnhancementTests::m_test_lantern_heal_pulse_burns_nearby_zombies(
         pvz::setitem(L_burnt, py::bool_(L_secrets), (V(5000.0) - rdm(L_z, &Obj::血量, SV("血量"))));
     }}
     (void)(m_assertEqual(Args{V(0.0), rd(L_burnt, V(false))}));
-    (void)(m_assertGreaterEqual(Args{rd(L_burnt, V(true)), V(12.0)}));
+    (void)(m_assertGreaterEqual(Args{rd(L_burnt, V(true)), V(6.0)}));
     return V::none();
 }
 

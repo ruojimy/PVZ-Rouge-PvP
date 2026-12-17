@@ -33,8 +33,8 @@
     },
     {
       "path": "allowlist.json",
-      "bytes": 1458,
-      "sha256": "cebd229ab71700bae14224b3333baaf418555c08b51c798a7cc22598e0eb2a80"
+      "bytes": 1532,
+      "sha256": "60817eafc9214f565fcb953eefe30a5945131b527e77c23e76668750f20e1185"
     },
     {
       "path": "compatibility.json",
@@ -128,8 +128,8 @@
     },
     {
       "path": "skills/native-relay/SKILL.md",
-      "bytes": 1354,
-      "sha256": "d927c0f8352cf40ce92e38c9586afef7c0a1c3900e1d22f827f17862849d4368"
+      "bytes": 1811,
+      "sha256": "b491900bfc26d67e4b38ea479a5e90f9d374fcb30ae1a58a1e9e22b373955ddc"
     },
     {
       "path": "skills/native-replay/SKILL.md",
@@ -163,8 +163,8 @@
     },
     {
       "path": "tools/build_extension.py",
-      "bytes": 3825,
-      "sha256": "ece504290d7356af7ee926d08f44281f2ed4d1b9977296b8f1f745f91709d59f"
+      "bytes": 3895,
+      "sha256": "bf2a25de00a1fd66ed91d04cf8531539366f1ed6a03a08b6d3ea8677e3450972"
     },
     {
       "path": "tools/pvz_tools.py",
@@ -183,8 +183,18 @@
     },
     {
       "path": "tools/relay/relay_server.py",
-      "bytes": 25082,
-      "sha256": "f24d8de5a9e3f603b3fa410454d9de7a55ba6819b26837da5df31bef4fcc6287"
+      "bytes": 36563,
+      "sha256": "3bd7c5e2042b15e96e434ee916412273dd9a3a25b64ff08ea841061a59c545b0"
+    },
+    {
+      "path": "tools/relay/test_traffic.py",
+      "bytes": 8344,
+      "sha256": "0207ef3b62cc012ce23112b9002dba90f06196662d8f0e59181a4ea43b60d197"
+    },
+    {
+      "path": "tools/relay/traffic_report.py",
+      "bytes": 1523,
+      "sha256": "3ff38578af3842b6760c2ce6be9ee892b8d73bdcfea2a40fb20076c5ba390866"
     },
     {
       "path": "validation/results.json",

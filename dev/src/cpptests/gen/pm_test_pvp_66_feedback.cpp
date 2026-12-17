@@ -1538,7 +1538,7 @@ V C_EnhancedPlantAudit::m_test_noon_first_sky_drop_really_arrives_in_half_the_ti
         }}
         (void)(m_assertTrue(Args{L_seen}));
     }}
-    (void)(m_assertAlmostEqual(Args({(rd(L_first, V(0.0)) / V(2.0)), rd(L_first, V(1.0))}, {{SY("delta"), (V(1.0) / V(30.0))}})));
+    (void)(m_assertAlmostEqual(Args({(rd(L_first, V(0.0)) * V(0.75)), rd(L_first, V(1.0))}, {{SY("delta"), (V(1.0) / V(30.0))}})));
     return V::none();
 }
 

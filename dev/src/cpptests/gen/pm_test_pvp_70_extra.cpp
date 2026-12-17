@@ -233,7 +233,7 @@ V C_ExtraTests::m_test_two_new_book_locks_and_grenadier_cooldown(const Args& A) 
     }}
     L_key = SV("zombie:掷弹兵僵尸");
     (void)(callm(self(), SY("assertEqual"), Args{V(12.0), rd(callm(pm_test_pvp_70_extra::module_ns(), SY("actual_card"), Args{L_key, V::list({pm_pvp70_catalog::GRENADE_SECRET})}), SV("cooldown"))}));
-    (void)(callm(self(), SY("assertEqual"), Args{V(9.0), rd(callm(pm_test_pvp_70_extra::module_ns(), SY("actual_card"), Args{L_key, V::list({pm_pvp70_catalog::GRENADE_SECRET, SV("zsecret:加急")})}), SV("cooldown"))}));
+    (void)(callm(self(), SY("assertAlmostEqual"), Args{V(9.6), rd(callm(pm_test_pvp_70_extra::module_ns(), SY("actual_card"), Args{L_key, V::list({pm_pvp70_catalog::GRENADE_SECRET, SV("zsecret:加急")})}), SV("cooldown"))}));
     return V::none();
 }
 
@@ -739,7 +739,7 @@ V C_AirdropCooldownTests::m_test_airdrop_halves_only_thief_and_charges_real_depl
     V L_seconds;
     V L_secrets;
     L_key = SV("zombie:飞贼僵尸");
-    { V it1_ = py::iter_list(V::tuple({V::tuple({V::list({}), V(32.0)}), V::tuple({V::list({pm_pvp70_catalog::AIRDROP_SECRET}), V(16.0)}), V::tuple({V::list({pm_pvp70_catalog::AIRDROP_SECRET, SV("zsecret:加急")}), V(12.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({V::list({}), V(32.0)}), V::tuple({V::list({pm_pvp70_catalog::AIRDROP_SECRET}), V(16.0)}), V::tuple({V::list({pm_pvp70_catalog::AIRDROP_SECRET, SV("zsecret:加急")}), V(12.8)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_secrets = ut2_.idx(0); L_seconds = ut2_.idx(1); } 
         (void)(callm(self(), SY("assertEqual"), Args{L_seconds, rd(callm(pm_test_pvp_70_extra::module_ns(), SY("actual_card"), Args{L_key, L_secrets}), SV("cooldown"))}));
@@ -795,8 +795,8 @@ V C_AirdropCooldownTests::m_test_both_book_cooldowns_stack_with_deathmatch_trans
         for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) {
             L_rush = it3_.idx(int64_t(i3_)); 
             L_secrets = (V::list({L_book}) + ((L_rush).truthy() ? V(V::list({SV("zsecret:加急")})) : V(V::list({}))));
-            L_seconds = ((L_rush).truthy() ? V((L_normal * V(0.75))) : V(L_normal));
-            L_expected = (((L_unit == SV("飞贼僵尸")) && (L_rush).truthy()) ? V(V(6.0)) : V(((L_rush).truthy() ? V(V(4.5)) : V(L_dead))));
+            L_seconds = ((L_rush).truthy() ? V((L_normal * V(0.8))) : V(L_normal));
+            L_expected = (((L_unit == SV("飞贼僵尸")) && (L_rush).truthy()) ? V((V(12.8) * (V(2.0) / V(3.0)))) : V(((L_rush).truthy() ? V(V(4.8)) : V(L_dead))));
             L_factor = (L_expected / L_seconds);
             L_key = (SV("zombie:") + L_unit);
             L_b = callm(self(), SY("new"), Args({}, {{SY("plants"), V::list({SV("plant:坚果")})}, {SY("zombies"), (V::list({SV("zombie:脑光墓碑"), L_key}) + L_secrets)}}));

@@ -12,6 +12,6 @@ struct ZombiePeaWorld {
     // The shipped patch's separately retained legacy shots have the same
     // entity schema; these are references, not a second projectile format.
     std::shared_ptr<std::vector<std::shared_ptr<Entity>>> legacy=std::make_shared<std::vector<std::shared_ptr<Entity>>>();
-    bool pvp_active=true,secret_system_enabled=false,shotgun=false;
+    bool pvp_active=true,secret_system_enabled=false,shotgun=false,corrupt=false;
 };
 } // namespace pvz::typed72

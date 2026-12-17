@@ -8,6 +8,7 @@
 #include "sim/pvp/gen/pm_native_bridge.h"
 #include "cpptests/gen/pm_pvzunit.h"
 #include "ui/gen/pm_replay.h"
+#include "sim/typed72_app/typed_battle.h"
 #include "cpptests/gen/pm_test_pvp_native_battle_combat.h"
 #include "cpptests/gen/pm_test_pvp_touch.h"
 namespace pvz { namespace py { inline void init_deps_test_pvp_replay48() { pm_app::init(); pm_catalog::init(); pm_custom_maps::init(); pm_native_battle::init(); pm_native_bridge::init(); pm_pvzunit::init(); pm_replay::init(); pm_test_pvp_native_battle_combat::init(); pm_test_pvp_touch::init(); } } }
@@ -147,7 +148,7 @@ V C_ReplayTests::m_battle(const Args& A) {
     V L_b;
     V L_decks;
     L_decks = py_dict({{SV("plant"), V::list({SV("plant:花盆"), SV("plant:豌豆射手")})}, {SV("zombie"), V::list({SV("zombie:脑光墓碑"), SV("zombie:普通僵尸")})}});
-    L_b = pm_native_battle::new_NativeBattle(Args({pm_test_pvp_native_battle_combat::f_field(Args{}), L_decks, py::dict_of(pm_catalog::RULES, {{SV("plant_start"), V(5000.0)}, {SV("zombie_start"), V(5000.0)}})}, {{SY("seed"), V(7.0)}, {SY("bridge"), a_bridge}, {SY("pygame"), a_pg}}));
+    L_b = pvz::typed72app::wrap_battle(pm_native_battle::new_NativeBattle(Args({pm_test_pvp_native_battle_combat::f_field(Args{}), L_decks, py::dict_of(pm_catalog::RULES, {{SV("plant_start"), V(5000.0)}, {SV("zombie_start"), V(5000.0)}})}, {{SY("seed"), V(7.0)}, {SY("bridge"), a_bridge}, {SY("pygame"), a_pg}})));
     (void)(m_addCleanup(Args{pvz::getattr(L_b, SY("close"))}));
     return V::tuple({L_b, L_decks});
     return V::none();
@@ -529,7 +530,7 @@ V C_ReplayUITests::m_test_optional_save_manual_save_settings_and_rematch_files(c
     pvz::setattr(L_room, SY("phase"), SV("battle"));
     (void)(callm(pvz::getattr(L_room, SY("battle")), SY("step"), Args{V(2.0)}));
     (void)(callm(L_room, SY("_forfeit"), Args{SV("host"), SV("leave")}));
-    (void)(m_assertEqual(Args{V(2.0), py::len(py::list_it(callm(pvz::getattr(L_app, SY("replay_folder")), SY("glob"), Args{SV("*.json")})))}));
+    (void)(m_assertEqual(Args{V(1.0), py::len(py::list_it(callm(pvz::getattr(L_app, SY("replay_folder")), SY("glob"), Args{SV("*.json")})))}));
     return V::none();
 }
 

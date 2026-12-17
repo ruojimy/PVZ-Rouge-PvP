@@ -140,6 +140,10 @@ class TrafficTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(sample_snapshot(b'{"payload":[] }'))
         self.assertIsNone(sample_snapshot(snapshot(1, 'battle', 'coop', 'x'*(SAMPLE_JSON_MAX+1))[4:]))
         self.assertEqual(sample_snapshot(snapshot(1, 'battle', 'duel')[4:]), (1,'battle','1v1'))
+        legacy_state = zlib.compress(b'{"match_number":1,"phase":"battle"}')
+        legacy_wire = frame(dict(type='data', payload=dict(type='room_snapshot', encoding='zlib-json',
+                                                          data=base64.b64encode(legacy_state).decode())))
+        self.assertEqual(sample_snapshot(legacy_wire[4:]), (1, 'battle', None))
 
 
 if __name__ == '__main__':

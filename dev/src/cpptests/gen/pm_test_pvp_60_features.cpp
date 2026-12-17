@@ -271,7 +271,7 @@ V C_PvP60Tests::m_test_growth_graves_charge_60_on_land_and_water(const Args& A) 
     { V it1_ = py::iter_list(V::tuple({V::tuple({V(false), SV("zombie:成长脑光墓碑"), V(9.0)}), V::tuple({V(true), SV("zombie:水上成长脑光墓碑"), V(6.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_water = ut2_.idx(0); L_key = ut2_.idx(1); L_row = ut2_.idx(2); } 
-        L_b = m_battle(Args({}, {{SY("zombies"), V::list({L_key, SV("zombie:普通僵尸")})}, {SY("water"), L_water}, {SY("zombie_start"), V(60.0)}}));
+        L_b = m_battle(Args({}, {{SY("zombies"), V::list({L_key, SV("zombie:普通僵尸")})}, {SY("water"), L_water}, {SY("zombie_start"), V(50.0)}}));
         L_grave = m_deploy(Args{L_b, SV("zombie"), L_key, V(20.0), L_row});
         (void)(m_assertEqual(Args{V(0.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("zombie")), SV("resource"))}));
         (void)(m_assertTrue(Args{rdm(L_grave, &Obj::_pvp_producer, SV("_pvp_producer"))}));
@@ -845,7 +845,7 @@ void init() {
     inited_ = true;
     py::note_module_loaded("pvp.test_pvp_60_features");
     py::init_deps_test_pvp_60_features();
-    pm_test_pvp_60_features::PRICES = py_dict({{SV("plant:豌豆射手"), V(60.0)}, {SV("plant:寒冰射手"), V(90.0)}, {SV("plant:双发射手"), V(100.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("zombie:雪橇车小队"), V(75.0)}, {SV("zombie:成长脑光墓碑"), V(60.0)}, {SV("zombie:水上成长脑光墓碑"), V(60.0)}});
+    pm_test_pvp_60_features::PRICES = py_dict({{SV("plant:豌豆射手"), V(60.0)}, {SV("plant:寒冰射手"), V(90.0)}, {SV("plant:双发射手"), V(100.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("zombie:雪橇车小队"), V(75.0)}, {SV("zombie:成长脑光墓碑"), V(50.0)}, {SV("zombie:水上成长脑光墓碑"), V(50.0)}});
     pm_test_pvp_60_features::GRAVES = [&]() -> V { V out_ = V::list(); V L_n; { V it1_ = py::iter_list(V::tuple({SV("脑光墓碑"), SV("双生脑光墓碑"), SV("成长脑光墓碑"), SV("坚固脑光墓碑"), SV("水上脑光墓碑"), SV("水上双生脑光墓碑"), SV("水上成长脑光墓碑"), SV("石化藤蔓")})); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_n = it1_.idx(int64_t(i1_)); out_.append((SV("zombie:") + L_n)); }}return out_; }();
     pm_test_pvp_60_features::ROOT = rd(pvz::getattr(callm(py::stdlib_call(SV("pathlib.Path"), Args{py::module_file(SV("test_pvp_60_features"))}), SY("resolve"), Args{}), SY("parents")), V(1.0));
     if ((SV("pvp.test_pvp_60_features") == SV("__main__"))) {

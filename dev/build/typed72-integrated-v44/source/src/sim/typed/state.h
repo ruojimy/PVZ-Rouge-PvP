@@ -138,7 +138,9 @@ struct Entity {
     double facing = 1;
     Field<double> gravity, through_wall, rotation;
     EntityExpiry expires;
-    Field<double> cannon_lock,cannon_column;
+    Field<double> cannon_lock,cannon_column;
+    Field<Point> cannon_target;
+    Field<bool> cannon_pierce;
     Field<DeathMarker> monochrome;
     Field<bool> in_water;
     Field<uint64_t> flat_sprite;

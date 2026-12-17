@@ -1,4 +1,4 @@
-"""Regenerate the owned transport and Application.publish_network only.
+"""Regenerate the owned transport and verify the native room publishers.
 
 The other Application methods contain reviewed native lifecycle adaptations.
 Do not replace the whole module when refreshing this network-owned method.
@@ -8,17 +8,22 @@ from pathlib import Path
 import argparse, hashlib, json, re, subprocess, sys, tempfile
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=ROOT/'tools/pvp743_network_sources.json'
-PATTERN=r'V C_Application::m_publish_network\(const Args& A\) \{.*?(?=\nV C_Application::)'
+APP_METHODS=('f_pack_snapshot', 'm_invalidate_snapshots', 'm_publish_network', 'm_send_spectator_snapshots')
 RELAY_PATTERN=r'V C_RelayHostTransport::m_bridge\(const Args& A\) \{.*?\n\}\n'
 def digest(data):return hashlib.sha256(data).hexdigest()
 def write_changed(path,data):
     if not path.exists() or path.read_bytes()!=data:path.write_bytes(data)
 def records():
-    files=['tools/pvp72_sources/network.py','tools/pvp72_sources/app.py','tools/pvp72_sources/relay.py','src/ui/gen/pm_network.cpp','src/ui/gen/pm_network.h']
+    files=['tools/pvp72_sources/network.py','tools/pvp72_sources/app.py','tools/pvp72_sources/relay.py',
+           'src/ui/gen/pm_network.cpp','src/ui/gen/pm_network.h','src/ui/hand/lobby_snapshots.cpp',
+           'src/ui/hand/lobby_snapshots.h','src/core/snapshot_compression.cpp','src/sim/pvp/hand/snapshot_pack.cpp']
     result={name:digest((ROOT/name).read_bytes()) for name in files}
-    body=re.search(PATTERN,(ROOT/'src/ui/gen/pm_app.cpp').read_text('utf8'),re.S)
-    if not body:raise RuntimeError('Missing publish_network body')
-    result['src/ui/gen/pm_app.cpp::publish_network']=digest(body.group().encode('utf8'))
+    application=(ROOT/'src/ui/gen/pm_app.cpp').read_text('utf8')
+    for method in APP_METHODS:
+        qualifier = 'C_Application::' if method.startswith('m_') else ''
+        body = re.search(r'^V '+qualifier+method+r'\(const Args& A\) \{.*?^\}', application, re.S|re.M)
+        if not body:raise RuntimeError('Missing native network method: '+method)
+        result['src/ui/gen/pm_app.cpp::'+method]=digest(body.group().encode('utf8'))
     bridge=re.search(RELAY_PATTERN,(ROOT/'src/ui/gen/pm_relay.cpp').read_text('utf8'),re.S)
     if not bridge:raise RuntimeError('Missing relay bridge body')
     result['src/ui/gen/pm_relay.cpp::bridge']=digest(bridge.group().encode('utf8'))
@@ -30,12 +35,10 @@ def main():
         print('PvP74.3 network source manifest: checked');return
     with tempfile.TemporaryDirectory(prefix='pvp743-network-') as folder:
         target=Path(folder)/'ui/gen'
-        result=subprocess.run([sys.executable,str(ROOT/'tools/pvp2cpp.py'),str(target),'app','network','relay'],cwd=ROOT,capture_output=True,text=True,encoding='utf8')
+        result=subprocess.run([sys.executable,str(ROOT/'tools/pvp2cpp.py'),str(target),'network','relay'],cwd=ROOT,capture_output=True,text=True,encoding='utf8')
         if result.returncode or 'total TODO 0' not in result.stdout:raise RuntimeError(result.stdout+'\n'+result.stderr)
-        application=ROOT/'src/ui/gen/pm_app.cpp';old=application.read_text('utf8');new=(target/'pm_app.cpp').read_text('utf8')
-        a=re.search(PATTERN,old,re.S);b=re.search(PATTERN,new,re.S)
-        if not a or not b:raise RuntimeError('Missing generated publish_network')
-        write_changed(application,(old[:a.start()]+b.group()+old[a.end():]).encode('utf8'))
+        # The native publishers manage accepted snapshots on the actual transport.
+        # Preserve them when regenerating the Python-reference transport.
         relay=ROOT/'src/ui/gen/pm_relay.cpp';old=relay.read_text('utf8');new=(target/'pm_relay.cpp').read_text('utf8')
         a=re.search(RELAY_PATTERN,old,re.S);b=re.search(RELAY_PATTERN,new,re.S)
         if not a or not b:raise RuntimeError('Missing generated relay bridge')
@@ -46,5 +49,5 @@ def main():
     subprocess.run([sys.executable,str(ROOT/'tools/pvp74_apply_hooks.py')],cwd=ROOT,check=True)
     subprocess.run([sys.executable,str(ROOT/'tools/pvp741_apply_hooks.py'),'--check'],cwd=ROOT,check=True)
     MANIFEST.write_text(json.dumps(records(),indent=2)+'\n',encoding='utf8')
-    print('PvP74.3 network sources regenerated; other Application methods preserved')
+    print('PvP74.3 transport regenerated; native Application publishers preserved')
 if __name__=='__main__':main()

@@ -1185,7 +1185,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
                 {"火爆辣椒","辣椒僵尸"},{"毁灭菇","毁灭菇僵尸"},{"三叶草","三叶草僵尸"},{"路灯花","路灯花僵尸"},{"倭瓜","倭瓜僵尸"},{"窝瓜","倭瓜僵尸"},{"墓碑吞噬者","墓碑吞噬者僵尸"},
                 {"萝卜伞","萝卜伞僵尸"},{"吸金磁","吸金磁僵尸"},{"大喷菇","大喷菇僵尸"}})
             if(catalog.find(std::string("zombie:")+form))death_rules.conversion_forms[plant]=form;
-        battle.zombie_peas.secret_system_enabled=zsecrets.enabled();battle.zombie_peas.shotgun=zsecrets.has("散弹攻击");
+        battle.zombie_peas.secret_system_enabled=zsecrets.enabled();battle.zombie_peas.shotgun=zsecrets.has("散弹攻击");battle.zombie_peas.corrupt=zsecrets.has("腐化");
         economy_state.subsidy=zsecrets.has("补贴");room.zombie_secrets=zsecrets.enabled();
         // ZombieSecrets.__init__ (豌豆 head) and native_battle:304 (二手 watches armour breaks).
         zruntime.present=tick_state.present;zruntime.lock();

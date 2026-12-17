@@ -546,7 +546,7 @@ V C_CoopTests::m_test_own_production_and_shared_sky(const Args& A) {
     (void)(m_assertEqual(Args{SV(""), m_cmd(Args({L_b, SV("plant2"), SV("deploy")}, {{SY("card"), SV("plant:向日葵")}, {SY("x"), (V(20.5) * pvz::getattr(L_b, SY("tile")))}, {SY("y"), (V(9.5) * pvz::getattr(L_b, SY("tile")))}}))}));
     L_flower = py::next([&]() -> V { V out_ = V::list(); V L_o; { V it1_ = py::iter_list(callm(pvz::getattr(L_b, SY("_native_objects")), SY("values"), Args{})); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { L_o = it1_.idx(int64_t(i1_)); if (!((py::m_get_slot(L_o, &Obj::植物, SV("植物")) == SV("向日葵")))) continue; out_.append(L_o); }}return out_; }());
     (void)(m_assertEqual(Args{SV("plant2"), rdm(L_flower, &Obj::_pvp_seat, SV("_pvp_seat"))}));
-    (void)(m_assertEqual(Args{V(4950.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("plant2")), SV("resource"))}));
+    (void)(m_assertEqual(Args{V(4940.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("plant2")), SV("resource"))}));
     (void)(m_assertEqual(Args{V(5000.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("plant")), SV("resource"))}));
     setm(L_flower, &Obj::_pvp_sun_due, SV("_pvp_sun_due"), V(1.0));
     L_produced = V::none();
@@ -564,7 +564,7 @@ V C_CoopTests::m_test_own_production_and_shared_sky(const Args& A) {
     L_rid = callm(L_b, SY("resource"), Args{SV("plant"), V(25.0), (V(25.0) * pvz::getattr(L_b, SY("tile"))), (V(9.0) * pvz::getattr(L_b, SY("tile"))), SV("sky")});
     pvz::setitem(rd(pvz::getattr(L_b, SY("resources")), L_rid), SV("shared"), V(true));
     (void)(m_assertEqual(Args{SV(""), m_cmd(Args({L_b, SV("plant2"), SV("collect")}, {{SY("resource"), L_rid}}))}));
-    (void)(m_assertEqual(Args{V(4975.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("plant2")), SV("resource"))}));
+    (void)(m_assertEqual(Args{V(4965.0), rd(rd(pvz::getattr(L_b, SY("players")), SV("plant2")), SV("resource"))}));
     return V::none();
 }
 

@@ -14,6 +14,7 @@
 #include "data/datastore.h"
 #include <cstdio>
 #include <cstdlib>
+#include <chrono>
 #include <windows.h>
 #include <cstdlib>
 
@@ -92,16 +93,25 @@ int main(int argc, char** argv) {
             std::string role = argv[2], tokenfile = argv[4];
             int port = std::atoi(argv[3]);
             std::string mode = argc > 5 ? argv[5] : "duel";   // duel | coop  (role spectate: a third process watching)
+            const bool traffic = mode.rfind("traffic_", 0) == 0;
+            const bool traffic_duo = mode == "traffic_duo";
+            const bool traffic_coop = mode == "traffic_coop";
+            const auto traffic_battle_ms = [&] {
+                const char* setting = std::getenv("PVP_TRAFFIC_BATTLE_SECONDS");
+                return setting ? unsigned(std::clamp(std::atoi(setting), 7, 24) * 1000) : 6500u;
+            }();
             struct St { int attempt = 0; double step = -1; int since = 0; int battle_frames = 0; bool joined = false; int result = 1; std::string last_phase;
-                        bool chat_ok = false, surrendered = false; int result_frames = 0; };
+                        bool chat_ok = false, surrendered = false; int result_frames = 0;
+                        int last_second = -1, last_revision = -1; unsigned first_draft = 0, first_battle = 0, last_frame = 0;
+                        double last_latency_at = -1.; bool guest_full_request = false; };
             auto st = std::make_shared<St>();
             V cb = V::func([=](const Args& a) {
                 V app = a.pos.at(0);
                 int fr = int(a.pos.at(1).num());
                 V state = pvz::getattr(app, Sym("state"));
-                bool relay = mode == "relay" || mode == "relay_coop";
+                bool relay = mode == "relay" || mode == "relay_coop" || traffic;
                 const bool special=mode=="coop_lottery"||mode=="coop_izombie";
-                bool coop = mode == "coop" || mode == "relay_coop" || special;
+                bool coop = mode == "coop" || mode == "relay_coop" || special || traffic_coop;
                 if (relay && role == "host" && fr > 2 && !st->joined) {
                     std::string tok = py_str(py::m_get(state, V("token"), V("")));
                     if (!tok.empty()) { std::ofstream(tokenfile, std::ios::binary) << tok; st->joined = true; fprintf(stderr, "NET host relay room code=%s\n", tok.c_str()); }
@@ -121,6 +131,7 @@ int main(int argc, char** argv) {
                     fprintf(stderr, "NET host relay endpoint=%s\n", py_str(py::m_get(state, V("relay_endpoint"), V(""))).c_str());
                     callm(app, Sym("create"), Args{});
                     if(coop)callm(pvz::getattr(app,Sym("room")),Sym("set_mode"),Args{V("coop")});
+                    if(traffic_duo) callm(getattr(app,Sym("room")),Sym("set_mode"),Args{V("duo")});
                 }
                 if (fr == 2 && role == "host" && !relay) {
                     state.at(V("network_mode")) = V("direct");
@@ -138,7 +149,7 @@ int main(int argc, char** argv) {
                     std::ofstream(tokenfile, std::ios::binary) << py_str(py::m_get(state, V("token"), V("")));
                     fprintf(stderr, "NET host listening token=%s\n", py_str(py::m_get(state, V("token"), V(""))).c_str());
                 }
-                if ((role == "guest" || role == "spectate" || (timed_duo && role!="host")) && !st->joined && fr > 2 && fr % 10 == 0) {
+                if ((role == "guest" || role == "spectate" || ((timed_duo || traffic_duo) && role!="host")) && !st->joined && fr > 2 && fr % 10 == 0) {
                     std::ifstream f(tokenfile, std::ios::binary);
                     std::string tok; if (f) std::getline(f, tok);
                     if (tok.size() >= 4) {
@@ -154,6 +165,63 @@ int main(int argc, char** argv) {
                 std::string phase = py_str(py::m_get(view, V("phase"), V("")));
                 if (phase != st->last_phase) { fprintf(stderr, "NET %s frame=%d t=%u phase=%s msg=%s\n", role.c_str(), fr, SDL_GetTicks(), phase.c_str(), py_str(py::m_get(state, V("message"), V(""))).substr(0, 120).c_str()); st->last_phase = phase; }
                 V locals = callm(app, Sym("local_sides"), Args{});
+                const auto now = SDL_GetTicks();
+                if (traffic) {
+                    const auto stamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::system_clock::now().time_since_epoch()).count();
+                    const int revision = int(py::m_get(view,V("revision"),V(0)).num());
+                    const int second = int(py::m_get(view,V("deadline"),V(0)).num());
+                    if (!phase.empty() && (revision != st->last_revision || second != st->last_second)) {
+                        fprintf(stderr,"TRAFFIC_VIEW %lld %s %d %d %d %d\n",static_cast<long long>(stamp),phase.c_str(),revision,second,
+                            int(py::m_get(view,V("members"),V::dict()).len()),int(py::m_get(view,V("spectator_count"),V(0)).num()));
+                        st->last_revision=revision;st->last_second=second;
+                    }
+                    const V latency = py::m_get(state,V("network_latency_ms"));
+                    const V latency_at = py::m_get(state,V("network_latency_at"));
+                    if (latency.is_num() && latency_at.is_num() && latency_at.num()!=st->last_latency_at) {
+                        fprintf(stderr,"TRAFFIC_RTT %s %.3f\n",phase.c_str(),latency.num());
+                        st->last_latency_at=latency_at.num();
+                    }
+                    if (st->last_frame && fr>60 && !phase.empty())
+                        fprintf(stderr,"TRAFFIC_FRAME %s %u\n",phase.c_str(),now-st->last_frame);
+                    st->last_frame=now;
+                    if (role=="guest" && phase=="config" && now>4700 && !st->guest_full_request) {
+                        const V wire=getattr(app,Sym("transport"));
+                        if (callm(wire,Sym("send"),Args{py_dict({{V("type"),V("request_full_snapshot")}})}).truthy()) {
+                            fprintf(stderr,"TRAFFIC_FULL_REQUEST\n"); st->guest_full_request=true;
+                        }
+                    }
+                    if (role=="spectate" && phase=="config" && fr%60==0) {
+                        V denied=callm(app,Sym("command"),Args{py_dict({{V("type"),V("ready")}})});
+                        if (!denied.truthy()) throw PyError("AssertionError","spectator accepted a player command");
+                    }
+                    if (phase=="banning" || phase=="picking") {
+                        if (!st->first_draft) st->first_draft=now;
+                        // Allow an idle draft countdown, then exercise the real timeout selection.
+                        if (role=="host" && now-st->first_draft>6200) {
+                            const auto room=getattr(app,Sym("room"));
+                            if (py::m_get(view,V("draft_stage"))!=V("complete") ||
+                                now-st->first_draft>18000)
+                                setattr(room,Sym("deadline"),getattr(room,Sym("clock")));
+                        }
+                    }
+                    if (phase=="battle") {
+                        if (!st->first_battle) st->first_battle=now;
+                        if (role!="spectate" && now-st->first_battle>700 && fr%30==0) {
+                            for (const V& side : locals.items()) callm(app,Sym("input"),
+                                Args({side,V("move")},{{Sym("move"),V(0)},{Sym("jump"),V(true)},{Sym("edge"),V(true)}}));
+                        }
+                        if (role=="host" && now-st->first_battle>traffic_battle_ms && !st->surrendered) {
+                            callm(getattr(app,Sym("room")),Sym("host_quit"),Args{});
+                            callm(app,Sym("refresh"),Args{});st->surrendered=true;
+                        }
+                    }
+                    if (phase=="result" && ++st->result_frames>=90) {
+                        fprintf(stderr,"TRAFFIC_RESULT received=%s chat=%d\n",dump(getattr(app,Sym("received_snapshots"),V(0))).c_str(),st->chat_ok);
+                        st->result=0;setattr(app,Sym("running"),V(false));return V::none();
+                    }
+                    if (now>75000) throw PyError("AssertionError","traffic room exhausted its test time");
+                }
                 if (getenv("PVZ_PROFILE") && fr == atoi(getenv("PVZ_PROFILE"))) start_sampler();
                 if (getenv("PVZ_PROFILE") && getenv("PVZ_PROF_TO") && fr == atoi(getenv("PVZ_PROF_TO"))) stop_sampler_report(30);
                 if (fr == 200 && (phase == "banning")) {
@@ -166,8 +234,8 @@ int main(int argc, char** argv) {
                             dump(py::m_get(view, V("current_side"), V::none())).c_str(), dump(py::m_get(view, V("current_action"), V::none())).substr(0, 120).c_str(),
                             dump(py::m_get(view, V("remaining"), V::none())).c_str(), dump(locals).c_str(), st->attempt,
                             py_str(py::m_get(state, V("message"), V(""))).substr(0, 100).c_str());
-                if (phase == "config" && fr % 30 == 0){
-                    if(coop&&std::getenv("PVP741_NIGHT_DIR")&&role=="host")callm(app,Sym("start_pve_day"),Args{});
+                if (phase == "config" && fr % 30 == 0 && (!traffic || now>7400)){
+                    if(coop&&(std::getenv("PVP741_NIGHT_DIR") || traffic_coop)&&role=="host")callm(app,Sym("start_pve_day"),Args{});
                     callm(app, Sym("action"), Args{V::tuple({V("confirm_map")})});
                 }
                 if(timed_duo && role=="host" && (phase=="banning"||phase=="picking")){
@@ -193,12 +261,12 @@ int main(int argc, char** argv) {
                         if(!std::filesystem::exists(u8p(tokenfile+"."+peer+".done")))all=false;
                     if(all){st->result=0;setattr(app,Sym("running"),V(false));return V::none();}
                 }
-                if (!timed_duo && (phase == "banning" || phase == "picking") && fr % 6 == 0) {
+                if (!timed_duo && (phase == "banning" || phase == "picking") && fr % 6 == 0 && (!traffic || now-st->first_draft>3500)) {
                     V side = py::m_get(view, V("current_side"), V::none());
                     V act = py::m_get(view, V("current_action"), V::none());
                     double step = py::m_get(view, V("remaining"), V(0.0)).num();
                     if (step != st->step) { st->step = step; st->attempt = 0; st->since = 0; }
-                    if (!side.is_none() && py::in(side, locals)) {
+                    if (!traffic_duo && !side.is_none() && py::in(side, locals)) {
                         if (st->since++ % 2 == 0) {
                             // view: current_side = actor, current_action = the ban category ("plant" / "zombie" / "secret")
                             std::string kind = phase == "banning" ? "ban" : "pick", cat = act.t == V::STR ? act.str() : std::string();
@@ -223,7 +291,7 @@ int main(int argc, char** argv) {
                 }
                 if (role == "spectate") {
                     const int watch_frames=std::getenv("NETWATCH_SECONDS")?std::max(120,std::atoi(std::getenv("NETWATCH_SECONDS"))*60):120;
-                    if (phase == "battle" && ++st->battle_frames == watch_frames) {
+                    if (!traffic && phase == "battle" && ++st->battle_frames == watch_frames) {
                         fprintf(stderr, "NET spectate PASS watching battle (received_snapshots=%s spectating=%s)\n", dump(pvz::getattr(app, Sym("received_snapshots"), V(0.0))).c_str(),
                                 dump(py::m_get(state, V("spectating"), V::none())).c_str());
                         st->result = 0;
@@ -234,7 +302,7 @@ int main(int argc, char** argv) {
                 }
                 // co-op: team chat from the guest must reach the host's view
                 if (coop && !phase.empty()&&!std::getenv("PVP741_NIGHT_DIR")) {
-                    if (!special && st->chat_ok && fr % 600 == 0) { st->result = 0; pvz::setattr(app, Sym("running"), V(false)); }
+                    if (!traffic && !special && st->chat_ok && fr % 600 == 0) { st->result = 0; pvz::setattr(app, Sym("running"), V(false)); }
                     if (role == "guest" && fr == 200)
                         for (auto& s : py::iter_list(locals).items()) callm(app, Sym("command"), Args{py_dict({{V("type"), V("chat")}, {V("text"), V("native chat check")}}), s});
                     if (!st->chat_ok && dump(view).find("native chat check") != std::string::npos) { st->chat_ok = true; fprintf(stderr, "NET %s CHAT OK frame=%d\n", role.c_str(), fr); }
@@ -327,7 +395,7 @@ int main(int argc, char** argv) {
                         st->result=0;pvz::setattr(app,Sym("running"),V(false));
                     }
                 }
-                if (!timed_duo && !special && phase == "battle" && ++st->battle_frames == (mode == "duel" ? 100000 : 240) && !std::getenv("NETWATCH_SECONDS")) {
+                if (!traffic && !timed_duo && !special && phase == "battle" && ++st->battle_frames == (mode == "duel" ? 100000 : 240) && !std::getenv("NETWATCH_SECONDS")) {
                     fprintf(stderr, "NET %s PASS battle reached (received_snapshots=%s)\n", role.c_str(), dump(pvz::getattr(app, Sym("received_snapshots"), V(0.0))).c_str());
                     st->result = 0;
                     pvz::setattr(app, Sym("running"), V(false));

@@ -360,7 +360,7 @@ V C_CatalogTests::m_test_prices_cooldowns_and_health(const Args& A) {
     V L_field;
     V L_key;
     V L_ladder;
-    L_expected = py_dict({{SV("plant:原始土豆地雷"), V::tuple({V(75.0), V(24.0)})}, {SV("plant:甜薯"), V::tuple({V(90.0), V(48.0)})}, {SV("plant:豌豆迫击炮"), V::tuple({V(225.0), V(32.0)})}, {SV("plant:弹簧草"), V::tuple({V(60.0), V(16.0)})}, {SV("zombie:红眼巨人"), V::tuple({V(500.0), V(90.0)})}, {SV("zombie:史莱姆僵尸"), V::tuple({V(150.0), V(32.0)})}, {SV("zombie:传送带僵尸"), V::tuple({V(175.0), V(24.0)})}, {SV("zombie:掷弹兵僵尸"), V::tuple({V(60.0), V(24.0)})}});
+    L_expected = py_dict({{SV("plant:原始土豆地雷"), V::tuple({V(50.0), V(24.0)})}, {SV("plant:甜薯"), V::tuple({V(90.0), V(48.0)})}, {SV("plant:豌豆迫击炮"), V::tuple({V(200.0), V(32.0)})}, {SV("plant:弹簧草"), V::tuple({V(50.0), V(16.0)})}, {SV("zombie:红眼巨人"), V::tuple({V(500.0), V(90.0)})}, {SV("zombie:史莱姆僵尸"), V::tuple({V(150.0), V(40.0)})}, {SV("zombie:传送带僵尸"), V::tuple({V(175.0), V(28.0)})}, {SV("zombie:掷弹兵僵尸"), V::tuple({V(60.0), V(24.0)})}});
     { auto it1_ = py::items_vec(L_expected);
     for (size_t i1_ = 0; i1_ < it1_.size(); ++i1_) {
         L_key = it1_[i1_].first; { V ut2_ = py::as_seq(it1_[i1_].second); L_cost = ut2_.idx(0); L_cooldown = ut2_.idx(1); } 
@@ -378,7 +378,7 @@ V C_CatalogTests::m_test_prices_cooldowns_and_health(const Args& A) {
     (void)(m_assertEqual(Args{V(75.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:掷弹兵僵尸")}), SV("hp"))}));
     (void)(m_assertEqual(Args{V::list({V(200.0), V(75.0), V(30.0)}), [&]() -> V { V out_ = V::list(); V L_n; { V it4_ = py::iter_list(V::tuple({SV("史莱姆僵尸"), SV("中型史莱姆"), SV("小型史莱姆")})); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_n = it4_.idx(int64_t(i4_)); out_.append(rd(pm_catalog::f_actual_card(Args{(SV("zombie:") + L_n)}), SV("hp"))); }}return out_; }()}));
     { V tv5_0 = pm_catalog::f_actual_card(Args{SV("zombie:梯子僵尸")}); V tv5_1 = pm_catalog::f_actual_card(Args{SV("zombie:传送带僵尸")}); L_ladder = std::move(tv5_0); L_belt = std::move(tv5_1); }
-    { V it6_ = py::iter_list(V::tuple({SV("hp"), SV("cooldown"), SV("native_handheld_hp"), SV("metal"), SV("speed")}));
+    { V it6_ = py::iter_list(V::tuple({SV("hp"), SV("native_handheld_hp"), SV("metal"), SV("speed")}));
     for (size_t i6_ = 0; i6_ < it6_.len(); ++i6_) {
         L_field = it6_.idx(int64_t(i6_)); 
         (void)(m_assertEqual(Args{py::m_get(L_ladder, L_field), py::m_get(L_belt, L_field), L_field}));
@@ -396,7 +396,7 @@ V C_CatalogTests::m_test_multi_blue_rename_surcharge_and_no_precursor(const Args
     (void)(m_assertEqual(Args{SV("三向蓝火"), rd(L_secret, SV("native_secret_name"))}));
     (void)(m_assertFalse(Args{rd(L_secret, SV("dependency"))}));
     (void)(m_assertEqual(Args{SV(""), pm_catalog::f_validate_deck(Args{SV("plant"), V::list({SV("plant:豌豆射手"), SV("secret:三向蓝火")})})}));
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:裂荚射手"), V(125.0)}), V::tuple({SV("plant:三向射手"), V(175.0)}), V::tuple({SV("plant:豌豆迫击炮"), V(225.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:裂荚射手"), V(125.0)}), V::tuple({SV("plant:三向射手"), V(175.0)}), V::tuple({SV("plant:豌豆迫击炮"), V(200.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_base = ut2_.idx(1); } 
         (void)(m_assertEqual(Args{L_base, rd(pm_catalog::f_actual_card(Args{L_key}), SV("cost"))}));

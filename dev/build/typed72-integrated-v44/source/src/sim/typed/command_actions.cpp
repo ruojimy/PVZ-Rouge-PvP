@@ -116,7 +116,8 @@ std::string NativeRoomCommands::cannon(Seat seat,const NativeCommand& c){
         // layered stack can select a different record than the guard above.
         const auto index=lookup_pvp_plant(world_,*plants_.selected_cannon,true);
         const auto fired=world_.plant_roster->at(index.value_or(world_.plant_roster->size()-1));
-        fired->cannon_cd.set(9000.);fired->cannon_animation.set(1.);fired->cannon_column.set(double(plants_.pointer.x));plants_.selected_cannon.reset();
+        const double target_x=(world_.world_width.present()&&!world_.world_width.is_null()&&world_.world_width.get()>0.)?py::mod(c.x.value,world_.world_width.get()):c.x.value;
+        fired->cannon_cd.set(9000.);fired->cannon_animation.set(1.);fired->cannon_column.set(double(plants_.pointer.x));fired->cannon_target.set({target_x,c.y.value});plants_.selected_cannon.reset();
         RoomActionEvent event{RoomActionKind::cannon_fire,seat,cannon->source.id.get()};event.position={c.x.value,c.y.value};services_.emit(std::move(event));
     }else{
         const auto& cell=plants_.pointer;

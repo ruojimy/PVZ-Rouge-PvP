@@ -124,7 +124,8 @@ J stacked(){
         auto attacker=f.zombie("普通僵尸",pos.x);attacker->native.biting.set(0.);
         HeroContext ctx(m.world,{Seat::plant,Seat::zombie,CombatPhase::zombies,source_ref(attacker),{}});
         m.mobile.advance(m.battle.targets->size()-1);
-        near(first->hp.get(),30.,"oldest");near(shell->hp.get(),18.,"middle pumpkin");near(last->hp.get(),9.75,"exposed sunflower with producer protection");
+        // PvP82: shell (南瓜头/藤蔓/抓人草根部) always takes attacks before inner plants regardless of order.
+        near(first->hp.get(),30.,"oldest");near(shell->hp.get(),17.,"middle pumpkin takes bite first");near(last->hp.get(),10.,"inner sunflower protected by pumpkin");
         return J{{"hp",{first->hp.get(),shell->hp.get(),last->hp.get()}}};
     }));
     rows.push_back(scenario("three.fume-middle-death-next-hit",[](){

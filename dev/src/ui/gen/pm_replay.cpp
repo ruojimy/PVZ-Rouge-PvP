@@ -41,6 +41,25 @@ static V replay_snapshot(V battle) {
         for(const auto& [id,group]:py::items_vec(groups))if(group!=SV("red"))setitem(assignments,id,group);
         if(assignments.truthy())setitem(snapshot,SV("rally_groups"),assignments);
     }
+    // PvP82: audio event `seat` only controls local pickup-sound muting (pure presentation).
+    const V audio=py::m_get(snapshot,SV("audio"),V::none());
+    if(audio.is_dict()){
+        const V events=py::m_get(audio,SV("events"),V::none());
+        if(events.t==V::LIST){
+            bool has_seat=false;
+            for(size_t i=0;i<events.len();++i)if(py::in(SV("seat"),events.idx(int64_t(i)))){has_seat=true;break;}
+            if(has_seat){
+                V cleaned=V::list();
+                for(size_t i=0;i<events.len();++i){
+                    V ev=events.idx(int64_t(i));
+                    if(py::in(SV("seat"),ev)){ev=py::dict_of(ev);callm(ev,SY("pop"),Args{SV("seat")});}
+                    cleaned.append(ev);
+                }
+                V audio_copy=py::dict_of(audio);setitem(audio_copy,SV("events"),cleaned);
+                snapshot=py::dict_of(snapshot);setitem(snapshot,SV("audio"),audio_copy);
+            }
+        }
+    }
     return snapshot;
 }
 

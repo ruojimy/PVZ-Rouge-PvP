@@ -966,6 +966,68 @@ for _id,_text in PVP82R3_TEXT.items():
     assert _text!=CARDS[_id]["description"] or _id=="secret:正午",_id  # 正午 text also lives in pvp66_secrets
     CARDS[_id].update(description=_text,native_description=_text)
 
+# PvP83 balance and two secrets (2026-12-18).
+PVP83_COSTS = {
+    "plant:忧郁蘑菇": 150,
+    "plant:芦笋战机": 225,
+    "zombie:气球僵尸": 0,
+    "zombie:矿工僵尸": 60,
+}
+for _id, _price in PVP83_COSTS.items():
+    CARDS[_id]["cost"] = COSTS[_id] = _price
+PVP83_PLANT_COOLDOWNS = {
+    "plant:忧郁蘑菇": 28,
+    "plant:石块": 24,
+    "plant:草坪": 40,
+}
+PLANT_COOLDOWNS.update(PVP83_PLANT_COOLDOWNS)
+for _id, _seconds in PVP83_PLANT_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
+PVP83_ZOMBIE_COOLDOWNS = {
+    "zombie:水上脑光墓碑": 8,
+    "zombie:水上双生脑光墓碑": 16,
+    "zombie:水上成长脑光墓碑": 8,
+    "zombie:雪人僵尸": 48,
+    "zombie:铁桶僵尸": 32,
+    "zombie:鸭子铁桶僵尸": 16,
+    "zombie:垃圾桶僵尸": 20,
+    "zombie:铁桶钢门僵尸": 36,
+}
+ZOMBIE_COOLDOWNS.update(PVP83_ZOMBIE_COOLDOWNS)
+for _id, _seconds in PVP83_ZOMBIE_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
+PVP83_TEXT = {
+    "plant:草坪": CARDS["plant:草坪"]["description"].replace("28秒冷却", "40秒冷却"),
+}
+for _id, _text in PVP83_TEXT.items():
+    assert _text != CARDS[_id]["description"], _id
+    CARDS[_id].update(description=_text, native_description=_text)
+PVP83_SECRETS = {
+    "zsecret:腐化": (
+        "zsecret:威压", "", "腐化草坪",
+        "僵尸豌豆及红火、蓝火过火态命中草坪与石块可将其破坏（包括地图自然结构与卡牌放置的）。无需携带前体。",
+    ),
+    "secret:透视": (
+        "secret:大帝", "plant:玉米加农炮", "轰炸",
+        "玉米加农炮炮弹途经方块与敌方单位不会触发爆炸，只会于发射指定落点处爆炸。锁定前体：玉米加农炮。",
+    ),
+}
+for _key, (_template, _lock, _art, _text) in PVP83_SECRETS.items():
+    _card = deepcopy(CARDS[_template])
+    _name = _key.split(":", 1)[1]
+    _card.update(
+        id=_key, base_id=_key, resolved_id=_key, family=_key, name=_name, native_name=_name,
+        native_input_name=_name, asset=_art, dependency=_lock, description=_text, native_description=_text,
+        selectable=True, pvp_added=True, native_shop_cost=None,
+        native_secret_name=_name if _key.startswith("secret:") else None,
+        native_source="PvP83 secret; not a spawned entity",
+    )
+    if _key.startswith("zsecret:"):
+        _card["targets"] = ["zombie:豌豆僵尸", "zombie:机枪僵尸"]
+    else:
+        _card["effect"] = "cannon_pierce"
+    CARDS[_key] = _card
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 

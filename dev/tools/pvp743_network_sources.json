@@ -4,6 +4,13 @@
   "tools/pvp72_sources/relay.py": "049c6baac6eb777c7215ec8575550d562a14217a74de3719d5e6a410aa2bc291",
   "src/ui/gen/pm_network.cpp": "4fa031b7af3d7fd13793104f7c3bde1b62e853f4c58ad7b4d4bb3b59c88623b1",
   "src/ui/gen/pm_network.h": "40694b224d5790fba5359bffa218deb1279d93cb5ccae5a1f5e33999c14ecb51",
-  "src/ui/gen/pm_app.cpp::publish_network": "ba96f910b28379ce4af6636bf2498046c6c365d36c06e3c4078ea1179b2bda66",
+  "src/ui/hand/lobby_snapshots.cpp": "6268afc574b039913548d5d7a1f7506f38696e9778160d2f20e5f10960276e0e",
+  "src/ui/hand/lobby_snapshots.h": "885ecf6e941889c0b712305f44a676e0717c059c370a476f05327bda7ba93f3a",
+  "src/core/snapshot_compression.cpp": "7a33da5faba5453ad538821f62e7eb73a12d2b168b5b144ee920c59322ac5a37",
+  "src/sim/pvp/hand/snapshot_pack.cpp": "60499cbf2afc359105d5e2b4863bce7c85804e30b7c63f03750276543a361aad",
+  "src/ui/gen/pm_app.cpp::f_pack_snapshot": "179e504b3c20333e7e83193842d95417da9ea8fbd730245ce3ab026f31538958",
+  "src/ui/gen/pm_app.cpp::m_invalidate_snapshots": "fcf24e766adde6e3db951ded3f8419dc9f1ad656fe9082d2906c3d178fb8d8c4",
+  "src/ui/gen/pm_app.cpp::m_publish_network": "a811757944e706998155b781fbaa98015f2fae993f21efad5d3802e281c40517",
+  "src/ui/gen/pm_app.cpp::m_send_spectator_snapshots": "4e7063add14403a708ab42673221dedb5e76236c4fa3b8d168821e0cff728b5a",
   "src/ui/gen/pm_relay.cpp::bridge": "add3ac8d2ade2200571ac4dc685de40f9492676925a62658ab3a8c6e66e6f408"
 }

@@ -12,6 +12,7 @@ SKILLS=['native-export','native-maps','native-replay','native-relay','native-acc
 FILES=['README.md','INDEX.md','MIGRATION.md','GAPS.md','VALIDATION.md','THIRD_PARTY_NOTICES.txt',
        'compatibility.json','migration-matrix.json','launch.cmd','sdk/protocol.md','sdk/request.schema.json',
        'tools/pvz_tools.py','tools/build_extension.py','tools/relay/relay_server.py','tools/relay/health.py',
+       'tools/relay/traffic_report.py','tools/relay/test_traffic.py',
        'tools/relay/config.example.json','provenance/developer-extra-files.json',
        'provenance/related-archives.json','provenance/legacy-skill-provenance.json','provenance/source-checkout-comparison.json',
        'examples/capabilities-request.json','examples/quickstart.ps1','validation/results.json']

@@ -547,7 +547,7 @@ bool C_RuleTests::call_method(Sym name, const Args& A, V& out) {
     return false;
 }
 V C_RuleTests::m_test_pole_vaulter_costs_60_brains(const Args& A) {
-    (void)(m_assertEqual(Args{V(50.0), rd(rd(pm_catalog::CARDS, SV("zombie:撑杆跳僵尸")), SV("cost"))})); // PvP75: 撑杆跳僵尸 50
+    (void)(m_assertEqual(Args{V(25.0), rd(rd(pm_catalog::CARDS, SV("zombie:撑杆跳僵尸")), SV("cost"))})); // PvP80: 撑杆跳僵尸 25
     return V::none();
 }
 

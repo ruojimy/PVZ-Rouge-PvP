@@ -45,7 +45,7 @@ struct CombatPlant {
     ContentPlant70State content70;
     Pvp75PlantState pvp75;
     Field<double> ash,ice,butter,stun;
-    Field<Point> head_point;
+    Field<Point> head_point,cannon_target;
     Field<bool> lantern_charm_healed;
     Field<DeathMarker> monochrome;
     Field<bool> crushed,secret_killed,temporary,transform_succeeded;

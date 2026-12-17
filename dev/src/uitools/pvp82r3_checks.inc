@@ -27,12 +27,12 @@ J pvp82r3_checks(){
         for(const auto& [key,price]:std::map<std::string,double>{{"plant:玉米加农炮",300},{"plant:向日葵",60},{"zombie:伴舞僵尸",60},{"zombie:撑杆跳僵尸",25},{"zombie:海豚僵尸",25}}){
             near(m.catalog.resolve(key,{}).cost,price,key+" cost");near(pvp82r3::ui(key,"cost"),price,key+" UI cost");out[key]=price;
         }
-        for(const auto& [key,seconds]:std::map<std::string,double>{{"zombie:雪人僵尸",40},{"zombie:死神僵尸",40}}){
+        for(const auto& [key,seconds]:std::map<std::string,double>{{"zombie:雪人僵尸",48},{"zombie:死神僵尸",40}}){
             near(m.catalog.resolve(key,{}).cooldown,seconds,key+" cooldown");near(pvp82r3::ui(key,"cooldown"),seconds,key+" UI cooldown");
         }
         const std::vector<std::string> head={"zsecret:斩首行动"};
-        near(m.catalog.resolve("zombie:雪人僵尸",head).cooldown,30.,"斩首行动 snowman cooldown");
-        near(pvp82r3::ui("zombie:雪人僵尸","cooldown",head),30.,"斩首行动 snowman UI cooldown");
+        near(m.catalog.resolve("zombie:雪人僵尸",head).cooldown,36.,"斩首行动 snowman cooldown");
+        near(pvp82r3::ui("zombie:雪人僵尸","cooldown",head),36.,"斩首行动 snowman UI cooldown");
         const std::vector<std::string> blue={"secret:蓝火"},mine={"secret:地雷"};
         near(m.catalog.resolve("plant:火炬树桩",blue).hp.get(),72.,"blue stump card hp");
         near(pvp82r3::ui("plant:火炬树桩","hp",{"secret:蓝火"}),72.,"blue stump UI hp");
@@ -43,7 +43,7 @@ J pvp82r3_checks(){
         expect(gloom.find("造成 1 伤害")!=std::string::npos,"gloom almanac value: "+gloom);
         const auto reaper=py_str(rd(pm_catalog::f_actual_card(Args{V("zombie:死神僵尸"),V::list()}),V("description")));
         expect(reaper.find("125脑光")!=std::string::npos&&reaper.find("150脑光")==std::string::npos,"reaper almanac cost");
-        out["snowman_cooldown_with_secret"]=30;out["blue_stump_hp"]=72;out["mine_hp"]=12;
+        out["snowman_cooldown_with_secret"]=36;out["blue_stump_hp"]=72;out["mine_hp"]=12;
         return out;
     }));
     // 种下后的实际生命：蓝火树桩 72、地雷翻倍，硬化照常叠加。

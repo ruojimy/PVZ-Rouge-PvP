@@ -194,7 +194,7 @@ V C_CampaignPoolTests::m_test_growth_grave_cost_is_fifty_in_day_and_night(const 
     { V it1_ = py::iter_list(V::tuple({V(false), V(true)}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_night = it1_.idx(int64_t(i1_)); 
-        (void)(m_assertEqual(Args{V(60.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:成长脑光墓碑"), V::list({}), L_night}), SV("cost"))}));
+        (void)(m_assertEqual(Args{V(50.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:成长脑光墓碑"), V::list({}), L_night}), SV("cost"))}));
     }}
     return V::none();
 }

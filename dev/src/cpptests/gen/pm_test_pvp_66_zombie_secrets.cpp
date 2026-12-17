@@ -412,7 +412,7 @@ V C_CatalogAndDraftTests::m_test_static_prices_cooldowns_and_hero_life(const Arg
     (void)(m_assertEqual(Args{V(200.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:旗帜僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("一大波僵尸")})})}), SV("cost"))}));
     (void)(m_assertEqual(Args{(rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车僵尸")}), SV("cost")) + V(50.0)), rd(pm_catalog::f_actual_card(Args{SV("zombie:雪橇车僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("大运！小子")})})}), SV("cost"))}));
     L_base = rd(pm_catalog::f_actual_card(Args{SV("zombie:普通僵尸")}), SV("cooldown"));
-    (void)(m_assertAlmostEqual(Args{(L_base * V(0.75)), rd(pm_catalog::f_actual_card(Args{SV("zombie:普通僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("加急")})})}), SV("cooldown"))}));
+    (void)(m_assertAlmostEqual(Args{(L_base * V(0.8)), rd(pm_catalog::f_actual_card(Args{SV("zombie:普通僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("加急")})})}), SV("cooldown"))}));
     L_grave = rd(pm_catalog::f_actual_card(Args{SV("zombie:脑光墓碑")}), SV("cooldown"));
     (void)(m_assertAlmostEqual(Args{L_grave, rd(pm_catalog::f_actual_card(Args{SV("zombie:脑光墓碑"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("加急")})})}), SV("cooldown"))}));
     L_b = m_lane(Args({}, {{SY("zombies"), V::list({SV("zombie:坚固脑光墓碑"), pm_zombie_secret_catalog::f_key(Args{SV("石更！")})})}}));
@@ -1718,7 +1718,7 @@ V C_CombatSecretTests::m_test_relic_lasts_36s_during_last_stand(const Args& A) {
     }
     return (L_before - rdm(L_z, &Obj::血量, SV("血量")));
 return V::none(); }).call(Args{self_v(), L_b, L_grave, V(10000.0)}));
-    (void)(m_assertEqual(Args{(V(36.0) * V(250.0)), (rd(L_grave, SV("_pvp_zs_relic_until")) - pvz::getattr(pvz::getattr(L_b, SY("engine")), SY("native_tick")))}));
+    (void)(m_assertEqual(Args{(V(60.0) * V(250.0)), (rd(L_grave, SV("_pvp_zs_relic_until")) - pvz::getattr(pvz::getattr(L_b, SY("engine")), SY("native_tick")))}));
     return V::none();
 }
 
@@ -1735,7 +1735,7 @@ V C_CombatSecretTests::m_test_last_stand_forty_seconds(const Args& A) {
     (void)(m_assertTrue(Args{callm(pvz::getattr(L_b, SY("zsecrets")), SY("in_last_stand"), Args{SV("zombie")})}));
     (void)(m_steps(Args{L_b, (V(30.0) * V(10.0))}));
     (void)(m_assertIsNone(Args{pvz::getattr(L_b, SY("result"))}));
-    (void)(m_steps(Args{L_b, (V(30.0) * V(31.0))}));
+    (void)(m_steps(Args{L_b, (V(30.0) * V(51.0))}));
     (void)(m_assertEqual(Args{SV("plant"), py::m_get(py_or(pvz::getattr(L_b, SY("result")), [&]() -> V { return py_dict({}); }), SV("winner"))}));
     return V::none();
 }

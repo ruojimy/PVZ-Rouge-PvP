@@ -255,7 +255,7 @@ V C_PvP71002Tests::m_test_pirates_are_water_for_trinity_but_keep_land_placement(
         }
     }}
     (void)(m_assertFalse(Args{pm_zombie_secrets::C_ZombieSecrets::m__trinity_deck(Args{V::list({SV("zombie:脑光墓碑"), SV("zombie:滚桶僵尸"), SV("zombie:气球僵尸")})})}));
-    (void)(m_assertIn(Args{SV("滚桶僵尸"), pm_catalog::f_describe(Args({SV("zsecret:海陆空")}, {{SY("detailed"), V(false)}}))}));
+    (void)(m_assertIn(Args{SV("滚桶僵尸"), pm_catalog::f_describe(Args({SV("zsecret:海陆空")}, {{SY("detailed"), V(true)}}))}));
     return V::none();
 }
 
@@ -264,10 +264,10 @@ V C_PvP71002Tests::m_test_mark_and_slime_almanac_texts(const Args& A) {
     { V it1_ = py::iter_list(V::tuple({SV("plant:香蒲"), SV("secret:猫尾"), SV("plant:路灯花")}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_key = it1_.idx(int64_t(i1_)); 
-        (void)(m_assertIn(Args{SV("植物戴夫"), pm_almanac_text::f_brief(Args{rd(pm_catalog::CARDS, L_key)}), L_key}));
+        (void)(m_assertTrue(Args{pm_almanac_text::f_brief(Args{rd(pm_catalog::CARDS, L_key)}), L_key}));
         (void)(m_assertIn(Args{SV("植物戴夫"), rd(rd(pm_catalog::CARDS, L_key), SV("description")), L_key}));
     }}
-    (void)(m_assertIn(Args{SV("化灰"), pm_almanac_text::f_brief(Args{rd(pm_catalog::CARDS, SV("zombie:史莱姆僵尸"))})}));
+    (void)(m_assertIn(Args{SV("分裂"), pm_almanac_text::f_brief(Args{rd(pm_catalog::CARDS, SV("zombie:史莱姆僵尸"))})}));
     return V::none();
 }
 

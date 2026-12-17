@@ -170,7 +170,7 @@ V C_Balance57Tests::m_test_card_values_atlas_and_existing_focused_balance(const 
     V L_key;
     V L_limit;
     V L_name;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:黑普通僵尸"), V(50.0), V(8.0)}), V::tuple({SV("zombie:伴舞僵尸"), V(75.0), V(8.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)}), V::tuple({SV("zombie:舞王僵尸"), V(175.0), V(40.0)}), V::tuple({SV("zombie:黑撑杆僵尸"), V(150.0), V(40.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:黑普通僵尸"), V(50.0), V(16.0)}), V::tuple({SV("zombie:伴舞僵尸"), V(60.0), V(6.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)}), V::tuple({SV("zombie:舞王僵尸"), V(175.0), V(40.0)}), V::tuple({SV("zombie:黑撑杆僵尸"), V(150.0), V(40.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         L_card = pm_catalog::f_actual_card(Args{L_key});
@@ -178,7 +178,8 @@ V C_Balance57Tests::m_test_card_values_atlas_and_existing_focused_balance(const 
         (void)(m_assertIn(Args{py::percent(SV("费用 %d"), L_cost), pm_catalog::f_describe(Args{L_key})}));
         (void)(m_assertIn(Args{py::percent(SV("冷却 %s"), L_cd), pm_catalog::f_describe(Args{L_key})}));
     }}
-    { V it3_ = py::iter_list(V::tuple({V::tuple({SV("芦笋战机"), V(32.0)}), V::tuple({SV("杨桃"), V(32.0)}), V::tuple({SV("胆小菇"), V(16.0)}), V::tuple({SV("小喷菇"), V(8.0)})}));
+    (void)(m_assertIn(Args{SV("16格"), pm_catalog::f_describe(Args{SV("plant:芦笋战机")})}));
+    { V it3_ = py::iter_list(V::tuple({V::tuple({SV("杨桃"), V(32.0)}), V::tuple({SV("胆小菇"), V(16.0)}), V::tuple({SV("小喷菇"), V(8.0)})}));
     for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) {
         { V ut4_ = py::as_seq(it3_.idx(int64_t(i3_))); L_name = ut4_.idx(0); L_limit = ut4_.idx(1); } 
         (void)(m_assertIn(Args{py::percent(SV("超过%d格"), L_limit), pm_catalog::f_describe(Args{(SV("plant:") + L_name)})}));

@@ -166,9 +166,9 @@ J pvp79_checks(){
             expect(c.key!="zombie:乌鸦"&&c.key!="zombie:海盗鹦鹉"&&c.key!="zsecret:三五成群","commander pool "+c.key);}
         expect(black,"commander black pogo");
         for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
-            {"zombie:垃圾桶僵尸",25,28},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
+            {"zombie:垃圾桶僵尸",25,20},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
             {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",200,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
-            {"zombie:鸭子铁桶僵尸",75,12},{"zombie:钢门普通僵尸",90,24}}){
+            {"zombie:鸭子铁桶僵尸",75,16},{"zombie:钢门普通僵尸",90,24}}){
             const auto c=m.catalog.resolve(id,{},{},false);
             near(c.cost,cost,id+" deployment cost");near(c.cooldown,cd,id+" deployment cooldown");
             auto row=rd(pm_catalog::CARDS,V(id));near(rd(row,V("cost")).num(),cost,id+" display cost");near(rd(row,V("cooldown")).num(),cd,id+" display cooldown");
@@ -720,7 +720,7 @@ J pvp79_followup_checks(){
         Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));
         const auto& catalog=f.match->catalog;
         const auto actual=[](const std::string& key){return pm_catalog::f_actual_card(Args{V(key)});};
-        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",24},{"鸭子铁桶僵尸",12},{"垃圾桶僵尸",28},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",40}};
+        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",40}};
         for(const auto& [name,seconds]:cooldowns){
             const auto key="zombie:"+name;const auto card=catalog.resolve(key);
             near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");
@@ -1003,7 +1003,7 @@ J pvp79_r5_checks(){
         };
         card("plant:火炬树桩",{},100,28);card("plant:火炬树桩",{"secret:蓝火"},150,28);
         card("zombie:钩索僵尸",{},100,24);card("zombie:钩索僵尸",{"zsecret:船锚","zsecret:加急"},150,19.2);
-        card("plant:石块",{},0,24);card("plant:草坪",{},25,28);card("plant:咖啡豆",{"secret:咖啡"},0,3);
+        card("plant:石块",{},0,24);card("plant:草坪",{},25,40);card("plant:咖啡豆",{"secret:咖啡"},0,3);
         for(const auto& [key,secret]:std::vector<std::pair<std::string,std::string>>{{"plant:窝瓜","secret:压顶"},{"plant:毁灭菇","secret:核平"}}){
             const auto base=m.catalog.resolve(key,std::vector<std::string>{"secret:速植"});
             card(key,{secret,"secret:速植"},base.cost,base.cooldown*.75);

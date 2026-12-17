@@ -253,6 +253,7 @@ V C_RoleApplicationTests::m_test_relay_promoted_spectator_stays_connected_when_w
     (void)(m_assertFalse(Args{pvz::getattr(pvz::getattr(L_watcher, SY("transport")), SY("spectator"))}));
     (void)(m_wait(Args{L_apps, V::func([=, this](const Args& A) -> V { return V(!(callm(pvz::getattr(pvz::getattr(L_host, SY("transport")), SY("_spectator_policy")), SY("is_set"), Args{})).truthy()); })}));
     L_count = pvz::getattr(L_watcher, SY("received_snapshots"));
+    (void)(callm(L_guest, SY("command"), Args{py_dict({{SV("type"), SV("ban")}, {SV("card"), SV("zombie:普通僵尸")}})}));
     (void)(m_wait(Args{L_apps, V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_watcher, SY("received_snapshots")) > L_count)); })}));
     (void)(m_assertIsNone(Args{pvz::getattr(pvz::getattr(L_host, SY("room")), SY("disconnect_deadline"))}));
     (void)(m_assertTrue(Args{rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("connected")), pvz::getattr(L_watcher, SY("peer_id")))}));
@@ -311,6 +312,7 @@ V C_RoleApplicationTests::m_test_relay_second_player_joins_available_seat_and_li
     (void)(m_assertFalse(Args{rd(L_record, SV("joinable"))}));
     (void)(m_assertTrue(Args{rd(pvz::getattr(pvz::getattr(L_host, SY("room")), SY("connected")), pvz::getattr(L_joining, SY("peer_id")))}));
     L_count = pvz::getattr(L_guest, SY("received_snapshots"));
+    (void)(callm(L_host, SY("command"), Args{py_dict({{SV("type"), SV("swap")}})}));
     (void)(m_wait(Args{V::list({L_host, L_guest, L_joining}), V::func([=, this](const Args& A) -> V { return V((pvz::getattr(L_guest, SY("received_snapshots")) > L_count)); })}));
     return V::none();
 }

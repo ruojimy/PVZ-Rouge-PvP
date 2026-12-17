@@ -55,7 +55,8 @@ def verify(report, cards):
                 expected["contact/{}/{}/{}".format(name, seat, direction)] = dict(loss=BITE[name] * (multiplier if direction == "in" else 1))
         for name, damage in (("蹦蹦僵尸", 10), ("黑蹦蹦僵尸", 30)):
             for direction in ("in", "out"):
-                expected["stomp/{}/{}/{}".format(name, seat, direction)] = dict(loss=damage)
+                expected["stomp/{}/{}/{}".format(name, seat, direction)] = dict(
+                    loss=damage * (multiplier if direction == "in" else 1))
         for name in ("普通僵尸", "黑蹦蹦僵尸"):
             expected["mushroom/{}/{}".format(name, seat)] = dict(converted=True, consumed=True)
         for state, base in (("paper-intact", 10), ("paper-broken", 40), ("grave-above", 30),

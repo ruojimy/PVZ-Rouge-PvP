@@ -1,0 +1,87 @@
+{
+ "version": "1.6.0.83-typed.20261218-r1",
+ "revision": "pvp83-r1",
+ "exe_sha256": "0c397ce6fba12f929aae32f92caf29859f5f216becb34a41b7b92dd2dc40645f",
+ "pc_zip_sha256": "0a38985b921fa346a848d394d2ae7b18e89a548ceb995bf7faef8918735f6e2f",
+ "developer_sha256": "24967e1b596fd9a905e5dc0be1907c8ab49a57673966276916e29a1544213f80",
+ "apk_sha256": "ecaed447737925a4fa39fe57381edec98d975dc25cf1299483c5057c1fdbb0e8",
+ "android_version_code": 1218100,
+ "ai_policy_archive_sha256": "d5dcdf4bfe57c4f44c33c86feeb79f39de2ff7ee7df5c5c7611ff69449dc471e",
+ "directed_scenarios": 593,
+ "groups": {
+  "pvp83": {
+   "scenarios": 4,
+   "passed": true
+  },
+  "pvp82r5": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "pvp82r4": {
+   "scenarios": 3,
+   "passed": true
+  },
+  "pvp82r3": {
+   "scenarios": 9,
+   "passed": true
+  },
+  "pvp82": {
+   "scenarios": 17,
+   "passed": true
+  },
+  "pvp81": {
+   "scenarios": 5,
+   "passed": true
+  },
+  "timeout81": {
+   "scenarios": 1,
+   "passed": true
+  },
+  "pvp80": {
+   "scenarios": 14,
+   "passed": true
+  },
+  "flying80": {
+   "scenarios": 28,
+   "passed": true
+  },
+  "pvp78ai": {
+   "scenarios": 4,
+   "passed": true
+  },
+  "pvp78": {
+   "scenarios": 11,
+   "passed": true
+  },
+  "pvp79": {
+   "scenarios": 22,
+   "passed": true
+  },
+  "charm79": {
+   "scenarios": 470,
+   "passed": true
+  }
+ },
+ "full_regression_rerun": true,
+ "full_regression_passed": true,
+ "full_regression_modules": 204,
+ "full_regression_counts": {
+  "PASS": 2351,
+  "FAIL": 3,
+  "ERROR": 12,
+  "SKIP": 0
+ },
+ "full_regression_waived": 15,
+ "full_regression_unwaived": 0,
+ "production_gates": {
+  "pure_typed_gate": true,
+  "combat_r4_gate": true,
+  "flying_gate": true,
+  "charm_gate": true,
+  "fire_gate": true
+ },
+ "android_signature_continuity_verified": true,
+ "android_real_device_verified": false,
+ "android_emulator_upgrade_run": false,
+ "product_acceptance_passed": false
+}

@@ -8,6 +8,7 @@
 #include "sim/pvp/gen/pm_native_bridge.h"
 #include "cpptests/gen/pm_pvzunit.h"
 #include "ui/gen/pm_replay.h"
+#include "sim/typed72_app/typed_battle.h"
 #include "cpptests/gen/pm_test_pvp_native_battle_combat.h"
 namespace pvz { namespace py { inline void init_deps_test_pvp_62_tick_rate() { pm_app::init(); pm_catalog::init(); pm_gc_policy::init(); pm_native_battle::init(); pm_native_bridge::init(); pm_pvzunit::init(); pm_replay::init(); pm_test_pvp_native_battle_combat::init(); } } }
 namespace pvz { namespace pm_test_pvp_62_tick_rate {
@@ -145,7 +146,7 @@ V C_TickRateTests::m_recorded(const Args& A) {
     V L_steps;
     V L_tick;
     L_decks = py_dict({{SV("plant"), V::list({SV("plant:花盆"), SV("plant:豌豆射手")})}, {SV("zombie"), V::list({SV("zombie:脑光墓碑"), SV("zombie:普通僵尸")})}});
-    L_b = pm_native_battle::new_NativeBattle(Args({pm_test_pvp_native_battle_combat::f_field(Args{}), L_decks, py::dict_of(pm_catalog::RULES, {{SV("tick_rate"), L_rate}, {SV("plant_start"), V(5000.0)}, {SV("zombie_start"), V(5000.0)}})}, {{SY("seed"), V(7.0)}, {SY("bridge"), a_bridge}, {SY("pygame"), a_pg}}));
+    L_b = pvz::typed72app::wrap_battle(pm_native_battle::new_NativeBattle(Args({pm_test_pvp_native_battle_combat::f_field(Args{}), L_decks, py::dict_of(pm_catalog::RULES, {{SV("tick_rate"), L_rate}, {SV("plant_start"), V(5000.0)}, {SV("zombie_start"), V(5000.0)}})}, {{SY("seed"), V(7.0)}, {SY("bridge"), a_bridge}, {SY("pygame"), a_pg}})));
     (void)(m_addCleanup(Args{pvz::getattr(L_b, SY("close"))}));
     L_rec = pm_replay::new_Recording(Args{L_b, V(7.0), L_decks, V::list({})});
     L_steps = (L_rate * V(6.0));

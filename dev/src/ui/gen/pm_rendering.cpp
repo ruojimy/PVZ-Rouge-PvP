@@ -634,6 +634,7 @@ V C_Renderer::m_artwork(const Args& A) {
     texture74::DisplayScope texture74_card; // PvP74
     V L_name = A.get(0, SY("name"), nullptr, "artwork");
     if(V custom=texture74::artwork(py_str(L_name));!custom.is_none())return custom; // PvP74
+    V L_base;
     V L_content_artwork;
     V L_expansion_artwork;
     V L_filename;
@@ -653,6 +654,27 @@ V C_Renderer::m_artwork(const Args& A) {
             {{SY("floating"), V(L_name == SV("水上石化火炬"))}, {SY("blue"), V(L_name == SV("石化火炬-蓝火"))}}));
         pvz::setitem(a_images, L_name, image);
         return image;
+    }
+    if ((L_name == SV("腐化草坪"))) {
+        L_base = callm(self(), SY("artwork"), Args{SV("草")});
+        if (!py_is(L_base, V::none())) {
+            L_image = callm(L_base, SY("copy"), Args{});
+            (void)(callm(L_image, SY("fill"), Args({V::tuple({V(195.0), V(155.0), V(115.0)})}, {{SY("special_flags"), pvz::getattr(a_pg, SY("BLEND_RGB_MULT"))}})));
+            pvz::setitem(a_images, L_name, L_image);
+            return L_image;
+        }
+    }
+    if ((L_name == SV("疾行戴夫"))) {
+        V dave = callm(self(), SY("artwork"), Args{SV("疯狂戴夫")});
+        V clover = callm(self(), SY("artwork"), Args{SV("三叶草")});
+        if (!py_is(dave, V::none()) && !py_is(clover, V::none())) {
+            L_image = callm(a_pg, SY("Surface"), Args{V::tuple({V(128.0), V(128.0)}), pvz::getattr(a_pg, SY("SRCALPHA"))});
+            V tf = pvz::getattr(a_pg, SY("transform"));
+            (void)(callm(L_image, SY("blit"), Args{callm(tf, SY("smoothscale"), Args{dave, V::tuple({V(97.0), V(87.0)})}), V::tuple({V(15.0), V(41.0)})}));
+            (void)(callm(L_image, SY("blit"), Args{callm(tf, SY("smoothscale"), Args{clover, V::tuple({V(59.0), V(54.0)})}), V::tuple({V(35.0), V(0.0)})}));
+            pvz::setitem(a_images, L_name, L_image);
+            return L_image;
+        }
     }
     L_secret_artwork = V::func(pm_ui_pvp66_icons::f_artwork);
     L_image = (L_secret_artwork).call(Args{a_pg, L_name, method(SY("artwork"))});
