@@ -45,6 +45,7 @@ std::string ExpansionCombat::equipment_art(const ZombieRef& unit,const std::stri
     if(slot=="梯子" && (kind=="传送带"||(kind.empty()&&content=="传送带僵尸")))return "传送带";
     if(slot=="钢门" && (kind=="垃圾桶"||(kind.empty()&&content=="垃圾桶僵尸")))return "垃圾桶-手持";
     if(slot=="弹跳杆" && (kind=="黑弹跳杆"||(kind.empty()&&content=="黑蹦蹦僵尸")))return "黑蹦蹦僵尸-跳跃0-杆";
+    if(slot=="钩子")return "钩子-吸附";
     if((slot=="路障"||slot=="铁桶")&&worn_black_armor(unit))return "黑"+slot;
     return slot;
 }

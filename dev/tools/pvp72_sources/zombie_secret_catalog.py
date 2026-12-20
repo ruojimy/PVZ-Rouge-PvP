@@ -81,7 +81,7 @@ COST_SET = {"散弹攻击": {"zombie:机枪僵尸": 200}, "坤坤": {"zombie:投
             "船锚": {"zombie:钩索僵尸": 150}, "黏糊糊": {"zombie:史莱姆僵尸": 325}}
 COST_ADD = {"大运！小子": {"zombie:雪橇车僵尸": 50, "zombie:滚桶僵尸": 50, "zombie:投篮车僵尸": 50, "zombie:小鬼炮": 50},  # PvP76 r2: carts
             "三五成群": {"zombie:普通僵尸": -25, "zombie:鸭子普通僵尸": -25, "zombie:黑普通僵尸": -25}}
-HP_FACTOR = {"体育生": (1.25, ("zombie:撑杆跳僵尸", "zombie:橄榄球僵尸", "zombie:黑撑杆僵尸", "zombie:黑橄榄僵尸")),
+HP_FACTOR = {"体育生": (1.5, ("zombie:撑杆跳僵尸", "zombie:橄榄球僵尸", "zombie:黑撑杆僵尸", "zombie:黑橄榄僵尸")),
              "斩首行动": (2., ("zombie:雪人僵尸",)),"散弹攻击":(2.,("zombie:机枪僵尸",))}
 RUSH_COOLDOWN = .80          # 加急
 STONE_HERO_HP = 20.          # 石更！
@@ -140,6 +140,10 @@ def apply_card(c, base_id, secrets):
     if '蹦蹦' in active and base_id in ('zombie:蹦蹦僵尸','zombie:黑蹦蹦僵尸'):
         c['cooldown']*=.75
     if '斩首行动' in active and base_id=='zombie:雪人僵尸':  # PvP82 r3
+        c['cooldown']*=.75
+    if '立棍！小子' in active and base_id in ('zombie:撑杆跳僵尸','zombie:黑撑杆僵尸'):  # PvP83 r2
+        c['cooldown']*=.75
+    if '狂野舞步' in active and base_id=='zombie:舞王僵尸':  # PvP83 r2
         c['cooldown']*=.75
     if "暴怒" in active and base_id == "zombie:石化火炬":
         c["asset"] = RAGE_TORCH_ART    # the card shows the blue flame it will burn with

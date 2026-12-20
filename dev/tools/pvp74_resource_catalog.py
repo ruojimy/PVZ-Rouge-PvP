@@ -76,6 +76,7 @@ for e in entries:
     for ident,c in cards.items():
         if ('墓碑' in c['name'] and any(p in e['name'] for p in ('坟墓','脑子','鸭圈'))
             or '石化火炬' in c['name'] and any(p in e['name'] for p in ('火炬','烧焦','树桩'))
+            or ident == 'zombie:钩索僵尸' and e['name'].startswith('钩子')
             or ident in petrified_cards and e['key'] in petrified_inputs):
             if ident not in e['cards']:e['cards'].append(ident)
 # Grass and stone terrain remain built-in, including old pack aliases.

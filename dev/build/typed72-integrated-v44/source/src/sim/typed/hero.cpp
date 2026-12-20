@@ -176,17 +176,8 @@ double HeroCombat::damage_factor(Seat side) const {
     return 1.;
 }
 double HeroCombat::pea_hybrid_multiplier(const std::shared_ptr<AttackSource>& attack) const {
-    if(!attack || attack->zombie_projectile || owner(attack)!=Seat::plant)return 1.;
-    const auto projectile=name(attack->projectile);
-    if(projectile!="豌豆" && projectile!="冰豆" && projectile!="火豆" && projectile!="蓝火豆")return 1.;
-    const auto content=name(attack->content);
-    const auto kind=content.empty()?name(attack->plant_kind):content;
-    if(!pea_hybrid_plant(kind))return 1.;
-    for(auto seat:{Seat::plant,Seat::plant2}){
-        const auto& p=players[seat_index(seat)];
-        if(p && has(p->secrets,"secret:豌豆杂交"))return 1.25;
-    }
-    return 1.;
+    (void)attack;
+    return 1.;  // PvP83 r2: removed +25% pea-hybrid damage bonus (aiming & soil-free remain).
 }
 double HeroCombat::last_stand_amount(Seat side, double amount) {
     const auto i=seat_index(side);const auto& p=players[i];

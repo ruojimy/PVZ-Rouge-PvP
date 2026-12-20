@@ -66,7 +66,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         if(c.side=="plant"&&secret("secret:硬化"))c.hp.set(c.hp.get()>data_.hardening_min_base_hp?c.hp.get()*data_.hardening_hp_factor:c.hp.get()+3.);
     }
     if(data_.costs.contains(base)&&c.resolved_id==base)c.cost=data_.costs.at(base);
-    if(secret("secret:三向蓝火")&&(base=="plant:三向射手"||base=="plant:裂荚射手"||base=="plant:豌豆迫击炮"))c.cost+=50.;
+    if(secret("secret:三向蓝火")&&(base=="plant:三向射手"||base=="plant:裂荚射手"||base=="plant:豌豆迫击炮"))c.cost+=75.;
     if(base=="plant:咖啡豆"&&secret("secret:咖啡"))c.cost=0.;
     if(base=="plant:路灯花"&&secret("secret:光疗")){c.allow_air.set(true);c.cost=100.;}
     if((base=="plant:土豆地雷"||base=="plant:原始土豆地雷")&&secret("secret:地雷"))c.hp.get()*=2.;  // PvP82 r3: +100%
@@ -98,6 +98,8 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         if(secret("zsecret:加急")&&c.behavior!="grave"&&c.cooldown)c.cooldown*=data_.rush_cooldown;
         if(secret("zsecret:蹦蹦")&&(base=="zombie:蹦蹦僵尸"||base=="zombie:黑蹦蹦僵尸"))c.cooldown*=.75;
         if(secret("zsecret:斩首行动")&&base=="zombie:雪人僵尸")c.cooldown*=.75;  // PvP82 r3
+        if(secret("zsecret:立棍！小子")&&(base=="zombie:撑杆跳僵尸"||base=="zombie:黑撑杆僵尸"))c.cooldown*=.75;  // PvP83 r2
+        if(secret("zsecret:狂野舞步")&&base=="zombie:舞王僵尸")c.cooldown*=.75;  // PvP83 r2
         if(secret("zsecret:暴怒")&&base=="zombie:石化火炬")c.asset=data_.rage_torch_art;
         if(secret("zsecret:黏糊糊")&&(base=="zombie:史莱姆僵尸"||base=="zombie:中型史莱姆"||base=="zombie:小型史莱姆"))c.slime_sticky.set(true);
         if(secret("zsecret:萝卜伞")&&base=="zombie:萝卜伞僵尸"){c.hp.get()*=2.;c.umbrella_secret.set(true);}

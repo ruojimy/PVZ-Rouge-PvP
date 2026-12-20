@@ -167,7 +167,7 @@ J pvp79_checks(){
         expect(black,"commander black pogo");
         for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
             {"zombie:垃圾桶僵尸",25,20},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
-            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",200,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
+            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",15,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",175,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
             {"zombie:鸭子铁桶僵尸",75,16},{"zombie:钢门普通僵尸",90,24}}){
             const auto c=m.catalog.resolve(id,{},{},false);
             near(c.cost,cost,id+" deployment cost");near(c.cooldown,cd,id+" deployment cooldown");
@@ -720,13 +720,13 @@ J pvp79_followup_checks(){
         Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));
         const auto& catalog=f.match->catalog;
         const auto actual=[](const std::string& key){return pm_catalog::f_actual_card(Args{V(key)});};
-        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",40}};
+        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",32}};
         for(const auto& [name,seconds]:cooldowns){
             const auto key="zombie:"+name;const auto card=catalog.resolve(key);
             near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");
             near(rd(actual(key),V("cooldown")).num(),seconds,key+" HUD");
         }
-        const std::map<std::string,int> prices={{"plant:香蒲",325},{"plant:原始土豆地雷",50},{"plant:金盏花",60},{"plant:玉米加农炮",300},{"zombie:雪橇车僵尸",300},{"zombie:黑蹦蹦僵尸",200},{"zombie:路灯花僵尸",150},{"zombie:萝卜伞僵尸",150}};
+        const std::map<std::string,int> prices={{"plant:香蒲",325},{"plant:原始土豆地雷",50},{"plant:金盏花",60},{"plant:玉米加农炮",300},{"zombie:雪橇车僵尸",300},{"zombie:黑蹦蹦僵尸",175},{"zombie:路灯花僵尸",150},{"zombie:萝卜伞僵尸",150}};
         for(const auto& [key,price]:prices){
             near(catalog.resolve(key).cost,price,key);near(rd(actual(key),V("cost")).num(),price,key+" HUD");
         }
@@ -1107,9 +1107,9 @@ J pvp79_r5_checks(){
             e->source.plant_kind.set(kind);e->source.owner.set("plant");if(std::string(kind)=="原始豌豆射手")e->source.content.set(kind);
             const auto src=source_ref(e);HeroContext context(h,{Seat::zombie,Seat::plant,CombatPhase::entities,src,{}});
             const double base=std::string(kind)=="原始豌豆射手"?30.:10.;const auto hp=target->body.hp;
-            m.content_damage.hit(size_t(m.chain.zombie_index(target)),1.,10.);near(hp-target->body.hp,base*(enhanced?1.25:1.),kind);
+            m.content_damage.hit(size_t(m.chain.zombie_index(target)),1.,10.);near(hp-target->body.hp,base,kind);
             h.hero(Seat::zombie).frame.hp.set(40.);
-            near(h.damage(Seat::zombie,4.,HeroHit::content),enhanced?5.:4.,"hero bonus");
+            near(h.damage(Seat::zombie,4.,HeroHit::content),4.,"hero bonus removed in PvP83 r2");
         }
         return J{{"precursors",6},{"cactus_hp",cactus->hp.get()}};
     }));

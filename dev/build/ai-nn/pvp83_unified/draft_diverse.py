@@ -28,10 +28,42 @@ PER_ROUND = int(os.environ.get('DRAFT_PER_ROUND', '48'))
 LO = float(os.environ.get('DRAFT_EXPLORE_LO', '.15'))
 HI = float(os.environ.get('DRAFT_EXPLORE_HI', '.6'))
 LIMIT = int(os.environ.get('DRAFT_LIMIT', '600'))
+ANCHOR = os.environ.get('DRAFT_ANCHOR', '')
+SPOTLIGHT = {k.strip() for k in os.environ.get('DRAFT_SPOTLIGHT', '').split(',') if k.strip()}
+SPOTLIGHT_PRIORITY = {k.strip() for k in os.environ.get('DRAFT_SPOTLIGHT_PRIORITY', '').split(',') if k.strip()}
+SPOTLIGHT_PROB = float(os.environ.get('DRAFT_SPOTLIGHT_PROB', '0'))
+if os.environ.get('DRAFT_SPOTLIGHT_FILE'):
+    _sf = json.loads(Path(os.environ['DRAFT_SPOTLIGHT_FILE']).read_text(encoding='utf8'))
+    SPOTLIGHT |= set(_sf.get('spotlight', []))
+    SPOTLIGHT_PRIORITY |= set(_sf.get('priority', []))
+    if not SPOTLIGHT_PROB and 'prob' in _sf:
+        SPOTLIGHT_PROB = float(_sf['prob'])
 WEIGHTS = [.29, .20, .15, .12, .09, .07, .05, .03]
 D = REC = None
 SEEDS = {'collect': int(os.environ.get('DRAFT_SEED', '981000000')), 'blind': 0}
 BLIND_STYLE = ANCHOR_DRIFT = PARENT = None
+_SCORER = None
+_ANCHOR_PAIR = None
+
+
+def _policy():
+    global _ANCHOR_PAIR
+    if not ANCHOR:
+        return e.BASE
+    if _ANCHOR_PAIR is None:
+        p = Path(ANCHOR)
+        _ANCHOR_PAIR = (p, e.games.prepare.load_heads(p))
+    return _ANCHOR_PAIR
+
+
+def _ranker():
+    global _SCORER
+    if not ANCHOR:
+        return u.ranker()
+    if _SCORER is None:
+        from gpu_draft import DraftScorer
+        _SCORER = DraftScorer()
+    return _SCORER
 
 
 def offers(heads, a):
@@ -42,7 +74,7 @@ def offers(heads, a):
 
 def draft(seed, explore):
     from build_fast_room import EXE as ROOM
-    jd = e.draft_api;bundle, heads = e.BASE;ranker = u.ranker()
+    jd = e.draft_api;bundle, heads = _policy();ranker = _ranker()
     env = {**os.environ, 'PVZ_RANKED_FAST_HEADS': str(bundle)}
     rng = random.Random(seed)
     with jd.games.native_popen([ROOM], cwd=jd.RELEASE, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -64,8 +96,18 @@ def draft(seed, explore):
                     cand = offers(heads, a)
                     legal = ask('legal', keys=cand, count=len(cand)) if cand else []
                     pool = list(legal) + ([None] if ban and None in top else [])
-                    key = pool[rng.randrange(len(pool))] if pool else first
-                    rank = top.index(key) + 1 if key in top else None;how = 'uniform';n = len(pool)
+                    if not ban and SPOTLIGHT and SPOTLIGHT_PROB > 0 and rng.random() < SPOTLIGHT_PROB:
+                        prio = [k for k in legal if k in SPOTLIGHT_PRIORITY]
+                        hits = [k for k in legal if k in SPOTLIGHT]
+                        if prio and rng.random() < 0.25:
+                            key = prio[rng.randrange(len(prio))];how = 'spotlight_prio';n = len(prio)
+                        elif hits:
+                            key = hits[rng.randrange(len(hits))];how = 'spotlight';n = len(hits)
+                        else:
+                            key = pool[rng.randrange(len(pool))] if pool else first;how = 'uniform';n = len(pool)
+                    else:
+                        key = pool[rng.randrange(len(pool))] if pool else first;how = 'uniform';n = len(pool)
+                    rank = top.index(key) + 1 if key in top else None
                 else:
                     level = [sum(WEIGHTS[:i + 1]) for i in range(len(top))]
                     x = rng.random() * level[-1];rank = 1 + next(i for i, v in enumerate(level) if x < v)
@@ -93,7 +135,7 @@ def opening(seed, explore):
 
 
 def collect(workdir, folder):
-    pool = u.pool_setup(workdir, 'collect');u.ranker();r = u.round_index(folder)
+    pool = u.pool_setup(workdir, 'collect');_policy();_ranker();r = u.round_index(folder)
 
     def run(j):
         label = f'game-{j:03}'
@@ -148,6 +190,8 @@ def round_result(folder):
     cards = Counter(k for x in rows for s in SIDES for k in x['decks'][s])
     e.save(folder / 'result.json', dict(
         at=e.timestamp(), round=u.round_index(folder), openings=len(rows), played=len(played), errors=len(rows) - len(played),
-        regular=dict(Counter(x['game']['regular'] for x in played)), explored_steps=sum(s['how'] == 'uniform' for s in steps),
+        regular=dict(Counter(x['game']['regular'] for x in played)), explored_steps=sum(s['how'] != 'top8' for s in steps),
+        spotlight_steps=sum(s['how'].startswith('spotlight') for s in steps),
+        pvp83_new={k: cards[k] for k in ('secret:透视', 'zsecret:腐化', 'plant:玉米加农炮', 'zombie:气球僵尸', 'zombie:矿工僵尸')},
         outside_top8=len(off), steps=len(steps), distinct_deck_cards=len(cards),
         mean_explore=sum(x['explore'] for x in rows) / max(1, len(rows)), blind={}))

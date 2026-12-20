@@ -64,6 +64,7 @@ std::optional<ContentTarget> ContentZombies70::target(const std::optional<Native
 bool ContentZombies70::configure(const ZombieRef& unit,std::string_view name) {
     if(name!="钩索僵尸" && name!="死神僵尸")return false;
     unit->source.content.set(std::string(name));unit->content70.clock.set(0.);unit->body.hp=120.;unit->max_hp.set(120.);
+    if(name=="钩索僵尸"){unit->body.hand="钩子";unit->body.hand_hp=0.;}
     if(name=="死神僵尸")unit->protection.reaper_hurt.set(double(world_.heroes.tick));return true;
 }
 void ContentZombies70::gate(const ZombieRef& unit) {
@@ -72,6 +73,7 @@ void ContentZombies70::gate(const ZombieRef& unit) {
     if(!is_hook && !is_reaper)return;
     for(const auto part:{"-身","-首"})services_.alias_art(unit->body.kind+part,unit->source.content.get()+part);
     if(!alive(CombatTarget::zombie(unit)) || unit->native.entry.or_missing(500.)<400.)return;
+    if(is_hook && unit->body.hand!="钩子")return;
     auto& state=unit->content70;
     if(is_reaper) {
         const bool idle=double(world_.heroes.tick)-unit->protection.reaper_hurt.get()>=5000.;
@@ -114,6 +116,7 @@ std::optional<ContentTarget> ContentZombies70::hook_target(const ZombieRef& unit
     return !chosen || charmed?chosen:taunts_.taunt_target(CombatTarget::zombie(unit),chosen);
 }
 bool ContentZombies70::hook(const ZombieRef& unit) {
+    if(unit->body.hand!="钩子")return false;
     const auto selected=hook_target(unit);if(!selected)return false;
     const auto start=targets_.point(CombatTarget::zombie(unit)),end=targets_.point(*selected);const auto source=snapshot(unit);
     // PvP76 r2: 船锚's path damage is settled when the hook lands (anchor_path), so a hook

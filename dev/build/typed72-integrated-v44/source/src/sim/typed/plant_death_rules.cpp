@@ -33,7 +33,7 @@ bool PlantDeathPolicy::supplement(size_t index){
     // index again before deciding whether this death emits a supplement.
     const auto plant=world_.plant_roster->at(index);
     const auto& secrets=*world_.heroes.globals.secrets.get();
-    const bool due=std::find(secrets.begin(),secrets.end(),"补光")!=secrets.end() && !yes(plant->transform_succeeded);
+    const bool due=std::find(secrets.begin(),secrets.end(),"补光")!=secrets.end() && !yes(plant->transform_succeeded) && !plant->shoveled;
     if(due)economy_.death_points.push_back({(plant->cell.x+.5)*world_.runtime.tile,(plant->cell.y+.5)*world_.runtime.tile});
     return due;
 }

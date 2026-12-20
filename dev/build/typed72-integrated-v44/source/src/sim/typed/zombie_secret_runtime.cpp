@@ -10,7 +10,7 @@
 namespace pvz::typed72 {
 namespace {
 constexpr double CROWD_RADIUS=6.,CROWD_STEP=.15,CROWD_MAX=.75,HEAL_PERIOD=12.,HEAL_RADIUS=8.,HEAL_AMOUNT=40.,HEAL_DAVE=4.;
-constexpr double TACO_PERIOD=20.,RALLY_RADIUS=6.,RALLY_REFUND=25./*PvP76 r3*/,RALLY_DAVE_SPEED=1.25,PICKUP_SECONDS=30.,PICKUP_REACH=.7;
+constexpr double TACO_PERIOD=20.,RALLY_RADIUS=6.,RALLY_REFUND=25./*PvP76 r3*/,RALLY_DAVE_SPEED=1.25,PICKUP_SECONDS=60.,PICKUP_REACH=.7;
 constexpr double PEA_PERIOD=2.,POLE_REACH=2.,POLE_DAMAGE=4.;
 const std::array<const char*,3> GIANTS{"zombie:巨人僵尸","zombie:红眼巨人","zombie:角斗士巨人"};
 const std::array<const char*,7> HEAD_ARMORS{"路障","铁桶","黑路障","黑铁桶","橄榄球头盔","黑橄榄球头盔","南瓜头防具"};
@@ -53,6 +53,7 @@ void ZombieSecretRuntime::step(double dt){
     for(const auto seat:holders("生生不息"))if(tick(std::string(seat_name(seat))+":heal",dt,HEAL_PERIOD))heal(seat);
     for(const auto seat:holders("玉米卷"))if(tick(std::string(seat_name(seat))+":taco",dt,TACO_PERIOD))taco(seat);
     if(secrets_.has("狂暴")||secrets_.has("坤坤"))fast_shots();
+    if(secrets_.has("狂暴"))berserk_speed();
     if(secrets_.has("坤坤"))basket_lock();
     if(secrets_.has("立棍！小子"))pole_smash();
     if(secrets_.has("遗骸"))relic_expiry();
@@ -151,6 +152,16 @@ void ZombieSecretRuntime::taco(Seat seat){
      std::erase_if(effects,[&](const Effect& e){return !(e.until>now);});
      effects.push_back({"taco",seat,best_id,spot->x,spot->y-tile*1.2,p.x,p.y-tile,now,now+.8});}
     services_.secret_event({"zsecret_taco",seat,best_id});
+}
+// PvP83 r2: 狂暴 adds +25% move speed (additive with all other speed bonuses) while active.
+void ZombieSecretRuntime::berserk_speed(){
+    const bool active=berserk();
+    for(const auto& target:*world_.targets){
+        if(!target.unit||target.is_hero()||target.unit->protection.grave)continue;
+        const auto& unit=target.unit;
+        const bool boosted=active&&zombie(*unit)&&own(unit)&&!unit->source.charmed.present();
+        ColdZombieSecrets::scale_speed(unit,"狂暴",boosted?.25:0.);
+    }
 }
 // _fast_shots: the extra share of this frame's countdown, never the arming tick.
 void ZombieSecretRuntime::fast_shots(){

@@ -98,8 +98,21 @@ std::string ColdDeployment::perform(Seat seat,const std::string& key,Point point
     const bool lottery=world_.solo.lottery()&&side==Seat::plant;
     const bool reusable=key=="plant:模仿者"||key=="plant:咖啡豆";
     if(lottery&&!reusable)world_.solo.spent_by(seat).insert(key);
-    const double cooldown=lottery?(reusable?2.:1e9):(world_.solo.izombie()&&side==Seat::zombie)||room_.players[index].test_zero_cooldown?0.:ColdCatalog::deployment_cooldown(current.cooldown,room_.deathmatch||(side==Seat::zombie&&secrets_.last_stand()));const double ready=world_.heroes.time+cooldown;
-    set(world_.heroes.players[index]->cooldowns,key,ready);set(room_.players[index].cooldown_spans,key,ready-world_.heroes.time);
+    const bool iz_zombie=world_.solo.izombie()&&side==Seat::zombie;
+    const double cooldown=lottery?(reusable?2.:1e9):room_.players[index].test_zero_cooldown?0.:iz_zombie?2.:ColdCatalog::deployment_cooldown(current.cooldown,room_.deathmatch||(side==Seat::zombie&&secrets_.last_stand()));
+    const double ready=world_.heroes.time+cooldown;
+    if(iz_zombie&&!room_.players[index].test_zero_cooldown){
+        set(world_.heroes.players[index]->cooldowns,key,ready);set(room_.players[index].cooldown_spans,key,cooldown);
+        for(const auto& slot:state_.players[index].deck){
+            if(slot.empty()||slot==key)continue;
+            const auto* deck_card=catalog_.find(slot);
+            if(!deck_card||deck_card->side!="zombie"||deck_card->category=="secret")continue;
+            set(world_.heroes.players[index]->cooldowns,slot,ready);
+            set(room_.players[index].cooldown_spans,slot,cooldown);
+        }
+    }else{
+        set(world_.heroes.players[index]->cooldowns,key,ready);set(room_.players[index].cooldown_spans,key,ready-world_.heroes.time);
+    }
     services_.deploy_event({seat,key,plan.charge,entity,plan.position,grave,direction});
     if(entity&&one(key,{"zombie:旗帜僵尸","zombie:黑旗帜僵尸"}))flag_reinforcements(*entity);
     // PvP76: 克苏鲁之仆 is not a grave soldier; a selected grave neither feeds 头兵 nor follows it.

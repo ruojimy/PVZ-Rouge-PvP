@@ -44,7 +44,10 @@
   "plant:大嘴花": 16.0,
   "plant:龙蒺藜": 16.0,
   "plant:忧郁蘑菇": 28,
-  "plant:草坪": 40
+  "plant:草坪": 40,
+  "plant:甜薯": 60,
+  "plant:冰冻生菜": 20,
+  "plant:三向射手": 28
  },
  "seconds": 80,
  "COSTS": {
@@ -70,7 +73,7 @@
   "zombie:报纸僵尸": 275,
   "zombie:墓碑吞噬者僵尸": 225,
   "zombie:气球僵尸": 0,
-  "zombie:矿工僵尸": 60,
+  "zombie:矿工僵尸": 25,
   "zombie:雪橇车僵尸": 300,
   "zombie:吸金磁僵尸": 325,
   "zombie:巨人僵尸": 300,
@@ -145,9 +148,11 @@
   "zombie:小鬼炮": 275,
   "plant:香蒲": 325,
   "plant:原始土豆地雷": 50,
-  "zombie:黑蹦蹦僵尸": 200,
+  "zombie:黑蹦蹦僵尸": 175,
   "plant:向日葵": 60,
-  "plant:芦笋战机": 225
+  "plant:芦笋战机": 225,
+  "plant:旋转芜菁": 90,
+  "plant:弹簧草": 60
  },
  "cost": 300,
  "ZOMBIE_COOLDOWNS": {
@@ -188,7 +193,7 @@
   "zombie:投篮车僵尸": 48.0,
   "zombie:毁灭菇僵尸": 60.0,
   "zombie:气球僵尸": 60.0,
-  "zombie:矿工僵尸": 60.0,
+  "zombie:矿工僵尸": 24,
   "zombie:旗帜僵尸": 60.0,
   "zombie:雪橇车僵尸": 60.0,
   "zombie:辣椒僵尸": 48.0,
@@ -200,7 +205,7 @@
   "zombie:垃圾桶僵尸": 20,
   "zombie:克苏鲁之仆": 40,
   "zombie:传送带僵尸": 28,
-  "zombie:史莱姆僵尸": 40,
+  "zombie:史莱姆僵尸": 32,
   "zombie:水上双生脑光墓碑": 16,
   "zombie:海盗船长": 32,
   "zombie:雪人僵尸": 48,

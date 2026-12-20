@@ -96,35 +96,54 @@ class Net(nn.Module):
         return self.head(torch.cat([p, z, p * z], 1))
 
 
-def train(net, X, y, Xv, yv, epochs, beh_cols, seed):
-    torch.manual_seed(seed);opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=1e-3);ce = nn.CrossEntropyLoss()
-    best = (1e9, None);n = len(y)
+def train(net, X, y, Xv, yv, epochs, beh_cols, seed, device=None, w=None, wv=None):
+    dev = torch.device(device) if device is not None else X.device
+    net = net.to(dev); X = X.to(dev); y = y.to(dev); Xv = Xv.to(dev); yv = yv.to(dev)
+    wt = None if w is None else w.to(dev)
+    wtv = None if wv is None else wv.to(dev)
+    torch.manual_seed(seed)
+    if dev.type == 'cuda':
+        torch.cuda.manual_seed_all(seed)
+    opt = torch.optim.AdamW(net.parameters(), lr=3e-3, weight_decay=1e-3)
+    ce = nn.CrossEntropyLoss(reduction='none' if wt is not None else 'mean')
+    beh_mask = None
+    if net.use_attr and beh_cols:
+        beh_mask = torch.zeros(net.attr.shape[1], dtype=torch.bool, device=dev)
+        beh_mask[torch.tensor(beh_cols, dtype=torch.long, device=dev)] = True
+    best = (1e9, None); n = len(y)
     for ep in range(epochs):
-        net.train();perm = torch.randperm(n)
+        net.train(); perm = torch.randperm(n, device=dev)
         for b in range(0, n, 256):
             idx = perm[b:b + 256]
             attr = None
-            if net.use_attr and beh_cols:   # behavior dropout: the net must also read the numbers
-                attr = net.attr.clone();drop = torch.rand(len(attr)) < .15
-                attr[drop.nonzero().squeeze(1)[:, None], torch.tensor(beh_cols)[None, :]] = 0.
+            if beh_mask is not None:   # behavior dropout: the net must also read the numbers
+                drop = torch.rand(len(net.attr), device=dev) < .15
+                attr = torch.where(drop[:, None] & beh_mask[None, :], 0., net.attr)
             embed = None
             if net.use_id:   # id dropout: 15% of cards look unknown, so the unknown vector learns a sensible default
-                drop = (torch.rand(len(net.embed)) < .15)[:, None]
+                drop = (torch.rand(len(net.embed), device=dev) < .15)[:, None]
                 embed = torch.where(drop, net.unknown.expand_as(net.embed), net.embed)
-            loss = ce(net(X[idx], attr, embed), y[idx]);opt.zero_grad();loss.backward();opt.step()
+            per = ce(net(X[idx], attr, embed), y[idx])
+            loss = (per * wt[idx]).sum() / wt[idx].sum() if wt is not None else per
+            opt.zero_grad(); loss.backward(); opt.step()
         if ep % 4 == 3 or ep == epochs - 1:
-            v = logloss(net, Xv, yv)
-            if v < best[0]:best = (v, {k: t.clone() for k, t in net.state_dict().items()})
-    net.load_state_dict(best[1]);return net
+            v = logloss(net, Xv, yv, w=wtv)
+            if v < best[0]: best = (v, {k: t.detach().clone() for k, t in net.state_dict().items()})
+    net.load_state_dict(best[1]); return net
 
 
 @torch.no_grad()
 def probs(net, X, attr=None, embed=None):
-    net.eval();return torch.softmax(net(X, attr, embed), -1)
+    net.eval(); return torch.softmax(net(X, attr, embed), -1)
 
 
-def logloss(net, X, y, attr=None, embed=None):
-    p = probs(net, X, attr, embed).clamp(1e-5, 1);return float(-p[torch.arange(len(y)), y].log().mean())
+def logloss(net, X, y, attr=None, embed=None, w=None):
+    p = probs(net, X, attr, embed).clamp(1e-5, 1)
+    nll = -p[torch.arange(len(y), device=y.device), y].log()
+    if w is not None:
+        wt = w.to(nll.device)
+        return float((nll * wt).sum() / wt.sum())
+    return float(nll.mean())
 
 
 def main():

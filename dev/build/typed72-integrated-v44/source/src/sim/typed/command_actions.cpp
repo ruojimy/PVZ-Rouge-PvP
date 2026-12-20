@@ -182,6 +182,7 @@ std::string NativeRoomCommands::shovel(Seat seat,const NativeCommand& c){
     }
     if(!p)return "这里没有可铲除的植物";
     if(p->source.owner.present()&&!text(p->source.owner,"plant"))return "只能铲除己方植物";
+    p->shoveled=true;
     const bool basin=text(p->source.content,"水盆");
     if(basin){
         p->hp.set(0.);p->dead.set(DeathMarker(0.));services_.remove_basin(p);

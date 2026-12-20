@@ -11,8 +11,7 @@ bool has(const std::vector<std::string>& values,std::string_view name){
 }
 int jump_cap(Seat side,const HeroPlayer& player){
     if(team_of(side)==Seat::plant)return has(player.secrets,"secret:疾行")?3:2;
-    const bool pea=has(player.secrets,"zsecret:豌豆"),pressure=has(player.secrets,"zsecret:威压");
-    return pea?(pressure?2:1):(pressure?3:2);
+    return has(player.secrets,"zsecret:威压")?3:2;
 }
 }
 void HeroPhase::initialize(Seat side,Point p,double rule_hp,const std::vector<std::string>& deck,std::vector<std::string> secrets){

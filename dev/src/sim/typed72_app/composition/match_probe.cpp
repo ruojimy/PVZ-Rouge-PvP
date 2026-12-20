@@ -586,9 +586,8 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         // Source _jump_cap: secret:疾行 gives plants three jumps; the zombie secret 豌豆 limits to one. 0 keeps the default.
         const auto& secrets=world.players[seat_index(seat)]->secrets;
         if(team_of(seat)==Seat::plant)return std::find(secrets.begin(),secrets.end(),"secret:疾行")!=secrets.end()?3:0;
-        // zombie_secrets.jump_cap: 豌豆 one jump (two with 威压), 威压 alone three.
-        const bool pea=zsecrets.seat_has(seat,"豌豆"),pressure=zsecrets.seat_has(seat,"威压");
-        return pea?(pressure?2:1):pressure?3:0;
+        // PvP83 r2: 豌豆 no longer restricts double jump; only 威压 grants triple jump.
+        return zsecrets.seat_has(seat,"威压")?3:0;
     }
     RoomPublicHeroFacts hero_facts(Seat seat)const override{return {resources.accounts.at(seat_index(seat)).balance,0.,false,false};}
     // NativeBattle._sync_public torch_blue: zsecrets.has("暴怒") (or 蓝火), not the 狂暴 damage secret.
@@ -1386,7 +1385,7 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         }
         plant_rules.air_plants=constants.at("air_plants").get<std::vector<std::string>>();if(std::find(plant_rules.air_plants.begin(),plant_rules.air_plants.end(),"旋转菠萝")==plant_rules.air_plants.end())plant_rules.air_plants.push_back("旋转菠萝");
         plant_rules.flying_plants=plant_rules.air_plants;std::erase(plant_rules.flying_plants,std::string("幽灵辣椒"));
-        plant_rules.metal=g.at("金属").get<std::vector<std::string>>();plant_rules.bosses=g.at("boss").get<std::vector<std::string>>();plant_rules.thrown=rules.thrown;
+        plant_rules.metal=g.at("金属").get<std::vector<std::string>>();if(std::find(plant_rules.metal.begin(),plant_rules.metal.end(),"钩子")==plant_rules.metal.end())plant_rules.metal.push_back("钩子");plant_rules.bosses=g.at("boss").get<std::vector<std::string>>();plant_rules.thrown=rules.thrown;
         battle.wind_environment.zombie_speed_max=g.at("zbspeedmax");
         action_state.large_zombies.clear();for(const auto& [name,size]:g.at("大尸").items())action_state.large_zombies.push_back(name);
         navigation.ladder_count=g.at("梯子尸数");

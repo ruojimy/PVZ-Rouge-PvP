@@ -96,7 +96,7 @@ class DraftScorer:
             self.kernel_seconds+=sum(ev.profile.end-ev.profile.start for ev in (ctx,scores))*1e-9
         return result
 
-    def options(self,ask,bundle,heads,st,a,count,groups):
+    def options(self,ask,bundle,heads,st,a,count,groups,allow_native_fallback=True):
         if groups:return ask('ranked_options',count=count,groups=groups)
         side=a['side'];target=a.get('target',a['category']);ban=a['kind']=='ban'
         cache_key=(str(bundle),side,target,a['category'],ban)
@@ -124,7 +124,7 @@ class DraftScorer:
         if unknown:known.update(ask('legal',keys=unknown,count=want))
         top=[k for k in ranked if k in known][:want]
         assert top
-        if any(abs(value(k)-value(l)) <= .00015+.00002*max(abs(value(k)),abs(value(l))) for k,l in zip(top,top[1:])):
+        if allow_native_fallback and any(abs(value(k)-value(l)) <= .00015+.00002*max(abs(value(k)),abs(value(l))) for k,l in zip(top,top[1:])):
             with self.lock:self.fallbacks+=1
             native=ask('ranked_options',count=count,groups=[])
             # Scores ride along for coupled sampling; the native order stays authoritative.

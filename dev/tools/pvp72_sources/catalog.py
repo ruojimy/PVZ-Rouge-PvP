@@ -1028,6 +1028,51 @@ for _key, (_template, _lock, _art, _text) in PVP83_SECRETS.items():
         _card["effect"] = "cannon_pierce"
     CARDS[_key] = _card
 
+# PvP83 r2 balance, secrets, and hook metal equipment (2026-12-21).
+PVP83R2_COSTS = {
+    "plant:旋转芜菁": 90,
+    "plant:弹簧草": 60,
+    "zombie:黑蹦蹦僵尸": 175,
+    "zombie:矿工僵尸": 25,
+}
+for _id, _price in PVP83R2_COSTS.items():
+    CARDS[_id]["cost"] = COSTS[_id] = _price
+PVP83R2_PLANT_COOLDOWNS = {
+    "plant:甜薯": 60,
+    "plant:冰冻生菜": 20,
+    "plant:三向射手": 28,
+}
+PLANT_COOLDOWNS.update(PVP83R2_PLANT_COOLDOWNS)
+for _id, _seconds in PVP83R2_PLANT_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
+PVP83R2_ZOMBIE_COOLDOWNS = {
+    "zombie:矿工僵尸": 24,
+    "zombie:史莱姆僵尸": 32,
+}
+ZOMBIE_COOLDOWNS.update(PVP83R2_ZOMBIE_COOLDOWNS)
+for _id, _seconds in PVP83R2_ZOMBIE_COOLDOWNS.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
+CARDS["zombie:钩索僵尸"]["metal"] = True
+PVP83R2_TEXT = {
+    "secret:补光": "植物去世时掉落阳光（25）；铲除植物不会触发。对战中的临时召唤与重复死亡不重复计奖。",
+    "secret:三向蓝火": CARDS["secret:三向蓝火"]["description"].replace("费用各增加50阳光", "费用各增加75阳光"),
+    "secret:豌豆杂交": CARDS["secret:豌豆杂交"]["description"].replace("上述六种前体的伤害增加25%。", ""),
+    "zsecret:二手": CARDS["zsecret:二手"]["description"].replace("（一半防具生命）。", "（一半防具生命），掉落的可拾取防具持续存在60秒。"),
+    "zsecret:体育生": "撑杆跳、橄榄球、黑撑杆、黑橄榄僵尸生命与移速 +50%（移速与其他移速加成加算）；黑橄榄冲刺冷却减半。",
+    "zsecret:狂暴": "进入死斗后所有僵尸获得 25% 减伤、100% 攻速与 25% 移速加成（移速与其他移速加成加算，新释放的僵尸同样享受）。",
+    "zsecret:立棍！小子": "撑杆跳僵尸与黑撑杆僵尸部署冷却缩短25%，起跳后用杆子砸击前方两格，对植物与戴夫造成4伤害，对敌对僵尸造成40伤害。",
+    "zsecret:狂野舞步": "舞王僵尸生成的伴舞成为独立的伴舞僵尸，不再固定队形。舞王脑光消耗 250，部署冷却缩短25%。锁定前体：舞王僵尸。",
+    "zsecret:豌豆": "僵尸戴夫头顶豌豆僵尸的脑袋，自动向前方射击豌豆。",
+    "zsecret:威压": "僵尸戴夫解锁三段跳，第三跳纵向强化25%。半径 6 格内的植物，攻击、生产等所有间隔延长 30%。",
+    "plant:甜薯": CARDS["plant:甜薯"]["description"].replace("48秒冷却", "60秒冷却"),
+    "zombie:史莱姆僵尸": CARDS["zombie:史莱姆僵尸"]["description"].replace("200脑光", "150脑光"),
+    "zombie:钩索僵尸": CARDS["zombie:钩索僵尸"]["description"] + "手持金属钩子，被磁力菇或吸金磁吸走后失去钩索技能（携带船锚秘籍时同样需要持有钩子才能发动技能）。",
+    "zsecret:船锚": CARDS["zsecret:船锚"]["description"].replace("钩索僵尸费用150脑光。", "钩索僵尸费用150脑光（须持有金属钩子才能发动技能）。"),
+}
+for _id, _text in PVP83R2_TEXT.items():
+    assert _text != CARDS[_id]["description"], _id
+    CARDS[_id].update(description=_text, native_description=_text)
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1200,6 +1245,8 @@ def actual_card(card_id, secrets=(), night=False):
     if base_id in ("plant:土豆地雷","plant:原始土豆地雷") and "secret:地雷" in s:c["hp"]*=2  # PvP82 r3: +100%
     if base_id=="plant:仙人掌" and "secret:尖刺" in s:c["hp"]*=2
     c["cost"] = _multi_blue_cost(base_id, c["cost"], s)
+    if "secret:三向蓝火" in s and base_id in ("plant:三向射手", "plant:裂荚射手", "plant:豌豆迫击炮"):
+        c["cost"] += 25  # PvP83 r2: total surcharge +50 -> +75
     if base_id=="plant:胆小菇" and "secret:胆大" in s:
         c["cost"]+=25
     # PvP66 plant secret enhancements (pvp66_secrets).

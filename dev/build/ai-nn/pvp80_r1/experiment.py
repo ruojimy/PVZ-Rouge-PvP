@@ -69,7 +69,9 @@ def prepare():
     for folder in [MODELS,WORK,REC]:folder.mkdir(exist_ok=True)
     PROFILE=read(SHIPPED)
     previous=ROOT/'test_results/ai-joint-20261201'
-    paths={'draft':previous/'models/joint-draft.json',**weights.STARTS}
+    paths=dict(weights.STARTS)
+    if PROFILE.get('revision')=='joint-draft-old-combat-20261201':
+        paths['draft']=previous/'models/joint-draft.json'
     assert all(sha(p)==PROFILE['origin_sha256'][k] and read(p)==PROFILE[k] for k,p in paths.items())
     packaged_keys=read(RELEASE/'extract/data/pvp/ai/ranked-fast-heads.json')['keys']
     assert packaged_keys==PROFILE['draft']['keys']

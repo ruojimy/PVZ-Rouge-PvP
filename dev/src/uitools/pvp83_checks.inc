@@ -48,7 +48,7 @@ J pvp83_checks(){
             {"zombie:成长脑光墓碑",std::nullopt,12.},
             {"zombie:水上成长脑光墓碑",std::nullopt,8.},
             {"zombie:气球僵尸",0.,std::nullopt},
-            {"zombie:矿工僵尸",60.,std::nullopt},
+            {"zombie:矿工僵尸",25.,24.},
             {"zombie:雪人僵尸",std::nullopt,48.},
             {"zombie:铁桶僵尸",std::nullopt,32.},
             {"zombie:鸭子铁桶僵尸",std::nullopt,16.},

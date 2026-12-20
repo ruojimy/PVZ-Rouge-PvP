@@ -98,6 +98,10 @@ V f_apply_card(const Args& A) {
         pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
     if(py::in(SV("斩首行动"),L_active)&&L_base_id==SV("zombie:雪人僵尸"))  // PvP82 r3
         pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
+    if(py::in(SV("立棍！小子"),L_active)&&(L_base_id==SV("zombie:撑杆跳僵尸")||L_base_id==SV("zombie:黑撑杆僵尸")))  // PvP83 r2
+        pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
+    if(py::in(SV("狂野舞步"),L_active)&&L_base_id==SV("zombie:舞王僵尸"))  // PvP83 r2
+        pvz::setitem(L_c,SV("cooldown"),rd(L_c,SV("cooldown"))*V(.75));
     if ((py::in(SV("暴怒"), L_active) && (L_base_id == SV("zombie:石化火炬")))) {
         pvz::setitem(L_c, SV("asset"), pm_zombie_secret_catalog::RAGE_TORCH_ART);
     }
@@ -131,7 +135,7 @@ void init() {
     pm_zombie_secret_catalog::IMPLEMENTED = V::set({SV("加急"), SV("石更！"), SV("大运！小子"), SV("体育生"), SV("海陆空"), SV("头兵"), SV("补贴"), SV("脑光"), SV("汇流"), SV("生生不息"), SV("玉米卷"), SV("起床！"), SV("沉默"), SV("鸦群"), SV("一大波僵尸"), SV("三五成群"), SV("不可撼动"), SV("远离诱惑"), SV("阿姆斯特朗"), SV("专注啃咬"), SV("狂暴"), SV("坤坤"), SV("遗骸"), SV("最后攻势"), SV("威压"), SV("立棍！小子"), SV("植物僵尸"), SV("僵王出品"), SV("斩首行动"), SV("散弹攻击"), SV("狂野舞步"), SV("自爆"), SV("解除封印"), SV("豌豆"), SV("二手"), SV("暴怒")});
     pm_zombie_secret_catalog::COST_SET = py_dict({{SV("散弹攻击"), py_dict({{SV("zombie:机枪僵尸"), V(200.0)}})}, {SV("坤坤"), py_dict({{SV("zombie:投篮车僵尸"), V(350.0)}})}, {SV("狂野舞步"), py_dict({{SV("zombie:舞王僵尸"), V(250.0)}})}, {SV("一大波僵尸"), py_dict({{SV("zombie:旗帜僵尸"), V(200.0)}})}, {SV("船锚"), py_dict({{SV("zombie:钩索僵尸"), V(150.0)}})}, {SV("黏糊糊"), py_dict({{SV("zombie:史莱姆僵尸"), V(325.0)}})}});
     pm_zombie_secret_catalog::COST_ADD = py_dict({{SV("大运！小子"), py_dict({{SV("zombie:雪橇车僵尸"), V(50.0)}, {SV("zombie:滚桶僵尸"), V(50.0)}, {SV("zombie:投篮车僵尸"), V(50.0)}, {SV("zombie:小鬼炮"), V(50.0)}})}, {SV("三五成群"), V::dict()}});
-    pm_zombie_secret_catalog::HP_FACTOR = py_dict({{SV("体育生"), V::tuple({V(1.25), V::tuple({SV("zombie:撑杆跳僵尸"), SV("zombie:橄榄球僵尸"), SV("zombie:黑撑杆僵尸"), SV("zombie:黑橄榄僵尸")})})}, {SV("斩首行动"), V::tuple({V(2.0), V::tuple({SV("zombie:雪人僵尸")})})}, {SV("散弹攻击"), V::tuple({V(2.0), V::tuple({SV("zombie:机枪僵尸")})})}});
+    pm_zombie_secret_catalog::HP_FACTOR = py_dict({{SV("体育生"), V::tuple({V(1.5), V::tuple({SV("zombie:撑杆跳僵尸"), SV("zombie:橄榄球僵尸"), SV("zombie:黑撑杆僵尸"), SV("zombie:黑橄榄僵尸")})})}, {SV("斩首行动"), V::tuple({V(2.0), V::tuple({SV("zombie:雪人僵尸")})})}, {SV("散弹攻击"), V::tuple({V(2.0), V::tuple({SV("zombie:机枪僵尸")})})}});
     pm_zombie_secret_catalog::RUSH_COOLDOWN = V(0.8);
     pm_zombie_secret_catalog::STONE_HERO_HP = V(20.0);
     pm_zombie_secret_catalog::SUBSIDY_START_BRAINS = V(0.0);

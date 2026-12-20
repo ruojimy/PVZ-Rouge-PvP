@@ -196,6 +196,7 @@ ColdPlacementResult ColdPlacement::zombie(Seat seat,const std::string& key,Point
         plan.position={mod(p.x,width()),p.y};return plan;
     }
     if(world_.solo.izombie()&&key=="zombie:克苏鲁之仆")return "我是僵尸禁用克苏鲁之仆";
+    if(world_.solo.izombie()&&key=="zombie:气球僵尸")return "我是僵尸禁用气球僵尸";
     if(card.behavior=="servant"){
         // PvP75 克苏鲁之仆: no grave; any point on the map (it flies).
         if(team!=Seat::zombie)return "只有僵尸方可召唤克苏鲁之仆";
@@ -203,7 +204,7 @@ ColdPlacementResult ColdPlacement::zombie(Seat seat,const std::string& key,Point
         plan.position={mod(p.x,width()),p.y};return plan;
     }
     if(world_.solo.izombie()&&team==Seat::zombie){
-        if(key=="zombie:克苏鲁之仆"||card.behavior=="grave")return "此模式不可部署此卡";
+        if(key=="zombie:克苏鲁之仆"||key=="zombie:气球僵尸"||card.behavior=="grave")return "此模式不可部署此卡";
         const double tile=world_.runtime.tile;
         const Cell cell{int(std::floor(p.y/tile)),int64_t(std::floor(mod(p.x,width())/tile))};
         if(cell.y<0||cell.y>=world_.terrain.rows())return "请选择存活的墓碑";

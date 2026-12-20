@@ -816,7 +816,11 @@ J revision77(){
         near(m.resources.accounts[i].balance,175.,"brain upgrade ignored");expect(w.heroes.players[i]->cooldowns.empty(),"opening cooldown");
         m.resources.accounts[i].balance=2000.;const auto g=w.solo.graves.front();const auto tile=f.tile();
         auto spawn=[&](const char* card,Cell c){NativeCommand cmd{NativeCommandKind::deploy};cmd.card=sval(card);cmd.x=dval((c.x+.5)*tile);cmd.y=dval((c.y+.5)*tile);cmd.facing.state=InputFieldState::value;cmd.facing.value=-1;return m.native_commands.apply(Seat::zombie,cmd);};
-        for(int n=0;n<2;++n)expect(spawn("zombie:普通僵尸",g).empty(),"instant redeployment");
+        expect(spawn("zombie:普通僵尸",g).empty(),"opening deployment");
+        expect(spawn("zombie:普通僵尸",g)=="正在冷却","2s IZ placement interval");
+        w.heroes.time+=2.05;
+        expect(spawn("zombie:普通僵尸",g).empty(),"redeployment after 2s");
+        w.heroes.time+=2.05;
         destroy_pvp_block(w,m,g);m.sync_terrain();
         const auto& cell=w.terrain.native_at(g.y,g.x);expect(!cell.grave_art.present()&&cell.block.get()!="坟墓"&&!spawn("zombie:普通僵尸",g).empty(),"destroyed map grave");
         const Cell other{19,31};auto buster=f.zombie("墓碑吞噬者僵尸",1050.);
@@ -1160,20 +1164,21 @@ J campaign78_checks(){
             for(const auto side:{first,second}){
                 const auto state=callm(battle,SY("snapshot"),Args{});
                 const double funds=rd(rd(rd(state,V("players")),side),V("resource")).num();
-                const int expected=int(funds/price);int accepted=0;
+                int accepted=0;
                 const auto before=rd(state,V("units")).len();
-                for(int seq=1;seq<=50;++seq){
+                for(int seq=1;seq<=5;++seq){
                     const V cmd=py_dict({{V("type"),V("deploy")},{V("seq"),V(seq)},{V("card"),key},{V("x"),V(x)},{V("y"),V(y)}});
                     const auto error=callm(battle,SY("command_input"),Args{side,cmd});
                     if(!error.truthy())++accepted;
-                    else expect(py_str(error)=="脑光不足","unexpected deploy error "+py_str(error));
+                    else expect(py_str(error)=="正在冷却"||py_str(error)=="脑光不足","unexpected deploy error "+py_str(error));
                     expect(callm(battle,SY("command_input"),Args{side,cmd}).truthy(),"duplicate input accepted");
                 }
+                expect(accepted==1,"PvP83 r2 IZ 2s interval must allow only 1 immediate deploy, got "+std::to_string(accepted));
                 const auto after=callm(battle,SY("snapshot"),Args{});
                 const auto count=rd(after,V("units")).len()-before;
                 near(rd(rd(rd(after,V("players")),side),V("resource")).num(),funds-accepted*price,"burst debit");
-                expect(accepted==expected&&int(count)==expected,"free or missing units "+std::to_string(accepted)+"/"+std::to_string(count));
-                burst[py_str(side)]={{"attempts",50},{"replays",50},{"before",funds},{"cost",price},{"units",count}};
+                expect(int(count)==accepted,"free or missing units "+std::to_string(accepted)+"/"+std::to_string(count));
+                burst[py_str(side)]={{"attempts",5},{"replays",5},{"before",funds},{"cost",price},{"units",count}};
             }
         }
         const auto receipt=py_dict({{V("winner"),V(zombie?"zombie":"plant")},{V("seat_coins"),py_dict({{first,V(20)},{second,V(60)}})}});
@@ -1527,6 +1532,7 @@ J campaign78_checks(){
 #include "pvp82r4_checks.inc"
 #include "pvp82r5_checks.inc"
 #include "pvp83_checks.inc"
+#include "pvp83r2_checks.inc"
 #include "flying80_checks.inc"
 #include "charm79_checks.inc"
 int main(int argc,char** argv){
@@ -1538,7 +1544,7 @@ int main(int argc,char** argv){
     SDL_SetMainReady();gil::init();data::set_data_dir("extract/data");pg::install_pygame();init_pvp_modules();
     J result={{"checks",J::array()},{"failures",0}};int failures=0;
     const char* only=std::getenv("PVP76R3_AUDIT_CASE");
-    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks},{"pvp79_postr3",pvp79_followup_checks},{"pvp79_crowds",pvp79_crowd_checks},{"pvp79_r5",pvp79_r5_checks},{"charm79",charm79_checks},{"pvp80",pvp80_checks},{"flying80",flying80_checks},{"timeout81",timeout81_checks},{"pvp81",pvp81_checks},{"pvp82",pvp82_checks},{"pvp82r3",pvp82r3_checks},{"pvp82r4",pvp82r4_checks},{"pvp82r5",pvp82r5_checks},{"pvp83",pvp83_checks}}){
+    for(auto [name,fn]:std::vector<std::pair<std::string,J(*)()>>{{"catalog",catalog},{"heroes",heroes},{"zombies",zombies},{"plants",plants},{"probe",probe},{"pvp77",solo77_checks},{"pvp77r2",hotfix77},{"pvp77r3",revision77},{"pvp77r4",armor_cart77},{"pvp78ai",ai78_checks},{"pvp78",campaign78_checks},{"pvp79",pvp79_checks},{"pvp79_postr3",pvp79_followup_checks},{"pvp79_crowds",pvp79_crowd_checks},{"pvp79_r5",pvp79_r5_checks},{"charm79",charm79_checks},{"pvp80",pvp80_checks},{"flying80",flying80_checks},{"timeout81",timeout81_checks},{"pvp81",pvp81_checks},{"pvp82",pvp82_checks},{"pvp82r3",pvp82r3_checks},{"pvp82r4",pvp82r4_checks},{"pvp82r5",pvp82r5_checks},{"pvp83",pvp83_checks},{"pvp83r2",pvp83r2_checks}}){
         if(only&&name!=only)continue;
         std::cerr<<"RUN "<<name<<std::endl;J check={{"name",name}};try{
             auto evidence=fn();bool passed=true;

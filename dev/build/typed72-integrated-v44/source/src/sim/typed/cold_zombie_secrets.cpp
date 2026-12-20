@@ -23,6 +23,7 @@ bool ColdZombieSecrets::enabled()const{for(Seat seat:secret_seats(world_.mode))i
 bool ColdZombieSecrets::last_stand()const{for(const auto& until:world_.heroes.last_stand)if(until)return true;return false;}
 void ColdZombieSecrets::configure_locked(){
     trinity_.fill(false);
+    if(world_.solo.izombie())return;  // PvP83 r2: 海陆空 isolated out of solo & co-op I, Zombie
     for(Seat seat:secret_seats(world_.mode))if(seat_has(seat,"海陆空")){
         bool land_found=false,water_found=false,air_found=false;
         const auto& roster=seat==Seat::zombie && !scripted_roster.empty()?scripted_roster:deployment_.players[seat_index(seat)].deck;
@@ -51,7 +52,7 @@ void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const C
     if(has("散弹攻击")&&key=="zombie:机枪僵尸"){scale_hp(z,2.);scale_speed(z,"散弹攻击",.5);}  // PvP82: +50% speed
     if(has("大运！小子")&&one(key,{"zombie:雪橇车僵尸","zombie:滚桶僵尸","zombie:投篮车僵尸","zombie:小鬼炮"}))scale_speed(z,"大运",1.);  // PvP76 r2: carts
     if(has("体育生")&&one(key,{"zombie:撑杆跳僵尸","zombie:橄榄球僵尸","zombie:黑撑杆僵尸","zombie:黑橄榄僵尸"})){
-        scale_hp(z,1.25);scale_speed(z,"体育生",.25);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);
+        scale_hp(z,1.5);scale_speed(z,"体育生",.5);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);
     }
     if(has("斩首行动")&&key=="zombie:雪人僵尸"){scale_hp(z,2.);z->source.no_hero_attack.erase();z->content.headhunt.set(true);scale_speed(z,"斩首行动",.25);}  // PvP82 r3: +25% speed
     z->protection.hurt_tick.set(double(world_.heroes.tick));

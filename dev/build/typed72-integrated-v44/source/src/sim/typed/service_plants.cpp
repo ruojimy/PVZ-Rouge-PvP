@@ -18,7 +18,7 @@ bool carried_imp_armored(const CombatZombie& z){return z.poison.imp_armor.presen
 // Native giant() draws/throws its carried imp only while this key is absent.
 // Redeye's key is present from birth: its grabbed friend is a separate entity.
 bool has_carried_imp(const CombatZombie& z){return z.body.kind=="巨人僵尸"&&!z.native.throw_imp.present();}
-bool metal(std::string_view name){return name=="梯子"||name=="钢门"||name=="矿镐"||name=="弹跳杆"||name=="铁桶"||name=="橄榄球头盔"||name=="黑橄榄球头盔"||name=="南瓜头防具";}
+bool metal(std::string_view name){return name=="梯子"||name=="钢门"||name=="矿镐"||name=="钩子"||name=="弹跳杆"||name=="铁桶"||name=="橄榄球头盔"||name=="黑橄榄球头盔"||name=="南瓜头防具";}
 }
 ZombieRecordFields& ServicePlants::body(const CombatTarget& t)const {
     return t.is_hero()?static_cast<ZombieRecordFields&>(world_.heroes.cached_proxy(t.hero)):t.unit->body;

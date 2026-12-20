@@ -60,8 +60,8 @@ const Pools& campaign_pools(){
                 if(!has({"plant:激光豆","plant:玉米加农炮","plant:墓碑吞噬者"},k))p.defenders.push_back(k);
             }else if(has(eligible,k)){
                 p.random_zombies.push_back(k);
-                if(!has({"zombie:克苏鲁之仆","zombie:海盗鹦鹉","zombie:乌鸦"},k))p.zombies.push_back(c);
-            }else if(k=="zombie:飞贼僵尸"||(k!="zsecret:三五成群"&&pvp76r2::coop_secret_allowed(k)))p.zombies.push_back(c);
+                if(!has({"zombie:克苏鲁之仆","zombie:海盗鹦鹉","zombie:乌鸦","zombie:气球僵尸"},k))p.zombies.push_back(c);
+            }else if(k=="zombie:飞贼僵尸"||(k!="zsecret:三五成群"&&k!="zsecret:海陆空"&&pvp76r2::coop_secret_allowed(k)))p.zombies.push_back(c);
         }
         return p;
     }();return data;
@@ -80,7 +80,7 @@ std::string map_label(const Campaign& c){
 }
 void migrate_map(Campaign& c,bool coop){
     if(c.zombie()){
-        const auto removed=[](const std::string& k){return k=="zombie:海盗鹦鹉"||k=="zombie:乌鸦"||k=="zsecret:三五成群";};
+        const auto removed=[](const std::string& k){return k=="zombie:海盗鹦鹉"||k=="zombie:乌鸦"||k=="zombie:气球僵尸"||k=="zsecret:三五成群"||k=="zsecret:海陆空";};
         for(auto* keys:{&c.owned,&c.deck,&c.rewards})std::erase_if(*keys,removed);
         std::erase_if(c.shop,[&](const Offer& o){return removed(o.key);});
     }

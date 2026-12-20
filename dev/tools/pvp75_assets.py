@@ -42,6 +42,10 @@ def faces():
     # 克苏鲁之仆: the first frame of the original NPC_5 sheet (20x32) as its card face.
     servant = Image.open(ROOT / 'extract/assets/terraria/NPC_5.png').convert('RGBA').crop((0, 0, 20, 32))
     out['克苏鲁之仆.png'] = encode(servant)
+    # PvP83 r2: Hook Zombie metal handheld hook (native 36x36 faces for both handheld & attracted display).
+    hook_dir = ROOT / 'assets/pvp83_hook'
+    out['钩子.png'] = (hook_dir / '钩子-native.png').read_bytes()
+    out['钩子-吸附.png'] = (hook_dir / '钩子-吸附-native.png').read_bytes()
     return out
 
 
@@ -97,6 +101,10 @@ def sources():
     from PIL import Image
     servant = Image.open(ROOT / 'extract/assets/terraria/NPC_5.png').convert('RGBA').crop((0, 0, 20, 32))
     rows['克苏鲁之仆'] = (servant.resize((40, 64), Image.NEAREST), False)
+    # PvP83 r2: Hook Zombie metal hook (96x96 world sprites + status variants).
+    hook_dir = ROOT / 'assets/pvp83_hook'
+    rows['钩子'] = (Image.open(hook_dir / '钩子.png').convert('RGBA'), True)
+    rows['钩子-吸附'] = (Image.open(hook_dir / '钩子-吸附.png').convert('RGBA'), True)
     out = {}
     for key, (image, variants) in rows.items():
         out[key] = image

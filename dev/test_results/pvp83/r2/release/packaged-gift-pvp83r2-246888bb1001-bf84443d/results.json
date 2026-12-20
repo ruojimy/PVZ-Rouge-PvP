@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "name": "pvp83r2",
+      "evidence": [
+        {
+          "id": "83r2.catalog_and_texts",
+          "balance_cards": 8,
+          "multi_blue_surcharge": 75,
+          "athlete_factor": 1.5,
+          "passed": true
+        },
+        {
+          "id": "83r2.supplement_no_shovel",
+          "shoveled_supplements": 0,
+          "killed_supplements": 1,
+          "passed": true
+        },
+        {
+          "id": "83r2.pea_hybrid_no_damage_bonus",
+          "multiplier": 1.0,
+          "passed": true
+        },
+        {
+          "id": "83r2.secondhand_60s",
+          "pickup_seconds": 60.0,
+          "passed": true
+        },
+        {
+          "id": "83r2.athlete_berserk_additive_speed",
+          "athlete_factor": 1.5,
+          "athlete_plus_berserk": 1.75,
+          "athlete_plus_berserk_plus_rally": 2.0,
+          "passed": true
+        },
+        {
+          "id": "83r2.pea_secret_double_jump",
+          "pea_only_jumps": 2,
+          "pea_plus_pressure_jumps": 3,
+          "passed": true
+        },
+        {
+          "id": "83r2.hook_metal_and_magnet",
+          "passed": false,
+          "error": "native face missing: 钩子"
+        },
+        {
+          "id": "83r2.izombie_isolation_and_2s_interval",
+          "iz_pool_isolated": true,
+          "iz_interval_seconds": 2.0,
+          "duel_isolated": true,
+          "passed": true
+        }
+      ],
+      "passed": false
+    }
+  ],
+  "failures": 1
+}

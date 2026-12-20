@@ -9,7 +9,7 @@ constexpr double pi=0x1.921fb54442d18p+1;
 double number(const Field<double>& f,double fallback=0.){return f.present()&&!f.is_null()?f.get():fallback;}
 bool yes(const Field<bool>& f){return f.present()&&!f.is_null()&&f.get();}
 bool charmed(const CombatTarget& t){return !t.is_hero()&&t.unit->source.charmed.present();}
-bool metal(std::string_view name){return name=="梯子"||name=="钢门"||name=="矿镐"||name=="弹跳杆"||name=="铁桶"||name=="橄榄球头盔"||name=="黑橄榄球头盔"||name=="南瓜头防具";}
+bool metal(std::string_view name){return name=="梯子"||name=="钢门"||name=="矿镐"||name=="钩子"||name=="弹跳杆"||name=="铁桶"||name=="橄榄球头盔"||name=="黑橄榄球头盔"||name=="南瓜头防具";}
 double angle_to(Point from,Point to){return py::mod(std::atan2(to.y-from.y,to.x-from.x)*(180./pi)+360.,360.);}
 }
 ZombieRecordFields& FumeEffects::body(const CombatTarget& t)const{return t.is_hero()?static_cast<ZombieRecordFields&>(world_.heroes.cached_proxy(t.hero)):t.unit->body;}

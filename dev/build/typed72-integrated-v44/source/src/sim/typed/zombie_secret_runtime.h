@@ -66,7 +66,7 @@ private:
     std::vector<Seat> holders(std::string_view)const;
     std::optional<Point> hero_spot(Seat)const;
     bool berserk()const;
-    void crowd();void steady_giants();void slow_charmed();void rally_dave_speed();
+    void crowd();void steady_giants();void slow_charmed();void rally_dave_speed();void berserk_speed();
     void heal(Seat);void taco(Seat);void fast_shots();void basket_lock();void pole_smash();void smash(const ZombieRef&);
     void relic_expiry();void convert();void take_pickups();void seal_views();
     bool wearer(const CombatZombie&,const ZombieSecretPickup&)const;

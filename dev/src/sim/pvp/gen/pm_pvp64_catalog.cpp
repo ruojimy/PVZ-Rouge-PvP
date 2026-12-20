@@ -172,7 +172,7 @@ void init() {
     pm_pvp64_catalog::MULTI_BLUE_SECRET = SV("secret:三向蓝火");
     pm_pvp64_catalog::MULTI_BLUE_NAME = SV("多向红火");
     pm_pvp64_catalog::MULTI_BLUE_PLANTS = V::tuple({SV("plant:裂荚射手"), SV("plant:三向射手"), (SV("plant:") + pm_pvp64_catalog::PEA_MORTAR)});
-    pm_pvp64_catalog::MULTI_BLUE_SURCHARGE = V(50.0);
+    pm_pvp64_catalog::MULTI_BLUE_SURCHARGE = V(75.0);
     pm_pvp64_catalog::PRIMAL_ARM_SECONDS = V(24.0);
     pm_pvp64_catalog::PRIMAL_RADIUS = V(2.4);
     pm_pvp64_catalog::PRIMAL_ASH_DAMAGE = V(750.0);
