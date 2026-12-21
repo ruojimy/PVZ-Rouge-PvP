@@ -14,7 +14,8 @@ J pvp83r2_checks(){
             {"plant:冰冻生菜",std::nullopt,20.},
             {"plant:三向射手",std::nullopt,28.},
             {"zombie:黑蹦蹦僵尸",175.,std::nullopt},
-            {"zombie:矿工僵尸",25.,24.},
+            {"zombie:矿工僵尸",40.,28.},
+            {"zombie:投篮车僵尸",200.,std::nullopt},
             {"zombie:史莱姆僵尸",std::nullopt,32.},
         };
         for(const auto& [key,cost,cd]:expected){
@@ -53,6 +54,14 @@ J pvp83r2_checks(){
             near(m.catalog.resolve(key,ath).hp.get(),base*1.5,std::string(key)+" athlete HP +50%");
             near(pvp83::ui_field(key,"hp",ath),base*1.5,std::string(key)+" UI athlete HP +50%");
         }
+        // 投篮车僵尸: 200 base, +50 with 大运！小子 (250), 300 with 坤坤, 350 with 坤坤 + 大运！小子.
+        const std::vector<std::string> sprint{"zsecret:大运！小子"},kunkun{"zsecret:坤坤"},both{"zsecret:坤坤","zsecret:大运！小子"};
+        near(m.catalog.resolve("zombie:投篮车僵尸",sprint).cost,250.,"catapult + 大运 = 250");
+        near(pvp83::ui_field("zombie:投篮车僵尸","cost",sprint),250.,"catapult + 大运 UI = 250");
+        near(m.catalog.resolve("zombie:投篮车僵尸",kunkun).cost,300.,"catapult + 坤坤 = 300");
+        near(pvp83::ui_field("zombie:投篮车僵尸","cost",kunkun),300.,"catapult + 坤坤 UI = 300");
+        near(m.catalog.resolve("zombie:投篮车僵尸",both).cost,350.,"catapult + 坤坤 + 大运 = 350");
+        near(pvp83::ui_field("zombie:投篮车僵尸","cost",both),350.,"catapult + 坤坤 + 大运 UI = 350");
         expect(m.catalog.at("zombie:钩索僵尸").metal.or_missing(false),"hook zombie metal flag");
         // Almanac wording sanity checks.
         auto desc=[](const char* id){return py_str(rd(pm_catalog::f_actual_card(Args{V(id),V::list()}),V("description")));};
@@ -68,7 +77,8 @@ J pvp83r2_checks(){
         expect(desc("zsecret:豌豆").find("二段跳")==std::string::npos&&brief("zsecret:豌豆").find("二段跳")==std::string::npos,"豌豆 desc");
         expect(desc("zsecret:威压").find("豌豆")==std::string::npos,"威压 desc");
         expect(desc("zombie:钩索僵尸").find("钩子")!=std::string::npos&&desc("zsecret:船锚").find("钩子")!=std::string::npos,"hook desc");
-        return J{{"balance_cards",8},{"multi_blue_surcharge",75},{"athlete_factor",1.5}};
+        expect(desc("zsecret:坤坤").find("300")!=std::string::npos,"坤坤 desc");
+        return J{{"balance_cards",9},{"multi_blue_surcharge",75},{"athlete_factor",1.5}};
     }));
 
     // 2) 补光秘籍: shoveling a plant (normal or basin) NEVER triggers supplement sun; zombie kill DOES.
@@ -328,6 +338,94 @@ J pvp83r2_checks(){
             expect(deploy("zombie:路障僵尸").empty(),"duel second card wrongly locked by IZ interval");
         }
         return J{{"iz_pool_isolated",true},{"iz_interval_seconds",2.0},{"duel_isolated",true}};
+    }));
+
+    // 9) 投篮车僵尸: MUST NOT lock at 1 HP without zsecret:坤坤 (even when other zombie secrets are carried);
+    //    WITH zsecret:坤坤, still locks at 1 HP until basketballs finish.
+    rows.push_back(scenario("83r2.catapult_no_lock_without_kunkun",[](){
+        // Case A: Zombie carries another secret (zsecret:加急), NO 坤坤 -> fatal hit kills catapult immediately.
+        {
+            Fixture f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:投篮车僵尸","zsecret:加急"}));
+            auto& m=*f.match;
+            auto cart=f.zombie("投篮车僵尸",1600.);
+            expect(cart->protection.basketball.or_missing(0.)>0.,"cart starts with basketballs");
+            const double dmg=m.battle.protection.amount({cart->body.hp,cart->body.hand,cart->source,cart->protection},cart->body.hp+500.);
+            expect(dmg>=cart->body.hp,"catapult wrongly locked without 坤坤: dmg="+std::to_string(dmg)+" hp="+std::to_string(cart->body.hp));
+            expect(!cart->protection.locked.or_missing(false),"catapult locked flag set without 坤坤");
+        }
+        // Case B: Zombie carries zsecret:坤坤 -> fatal hit locks at 1 HP until basketballs reach 0.
+        {
+            Fixture f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:投篮车僵尸","zsecret:坤坤"}));
+            auto& m=*f.match;
+            auto cart=f.zombie("投篮车僵尸",1600.);
+            const double hp=cart->body.hp;
+            const double dmg=m.battle.protection.amount({cart->body.hp,cart->body.hand,cart->source,cart->protection},hp+500.);
+            near(hp-dmg,1.,"坤坤 failed to lock catapult at 1 HP");
+            expect(cart->protection.locked.or_missing(false),"坤坤 locked flag missing");
+            cart->body.hp=1.;
+            cart->protection.basketball.set(0.);
+            m.zruntime.step(1./30.);
+            expect(cart->protection.lock_done&&!cart->protection.locked.present(),"坤坤 lock did not clear after basketballs");
+            const double lethal=m.battle.protection.amount({cart->body.hp,cart->body.hand,cart->source,cart->protection},50.);
+            expect(lethal>=1.,"catapult stayed locked after lock_done");
+        }
+        return J{{"without_kunkun_locked",false},{"with_kunkun_locked",true}};
+    }));
+
+    // 10) Dual rally flags & non-following units (ordinary Snowman blue/command, Headhunt Snowman, Bungee, 2v2 team KunKun).
+    rows.push_back(scenario("83r2.dual_rally_non_following_units",[](){
+        // (a) Ordinary Snowman respects per-unit blue flag and command override in dual_rally.
+        {
+            Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑","zombie:雪人僵尸","zombie:飞贼僵尸","zombie:稻草人"}));
+            auto& m=*f.match;m.commands.shared=PathMode::attack_plants;int seq=200;
+            const auto send=[&](J cmd){cmd["seq"]=++seq;return m.inputs.apply(Seat::zombie,decode_command(cmd));};
+            auto nut=f.plant("坚果",1512.);(void)nut;
+            auto yeti=f.zombie("雪人僵尸",1600.);
+            auto bungee=f.zombie("飞贼僵尸",1650.);
+            auto scarecrow=f.zombie("稻草人",1700.);
+            expect(RallyPoints::can_group(m.battle,yeti),"ordinary snowman should be groupable");
+            expect(!RallyPoints::can_group(m.battle,bungee),"bungee must not be groupable");
+            expect(!RallyPoints::can_group(m.battle,scarecrow),"scarecrow must not be groupable");
+            // Blue flag only + yeti assigned to blue -> gate() treats yeti as ordered (no nearest-plant override)!
+            expect(send({{"type","rally"},{"color","blue"},{"x",1900},{"y",930}}).empty(),"place blue flag");
+            expect(send({{"type","rally_group"},{"color","blue"},{"units",{yeti->source.id.get()}}}).empty(),"group yeti blue");
+            m.september.gate(yeti);
+            expect(!yeti->content.yeti_tracking.present(),"ordinary snowman on blue flag must not override to nearest plant");
+            m.september.finish(yeti);
+            expect(m.rally_destination(yeti).has_value(),"ordinary snowman on blue flag missing destination");
+            // Red flag placed + yeti switched to command -> gate() chases nearest plant (not ordered by red flag)!
+            expect(send({{"type","rally"},{"color","red"},{"x",900},{"y",930}}).empty(),"place red flag");
+            expect(send({{"type","rally_group"},{"color","command"},{"units",{yeti->source.id.get()}}}).empty(),"group yeti command");
+            m.september.gate(yeti);
+            expect(yeti->content.yeti_tracking.present(),"command snowman must chase nearest plant even with red flag active");
+            m.september.finish(yeti);
+            expect(!m.rally_destination(yeti).has_value(),"command snowman must not have rally destination");
+            expect(!m.rally_destination(bungee).has_value()&&!m.rally_destination(scarecrow).has_value(),"non-following units must have no rally destination");
+        }
+        // (b) Headhunt Snowman (斩首行动): never groupable and never stops at a rally flag.
+        {
+            Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑","zombie:雪人僵尸","zsecret:斩首行动"}));
+            auto& m=*f.match;int seq=300;
+            const auto send=[&](J cmd){cmd["seq"]=++seq;return m.inputs.apply(Seat::zombie,decode_command(cmd));};
+            auto head=f.zombie("雪人僵尸",1600.);
+            expect(head->content.headhunt.or_missing(false),"headhunt flag missing");
+            expect(!RallyPoints::can_group(m.battle,head),"headhunt snowman must not be groupable");
+            expect(send({{"type","rally"},{"color","red"},{"x",1600},{"y",930}}).empty(),"red flag on headhunt");
+            expect(!m.rally_destination(head).has_value(),"headhunt snowman got rally destination");
+            expect(!m.snapshot_json(false)["rally_groups"].contains(head->source.id.get()),"headhunt snowman leaked into rally_groups");
+        }
+        // (c) 2v2 team-shared 坤坤: zombie carries 坤坤, zombie2 deploys catapult -> still ignores rally & follow!
+        {
+            J d=decks({"plant:坚果"},{"zombie:脑光墓碑","zombie:投篮车僵尸","zsecret:坤坤"});
+            d["plant2"]={"plant:坚果"};
+            d["zombie2"]={"zombie:脑光墓碑","zombie:普通僵尸"};
+            Fixture f(d,J{{"mode","duo"}});auto& m=*f.match;
+            auto cart=f.zombie("投篮车僵尸",1600.);cart->source.seat=Seat::zombie2;
+            m.hero_flags.by_seat[seat_index(Seat::zombie2)]=Point{1600.,930.};
+            expect(!RallyPoints::can_group(m.battle,cart),"2v2 teammate 坤坤 catapult must not be groupable");
+            expect(!m.rally_destination(cart).has_value(),"2v2 teammate 坤坤 catapult got rally destination");
+        }
+        return J{{"ordinary_snowman_dual_rally",true},{"headhunt_excluded",true},{"bungee_excluded",true},{"duo_team_kunkun_excluded",true}};
     }));
 
     return rows;

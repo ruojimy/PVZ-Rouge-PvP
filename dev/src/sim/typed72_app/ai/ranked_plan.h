@@ -15,6 +15,7 @@
 #include "sim/typed72_app/ai_planner_r22.h"
 #include <array>
 #include <cmath>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -61,6 +62,9 @@ inline bool parse_side(const Json& s,const std::array<const char*,N>& names,std:
 }
 
 inline Offsets from_policy(const Json& policy){
+    if(policy.is_object() && policy.contains("enabled_heads") && !seat_policy::head_enabled(policy,"plan")){
+        Offsets disabled;disabled.source="disabled";return disabled;
+    }
     if(!policy.is_object() || !policy.contains("plan"))return builtin();
     const auto& p=policy.at("plan");
     if(!p.is_object() || !p.contains("format") || p.at("format")!=kFormat)return builtin();
@@ -74,7 +78,17 @@ inline Offsets from_policy(const Json& policy){
 }
 
 inline const Offsets& installed(){
-    static const Offsets offsets=from_policy(seat_policy::installed());
+    static std::mutex mu;
+    static uint64_t cached_gen=0;
+    static Offsets offsets;
+    const uint64_t g=seat_policy::generation();
+    if(cached_gen!=g){
+        std::lock_guard<std::mutex> lock(mu);
+        if(cached_gen!=g){
+            offsets=from_policy(seat_policy::installed());
+            cached_gen=g;
+        }
+    }
     return offsets;
 }
 

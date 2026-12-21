@@ -118,10 +118,14 @@ def render(text, catalog, balance):
             else:
                 anchor = list(re.finditer(r'^d\.' + table + r'\.emplace\(.*\);$', rest, re.M))[-1]
                 rest = rest[:anchor.end()] + '\n' + row + rest[anchor.end():]
-    # PvP83 r2: keep athlete HP factor in sync with zombie_secret_catalog.HP_FACTOR.
+    # PvP83 r2: keep athlete HP factor and 坤坤 cost set in sync with zombie_secret_catalog.
     rest = rest.replace(
         'd.zombie_hp_factor.push_back({"体育生",{{"zombie:撑杆跳僵尸",1.25},{"zombie:橄榄球僵尸",1.25},{"zombie:黑撑杆僵尸",1.25},{"zombie:黑橄榄僵尸",1.25}}});',
         'd.zombie_hp_factor.push_back({"体育生",{{"zombie:撑杆跳僵尸",1.5},{"zombie:橄榄球僵尸",1.5},{"zombie:黑撑杆僵尸",1.5},{"zombie:黑橄榄僵尸",1.5}}});',
+    )
+    rest = rest.replace(
+        'd.zombie_cost_set.push_back({"坤坤",{{"zombie:投篮车僵尸",350.0}}});',
+        'd.zombie_cost_set.push_back({"坤坤",{{"zombie:投篮车僵尸",300.0}}});',
     )
     return head + ''.join(cards) + rest
 
@@ -234,6 +238,12 @@ def main():
     })
     export_fields('catalog', tables)
     export_fields('almanac_text', {'NOTES': NOTES})
+    from pvp72_sources import zombie_secret_catalog as zsc
+    export_fields('zombie_secret_catalog', {
+        'COST_SET': {'坤坤': zsc.COST_SET['坤坤']},
+        'HP_FACTOR': {'体育生': zsc.HP_FACTOR['体育生']},
+        'ZOMBIE_SECRETS': {'坤坤': zsc.ZOMBIE_SECRETS['坤坤']},
+    })
     if a.check:
         if out != text: raise SystemExit('cold_catalog_data.cpp is not in sync with the PvP75 Python catalog')
         if v_out != v_text: raise SystemExit('pm_catalog.cpp PvP75 block is not in sync with the Python catalog')

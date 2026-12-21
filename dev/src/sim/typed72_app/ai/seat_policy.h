@@ -139,15 +139,41 @@ struct Monitor {
         for(auto& n:f)n=clamp(n);
         return f;
     }
+    static std::vector<double> run_layers(const J& layers,const std::vector<double>& input){
+        std::vector<double> cur=input,next;
+        for(const auto& layer:layers){
+            const auto& w=layer.at("weights");
+            const auto& b=layer.at("bias");
+            const std::string act=layer.value("activation",std::string("tanh"));
+            next.resize(w.size());
+            for(size_t o=0;o<w.size();++o){
+                double acc=b.at(o).get<double>();
+                const auto& row=w.at(o);
+                for(size_t i=0;i<cur.size();++i)acc+=cur[i]*row.at(i).get<double>();
+                next[o]=seat_policy::activate(acc,act);
+            }
+            cur.swap(next);
+        }
+        return cur;
+    }
     int policy(const J& model,const std::vector<double>& x,const std::array<Candidate,4>& a) const {
         const auto& mean=model.at("mean");const auto& scale=model.at("scale");
+        int pick=0;double best=model.at("margin").get<double>();
+        if(model.contains("layers")){
+            std::vector<double> z(x.size());
+            for(size_t i=0;i<x.size();++i)z[i]=std::clamp((x[i]-mean.at(i).get<double>())/scale.at(i).get<double>(),-4.,4.);
+            const auto logits=run_layers(model.at("layers"),z);
+            for(int k=1;k<4;++k)if(a[k].valid&&size_t(k-1)<logits.size()){
+                if(logits[size_t(k-1)]>best){pick=k;best=logits[size_t(k-1)];}
+            }
+            return pick;
+        }
         std::vector<double> hidden=model.at("b1").get<std::vector<double>>();
         for(size_t i=0;i<x.size();++i){
             const double z=std::clamp((x[i]-mean.at(i).get<double>())/scale.at(i).get<double>(),-4.,4.);
             for(size_t j=0;j<hidden.size();++j)hidden[j]+=z*model.at("w1").at(i).at(j).get<double>();
         }
         for(auto& n:hidden)n=std::tanh(n);
-        int pick=0;double best=model.at("margin").get<double>();
         for(int k=1;k<4;++k)if(a[k].valid){
             double value=model.at("b2").at(k-1).get<double>();
             for(size_t j=0;j<hidden.size();++j)value+=hidden[j]*model.at("w2").at(j).at(k-1).get<double>();
@@ -357,6 +383,13 @@ inline Frame observe(const ai::View& v){
     return a;
 }
 inline double score(const J& net,const Vec& v){
+    if(net.contains("layers")){
+        if(v.size()!=net.at("mean").size())throw std::runtime_error("squad feature dimension mismatch");
+        Vec z(v.size());
+        for(size_t i=0;i<v.size();++i)z[i]=std::clamp((v[i]-net["mean"][i].get<double>())/net["scale"][i].get<double>(),-4.,4.);
+        const auto out=Monitor::run_layers(net.at("layers"),z);
+        return out.at(0)+net.value("offset",0.);
+    }
     const auto& w=net.at("w");Vec hidden=net.at("bias").get<Vec>();
     if(v.size()!=w.size())throw std::runtime_error("squad feature dimension mismatch");
     for(size_t i=0;i<v.size();++i){

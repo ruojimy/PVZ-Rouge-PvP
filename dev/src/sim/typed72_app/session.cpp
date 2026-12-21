@@ -212,11 +212,19 @@ public:
         if(layer=="r22"){
             const auto& policy=seat_policy::installed();
             if(!policy.is_null()){
-                if(!slot->monitor)slot->monitor.emplace(owner);
+                const char* event_head=side==Seat::plant?"plant":"spawn";
+                const bool use_event=policy.contains(event_head)&&seat_policy::head_enabled(policy,event_head);
+                const bool use_flags=side==Seat::zombie&&policy.contains("flags")&&seat_policy::head_enabled(policy,"flags");
+                const bool iz_deploy=m.battle.solo.izombie()&&side==Seat::zombie;
                 const auto emit=[&](const seat_ai::J& cmd){return seat_ai::dispatch(slot->send,cmd);};
-                slot->monitor->before(*this,view,policy.at(side==Seat::plant?"plant":"spawn"),policy_seed_,emit);
-                if(side==Seat::zombie)slot->flags.before(this->tick(),view,policy.at("flags"),emit);
-                if(m.battle.solo.izombie() && side==Seat::zombie && view.time>=slot->campaign_deploy_at){
+                if(use_event||iz_deploy){
+                    if(!slot->monitor)slot->monitor.emplace(owner);
+                }
+                if(use_event)slot->monitor->before(*this,view,policy.at(event_head),policy_seed_,emit);
+                else if(slot->monitor){slot->monitor->suppress_deploy=false;slot->monitor->override_move=false;}
+                if(use_flags)slot->flags.before(this->tick(),view,policy.at("flags"),emit);
+                else slot->flags.enabled=false;
+                if(iz_deploy && view.time>=slot->campaign_deploy_at){
                     slot->campaign_deploy_at=view.time+1.;
                     const auto* me=view.player("zombie");const auto* foe=view.player("plant");
                     if(me && foe && me->hp>0 && !me->absent){
@@ -226,7 +234,7 @@ public:
                             slot->monitor->deploy(view,*foe,options[1],emit);
                     }
                 }
-                ctl->log.v["policy_decisions"]=double(slot->monitor->decisions);
+                ctl->log.v["policy_decisions"]=slot->monitor?double(slot->monitor->decisions):0.;
             }
         }
         if(!slot->bound){

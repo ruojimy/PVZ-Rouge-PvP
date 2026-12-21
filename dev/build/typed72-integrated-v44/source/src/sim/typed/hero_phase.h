@@ -14,17 +14,25 @@ struct RallyPoints {
         if(double_rally(mode)&&seat==Seat::zombie2)return by_seat[seat_index(Seat::zombie2)];
         return separate_zombie_commands(mode)?by_seat.at(seat_index(seat.value_or(Seat::zombie))):shared;
     }
-    static bool can_group(const TypedBattleState& world,const ZombieRef& ref){
-        if(!ref)return false;
-        const auto& z=*ref;
+    static bool team_has_secret(const TypedBattleState& world,std::string_view secret){
+        for(const Seat s:{Seat::zombie,Seat::zombie2}){
+            const auto& player=world.heroes.players[seat_index(s)];
+            if(player&&std::find(player->secrets.begin(),player->secrets.end(),secret)!=player->secrets.end())return true;
+        }
+        return false;
+    }
+    static bool can_group_body(const TypedBattleState& world,const CombatZombie& z){
         if(z.body.hp<=0.||z.body.ash.present()||z.terraria||z.orphan_barrel||z.protection.grave||z.protection.hero||
-           z.source.charmed.present()||world.heroes.owner(source_ref(ref))!=Seat::zombie||z.source.content.or_missing("")=="抓人草触手")return false;
+           z.source.charmed.present()||z.source.content.or_missing("")=="抓人草触手")return false;
+        if(z.content.headhunt.or_missing(false)||z.body.kind=="飞贼僵尸")return false;
         const auto card=z.protection.card.or_missing("");
         if(card=="zombie:稻草人"||card=="zombie:克苏鲁之仆")return false;
-        const auto seat=z.source.seat.value_or(Seat::zombie);
-        const auto& player=world.heroes.players[seat_index(seat)];
-        return z.protection.card.or_missing("")!="zombie:投篮车僵尸"||!player||
-            std::find(player->secrets.begin(),player->secrets.end(),"zsecret:坤坤")==player->secrets.end();
+        if(card=="zombie:投篮车僵尸"&&team_has_secret(world,"zsecret:坤坤"))return false;
+        return true;
+    }
+    static bool can_group(const TypedBattleState& world,const ZombieRef& ref){
+        if(!ref)return false;
+        return world.heroes.owner(source_ref(ref))==Seat::zombie&&can_group_body(world,*ref);
     }
     bool any(MatchMode mode,std::optional<Seat> seat)const{
         return for_owner(mode,seat).has_value()||(double_rally(mode)&&for_owner(mode,Seat::zombie2).has_value());

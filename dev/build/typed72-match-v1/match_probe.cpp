@@ -847,8 +847,9 @@ struct MatchProbe final:ContentPhaseProbe,RoomServices,CommandServices,NativeTic
         J out=J::object();for(const auto seat:tick_state.present)if(team_of(seat)==Seat::zombie)out[seat_name(seat)]=commands.by_seat[seat_index(seat)]==PathMode::follow_hero?"follow":"attack";return out;
     }
     std::optional<Point> rally_destination(const ZombieRef& unit)override{
+        if(!RallyPoints::can_group(battle,unit))return {};
         if(!double_rally(battle.mode))return ContentPhaseProbe::rally_destination(unit);
-        if(!RallyPoints::can_group(battle,unit)||!hero_flags.for_unit(battle.mode,*unit))return {};
+        if(!hero_flags.for_unit(battle.mode,*unit))return {};
         return path_banks.destination(hero_flags.bank(battle.mode,*unit),published.terrain.revision);
     }
     J seat_rallies()const{

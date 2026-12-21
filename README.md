@@ -1,27 +1,27 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP83 r2**（`1.6.0.83-typed.20261221-r2`）。Android versionCode 为 **1221101**。英文版为 PvP64。
+中文版最新正式版为 **PvP83 r3**（`1.6.0.83-typed.20261221-r3`）。Android versionCode 为 **1221102**。英文版为 PvP64。
 
 ## 下载
 
-[PvP83 r2 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.83-pvp83-r2) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP83 r3 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.83-pvp83-r3) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r2/PvZ-PvP-Native-20261221-pvp83-r2.zip) | 完整解压后运行「启动PvP.cmd」 |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r2/PvZ-PvP-Native-1.6.0.83-typed.20261221-r2-1221101-pvp83r2-20261221-a.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r2/develop-PvZ-PvP-Native-20261221-pvp83-r2.zip) | 源码、生成器、冻结生产阶段和配套验证 |
-| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r2/PvZ-PvP83-AI-r2.zip) | 适配 PvP83 r2 244 张卡池的选卡、禁卡与胜率模式局内策略，包含使用说明 |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r2/zh-SHA256SUMS.txt) | 核对上述四个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r3/PvZ-PvP-Native-20261221-pvp83-r3.zip) | 完整解压后运行「启动PvP.cmd」 |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r3/PvZ-PvP-Native-1.6.0.83-typed.20261221-r3-1221102-pvp83r3-20261221-a.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r3/develop-PvZ-PvP-Native-20261221-pvp83-r3.zip) | 源码、生成器、冻结生产阶段和配套验证 |
+| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r3/PvZ-PvP83-AI-r3.zip) | 合入 2026-12-21 新训练胜率模式选卡/禁卡模型与局内策略（附 `.sha256` 校验与热替换说明） |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.83-pvp83-r3/zh-SHA256SUMS.txt) | 核对上述四个包 |
 
-## PvP83 r2 更新
+## PvP83 r3 更新
 
-- **秘籍与机制调整**：补光秘籍铲除植物不再触发；多向红火三个前体额外阳光消耗由 +50 升至 +75；去除豌豆杂交 +25% 伤害加成（保留双头寻敌与无土栽培）；二手防具掉落持续时间延长至 60 秒；体育生提高四个前体 50% 生命与移速；狂暴新增 +25% 移速加成；立棍新增两种撑杆僵尸冷却缩短 25%；狂野舞步新增舞王僵尸冷却缩短 25%；僵尸豌豆秘籍不再禁止二段跳（撤销威压秘籍中的联动限制文案）；核对所有移速加成均为严格加算。
-- **数值与装备调整**：旋转芜菁 90 阳光；弹簧草 60 阳光；甜薯 60 秒冷却；冰冻生菜 20 秒冷却；三向射手 28 秒冷却；黑蹦蹦僵尸 175 脑光；矿工僵尸 25 脑光 / 24 秒冷却；史莱姆僵尸 32 秒冷却；钩索僵尸新增金属手持装备「钩子」（新增手持与磁力吸附居中两套贴图），被磁力菇或吸金磁吸走后失去技能（携带船锚秘籍也必须持有钩子才能发动）。
-- **合作与单机我是僵尸**：卡池与旧存档迁移均隔离气球僵尸与海陆空秘籍；放置僵尸间隔由 0 秒延长至 2 秒，对己方所有僵尸生效，且严格隔离不影响其他模式。
-- 完整改动（含 PvP83 r1 腐化/透视秘籍与数值）与验证范围见[版本说明](dev/更新说明-PvP83.md)和[验证摘要](docs/pvp83-r2-validation.json)。
+- **新训练 AI 模型合入**：在 7+7 胜率模式原生轮选与禁卡规则下完成协同训练与双边盲测门控（僵尸头 `r2b` 对基线 `warm-coev-best` 264 对盲测 `194:136`、净胜 `+58`，`p=3.58e-8`；对原线上 `r30` 植物 `218:105 (+113)`、僵尸 `252:232 (+20)`，超时率同步下降）。
+- **AI 包热替换解耦架构升级**：C++ 推理宿主支持 `pvz-ranked-fast-draft-2` 与 `pvz-seat-policy-v2` 动态隐元宽度/多层 `layers`、`shortlist_mode`（含 `"all_legal"` 全合法集打分）与确定性温度开关、`enabled_heads` 局内子头开关与无痛回退 `r22`、宽松规则兼容校验，以及 PC/Android 独立 AI 包 `.sha256` 完整性校验与不兼容自动回退内置默认包。
+- **数值、贴图与缺陷修复**：矿工僵尸调整为 `40` 脑光 / `28` 秒冷却；投篮车僵尸基础 `200` 脑光、携带坤坤秘籍 `300` 脑光、叠加大运再 `+50`（单大运 `250`、坤坤+大运 `350`）；钩索僵尸更换为普通弯铁钩像素贴图（手持末端对齐手掌、左右镜像与吸附居中一致）；修复投篮车僵尸未带坤坤也能锁 1 血的 Bug；修复双召集旗帜与不跟随单位（2v2 团队共享坤坤、斩首行动雪人、普通雪人蓝旗、飞贼僵尸）的 4 处联动问题。
+- 完整改动（含 PvP83 r2/r1）与验证范围见[版本说明](dev/更新说明-PvP83.md)和[验证摘要](docs/pvp83-r3-validation.json)。
 
-PvP83 r2 作为小版本更新，在当前生产二进制上完成了 14 组共 601 个定向场景（含 `pvp83r2` 全 20 项需求核验与 `pvp83` 等回归组）、Windows 成包与本机启动冒烟，以及 Android 同签名覆盖升级条件与逐资源校验（承接 PvP83 r1 204/204 模块全量回归基线）；未完成 Android 真机手动试玩及产品验收。
+PvP83 r3 在当前生产二进制上完成了 15 组共 607 个定向场景（含新增 `pvp83r3` AI 热替换宿主验证、`pvp83r2` 与 `pvp83` 等全部回归组）、Windows 成包与本机启动冒烟，以及 Android 同签名覆盖升级条件与逐资源校验（承接 PvP83 r1 204/204 模块全量回归基线）；未完成 Android 真机手动试玩及产品验收。
 
 ## 神经网络 AI 研究
 
@@ -33,7 +33,7 @@ PvP83 r2 作为小版本更新，在当前生产二进制上完成了 14 组共 
 
 ## 源码与升级
 
-`dev/` 对应 PvP83 r2 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP83.json](dev/MANIFEST-PvP83.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP83 r3 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP83.json](dev/MANIFEST-PvP83.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

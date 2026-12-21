@@ -175,7 +175,7 @@ void SeatPathTracking::switch_for(const CombatZombie& unit,std::span<const Seat>
 }
 void SeatPathTracking::select_rally(const CombatZombie& unit){
     restore_rally();
-    if(unit.source.charmed.present() || !flags_.for_unit(world_.mode,unit))return;
+    if(!RallyPoints::can_group_body(world_,unit) || !flags_.for_unit(world_.mode,unit))return;
     const auto& bank=(separate_zombie_commands(world_.mode)||double_rally(world_.mode))?rally_seats_[seat_index(flags_.bank(world_.mode,unit).value_or(Seat::zombie))]:shared_rally_;
     if(bank && rally_base_)restore_chase(bank->path.chase);
 }

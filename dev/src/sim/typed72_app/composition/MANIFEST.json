@@ -1214,8 +1214,8 @@
    "production_changes": []
   },
   "match_probe.cpp": {
-   "source_sha256": "2a7c15d0e2deba6a0482b8089a4d040bdf2f9f3c3ede362b749f19e6bacc40d7",
-   "generated_sha256": "0f9abfd11afcdab23e22714b0173f6944a88965caf34243bfd6678b07c70fb76",
+   "source_sha256": "4f8e582ed4387b5cf29c8d1ed1314e595d1f1c4a2cc1d1fef1ca37c3e9157e09",
+   "generated_sha256": "8ab8d54f55fbd7572b626e881b119c540f6802b6f1171aaa29c4ff99f8aeb7aa",
    "removed": [
     "spawn_events.push_back({\"black_armor\",name});",
     "spawn_events.push_back({\"spawn_blocked\",card});"

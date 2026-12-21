@@ -1033,7 +1033,8 @@ PVP83R2_COSTS = {
     "plant:旋转芜菁": 90,
     "plant:弹簧草": 60,
     "zombie:黑蹦蹦僵尸": 175,
-    "zombie:矿工僵尸": 25,
+    "zombie:矿工僵尸": 40,
+    "zombie:投篮车僵尸": 200,
 }
 for _id, _price in PVP83R2_COSTS.items():
     CARDS[_id]["cost"] = COSTS[_id] = _price
@@ -1046,7 +1047,7 @@ PLANT_COOLDOWNS.update(PVP83R2_PLANT_COOLDOWNS)
 for _id, _seconds in PVP83R2_PLANT_COOLDOWNS.items():
     CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
 PVP83R2_ZOMBIE_COOLDOWNS = {
-    "zombie:矿工僵尸": 24,
+    "zombie:矿工僵尸": 28,
     "zombie:史莱姆僵尸": 32,
 }
 ZOMBIE_COOLDOWNS.update(PVP83R2_ZOMBIE_COOLDOWNS)

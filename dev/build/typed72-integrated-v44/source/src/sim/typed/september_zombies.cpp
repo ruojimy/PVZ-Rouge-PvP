@@ -15,7 +15,7 @@ bool garbage(const CombatZombie& unit) {
 }
 bool SeptemberZombies::ordered(const ZombieRef& unit)const {
     return commands_.for_owner(world_.mode,unit->source.seat)==PathMode::follow_hero ||
-        rallies_.for_owner(world_.mode,unit->source.seat).has_value();
+        rallies_.for_unit(world_.mode,*unit).has_value();
 }
 void SeptemberZombies::chase(const ZombieRef& unit,const std::shared_ptr<Motion>& goal,SeptemberPathKey key,
                             const std::shared_ptr<Motion>& tracking_goal) {

@@ -29,8 +29,7 @@ bool ContentZombies::idle_for(CombatZombie& unit,double ticks)const {
 }
 bool ContentZombies::kunkun(const CombatZombie& unit)const {
     if(unit.source.charmed.present()||!named(unit.protection.card,"zombie:投篮车僵尸"))return false;
-    const auto seat=unit.source.seat.value_or(Seat::zombie);const auto& player=world_.heroes.players.at(seat_index(seat));
-    return player&&std::find(player->secrets.begin(),player->secrets.end(),"zsecret:坤坤")!=player->secrets.end();
+    return RallyPoints::team_has_secret(world_,"zsecret:坤坤");
 }
 bool ContentZombies::rally(const CombatZombie& unit)const {
     return rally_.for_unit(world_.mode,unit).has_value();

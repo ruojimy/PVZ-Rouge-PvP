@@ -88,7 +88,7 @@ J catalog(){
             near(with-base,50.,std::string(key)+" 大运 surcharge");out[key]={base,with};
         }
         const std::vector<std::string> both{"zsecret:大运！小子","zsecret:坤坤"};
-        near(m.catalog.resolve("zombie:投篮车僵尸",both,{},false).cost,400.,"坤坤 350 + 大运 50");
+        near(m.catalog.resolve("zombie:投篮车僵尸",both,{},false).cost,350.,"坤坤 300 + 大运 50");
         // V (UI) catalogue agrees.
         const V secrets=V::list({V("zsecret:大运！小子")});
         for(const char* key:{"zombie:投篮车僵尸","zombie:小鬼炮"})

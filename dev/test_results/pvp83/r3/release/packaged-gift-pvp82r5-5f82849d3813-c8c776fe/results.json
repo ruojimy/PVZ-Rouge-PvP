@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "name": "pvp82r5",
+      "evidence": [
+        {
+          "id": "82r5.pack_plan_installed",
+          "revision": "draft-value-pvp83r3-p_base_kept-z_r2b-20261221",
+          "source": "pack",
+          "passed": true
+        },
+        {
+          "id": "82r5.ranked_both_seats",
+          "zombie_ratios": [
+            1.0395625503474513,
+            1.0609874170052263,
+            1.107604970571425,
+            1.0590793574234165,
+            0.92505692761117,
+            0.9252419574990642,
+            1.0287042494091854,
+            1.1027422146092711,
+            1.139853790233508,
+            0.90384264410209,
+            1.0320013755956459
+          ],
+          "scaled": 11,
+          "time": 0.1,
+          "passed": true
+        },
+        {
+          "id": "82r5.unranked_unchanged",
+          "plant": 12,
+          "zombie": 11,
+          "passed": true
+        },
+        {
+          "id": "82r5.plan_parse",
+          "cases": 10,
+          "passed": true
+        },
+        {
+          "id": "82r5.plan_phases",
+          "checked": [
+            {
+              "time": 50.0,
+              "row": 0
+            },
+            {
+              "time": 299.9,
+              "row": 1
+            },
+            {
+              "time": 300.0,
+              "row": 2
+            },
+            {
+              "time": 900.0,
+              "row": 2
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

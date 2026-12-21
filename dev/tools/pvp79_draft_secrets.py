@@ -35,22 +35,31 @@ def extend(bundle, preserve_existing=False):
         raise ValueError("Draft vocabulary differs by more than the supported secrets")
     for side in ("plant", "zombie"):
         head = bundle[side]
-        if (len(head["cards"]) != len(old_keys) + 1 or len(head["prior"]) != len(old_keys)
-                or len(head["coverage"]) != len(old_keys) or any(len(row) != 96 for row in head["cards"])):
-            raise ValueError(f"Invalid wave08 {side} head dimensions")
+        hidden = len(head["cards"][0]) if head.get("cards") else 0
+        if (hidden == 0 or len(head["cards"]) != len(old_keys) + 1
+                or any(len(row) != hidden for row in head["cards"])):
+            raise ValueError(f"Invalid draft {side} card embedding dimensions")
+        has_prior = "prior" in head
+        has_cov = "coverage" in head
+        if (has_prior and len(head["prior"]) != len(old_keys)) or (has_cov and len(head["coverage"]) != len(old_keys)):
+            raise ValueError(f"Invalid draft {side} prior/coverage dimensions")
         embeddings = dict(zip(old_keys, head["cards"][:-1]))
-        priors = dict(zip(old_keys, head["prior"]))
-        coverage = dict(zip(old_keys, head["coverage"]))
+        priors = dict(zip(old_keys, head["prior"])) if has_prior else None
+        coverage = dict(zip(old_keys, head["coverage"])) if has_cov else None
         for key, weights in MIXES.items():
             if preserve_existing and key in embeddings:
                 continue
             embeddings[key] = [_sum(value * weights[parent] for parent, value in zip(weights, column))
                                for column in zip(*(embeddings[parent] for parent in weights))]
-            priors[key] = _sum(priors[parent] * weight for parent, weight in weights.items())
-            coverage[key] = True
+            if priors is not None:
+                priors[key] = _sum(priors[parent] * weight for parent, weight in weights.items())
+            if coverage is not None:
+                coverage[key] = True
         head["cards"] = [embeddings[key] for key in keys] + [head["cards"][-1]]
-        head["prior"] = [priors[key] for key in keys]
-        head["coverage"] = [coverage[key] for key in keys]
+        if priors is not None:
+            head["prior"] = [priors[key] for key in keys]
+        if coverage is not None:
+            head["coverage"] = [coverage[key] for key in keys]
     bundle["build"] = read(DATA / "__init__.json")["BUILD"]
     bundle["keys"] = keys
     bundle["sides"] = [catalog[key]["side"] for key in keys]
@@ -63,7 +72,7 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, default=MODEL)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    result = extend(read(args.source))
+    result = extend(read(args.source), preserve_existing=True)
     policy = read(POLICY)
     policy_out = dict(policy, draft=extend(dict(policy["draft"]), preserve_existing=True))
     if args.check:
