@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "name": "pvp83r3",
+      "evidence": [
+        {
+          "id": "83r3.trained_model_and_sha256",
+          "revision": "draft-value-pvp83r4-p_base_kept-z_B3-20261223",
+          "build": "1.6.0.83-typed.20261223-r4",
+          "sha256": "91d91f87d3faefab019ad2da5137ef45c57ef4b8ef99bb1eefc55b83fd0e30a9",
+          "keys": 244,
+          "passed": true
+        },
+        {
+          "id": "83r3.dynamic_draft_v2_modes",
+          "hidden": 16,
+          "pick_all": "plant:k28",
+          "pick_pk": "plant:k01",
+          "temp_sample": "plant:k28",
+          "passed": true
+        },
+        {
+          "id": "83r3.dynamic_battle_v2_and_enabled_heads",
+          "pick": 3,
+          "flag_score": 0.75,
+          "plan_source": "disabled",
+          "passed": true
+        },
+        {
+          "id": "83r3.hot_swap_sha256_and_fallback",
+          "ext_sha256": "0d3089858086c073dd465531a309c5ab74e866b8cc454462b9dd48e04720129b",
+          "fallback_revision": "draft-value-pvp83r4-p_base_kept-z_B3-20261223",
+          "rejected_B": "sidecar sha256 mismatch",
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

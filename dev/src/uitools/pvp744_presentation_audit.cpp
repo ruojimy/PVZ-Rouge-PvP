@@ -1,5 +1,6 @@
 #include "pvp742_guest_memory_fixture.h"
 #include "ui/gen/pm_presentation.h"
+#include "ui/hand/presentation_blend.h"
 using namespace pvz;
 using namespace pvz::guest_memory_audit;
 namespace {
@@ -38,5 +39,54 @@ int main(int argc,char** argv){
     test("large_gap_and_reverse_time_snap",[]{Fixture f;*f.now=11.;f.accept(frame(2./30.,20.));f.expect_x(20.);f.accept(frame(0.,0.));f.expect_x(0.);});
     test("ring_seam_uses_short_path",[]{Fixture f;callm(f.presentation,SY("clear"),Args{});*f.now=20.;f.accept(frame(0.,958.));*f.now=20.02;f.accept(frame(1./30.,2.));*f.now=20.02+1./60.;const double x=f.x();require(std::min(std::abs(x),std::abs(x-960.))<1e-7,"seam took the long path");});
     test("guest_normal_latency_duplicate_and_teleport",[]{Fixture f;callm(f.presentation,SY("clear"),Args{});auto a=frame(0.,0.);a["mode"]="guest";a["pacing"]["slow"]=false;*f.now=30.;f.accept(a);a["battle"]=frame(1./30.,10.)["battle"];*f.now=30.02;f.accept(a);*f.now=30.03;f.accept(a);f.expect_x(3.);a["battle"]=frame(2./30.,300.)["battle"];f.accept(a);f.expect_x(300.);});
-    std::ofstream(u8p(argv[1]))<<J{{"passed",failed==0},{"checks",checks}}.dump(2);return failed?1:0;
+    const bool enhanced=pressure741::blend::enabled();
+    test("guest_sparse_snapshot_interpolation",[&]{
+        Fixture f;
+        callm(f.presentation,SY("clear"),Args{});
+        auto a=frame(0.,0.);a["pacing"]["slow"]=false;
+        *f.now=30.;f.accept(a);
+        a["battle"]=frame(.12,48.)["battle"];
+        *f.now=30.12;f.accept(a);
+        *f.now=30.21;f.expect_x(enhanced?36.:48.);
+        *f.now=30.25;f.expect_x(48.);
+        *f.now=30.28;a["battle"]=frame(.35,90.)["battle"];f.accept(a);f.expect_x(90.);
+    });
+    test("slow_authority_extends_short_tick_without_extrapolation",[&]{
+        Fixture f;
+        *f.now=10.14;f.accept(frame(2./30.,34.));
+        *f.now=10.20;f.expect_x(enhanced?22.:34.);
+        *f.now=10.28;f.expect_x(34.);
+    });
+    test("burst_reserve_then_recovery",[&]{
+        Fixture f; auto normal=[](double t,double x){auto a=frame(t,x); a["pacing"]["slow"]=false;return a;};
+        *f.now=20.;f.accept(normal(0.,0.));
+        *f.now=20.08;f.accept(normal(.05,10.));
+        *f.now=20.10;f.accept(normal(.10,20.));
+        if(enhanced)require(std::abs(getattr(f.presentation,SY("duration")).num()-.071)<1e-6,"reserve");
+        *f.now=20.18;f.expect_x(20.);
+        *f.now=20.20;f.accept(normal(.20,30.));
+        *f.now=20.25;f.accept(normal(.25,40.));
+        require(std::abs(getattr(f.presentation,SY("duration")).num()-.05)<1e-6,"reserve should clear");
+    });
+    J bench=J::array();
+    for(const int moving:{0,60,240}){
+        Fixture f;
+        auto world=[&](double t,double x){
+            auto v=frame(t,x);auto& b=v["battle"];
+            for(int i=0;i<240;++i){
+                const auto id="u"+std::to_string(i);const double px=i+(i<moving?x:0.);
+                b["units"].push_back({{"id",id},{"x",px},{"y",0},{"hp",100}});
+                b["native_frame"]["positions"][id]={px,0};
+            }
+            return v;
+        };
+        *f.now=20.;f.accept(world(0.,0.));*f.now=20.05;f.accept(world(.05,20.));*f.now=20.075;
+        const auto shown=f.sample();
+        require(std::abs(shown["battle"]["units"][1]["x"].get<double>()-(moving?10.:0.))<1e-6,"unit offset");
+        const auto start=std::chrono::steady_clock::now();
+        for(int i=0;i<300;++i)callm(f.presentation,SY("sample"),Args{f.current});
+        const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()/300.;
+        bench.push_back({{"moving",moving},{"sample_ms",ms}});
+    }
+    std::ofstream(u8p(argv[1]))<<J{{"passed",failed==0},{"checks",checks},{"blend",enhanced},{"bench",bench}}.dump(2);return failed?1:0;
 }

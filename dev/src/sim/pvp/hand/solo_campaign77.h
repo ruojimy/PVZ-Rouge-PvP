@@ -5,7 +5,7 @@
 #include <vector>
 namespace pvz::solo77 {
 using Keys=std::vector<std::string>;
-struct Card {std::string key,dependency;bool secret=false;int cost=0;};
+struct Card {std::string key,dependency;bool secret=false;int cost=0;Keys family{};};
 struct Pools {std::vector<Card> plants,zombies;Keys defenders,random_plants,random_zombies,team_maps;};
 const Pools& campaign_pools();
 struct Offer {std::string key;int price=0;bool sold=false;};

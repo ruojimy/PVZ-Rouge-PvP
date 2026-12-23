@@ -217,6 +217,12 @@ V f_validate_native_placement(const Args& A) {
     L_placed = py_or(L_copied, [&]() -> V { return L_card; });
     L_special = py::m_get(L_placed, SV("content"));
     L_hybrid_soil = py_and(V(py::in(SV("secret:豌豆杂交"), rd(L_player, SV("secrets")))), [&]() -> V { return V(py::in(rd(L_placed, SV("base_id")), V::tuple({SV("plant:豌豆射手"), SV("plant:寒冰射手"), SV("plant:双发射手"), SV("plant:机枪射手"), SV("plant:裂荚射手"), SV("plant:原始豌豆射手")}))); });
+    const V terrain_rows=rd(pvz::getattr(L_native,SY("g")),SV("ditu"));
+    if(L_row+V(1.0)<py::len(terrain_rows)){
+        const V below=py::m_get(rd(rd(terrain_rows,L_row+V(1.0)),L_col),SV("方块"));
+        const V id=rd(L_placed,SV("base_id"));
+        if((below==SV("沙")&&id==SV("plant:仙人掌"))||(below==SV("雪")&&(id==SV("plant:冰冻生菜")||id==SV("plant:寒冰辣椒")||id==SV("plant:寒冰射手"))))L_hybrid_soil=V(true);
+    }
     L_special_legal = V(false);
     if ((L_special == SV("水盆"))) {
         if (((callm(L_native, SY("plants_at"), Args{L_row, L_col})).truthy() || !(callm(L_native, SY("accepts"), Args{SV("花盆"), L_row, L_col})).truthy())) {

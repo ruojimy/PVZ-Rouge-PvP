@@ -1,0 +1,260 @@
+{
+  "controls": "guest0 = first r4 interpolation without short-gap reserve, guest1 = r4 candidate with reserve. adopted0 = legacy pvp83 r3 sampling via PVP83_BLEND=0, adopted1 = full candidate",
+  "scope": "15 simulated seconds per schedule, 20 Hz snapshot producer, 60 Hz display. Constant horizontal motion; average delay relative to last received position. Production zlib packing, frame encoding/decoding, Receiver mock recv, same-stream coalescing, unpack_snapshot and presentation. No live socket, renderer, Android or Application merge_view; map prerequisite and sequence checks explicit. skip20 removes generated snapshots before sequence assignment.",
+  "passed": true,
+  "rows": [
+    {
+      "host_hz": 60,
+      "delivery": "steady",
+      "received": 300,
+      "decoded": 300,
+      "still_samples": [
+        0,
+        0
+      ],
+      "mean_delay_ms": [
+        33.31,
+        33.31
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "alternating",
+      "received": 300,
+      "decoded": 300,
+      "still_samples": [
+        296,
+        0
+      ],
+      "mean_delay_ms": [
+        38.38,
+        49.27
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "jitter",
+      "received": 299,
+      "decoded": 276,
+      "still_samples": [
+        163,
+        89
+      ],
+      "mean_delay_ms": [
+        41.29,
+        45.95
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "heavy",
+      "received": 299,
+      "decoded": 229,
+      "still_samples": [
+        252,
+        155
+      ],
+      "mean_delay_ms": [
+        40.92,
+        50.02
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "paired",
+      "received": 300,
+      "decoded": 151,
+      "still_samples": [
+        0,
+        0
+      ],
+      "mean_delay_ms": [
+        58.34,
+        58.34
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "triple",
+      "received": 300,
+      "decoded": 101,
+      "still_samples": [
+        535,
+        101
+      ],
+      "mean_delay_ms": [
+        25.47,
+        68.57
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "skip20",
+      "received": 239,
+      "decoded": 239,
+      "still_samples": [
+        173,
+        167
+      ],
+      "mean_delay_ms": [
+        37.36,
+        39.26
+      ]
+    },
+    {
+      "host_hz": 60,
+      "delivery": "outage",
+      "received": 210,
+      "decoded": 210,
+      "still_samples": [
+        297,
+        297
+      ],
+      "mean_delay_ms": [
+        21.59,
+        21.59
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "steady",
+      "received": 300,
+      "decoded": 300,
+      "still_samples": [
+        0,
+        0
+      ],
+      "mean_delay_ms": [
+        33.3,
+        33.3
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "alternating",
+      "received": 300,
+      "decoded": 300,
+      "still_samples": [
+        443,
+        0
+      ],
+      "mean_delay_ms": [
+        32.81,
+        50.53
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "jitter",
+      "received": 299,
+      "decoded": 276,
+      "still_samples": [
+        193,
+        90
+      ],
+      "mean_delay_ms": [
+        38.84,
+        44.84
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "heavy",
+      "received": 299,
+      "decoded": 229,
+      "still_samples": [
+        268,
+        166
+      ],
+      "mean_delay_ms": [
+        40.55,
+        48.68
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "paired",
+      "received": 300,
+      "decoded": 151,
+      "still_samples": [
+        0,
+        0
+      ],
+      "mean_delay_ms": [
+        58.34,
+        58.34
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "triple",
+      "received": 300,
+      "decoded": 101,
+      "still_samples": [
+        444,
+        101
+      ],
+      "mean_delay_ms": [
+        30.67,
+        68.52
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "skip20",
+      "received": 239,
+      "decoded": 239,
+      "still_samples": [
+        173,
+        167
+      ],
+      "mean_delay_ms": [
+        37.19,
+        39.3
+      ]
+    },
+    {
+      "host_hz": 30,
+      "delivery": "outage",
+      "received": 210,
+      "decoded": 210,
+      "still_samples": [
+        297,
+        297
+      ],
+      "mean_delay_ms": [
+        21.04,
+        21.04
+      ]
+    }
+  ],
+  "samples_per_scenario": 887,
+  "legacy": [
+    {
+      "moving": 0,
+      "sample_ms": 0.26403133333333334
+    },
+    {
+      "moving": 60,
+      "sample_ms": 0.255278
+    },
+    {
+      "moving": 240,
+      "sample_ms": 0.273534
+    }
+  ],
+  "candidate": [
+    {
+      "moving": 0,
+      "sample_ms": 0.024906
+    },
+    {
+      "moving": 60,
+      "sample_ms": 0.061610333333333336
+    },
+    {
+      "moving": 240,
+      "sample_ms": 0.15394933333333335
+    }
+  ]
+}

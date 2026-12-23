@@ -1167,13 +1167,13 @@ struct TempFile : PyObj {
 };
 struct TempDir : PyObj {
     std::string path;
-    ~TempDir() override { std::error_code ec; fs::remove_all(u8p(path), ec); }
+    ~TempDir() override { if(!path.empty()){ std::error_code ec; fs::remove_all(u8p(path), ec); } }
     const char* type_name() const override { return "TemporaryDirectory"; }
     V property(Sym n, bool& found) override { found = n.str() == "name"; return found ? V(path) : V(); }
     bool call_method(Sym name, const Args&, V& out) override {
         const std::string& n = name.str();
         if (n == "__enter__") { out = V(path); return true; }
-        if (n == "__exit__" || n == "cleanup") { std::error_code ec; fs::remove_all(u8p(path), ec); out = V(false); return true; }
+        if (n == "__exit__" || n == "cleanup") { if(!path.empty()){ std::error_code ec; fs::remove_all(u8p(path), ec); if(!ec)path.clear(); } out = V(false); return true; }
         return false;
     }
     V method(Sym name) override {
@@ -1254,9 +1254,21 @@ V tempfile2_module() {
         auto t = std::make_shared<TempDir>();
         std::string dir, prefix = "tmp";
         for (auto& [k, v] : a.kw) { if (k.str() == "dir" && !v.is_none()) dir = path_str(v); if (k.str() == "prefix" && !v.is_none()) prefix = v.str(); }
-        t->path = temp_name(dir, prefix, "");
-        fs::create_directories(u8p(t->path));
-        return V::inst(t);
+        // Only take cleanup ownership after exclusive creation. Never adopt an
+        // existing directory, even on a name collision or a permissions error.
+        try {
+            if(!dir.empty())fs::create_directories(u8p(dir));
+            for(int i=0;i<8;++i){
+                auto candidate=temp_name(dir,prefix,"");
+                if(fs::create_directory(u8p(candidate))){
+                    t->path=std::move(candidate);
+                    return V::inst(t);
+                }
+            }
+        }catch(const fs::filesystem_error& e){
+            throw PyError("OSError","无法创建临时目录，系统错误码 "+std::to_string(e.code().value()));
+        }
+        throw PyError("OSError","无法分配独立临时目录");
     });
     return m;
 }

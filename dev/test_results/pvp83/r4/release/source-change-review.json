@@ -1,0 +1,189 @@
+{
+  "baseline": "C:\\Users\\xiech\\Downloads\\PVZ_rougePvP_native\\dist\\develop-PvZ-PvP-Native-20261221-pvp83-r3.zip",
+  "files": {
+    "src/ui/stdlib.cpp": {
+      "before": "50f60367d8643404e682fc93dc5ff5b0402ec64e48be2e55682cb3554dffddb2",
+      "after": "655a949fcc30f58354b9850646af4ffbe3c5c9f439ef0757dfaf8b88ae267229"
+    },
+    "src/uitools/magnet83_checks.inc": {
+      "before": null,
+      "after": "3fdf33de0ad4f52991f823f819039d9948010737f9b4695e8dc34440a5da6751"
+    },
+    "src/uitools/pvp744_presentation_audit.cpp": {
+      "before": "03e6f90f863c3b31ee6e2918f18c34eddc371057e955ef5d6c14f1f735a26159",
+      "after": "11d78699de600eb5c208dd97769c8fe21239be29ed38e517487805a74f9fddc2"
+    },
+    "src/uitools/pvp76r3_audit.cpp": {
+      "before": "09874b70016c1298328a14ef2f9e3dbc75b2e720ffd7c7faac15a59b0364a690",
+      "after": "229803c5f8c3135fbaf7be0781291a3647028ad55f5a4f7fae02066156a0bcdf"
+    },
+    "src/uitools/pvp83r3_checks.inc": {
+      "before": "f9896998dec108d01a71c8645236627aded59030086e742bc2d9a6e674d39ac5",
+      "after": "506718fa154775f6c22ea68ff9f2eca2054e0564484ccfc87fce39dec71973fa"
+    },
+    "src/uitools/pvp83r4_checks.inc": {
+      "before": null,
+      "after": "afc09af4036306727352ef600e7e1999ef5d83a952aa1091f77e1cdb44f19eaa"
+    },
+    "src/uitools/pvp83r4_modes_checks.inc": {
+      "before": null,
+      "after": "1f5585d620bd3b26c39a75145b4d867cf3450d0c5b755c3fc44f9e5bb01e89ff"
+    },
+    "src/ui/gen/pm_presentation.cpp": {
+      "before": "b473d9a2c02b0e7d28d667fd7fe1493fafd2a90540bde69888c13102bd485fcd",
+      "after": "67b61cf038d6ddb26ab44cad4aefc427dea104823dad102a9f7c41a9a50b4510"
+    },
+    "src/ui/gen/pm_replay_transfer.cpp": {
+      "before": "e9df4c77c615b1c07f953dbfbaaa11fb99dbf701d0745a5fb769df24e3ffcdc7",
+      "after": "f3131039e98f04b1e040c4214f3b7a4afd69883487db87498335255f18db1180"
+    },
+    "src/ui/gen/pm_tutorial.cpp": {
+      "before": "3b46657380b06aa1e8f6e7d32ed1584929f204e0f1e8c00942725b4e177a7353",
+      "after": "d25776f9e3e0781a38074dc5349db1239e1a362fdb84d7f711b9718dd72756af"
+    },
+    "src/ui/hand/presentation_blend.h": {
+      "before": null,
+      "after": "c3231d6f44f1119cc3676ee89d7d7fbf017799e8279fd954dd6d35b1fe8251ee"
+    },
+    "src/ui/hand/solo77.cpp": {
+      "before": "674f0a0e75cef728e701bdf5210407a3a3fb56968d49eb6f8ceff220e44ce3b7",
+      "after": "6425272544fc10f58decd52b7470003533c2beb48f9a3dea54e136699a15b612"
+    },
+    "src/sim/pvp/gen/pm_almanac_text.cpp": {
+      "before": "8f6f40ea489d0214584e6e943c67d466dec277744c54f7366e8fe00e7bf0f2b6",
+      "after": "35037f970bcf353ee116cbe627340c446375ffe371653c6bd61a63c98446ec35"
+    },
+    "src/sim/pvp/gen/pm_catalog.cpp": {
+      "before": "1cbb9c8a066924ad36a27dffe3f925661bdf9a91cee8052ec5a8f57d37a58d44",
+      "after": "daa56281b013a763ed71ac9198acae527c2fb87242539a58d05708a65672b0d4"
+    },
+    "src/sim/pvp/gen/pm_native_placement.cpp": {
+      "before": "efddcd650677e0c98b58e6d1441b19772241cc4aaeee4348a2fbd6a756be25a8",
+      "after": "6f5e17a81afb9f1ba039efa892c18884ecd249e6dfa798bb81830bec16f82562"
+    },
+    "src/sim/pvp/gen/pm_pve.cpp": {
+      "before": "0107e6cc6218d7a8aa0f86d798985fd788cb0a02d9b029fd681279f4f9be0a58",
+      "after": "f476b4935e0b1e5e9b826ab913e59d7a13269284afb9c5c848c431362df29154"
+    },
+    "src/sim/pvp/gen/pm_pve.h": {
+      "before": "00b850524ebcaebca6bd9a697a60c8a12c1c0a1bd1d71ad5649dee1de27121bc",
+      "after": "629f533b31e94fa973657449c9accf59dea28cd5a88b648db78713a5de5a9652"
+    },
+    "src/sim/pvp/hand/solo_campaign77.cpp": {
+      "before": "4a09f6472b98b9994d77501b9eaa2da2361d979298b8cf1faa251e796e7d1baf",
+      "after": "fbb9319f92c94ef261927d7d68cca1e9aaa45e32ded4144a9a9c3c963f1f5f62"
+    },
+    "src/sim/pvp/hand/solo_campaign77.h": {
+      "before": "adb391dce6a71eddfc7a2037eec698890011949a7b6260b0973e52398910c0db",
+      "after": "152cdaa315f41638edf46676eae436ef8db9533dec306196fd2c687ec6117c37"
+    },
+    "src/cpptests/gen/pm_test_pvp_replay_transfer.cpp": {
+      "before": "0f33982b5e6665d08907302eaf98becb0e13fc00ea97b43f354544ef83d30ccd",
+      "after": "aa38457e2d516614f0507310e8a619a3edeffaee75553d599a67cf6d9bbda110"
+    },
+    "tools/pvp741_hooks.json": {
+      "before": "473aba50ae229c056d1285dbb1ea1f7d761068fec6fbd5c0934512ae43ad6299",
+      "after": "9adaa7a3de8d06018a4995774826d4d4148cb2cc1c724806abe74915a8fc3d97"
+    },
+    "tools/pvp744_feedback_sources.json": {
+      "before": "6ea7124914456d6b28edc698d7803560c5e58dbbf9b3cfd1e84cf106bbeaaa69",
+      "after": "abc0b416ab17cf101bb485a750fa26e240d8c15aac1e573968563cc45ec42154"
+    },
+    "tools/pvp75_catalog_sync.py": {
+      "before": "83836f0f4ff0e555b9c6b3b936f8cf01b978398e16e815e32e4c692d8e8b4ce7",
+      "after": "f8d0e162f1869089a45dedabf75e6eb102743ddc9aa8e7e1219e39bed71c755c"
+    },
+    "tools/pvp77_ui_edits.json": {
+      "before": "8b2a51ac99ccedeb99be9253a9c696835f44297ba30b03b630f300c2326098c9",
+      "after": "e4c5a9074fd8a08e4b9bbdc696819bf98eb1ef58825fcf2d548cc9e362e35bbc"
+    },
+    "tools/pvp83r4_release.py": {
+      "before": null,
+      "after": "72d7d8be7825d2584c841543021206eddba42d41cca021274db973020c5c73a4"
+    },
+    "tools/pvp72_sources/almanac_text.py": {
+      "before": "a8f70754819caec34c3eafc91345652815ab2f5b38f2c3305b818cb8af480713",
+      "after": "ddc1d158f1e1a3ea3736fa3a4e881e9d11f82aa078f5ea0ff1835247130812ab"
+    },
+    "tools/pvp72_sources/catalog.py": {
+      "before": "88307195ec429e0946a442ba9d2bb856f09532208bef8488895fa10243a3888f",
+      "after": "c4ff2a4d44935b65bf00cf7d49045ea760cd405bda474843d5e20638ef0658b8"
+    },
+    "tools/pvp72_sources/native_placement.py": {
+      "before": "d56136c7d5b8466411b9925b9fcb0aff910b5f3b12d86aafbaf4ced6cf2488ae",
+      "after": "6f501d2c947e478161f9159c86bd3926f06864989fe334622eba0c451dafe2bb"
+    },
+    "tools/pvp72_sources/pve.py": {
+      "before": "36f7114f58c5480c14b69d201481091db5f6147294f65b730b5954d1fe95420c",
+      "after": "6be887f251fcfd317728132eb81cf5be5f01d199574bf4276c359562d86e6f69"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_catalog_data.cpp": {
+      "before": "0d7bae31f4d10cea79d1699a34725e7c69aca719c5b32f5c202d624e55465750",
+      "after": "cddff69d570dc0db8461222b424b8637d4412613c1f2a8103ad96a1c55299ac4"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/cold_placement.cpp": {
+      "before": "f6e50b17cebf4e8e5ead8222ec8e08fb8ed99a93fce6a5ac9f1012f827ddc94f",
+      "after": "2c959ab47be8891589ca2b9a913a52e80687e9eabb4d106fcc0d40444ff4abb1"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/expansion_garden.cpp": {
+      "before": "5b59fe50b156e2a02cb7c56f893f372b589ce8911f8d89907bcb30697294a7b6",
+      "after": "956998afe45c091446fb6aefe1c48f8013cd232de7f671cf1b48ce22d4556292"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/magnet_rules.h": {
+      "before": null,
+      "after": "0be45a0365b3791bab00371e1103d86caf93d9bac46d26ac4e127a39179c3ce1"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/plant_region.cpp": {
+      "before": "185e5a601c46ab2697b90b7a7de1b6db406a0f42d0fb901f46fbcbfb8cfd8ca8",
+      "after": "550302068dc5c6f0d7a3fffb8419c0c3884b411864527bc2972b105cf60fc99c"
+    },
+    "build/typed72-integrated-v44/source/src/sim/typed/service_plants.cpp": {
+      "before": "c90ba78d83fc2d333cc9aa2efb9b84cb43f26cbfcaea80fd8c1cee43db0d064f",
+      "after": "0849b295655df336cae7c336f04f2d30bad1f00167a825f8d3c9fc474f785faf"
+    },
+    "build/typed72-match-v1/build/cmake_install.cmake": {
+      "before": null,
+      "after": "0c7db5671b996426983506aa8f76b93a0bb745ec037058902feae38787093c0c"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeCXXCompiler.cmake": {
+      "before": null,
+      "after": "a6750cd8e71d2c337eef2aab626dc0fa3f8c43ab8da446f0da6e261fdea9b584"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeRCCompiler.cmake": {
+      "before": null,
+      "after": "85223e3627ab66035651f1bc87d7ab01c67bccd4c1132ea0ebcf6fd87de0c7d1"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CMakeSystem.cmake": {
+      "before": null,
+      "after": "cb655f074177502b26612fa979ee72c606731a0b59f300e936ebba161d8cce09"
+    },
+    "build/typed72-match-v1/build/CMakeFiles/3.30.5-msvc23/CompilerIdCXX/CMakeCXXCompilerId.cpp": {
+      "before": null,
+      "after": "9a626dbff6d2a66fd7a8ea916abbd361129799867015ff02f1c53e6de16fe89c"
+    },
+    "extract/data/almanac_text.json": {
+      "before": "5841ca893b265fb74e84e12b66f994546cf524a0b7156366a4ab6a79f9dbad2e",
+      "after": "d1a8d1681d09efb8eb7a9800682d2bd7526ecce627047f9694db98995a6706a2"
+    },
+    "extract/data/balance.json": {
+      "before": "93b072a42c194431633360aacb0486bada6ce6d8a67c24e3b20c5dac633d1090",
+      "after": "bfbe0d0f66447163273c0cf127e505ee704fbeb38bfdc3d445ce3b688153e434"
+    },
+    "extract/data/catalog.json": {
+      "before": "54d055c8ac53338ab8016a659170b38662ba971b370c588b54aeca1c2688507f",
+      "after": "66d183ce4bb9ab22b5d2398307ad0fe810fda3f7393300993a6393303e8b094b"
+    },
+    "extract/data/__init__.json": {
+      "before": "7b4236859fe808f669345f83b280995135bd1c99ed5cd1110882e5d71d91c137",
+      "after": "c358469f1529ca054c40284ebb227fa3f979f90040f6f6f26567b380a9856b9c"
+    },
+    "extract/data/pvp/ai/ranked-fast-heads.json": {
+      "before": "d29f1ede916552abc6096a2f532294b4a3670df769e0cf8f3d44193cdd4a7a46",
+      "after": "6714a252044542e96a77a355f2981009d9980f549faa6ac3b38b7de14037d0e1"
+    },
+    "extract/data/pvp/ai/seat-policy-v1.json": {
+      "before": "9e6c827072772b2443866249bde8fa180e028efe26837f0d6c6b413b4f2bdbbf",
+      "after": "91d91f87d3faefab019ad2da5137ef45c57ef4b8ef99bb1eefc55b83fd0e30a9"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 #include "sim/typed/expansion_garden.h"
 #include "sim/typed/projectile_rules.h"
 #include "core/pymath.h"
+#include "sim/typed/magnet_rules.h"
 #include <cmath>
 
 namespace pvz::typed72 {
@@ -71,8 +72,8 @@ double ExpansionGarden::aura(const PlantRef& plant) {
 void ExpansionGarden::absorb_clock_cap() {
     for (const auto& plant : *world_.plant_roster) {
         if (!plant->magnet.present() || plant->magnet.is_null()) continue;
-        if (plant->kind == "磁力菇" && plant->magnet.get() == 13000.) plant->magnet.set(9000.);
-        if (plant->kind == "吸金磁" && plant->magnet.get() == 9000.) plant->magnet.set(6000.);
+        if (plant->kind == "磁力菇" && plant->magnet.get() == 13000.) plant->magnet.set(magnet_rules::mushroom_ticks);
+        if (plant->kind == "吸金磁" && plant->magnet.get() == 9000.) plant->magnet.set(magnet_rules::gold_ticks);
     }
 }
 void ExpansionGarden::before_plants(std::span<const std::string> producers) {

@@ -1,0 +1,143 @@
+{
+  "checks": [
+    {
+      "name": "pvp83",
+      "evidence": [
+        {
+          "id": "83.catalog_balance",
+          "plant:忧郁蘑菇": {
+            "cost": 150.0,
+            "cooldown": 28.0
+          },
+          "plant:芦笋战机": {
+            "cost": 225.0
+          },
+          "plant:石块": {
+            "cost": 0.0,
+            "cooldown": 24.0
+          },
+          "plant:草坪": {
+            "cost": 25.0,
+            "cooldown": 40.0
+          },
+          "zombie:脑光墓碑": {
+            "cooldown": 12.0
+          },
+          "zombie:水上脑光墓碑": {
+            "cooldown": 8.0
+          },
+          "zombie:双生脑光墓碑": {
+            "cooldown": 24.0
+          },
+          "zombie:水上双生脑光墓碑": {
+            "cooldown": 16.0
+          },
+          "zombie:成长脑光墓碑": {
+            "cooldown": 12.0
+          },
+          "zombie:水上成长脑光墓碑": {
+            "cooldown": 8.0
+          },
+          "zombie:气球僵尸": {
+            "cost": 0.0
+          },
+          "zombie:矿工僵尸": {
+            "cost": 40.0,
+            "cooldown": 28.0
+          },
+          "zombie:雪人僵尸": {
+            "cooldown": 48.0
+          },
+          "zombie:铁桶僵尸": {
+            "cooldown": 32.0
+          },
+          "zombie:鸭子铁桶僵尸": {
+            "cooldown": 16.0
+          },
+          "zombie:垃圾桶僵尸": {
+            "cooldown": 20.0
+          },
+          "zombie:铁桶钢门僵尸": {
+            "cooldown": 36.0
+          },
+          "passed": true
+        },
+        {
+          "id": "83.secrets_metadata_and_icons",
+          "corrupt_pixels": 256,
+          "tinted_pixels": 256,
+          "bomb_pixels": 625,
+          "draft_vocab": 244,
+          "passed": true
+        },
+        {
+          "id": "83.corrupt_secret_blocks",
+          "cases": [
+            {
+              "kind": "natural_草",
+              "fire": "normal",
+              "destroyed": true
+            },
+            {
+              "kind": "natural_草",
+              "fire": "fire",
+              "destroyed": true
+            },
+            {
+              "kind": "natural_草",
+              "fire": "blue",
+              "destroyed": true
+            },
+            {
+              "kind": "natural_石",
+              "fire": "normal",
+              "destroyed": true
+            },
+            {
+              "kind": "natural_石",
+              "fire": "fire",
+              "destroyed": true
+            },
+            {
+              "kind": "natural_石",
+              "fire": "blue",
+              "destroyed": true
+            },
+            {
+              "kind": "deployed_and_deep",
+              "destroyed": true
+            },
+            {
+              "kind": "real_blue_torch_corrupt",
+              "saw_blue": true
+            },
+            {
+              "kind": "negatives_preserved",
+              "ok": true
+            }
+          ],
+          "passed": true
+        },
+        {
+          "id": "83.xray_cannon_pierce",
+          "control_y": 574.7135999999743,
+          "xray": [
+            1936.8000000000002,
+            924.0
+          ],
+          "air": [
+            2025.6000000000001,
+            504.0
+          ],
+          "water": [
+            2136.0,
+            1017.5999999999999
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

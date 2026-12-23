@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include "sim/typed/mortar_plants.h"
 #include <algorithm>
+#include "sim/typed/magnet_rules.h"
 #include <cmath>
 namespace pvz::typed72 {
 namespace {
@@ -118,9 +119,12 @@ std::optional<MagnetTarget> ServicePlants::bucket_target(const ZombieRef& source
 std::optional<MagnetTarget> ServicePlants::absorb_target(const ZombieRef& source,Point center,double tiles) {
     std::optional<MagnetTarget> best;double distance=0.;const auto targets=*world_.targets;
     for(const auto& t:targets)try {
-        if(!live(t)||t.unit==source||charmed(t))continue;const auto point=aim_.zombie_point(t);if(!in_range(center,point,tiles))continue;
+        if(!live(t)||t.unit==source||charmed(t))continue;
+        const auto& pos=t.is_hero()?*world_.heroes.cached_proxy(t.hero).position:t.unit->body.motion.get();
+        const auto d=magnet_rules::distance(center,{pos.x,pos.y});
+        if(d>world_.runtime.tile*tiles)continue;
         const auto& b=body(t);const bool hand=metal(b.hand)&&b.hand_hp>0.,armor=metal(b.armor)&&b.armor_hp>0.;if(!hand&&!armor)continue;
-        const double dx=point.x-center.x,dy=point.y-center.y,d=dx*dx+dy*dy;if(!best||d<distance){best=MagnetTarget{t,point,hand};distance=d;}
+        if(!best||d<distance){best=MagnetTarget{t,aim_.zombie_point(t),hand};distance=d;}
     }catch(const std::exception&){}
     if(best)return best;
     // pick_metal fallback: the riding imp's metal headgear.
@@ -132,8 +136,12 @@ std::optional<MagnetTarget> ServicePlants::riding_imp(Point center,double tiles,
     std::optional<MagnetTarget> best;double distance=0.;const auto targets=*world_.targets;
     for(const auto& t:targets)try{
         if(t.is_hero()||!has_carried_imp(*t.unit)||!live(t)||charmed(t)||carried_imp_armored(*t.unit)!=armed)continue;
-        const auto point=aim_.zombie_point(t);if(!in_range(center,point,tiles))continue;
-        const double dx=point.x-center.x,dy=point.y-center.y,d=dx*dx+dy*dy;if(!best||d<distance){best=MagnetTarget{t,point,false,true};distance=d;}
+        const auto point=aim_.zombie_point(t);
+        const auto& pos=t.unit->body.motion.get();
+        const double dx=point.x-center.x,dy=point.y-center.y;
+        const auto d=armed?magnet_rules::distance(center,{pos.x,pos.y}):dx*dx+dy*dy;
+        if(armed?d>world_.runtime.tile*tiles:!in_range(center,point,tiles))continue;
+        if(!best||d<distance){best=MagnetTarget{t,point,false,true};distance=d;}
     }catch(const std::exception&){}
     return best;
 }
@@ -181,12 +189,16 @@ void ServicePlants::raw_magnet(const ZombieRef& u,const PlantZombieConfig& c) {
     const auto cd=p.magnet_cooldown.present()&&!p.magnet_cooldown.is_null()?int64_t(p.magnet_cooldown.get()):world_.runtime.rng.randint(0,25);
     if(cd>0){p.magnet_cooldown.set(double(cd-1));return;}
     const auto center=native_plant_zombie_head_center(*u,world_.runtime.tile,catalog_);bool fired=false;
+    bool empowered=false;
     if(u->source.charmed.present()){
-        if(auto t=absorb_target(u,center,9.)){fired=t->imp?absorb_imp(t->target,t->point,center):absorb(t->target,t->point,center,t->handheld);if(fired)++magnet_absorbs;}
+        const auto& secrets=world_.heroes.globals.secrets;
+        empowered=secrets.present()&&!secrets.is_null()&&secrets.get()&&
+            std::find(secrets.get()->begin(),secrets.get()->end(),"磁力")!=secrets.get()->end();
+        if(auto t=absorb_target(u,center,magnet_rules::range(empowered))){fired=t->imp?absorb_imp(t->target,t->point,center):absorb(t->target,t->point,center,t->handheld);if(fired)++magnet_absorbs;}
     }else if(auto t=bucket_target(u,center,number(c.radius,5.))){fired=gift(t->target,center);if(fired)++magnet_gifts;}
     if(!fired){p.magnet_cooldown.set(15.);return;}
     p.fire_animation.set(double(std::max<int64_t>(1,int64_t(number(c.fire_anim,90.)))));p.aim_angle.set(native_direction_angle(sign(u->body.facing)));p.shoot.set(1.);
-    p.magnet_cooldown.set(u->source.charmed.present()?double(std::max<int64_t>(1,int64_t(number(c.cooldown,500.)))):2499.);
+    p.magnet_cooldown.set(u->source.charmed.present()?double(std::max<int64_t>(1,int64_t(number(c.cooldown,500.)*(empowered?.5:1.)))):2499.);
 }
 void ServicePlants::magnet(const ZombieRef& u,const PlantZombieConfig& c) {
     SourcedContext scope(world_,source_ref(u),CombatPhase::zombies);raw_magnet(u,c);scope.finish();

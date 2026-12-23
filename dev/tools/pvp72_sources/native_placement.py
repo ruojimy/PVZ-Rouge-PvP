@@ -283,6 +283,11 @@ def validate_native_placement(battle, native, side, key, x, y,
     special=placed.get('content')
     hybrid_soil = "secret:豌豆杂交" in player["secrets"] and placed["base_id"] in (
         "plant:豌豆射手", "plant:寒冰射手", "plant:双发射手", "plant:机枪射手", "plant:裂荚射手", "plant:原始豌豆射手")
+    tiles=native.g["ditu"]
+    if row+1<len(tiles):
+        below=tiles[row+1][col].get("方块")
+        if (below=="沙" and placed["base_id"]=="plant:仙人掌") or (below=="雪" and placed["base_id"] in ("plant:冰冻生菜","plant:寒冰辣椒","plant:寒冰射手")):
+            hybrid_soil=True
     special_legal=False
     if special=='水盆':
         if native.plants_at(row,col) or not native.accepts('花盆',row,col):return '水盆需要符合花盆放置要求的空格',None

@@ -218,5 +218,30 @@
     "file": "src/ui/gen/pm_room.cpp",
     "before": "V C_Room::m_snapshot(const Args& A) {",
     "after": "V C_Room::m_snapshot(const Args& A) {\n    PVP_PROFILE_SCOPE(\"Room::snapshot\");"
+  },
+  {
+    "file": "src/ui/gen/pm_presentation.cpp",
+    "before": "#include \"ui/gen/pm_presentation.h\"",
+    "after": "#include \"ui/gen/pm_presentation.h\"\n#include \"ui/hand/presentation_blend.h\""
+  },
+  {
+    "file": "src/ui/gen/pm_presentation.cpp",
+    "before": "        a_duration = py::min_it(V::list({((L_pressure).truthy() ? V(V(0.12)) : V(V(0.05))), L_delta}), py::Key(), V());",
+    "after": "        a_duration = py::min_it(V::list({((L_pressure).truthy() ? V(V(0.12)) : V(V(0.05))), L_delta}), py::Key(), V());\n        if(pressure741::blend::enabled())a_duration=V(pressure741::blend::duration(L_delta.num(),L_now.num()-a_received.num(),L_pressure.truthy(),prior_window));"
+  },
+  {
+    "file": "src/ui/gen/pm_presentation.cpp",
+    "before": "    if ((L_alpha >= V(1.0))) {\n        return L_view;\n    }",
+    "after": "    if ((L_alpha >= V(1.0))) {\n        return L_view;\n    }\n    if(pressure741::blend::enabled())return pressure741::blend::sample(L_view,a_previous,1.-L_alpha.num());"
+  },
+  {
+    "file": "src/ui/gen/pm_presentation.cpp",
+    "before": "    L_shown = (!py_is(L_old, V::none()) ? V(callm(self(), SY(\"sample\"), Args{L_old})) : V(V::none()));",
+    "after": "    L_shown = (!py_is(L_old, V::none()) ? V(callm(self(), SY(\"sample\"), Args{L_old})) : V(V::none()));\n    const double prior_window=a_duration.num();"
+  },
+  {
+    "file": "src/ui/gen/pm_presentation.cpp",
+    "before": "    L_max_delta = ((L_pressure).truthy() ? V(V(0.5)) : V(V(0.15)));",
+    "after": "    L_max_delta = ((L_pressure).truthy() ? V(V(0.5)) : V(V(0.15)));\n    // Three 20 Hz snapshots can span five 30 Hz host ticks.\n    if(pressure741::blend::enabled()&&!L_pressure.truthy())L_max_delta=V(5./30.+1.e-9);"
   }
 ]

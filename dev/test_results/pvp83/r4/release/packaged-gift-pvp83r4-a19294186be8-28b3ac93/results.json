@@ -1,0 +1,196 @@
+{
+  "checks": [
+    {
+      "name": "pvp83r4",
+      "evidence": [
+        {
+          "id": "83r4.magnet.磁力菇.ordinary",
+          "skill": 8993.0,
+          "card_ready": 16.033333333333335,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.磁力菇.global",
+          "skill": 4492.0,
+          "card_ready": 8.066666666666668,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.吸金磁.ordinary",
+          "skill": 5993.0,
+          "card_ready": 16.033333333333335,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.吸金磁.global",
+          "skill": 2992.0,
+          "card_ready": 8.066666666666668,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.charmed_ordinary",
+          "skill": 500.0,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.charmed_global",
+          "skill": 249.0,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.duo_seat_and_imp",
+          "owner_ready": 8.05,
+          "passed": true
+        },
+        {
+          "id": "83r4.six_campaign_plant_families",
+          "modes": 6,
+          "families": 6,
+          "alternatives_per_side": 21,
+          "passed": true
+        },
+        {
+          "id": "83r4.zombie_family_rosters_and_shops",
+          "families": 7,
+          "alternatives": 17,
+          "passed": true
+        },
+        {
+          "id": "83r4.balance",
+          "night": 40,
+          "day": 15,
+          "marigold": 16,
+          "passed": true
+        },
+        {
+          "id": "83r4.terrain",
+          "cases": [
+            {
+              "plant": "plant:仙人掌",
+              "ground": "沙",
+              "legal": true
+            },
+            {
+              "plant": "plant:冰冻生菜",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:寒冰辣椒",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:寒冰射手",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:土豆地雷",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:坚果",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:火爆辣椒",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:三向射手",
+              "ground": "沙",
+              "legal": false
+            },
+            {
+              "plant": "plant:仙人掌",
+              "ground": "雪",
+              "legal": false
+            },
+            {
+              "plant": "plant:冰冻生菜",
+              "ground": "雪",
+              "legal": true
+            },
+            {
+              "plant": "plant:寒冰辣椒",
+              "ground": "雪",
+              "legal": true
+            },
+            {
+              "plant": "plant:寒冰射手",
+              "ground": "雪",
+              "legal": true
+            },
+            {
+              "plant": "plant:土豆地雷",
+              "ground": "雪",
+              "legal": false
+            },
+            {
+              "plant": "plant:坚果",
+              "ground": "雪",
+              "legal": false
+            },
+            {
+              "plant": "plant:火爆辣椒",
+              "ground": "雪",
+              "legal": false
+            },
+            {
+              "plant": "plant:三向射手",
+              "ground": "雪",
+              "legal": false
+            },
+            {
+              "plant": "plant:仙人掌",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:冰冻生菜",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:寒冰辣椒",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:寒冰射手",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:土豆地雷",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:坚果",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:火爆辣椒",
+              "ground": "石头",
+              "legal": false
+            },
+            {
+              "plant": "plant:三向射手",
+              "ground": "石头",
+              "legal": false
+            }
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

@@ -184,7 +184,19 @@ V C_ReplayTransfer::m_replay_network(const Args& A) {
                     (void)(callm(rd(L_old, SV("folder")), SY("cleanup"), Args{}));
                     pvz::delitem(a_replay_send, L_peer);
                 }
-                L_folder = py::stdlib_call(SV("tempfile.TemporaryDirectory"), Args({}, {{SY("prefix"), SV("pvp-replay-send-")}}));
+                // Use the same Unicode-safe profile directory as replay reception.
+                // Export remains streamed and cleanup stays scoped to this peer.
+                try {
+                    L_folder = py::stdlib_call(SV("tempfile.TemporaryDirectory"), Args({}, {{SY("dir"), py::str(pvz::getattr(self_v(), SY("replay_folder")))}, {SY("prefix"), SV(".send-")}}));
+                } catch (PyError& storage) {
+                    if(!storage.matches("OSError"))throw;
+                    try {
+                        L_folder = py::stdlib_call(SV("tempfile.TemporaryDirectory"), Args({}, {{SY("prefix"), SV("pvp-replay-send-")}}));
+                    } catch (PyError& fallback) {
+                        if(!fallback.matches("OSError"))throw;
+                        throw PyError("OSError","回放目录和系统临时目录均不可写，请检查可用空间和写入权限");
+                    }
+                }
                 try {
                     L_path = callm(pvz::getattr(L_room, SY("recording")), SY("export"), Args{(py::stdlib_call(SV("pathlib.Path"), Args{pvz::getattr(L_folder, SY("name"))}) / SV("recording.json")), pvz::getattr(L_room, SY("result"))});
                     L_size = pvz::getattr(callm(L_path, SY("stat"), Args{}), SY("st_size"));

@@ -47,7 +47,8 @@
   "plant:草坪": 40,
   "plant:甜薯": 60,
   "plant:冰冻生菜": 20,
-  "plant:三向射手": 28
+  "plant:三向射手": 28,
+  "plant:金盏花": 16
  },
  "seconds": 80,
  "COSTS": {
@@ -101,7 +102,7 @@
   "plant:豌豆射手": 60,
   "plant:南瓜头": 75,
   "plant:地刺": 75,
-  "plant:磁力菇": 25,
+  "plant:磁力菇": 15,
   "plant:寒冰射手": 90,
   "plant:双发射手": 100,
   "plant:大蒜": 100,

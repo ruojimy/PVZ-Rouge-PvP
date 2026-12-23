@@ -469,6 +469,7 @@ for _key, _values in GRAVE_BALANCE.items():
 for _name in ("向日葵","双子向日葵","阳光菇"):
     CARDS["plant:"+_name].update(period=16.,first_production=6.)
 CARDS["plant:磁力菇"]["mushroom"]=True
+CARDS["secret:磁力"]["dependency"]=""  # Keep the magnet-shroom icon, release the deck lock.
 for _key,_card_value in CARDS.items():
     if _card_value.get("selectable",True) and _card_value["category"]!="secret":
         _card_value["family"]=_key
@@ -1074,6 +1075,26 @@ for _id, _text in PVP83R2_TEXT.items():
     assert _text != CARDS[_id]["description"], _id
     CARDS[_id].update(description=_text, native_description=_text)
 
+
+PVP83R4_COSTS = {"plant:磁力菇":15}
+PVP83R4_PLANT_COOLDOWNS = {"plant:金盏花":16}
+COSTS.update(PVP83R4_COSTS)
+PLANT_COOLDOWNS.update(PVP83R4_PLANT_COOLDOWNS)
+CARDS["plant:磁力菇"]["cost"]=15
+CARDS["plant:金盏花"].update(cooldown=16,native_cd=4000,native_deploy_cd=4000)
+PVP83R4_TEXT = {
+    "plant:金盏花":"横纵各3格内，友方植物的攻击、生产和技能间隔每层×0.8，最多4层（40.96%）。沉睡时无效，不缩短卡牌冷却。",
+    "plant:磁力菇":"吸走9格内的铁器。",
+    "plant:吸金磁":"吸走9格内的铁器，冷却比磁力菇短。",
+    "secret:磁力":"磁力菇、吸金磁和魅惑吸金磁僵尸可全图吸铁。吸附后自身技能冷却减半，对应植物卡剩余冷却减半。无需携带前体。",
+    "zombie:吸金磁僵尸":"每10秒给附近无头盔的非魅惑友军赠送铁桶（自身除外）。连续45秒未受伤则暂停，受伤后恢复。魅惑后改为吸铁，范围同吸金磁。",
+    "plant:冰冻生菜":"可直接种在雪上。接触敌人后消散，冰冻5秒再减速4秒。放入水中或水盆立即生效，波及四向连通水域内的敌人，并使其中的植物戴夫感冒。",
+}
+for _id in ("plant:寒冰辣椒","plant:寒冰射手","plant:仙人掌"):
+    PVP83R4_TEXT[_id]=CARDS[_id]["description"]+("可直接种在沙上。" if _id=="plant:仙人掌" else "可直接种在雪上。")
+for _id,_text in PVP83R4_TEXT.items():
+    CARDS[_id].update(description=_text,native_description=_text)
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1334,7 +1355,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
         from .almanac_text import brief
         return brief(c)
     if c["category"]=="secret":
-        return c["description"]+"\n常驻，占 1 个"+("僵尸" if c["side"]=="zombie" else "植物")+"卡槽。"+("\n需要携带："+CARDS[c["dependency"]]["name"] if c.get("dependency") else "")
+        return c["description"]+("\n需要携带："+CARDS[c["dependency"]]["name"] if c.get("dependency") else "")
     lines=["费用 %d · 冷却 %.1f 秒"%(c["cost"],c["cooldown"])]
     for group, notice in ECONOMY_BAN_GROUPS:
         if card_id in group:lines.append(notice+"。")
@@ -1348,7 +1369,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
         lines.append("生命 %g"%hp)
     absorb=ABSORB_TICKS.get(c["name"])
     if absorb:
-        lines.append("每 %.0f 秒吸取一次金属防具。"%(absorb/250.))
+        lines.append("每 %.0f 秒吸取一次金属防具。"%(absorb/(500. if "secret:磁力" in secrets else 250.)))
     if c.get("native_armor_hp") or c.get("native_handheld_hp"):
         lines.append("头顶防具 %g · 手持物 %g"%(c.get("native_armor_hp") or 0,c.get("native_handheld_hp") or 0))
     if c.get("riding_armor_hp"):
@@ -1362,9 +1383,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
                           "只可地面放置，不自动转换水面形态。" if surface=='land' else
                           "只可水面放置，自带鸭子救生圈。" if surface=='water' else
                           "地面或水面放置；水上自动携带鸭子救生圈并浮在水面。") +
-                         "可被植物攻击，作为僵尸出兵点，脑光自动收集。")
-            lines.append("PvP白天全局补给：第%g秒起，每%g秒自动补充%d脑光，不占卡槽；夜晚无补给，死斗不加速。"%
-                         (RULES["day_brain_interval"],RULES["day_brain_interval"],RULES["day_brain_amount"]))
+                         "")
             if surface=='water':
                 lines.append("水系墓碑不享受基础陆地墓碑的禁选保护。")
         elif c.get("description"):lines.append(c["description"])
@@ -1375,16 +1394,12 @@ def describe(card_id, secrets=(), night=False, detailed=True):
             lines.append("沿用原"+c["name"]+"的移动、攻击、装备与受击机制。")
         elif c.get("description"):lines.append(c["description"])
     if c.get("producer"):
-        protection_text = "PvP和合作对局前%g秒数值伤害减少%g%%。抽奖从开局起承受正常伤害。" if c["side"]=="plant" else "PvP和合作对局前%g秒数值伤害减少%g%%。抽奖和我是僵尸从开局起承受正常伤害。"
-        lines.append(protection_text%
-                     (RULES["producer_protection_seconds"],(1-RULES["producer_protection_multiplier"])*100))
-        lines.append("模仿者复制后沿用本局截止时间。吞噬、碾压、直接焚毁及自然退场、铲除保留原机制。")
         if c.get("first_production"):lines.append("种植后 6 秒首次生产；之后每 %.0f 秒生产。" % c["period"])
         from .balance import DEATHMATCH_ALLOWED_PRODUCERS
         if c["base_id"] in DEATHMATCH_ALLOWED_PRODUCERS:
-            lines.append("死斗期间仍可放置；已有生产单位按原生产逻辑提速 1.5 倍。")
+            lines.append("死斗仍可放置。")
         else:
-            lines.append("PvP死斗开始后禁止新增；已有生产单位按原生产逻辑提速 1.5 倍。")
+            lines.append("死斗禁止新增。")
     if c["base_id"]=="zombie:坚固脑光墓碑":
         lines.append("携带后僵尸戴夫生命上限 +8；濒死气球在生命降到 12 时触发，每局一次。")
     if c["base_id"]=="plant:土豆地雷":
@@ -1412,7 +1427,7 @@ def describe(card_id, secrets=(), night=False, detailed=True):
         lines.append("对战中赠予其它僵尸的铁桶固定为 %d 生命。" % GOLD_MAGNET_BUCKET_HP)
     from .pvp59_catalog import NOTES as _PVP59_NOTES, GRAVE_IDLE_NOTE
     if c["base_id"] in _PVP59_NOTES:lines.append(_PVP59_NOTES[c["base_id"]])
-    if c["behavior"]=="grave" and c.get("producer"):lines.append(GRAVE_IDLE_NOTE)
+    if c["behavior"]=="grave" and c.get("producer"):lines.append("休眠时减产，划过墓碑即可唤醒。")
     if c.get("ban_protected"):lines.append("不可禁选；仍须满足地形条件，死斗部署冷却按上述数值计算。")
     if c.get("required_secret"):
         lines.append("由本方秘籍替换基础卡；复制、召唤同样需要该秘籍并继承前体禁选。")

@@ -51,6 +51,16 @@ NOT_REWARDS = frozenset(FREE_TOOLS) | {"plant:石块", "plant:模仿者"}
 # 稻草人; 垃圾桶僵尸 now leaves both, and solo matches co-op).
 CAMPAIGN_DISABLED = frozenset(('plant:甜薯', 'zombie:稻草人', 'zombie:垃圾桶僵尸'))
 COOP_DISABLED = CAMPAIGN_DISABLED
+# Acquiring a family bonus requires one eligible source. Never use this
+# table for deck validation, bans or removal from an existing save.
+PLANT_SECRET_FAMILIES = {
+    "secret:磁力": ("plant:磁力菇", "plant:吸金磁"),
+    "secret:地雷": ("plant:土豆地雷", "plant:原始土豆地雷"),
+    "secret:三向蓝火": ("plant:裂荚射手", "plant:三向射手", "plant:豌豆迫击炮"),
+    "secret:电疗": ("plant:闪电芦苇", "plant:超载芦苇"),
+    "secret:毒气": ("plant:小喷菇", "plant:胆小菇", "plant:大喷菇", "plant:忧郁蘑菇", "plant:海蘑菇", "plant:忧郁藤蔓"),
+    "secret:豌豆杂交": ("plant:豌豆射手", "plant:寒冰射手", "plant:双发射手", "plant:机枪射手", "plant:原始豌豆射手", "plant:裂荚射手"),
+}
 
 
 def disabled_message(coop=False):
@@ -463,6 +473,8 @@ def reward_pool(unlocked, coop=False):
             continue
         dependency = card.get("dependency")
         if dependency and dependency not in owned:
+            continue
+        if key in PLANT_SECRET_FAMILIES and not any(source in owned for source in PLANT_SECRET_FAMILIES[key]):
             continue
         pool.append(key)
     return pool

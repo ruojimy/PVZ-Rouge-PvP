@@ -1,0 +1,125 @@
+{
+  "version": "1.6.0.83-typed.20261223-r4",
+  "revision": "pvp83-r4",
+  "updated_at": "2026-12-23T22:57:51.421242",
+  "exe_sha256": "a19294186be8de0f37b9e9b9ac39e039be6a6bda377843c01114e7e1bea30ff5",
+  "pc_zip": "PvZ-PvP-Native-20261223-pvp83-r4.zip",
+  "pc_zip_sha256": "b9e3a3d50cede93a6e0ada2730cb56edc3b25397b3b9c4de78d10330f5d7f7f8",
+  "developer_package": "develop-PvZ-PvP-Native-20261223-pvp83-r4.zip",
+  "developer_sha256": "49c651ed036fd04b7557a39887bf7b122e9ad8ceeffc8b9028e8859cd0b91e32",
+  "apk": "PvZ-PvP-Native-1.6.0.83-typed.20261223-r4-1223100-pvp83r4-20261223-d.apk",
+  "apk_sha256": "b1b180e7f5d2822631576e78f5cc4c646ce8037a218a0232e468618bb9212d7e",
+  "android_version_code": 1223100,
+  "android_signature_continuity_verified": true,
+  "android_real_device_verified": false,
+  "ai_policy_archive": "PvZ-PvP83-AI-r4.zip",
+  "ai_policy_archive_sha256": "7c621a78ff29fc652c6a2647a9125a2e7c0c55576ae4b7aab7bd2d1490c72dad",
+  "targeted_verification_passed": true,
+  "targeted_scenarios": 618,
+  "targeted_audit_groups": [
+    "pvp83r4",
+    "pvp83r3",
+    "pvp83r2",
+    "pvp83",
+    "pvp82r5",
+    "pvp82r4",
+    "pvp82r3",
+    "pvp82",
+    "pvp81",
+    "timeout81",
+    "pvp80",
+    "flying80",
+    "pvp78ai",
+    "pvp78",
+    "pvp79",
+    "charm79"
+  ],
+  "full_regression_rerun": false,
+  "full_regression_reason": "Minor release (PvP83 r4); targeted audits verified on PvP83 r4 binaries including pvp83r4 checks; prior PvP83 r1 full-suite reference preserved.",
+  "flying_cases": 28,
+  "flying_shell_checks": 112,
+  "client_blend": {
+    "bench": [
+      {
+        "moving": 0,
+        "sample_ms": 0.025762
+      },
+      {
+        "moving": 60,
+        "sample_ms": 0.06198366666666666
+      },
+      {
+        "moving": 240,
+        "sample_ms": 0.15251566666666666
+      }
+    ],
+    "blend": true,
+    "checks": [
+      {
+        "name": "duplicates_preserve_origin_until_completion",
+        "passed": true
+      },
+      {
+        "name": "same_tick_health_resources_ack_and_animation_are_live",
+        "passed": true
+      },
+      {
+        "name": "new_pose_continues_from_displayed_position",
+        "passed": true
+      },
+      {
+        "name": "same_tick_coordinate_change_snaps",
+        "passed": true
+      },
+      {
+        "name": "teleport_token_change_snaps_hero",
+        "passed": true
+      },
+      {
+        "name": "death_and_revive_snap",
+        "passed": true
+      },
+      {
+        "name": "pause_disconnect_audit_and_result_reset",
+        "passed": true
+      },
+      {
+        "name": "epoch_map_seat_changes_reset",
+        "passed": true
+      },
+      {
+        "name": "large_gap_and_reverse_time_snap",
+        "passed": true
+      },
+      {
+        "name": "ring_seam_uses_short_path",
+        "passed": true
+      },
+      {
+        "name": "guest_normal_latency_duplicate_and_teleport",
+        "passed": true
+      },
+      {
+        "name": "guest_sparse_snapshot_interpolation",
+        "passed": true
+      },
+      {
+        "name": "slow_authority_extends_short_tick_without_extrapolation",
+        "passed": true
+      },
+      {
+        "name": "burst_reserve_then_recovery",
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "ai": {
+    "passed": true,
+    "plant": "r3",
+    "zombie": "round02-B3",
+    "candidate_sha256": "02eed8c514fde107ad8354ac343772281b8a8c32065d33bfe779f18da815db8f",
+    "model_sha256": "91d91f87d3faefab019ad2da5137ef45c57ef4b8ef99bb1eefc55b83fd0e30a9",
+    "plan_unchanged": true
+  }
+}

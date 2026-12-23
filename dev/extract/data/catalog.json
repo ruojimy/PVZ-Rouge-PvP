@@ -49,7 +49,8 @@
   "plant:回旋镖射手": 16,
   "plant:冰冻生菜": 20,
   "plant:忧郁蘑菇": 28,
-  "plant:甜薯": 60
+  "plant:甜薯": 60,
+  "plant:金盏花": 16
  },
  "ZOMBIE_COOLDOWNS": {
   "zombie:普通僵尸": 12,
@@ -182,7 +183,7 @@
   "plant:豌豆射手": 60,
   "plant:南瓜头": 75,
   "plant:地刺": 75,
-  "plant:磁力菇": 25,
+  "plant:磁力菇": 15,
   "plant:寒冰射手": 90,
   "plant:双发射手": 100,
   "plant:大蒜": 75,
@@ -765,7 +766,7 @@
    "ban_protected": false,
    "family": "plant:寒冰射手",
    "asset": "寒冰射手",
-   "description": " 寒冰豌豆对僵尸戴夫直击4。",
+   "description": " 寒冰豌豆对僵尸戴夫直击4。可直接种在雪上。",
    "economy": "none",
    "selectable": true,
    "slow": 2.0,
@@ -789,7 +790,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
    "native_deploy_cd": 3000,
-   "native_description": "寒冰射手能射出冰豆，冰豆会使僵尸减速。 寒冰豌豆对僵尸戴夫直击4。"
+   "native_description": " 寒冰豌豆对僵尸戴夫直击4。可直接种在雪上。"
   },
   "plant:双发射手": {
    "id": "plant:双发射手",
@@ -1070,7 +1071,7 @@
    "ban_protected": false,
    "family": "plant:仙人掌",
    "asset": "仙人掌",
-   "description": "尖刺对僵尸戴夫每次命中造成6点伤害。",
+   "description": "尖刺对僵尸戴夫每次命中造成6点伤害。可直接种在沙上。",
    "economy": "none",
    "selectable": true,
    "anti_air": true,
@@ -1095,7 +1096,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
    "native_deploy_cd": 3000,
-   "native_description": "仙人掌不能伸长身体打气球，但它比普通植物更耐啃咬，且咬它的僵尸会被刺反伤。它的攻击可以穿透方块。尖刺对僵尸戴夫每次命中造成6点伤害。"
+   "native_description": "尖刺对僵尸戴夫每次命中造成6点伤害。可直接种在沙上。"
   },
   "plant:裂荚射手": {
    "id": "plant:裂荚射手",
@@ -2123,7 +2124,7 @@
    "ban_protected": false,
    "family": "plant:寒冰辣椒",
    "asset": "寒冰辣椒",
-   "description": "沿用火爆辣椒贴地攻击范围，250伤害绕过二类防具，5秒冰冻后4秒减速；蓝色地面火焰不触发灰烬化灰。",
+   "description": "沿用火爆辣椒贴地攻击范围，250伤害绕过二类防具，5秒冰冻后4秒减速；蓝色地面火焰不触发灰烬化灰。可直接种在雪上。",
    "economy": "none",
    "selectable": true,
    "fuse": 1.0,
@@ -2149,7 +2150,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
    "native_deploy_cd": 30000,
-   "native_description": "沿用火爆辣椒贴地攻击范围，250伤害绕过二类防具，5秒冰冻后4秒减速；蓝色地面火焰不触发灰烬化灰。",
+   "native_description": "沿用火爆辣椒贴地攻击范围，250伤害绕过二类防具，5秒冰冻后4秒减速；蓝色地面火焰不触发灰烬化灰。可直接种在雪上。",
    "content": "寒冰辣椒",
    "content_art": "frost"
   },
@@ -2215,7 +2216,7 @@
    "ban_protected": false,
    "family": "plant:冰冻生菜",
    "asset": "冰冻生菜",
-   "description": "0阳光，6生命，20秒冷却。草地或花盆上放置后接触敌方僵尸即消散，令其冰冻5秒，随后减速4秒。也可放水中或水盆，立即消散，冻结四向连续水域中的所有敌方目标5秒，随后减速4秒；该水域内植物戴夫获得寒冰菇同款感冒。",
+   "description": "可直接种在雪上。接触敌人后消散，冰冻5秒再减速4秒。放入水中或水盆立即生效，波及四向连通水域内的敌人，并使其中的植物戴夫感冒。",
    "economy": "none",
    "selectable": true,
    "height": 44,
@@ -2239,7 +2240,7 @@
    "native_source": "PvP70 native record",
    "native_cd_fallback": false,
    "native_deploy_cd": 5000,
-   "native_description": "0阳光，6生命，20秒冷却。草地或花盆上放置后接触敌方僵尸即消散，令其冰冻5秒，随后减速4秒。也可放水中或水盆，立即消散，冻结四向连续水域中的所有敌方目标5秒，随后减速4秒；该水域内植物戴夫获得寒冰菇同款感冒。",
+   "native_description": "可直接种在雪上。接触敌人后消散，冰冻5秒再减速4秒。放入水中或水盆立即生效，波及四向连通水域内的敌人，并使其中的植物戴夫感冒。",
    "content": "冰冻生菜",
    "content_art": "pvp70",
    "shell": false,
@@ -2605,7 +2606,7 @@
    "id": "plant:磁力菇",
    "name": "磁力菇",
    "side": "plant",
-   "cost": 25,
+   "cost": 15,
    "hp": 6,
    "damage": 20,
    "interval": 8.0,
@@ -2618,7 +2619,7 @@
    "ban_protected": false,
    "family": "plant:磁力菇",
    "asset": "磁力菇",
-   "description": "",
+   "description": "吸走9格内的铁器。",
    "economy": "none",
    "selectable": true,
    "mushroom": true,
@@ -2642,7 +2643,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
    "native_deploy_cd": 8000,
-   "native_description": "铁做的玩意都能被磁力菇吸光光。"
+   "native_description": "吸走9格内的铁器。"
   },
   "plant:吸金磁": {
    "id": "plant:吸金磁",
@@ -2661,7 +2662,7 @@
    "ban_protected": false,
    "family": "plant:吸金磁",
    "asset": "吸金磁",
-   "description": "",
+   "description": "吸走9格内的铁器，冷却比磁力菇短。",
    "economy": "no_coin_conversion",
    "selectable": true,
    "native_cost": 400,
@@ -2684,7 +2685,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
    "native_deploy_cd": 8000,
-   "native_description": "吸金磁能和磁力菇一样吸铁，但它的冷却时间更快，它还能把铁转化为金币！"
+   "native_description": "吸走9格内的铁器，冷却比磁力菇短。"
   },
   "plant:三叶草": {
    "id": "plant:三叶草",
@@ -5595,7 +5596,7 @@
    "ban_protected": false,
    "family": "zombie:吸金磁僵尸",
    "asset": "吸金磁僵尸",
-   "description": "为无头盔己方僵尸配备 250 生命铁桶；魅惑后拆除敌方金属，不生产脑光。每10秒为附近自己以外的合资格僵尸赠桶，连续45秒未受伤时暂停赠桶，再受伤后恢复。",
+   "description": "每10秒给附近无头盔的非魅惑友军赠送铁桶（自身除外）。连续45秒未受伤则暂停，受伤后恢复。魅惑后改为吸铁，范围同吸金磁。",
    "economy": "no_coin_conversion",
    "selectable": true,
    "armor_grant": 250,
@@ -5619,7 +5620,7 @@
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": true,
    "native_deploy_cd": 0,
-   "native_description": "服务型金属支援。会给附近无头顶防具的非魅惑友军赠予 250 生命铁桶；魅惑后改为吸走敌方金属。每10秒为附近自己以外的合资格僵尸赠桶，连续45秒未受伤时暂停赠桶，再受伤后恢复。"
+   "native_description": "每10秒给附近无头盔的非魅惑友军赠送铁桶（自身除外）。连续45秒未受伤则暂停，受伤后恢复。魅惑后改为吸铁，范围同吸金磁。"
   },
   "zombie:脑光墓碑": {
    "id": "zombie:脑光墓碑",
@@ -6702,10 +6703,10 @@
    "ban_protected": false,
    "family": "secret:磁力",
    "asset": "磁力菇",
-   "description": "磁力菇磁吸范围变为无限；英雄目标仍受对战约束。",
+   "description": "磁力菇、吸金磁和魅惑吸金磁僵尸可全图吸铁。吸附后自身技能冷却减半，对应植物卡剩余冷却减半。无需携带前体。",
    "economy": "none",
    "selectable": true,
-   "dependency": "plant:磁力菇",
+   "dependency": "",
    "effect": "magnet",
    "native_secret_name": "磁力",
    "native_cost": null,
@@ -6726,7 +6727,7 @@
    "resolved_id": "secret:磁力",
    "native_input_name": "磁力",
    "native_source": "native-secret; not a spawned entity",
-   "native_description": "磁力菇的磁吸范围变无限",
+   "native_description": "磁力菇、吸金磁和魅惑吸金磁僵尸可全图吸铁。吸附后自身技能冷却减半，对应植物卡剩余冷却减半。无需携带前体。",
    "native_shop_cost": 3000
   },
   "secret:黄油": {
@@ -7860,19 +7861,19 @@
    "range": 220,
    "speed": 0,
    "behavior": "support",
-   "cooldown": 36.0,
+   "cooldown": 16,
    "category": "plant",
    "producer": false,
    "ban_protected": false,
    "family": "plant:金盏花",
    "asset": "金盏花",
-   "description": "附近横纵各3格内友方植物的生产（含首次）、主攻击、单轮连发、地刺攻击、萝卜伞保护、吸铁服务、路灯治疗、加农炮装填、地雷出土、消化与吞墓间隔每层乘0.8，最多4层（间隔40.96%）。与原有动态攻速叠加；沉睡暂停，仍须有合法目标才触发。沉睡或死亡的金盏花不提供加成，不产金币，不缩短卡槽部署CD。主攻击加速也覆盖甜椒投手、原始豌豆射手、回旋镖射手及毒镖替换形态。幽灵辣椒持续伤害也享受攻击加速，持续10秒的时长不变。旋转芜菁攻击、芦笋战机发射间隔和休息时间同样享受加速，芦笋转向速度与扫射时长不变。闪电芦苇与超载芦苇的发射间隔同样享受加速。豌豆迫击炮与弹簧草的攻击间隔同样享受加速。",
+   "description": "横纵各3格内，友方植物的攻击、生产和技能间隔每层×0.8，最多4层（40.96%）。沉睡时无效，不缩短卡牌冷却。",
    "economy": "none",
    "selectable": true,
    "native_cost": 150,
    "native_hp": 6,
    "native_speed": null,
-   "native_cd": 9000,
+   "native_cd": 4000,
    "native_name": "金盏花",
    "native_armor_hp": null,
    "native_handheld_hp": null,
@@ -7888,8 +7889,8 @@
    "native_input_name": "金盏花",
    "native_source": "marshal+1.5.0.1-patch",
    "native_cd_fallback": false,
-   "native_deploy_cd": 1000,
-   "native_description": "附近横纵各3格内友方植物的生产（含首次）、主攻击、单轮连发、地刺攻击、萝卜伞保护、吸铁服务、路灯治疗、加农炮装填、地雷出土、消化与吞墓间隔每层乘0.8，最多4层（间隔40.96%）。与原有动态攻速叠加；沉睡暂停，仍须有合法目标才触发。沉睡或死亡的金盏花不提供加成，不产金币，不缩短卡槽部署CD。主攻击加速也覆盖甜椒投手、原始豌豆射手、回旋镖射手及毒镖替换形态。幽灵辣椒持续伤害也享受攻击加速，持续10秒的时长不变。旋转芜菁攻击、芦笋战机发射间隔和休息时间同样享受加速，芦笋转向速度与扫射时长不变。闪电芦苇与超载芦苇的发射间隔同样享受加速。豌豆迫击炮与弹簧草的攻击间隔同样享受加速。"
+   "native_deploy_cd": 4000,
+   "native_description": "横纵各3格内，友方植物的攻击、生产和技能间隔每层×0.8，最多4层（40.96%）。沉睡时无效，不缩短卡牌冷却。"
   },
   "secret:豌豆杂交": {
    "id": "secret:豌豆杂交",

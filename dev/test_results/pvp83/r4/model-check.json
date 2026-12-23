@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "plant": "r3",
+  "zombie": "round02-B3",
+  "candidate_sha256": "02eed8c514fde107ad8354ac343772281b8a8c32065d33bfe779f18da815db8f",
+  "model_sha256": "91d91f87d3faefab019ad2da5137ef45c57ef4b8ef99bb1eefc55b83fd0e30a9",
+  "plan_unchanged": true
+}

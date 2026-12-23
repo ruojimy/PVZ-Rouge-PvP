@@ -21,6 +21,7 @@ V FREE_TOOLS;
 V NOT_REWARDS;
 V CAMPAIGN_DISABLED;
 V COOP_DISABLED;
+V PLANT_SECRET_FAMILIES;
 V FIRST_WAVE;
 V WAVE_INTERVAL;
 V STAGGER;
@@ -235,6 +236,9 @@ V f_reward_pool(const Args& A) {
         }
         L_dependency = py::m_get(L_card, SV("dependency"));
         if (((L_dependency).truthy() && !py::in(L_dependency, L_owned))) {
+            continue;
+        }
+        if ((py::in(L_key, pm_pve::PLANT_SECRET_FAMILIES) && !([&]() -> V { V L_source; { V it4_ = py::iter_list(rd(pm_pve::PLANT_SECRET_FAMILIES, L_key)); for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) { L_source = it4_.idx(int64_t(i4_)); if (py::in(L_source, L_owned)) return V(true); }}return V(false); }()).truthy())) {
             continue;
         }
         (void)(py::m_append(L_pool, L_key));
@@ -1327,6 +1331,7 @@ void init() {
     pm_pve::NOT_REWARDS = py::bitop("BitOr", py::set_it(pm_pve::FREE_TOOLS), V::set({SV("plant:石块"), SV("plant:模仿者")}));
     pm_pve::CAMPAIGN_DISABLED = py::set_it(V::tuple({SV("plant:甜薯"), SV("zombie:稻草人"), SV("zombie:垃圾桶僵尸")}));
     pm_pve::COOP_DISABLED = pm_pve::CAMPAIGN_DISABLED;
+    pm_pve::PLANT_SECRET_FAMILIES = py_dict({{SV("secret:磁力"), V::tuple({SV("plant:磁力菇"), SV("plant:吸金磁")})}, {SV("secret:地雷"), V::tuple({SV("plant:土豆地雷"), SV("plant:原始土豆地雷")})}, {SV("secret:三向蓝火"), V::tuple({SV("plant:裂荚射手"), SV("plant:三向射手"), SV("plant:豌豆迫击炮")})}, {SV("secret:电疗"), V::tuple({SV("plant:闪电芦苇"), SV("plant:超载芦苇")})}, {SV("secret:毒气"), V::tuple({SV("plant:小喷菇"), SV("plant:胆小菇"), SV("plant:大喷菇"), SV("plant:忧郁蘑菇"), SV("plant:海蘑菇"), SV("plant:忧郁藤蔓")})}, {SV("secret:豌豆杂交"), V::tuple({SV("plant:豌豆射手"), SV("plant:寒冰射手"), SV("plant:双发射手"), SV("plant:机枪射手"), SV("plant:原始豌豆射手"), SV("plant:裂荚射手")})}});
     pm_pve::FIRST_WAVE = V(25.0);
     pm_pve::WAVE_INTERVAL = V(30.0);
     pm_pve::STAGGER = V(4.0);
@@ -1358,6 +1363,7 @@ static V modattr_(Sym n) {
     if (s == "NOT_REWARDS") return pm_pve::NOT_REWARDS;
     if (s == "CAMPAIGN_DISABLED") return pm_pve::CAMPAIGN_DISABLED;
     if (s == "COOP_DISABLED") return pm_pve::COOP_DISABLED;
+    if (s == "PLANT_SECRET_FAMILIES") return pm_pve::PLANT_SECRET_FAMILIES;
     if (s == "FIRST_WAVE") return pm_pve::FIRST_WAVE;
     if (s == "WAVE_INTERVAL") return pm_pve::WAVE_INTERVAL;
     if (s == "STAGGER") return pm_pve::STAGGER;
@@ -1420,6 +1426,7 @@ static V modwrite_(const Args& A) {
     if (s == "NOT_REWARDS") { pm_pve::NOT_REWARDS = A.pos.at(1); return V(true); }
     if (s == "CAMPAIGN_DISABLED") { pm_pve::CAMPAIGN_DISABLED = A.pos.at(1); return V(true); }
     if (s == "COOP_DISABLED") { pm_pve::COOP_DISABLED = A.pos.at(1); return V(true); }
+    if (s == "PLANT_SECRET_FAMILIES") { pm_pve::PLANT_SECRET_FAMILIES = A.pos.at(1); return V(true); }
     if (s == "FIRST_WAVE") { pm_pve::FIRST_WAVE = A.pos.at(1); return V(true); }
     if (s == "WAVE_INTERVAL") { pm_pve::WAVE_INTERVAL = A.pos.at(1); return V(true); }
     if (s == "STAGGER") { pm_pve::STAGGER = A.pos.at(1); return V(true); }

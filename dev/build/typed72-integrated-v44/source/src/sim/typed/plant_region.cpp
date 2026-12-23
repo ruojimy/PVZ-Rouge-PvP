@@ -6,6 +6,7 @@
 #include "core/pymath.h"
 #include "core/number_text.h"
 #include <algorithm>
+#include "sim/typed/magnet_rules.h"
 #include <cmath>
 
 namespace pvz::typed72 {
@@ -448,12 +449,14 @@ void PlantRegion::magnet(const Frame& frame) {
         }
         return;
     }
+    const bool empowered=secret("磁力");
+    const double limit=tile*magnet_rules::range(empowered);
     const auto point=center(index);globals.xx.set(point.x);globals.yy.set(point.y);
     std::optional<size_t> selected;double nearest=0.;const auto count=world_.targets->size();
     for(size_t target=0;target<count;++target) {
         const auto& fields=body(target);if(contains(rules_.bosses,fields.kind))continue;
-        const auto& pos=position(target);const auto distance=std::abs(pos.x-globals.xx.get())+std::abs(pos.y-globals.yy.get());
-        if(distance>tile*9. && !(secret("磁力") && frame.name=="磁力菇"))continue;
+        const auto& pos=position(target);const auto distance=magnet_rules::distance(point,{pos.x,pos.y});
+        if(distance>limit)continue;
         if(!contains(rules_.metal,fields.hand) && !contains(rules_.metal,fields.armor))continue;
         if(!selected || distance<nearest){selected=target;nearest=distance;}
     }
@@ -467,8 +470,8 @@ void PlantRegion::magnet(const Frame& frame) {
         if(!armor.present()||armor.is_null()||zombie->poison.imp_armor_hp.or_missing(0.)<=0.)continue;
         const auto& name=armor.get();const auto logical=name=="黑铁桶"?"铁桶":name=="黑路障"?"路障":name;
         if(!contains(rules_.metal,logical))continue;
-        const auto& pos=position(target);const auto distance=std::abs(pos.x-globals.xx.get())+std::abs(pos.y-globals.yy.get());
-        if(distance>tile*9.&&!(secret("磁力")&&frame.name=="磁力菇"))continue;
+        const auto& pos=position(target);const auto distance=magnet_rules::distance(point,{pos.x,pos.y});
+        if(distance>limit)continue;
         if(!selected||distance<nearest){selected=target;nearest=distance;carried_imp=true;}
     }
     if(!selected)return;
@@ -493,6 +496,23 @@ void PlantRegion::magnet(const Frame& frame) {
     entity.service.attract_start.set({position(target).x,position(target).y-tile*1.5});
     entity.service.attract_end.set({globals.xx.get(),globals.yy.get()});plant(index).magnet.set(13000.);
     if(plant(index).kind=="吸金磁"){plant(index).magnet.set(9000.);entity.expires.set(-8000.);}
+    if(empowered){
+        // Halve the balanced clock, not the engine's longer pre-cap duration.
+        auto& source=plant(index);
+        const bool gold=source.kind=="吸金磁";
+        source.magnet.set(.5*(gold?magnet_rules::gold_ticks:magnet_rules::mushroom_ticks));
+        // The source owner is a team. In 2v2 only the actual planter receives the refund.
+        const auto seat=source.source.seat.value_or(Seat::plant);
+        auto& player=world_.heroes.players.at(seat_index(seat));
+        if(player && team_of(seat)==Seat::plant && !world_.solo.lottery()){
+            const auto now=world_.heroes.time;
+            const std::string_view card=gold?"plant:吸金磁":"plant:磁力菇";
+            for(auto& [key,ready]:player->cooldowns)if(key==card && ready>now){
+                ready=now+(ready-now)*.5;
+                break;
+            }
+        }
+    }
     sound("磁力",index);
 }
 void PlantRegion::freezing(const Frame& frame) {

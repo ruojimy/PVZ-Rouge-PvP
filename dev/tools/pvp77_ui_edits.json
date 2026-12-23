@@ -125,21 +125,6 @@
     "if (!py_is(py::m_get(L_card, SV(\"hp\")), V::none()) && !py::in(rd(L_card,SV(\"behavior\")),V::tuple({SV(\"stone\"),SV(\"copy\")}))) {"
   ],
   [
-    "src/sim/pvp/gen/pm_catalog.cpp",
-    "本局前%g秒数值伤害减少%g%%，不分昼夜或天气；后种不会重新计时。",
-    "PvP和合作对局前%g秒数值伤害减少%g%%。抽奖和我是僵尸从开局起承受正常伤害。"
-  ],
-  [
-    "src/sim/pvp/gen/pm_catalog.cpp",
-    "白天全局补给：第%g秒起",
-    "PvP白天全局补给：第%g秒起"
-  ],
-  [
-    "src/sim/pvp/gen/pm_catalog.cpp",
-    "7 分钟后禁止新增；已有生产单位按原生产逻辑提速 1.5 倍。",
-    "PvP死斗开始后禁止新增；已有生产单位按原生产逻辑提速 1.5 倍。"
-  ],
-  [
     "src/ui/gen/pm_battle_view.cpp",
     "    if (py::in(L_side, L_local)) {\n        L_remaining",
     "    if (py::in(L_side, L_local) && py::m_get(L_game,SV(\"solo_mode\"))!=SV(\"izombie\")) {\n        L_remaining"
@@ -613,5 +598,15 @@
     "src/ui/gen/pm_coop_ai.cpp",
     "    L_base = rd(pm_draft_advisor::f_recommend(",
     "    setitem(L_view,SV(\"public_bans\"),V::list());\n    L_base = rd(pm_draft_advisor::f_recommend("
+  ],
+  [
+    "src/ui/gen/pm_tutorial.cpp",
+    "开局 80 秒内双方生产者受到的伤害大幅降低；生产植物 12 秒不受攻击就开始提速。墓碑超过 20 秒没人照看会打瞌睡（变暗、减产），要用鼠标划过或让戴夫碰一下来唤醒。",
+    "生产植物 12 秒不受攻击就开始提速。死斗时已有生产者提速至 1.5 倍，白天的额外补给不加速。\")}), V::tuple({SV(\"生产保护与墓碑照料\"), SV(\"对战与合作开局前80秒，生产者受到的数值伤害降低75%，复制不重置计时，吞噬、碾压和直接焚毁照常。抽奖没有保护，我是僵尸的墓碑也没有。墓碑是出兵点，20秒无人照料就会休眠，再过20秒产能降至一半，和冰冻叠加。用鼠标或手指划过、让僵尸戴夫碰触都能重置计时。稻草人周围6格内和死斗期间不会休眠。\")}), V::tuple({SV(\"秘籍与种植\"), SV(\"每张秘籍常驻并占己方一个卡槽。写明需要携带的前体必须一起选。金盏花能加快攻击、生产、装填、吸铁、治疗、地雷出土和消化，但不会缩短卡牌冷却。仙人掌可直接种在沙上，寒冰射手、冰冻生菜和寒冰辣椒可直接种在雪上。"
+  ],
+  [
+    "src/ui/gen/pm_replay_transfer.cpp",
+    "                L_folder = py::stdlib_call(SV(\"tempfile.TemporaryDirectory\"), Args({}, {{SY(\"prefix\"), SV(\"pvp-replay-send-\")}}));",
+    "                // Use the same Unicode-safe profile directory as replay reception.\n                // Export remains streamed and cleanup stays scoped to this peer.\n                try {\n                    L_folder = py::stdlib_call(SV(\"tempfile.TemporaryDirectory\"), Args({}, {{SY(\"dir\"), py::str(pvz::getattr(self_v(), SY(\"replay_folder\")))}, {SY(\"prefix\"), SV(\".send-\")}}));\n                } catch (PyError& storage) {\n                    if(!storage.matches(\"OSError\"))throw;\n                    try {\n                        L_folder = py::stdlib_call(SV(\"tempfile.TemporaryDirectory\"), Args({}, {{SY(\"prefix\"), SV(\"pvp-replay-send-\")}}));\n                    } catch (PyError& fallback) {\n                        if(!fallback.matches(\"OSError\"))throw;\n                        throw PyError(\"OSError\",\"回放目录和系统临时目录均不可写，请检查可用空间和写入权限\");\n                    }\n                }"
   ]
 ]

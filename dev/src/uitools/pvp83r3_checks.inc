@@ -11,12 +11,12 @@ J pvp83r3_checks(){
         expect(!p.is_null()&&seat_policy::compatible(p),"installed policy invalid");
         const auto st=seat_policy::active_status();
         expect(st.loaded&&st.sha256.size()==64,"active_status missing digest");
-        expect(p.at("revision")=="draft-value-pvp83r3-p_base_kept-z_r2b-20261221","unexpected revision: "+p.at("revision").get<std::string>());
+        expect(p.at("revision")=="draft-value-pvp83r4-p_base_kept-z_B3-20261223","unexpected revision: "+p.at("revision").get<std::string>());
         const auto build=py_str(rd(pm_catalog::RULES,V("build")));
-        expect(build=="1.6.0.83-typed.20261221-r3","unexpected build: "+build);
+        expect(build=="1.6.0.83-typed.20261223-r4","unexpected build: "+build);
         expect(p.at("draft").at("build")==build,"policy draft build mismatch");
         const auto& model=ranked_fast_heads::configured();
-        expect(model.has_value()&&model->keys.size()==244&&model->plant.hidden==96,"configured draft bundle mismatch");
+        expect(model.has_value()&&model->keys.size()==244&&model->plant.hidden==96&&model->plant.shortlist_mode=="prior24_cov"&&model->zombie.shortlist_mode=="all_legal","configured draft bundle mismatch");
         return J{{"revision",st.revision},{"build",build},{"sha256",st.sha256},{"keys",model->keys.size()}};
     }));
 

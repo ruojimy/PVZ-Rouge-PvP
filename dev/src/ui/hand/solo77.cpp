@@ -52,6 +52,8 @@ const Pools& campaign_pools(){
             auto k=py_str(id);if(!get(row,"selectable",V(true)).truthy()||!pm_pve::f_campaign_card_allowed(Args{id,V(true)}).truthy())continue;
             auto cat=py_str(get(row,"category"));if(cat=="derived")continue;
             const V dep=get(row,"dependency");Card c{k,dep.truthy()?py_str(dep):"",cat=="secret",int(get(row,"cost",V(0)).num())};
+            if(c.secret && py::in(id,pm_pve::PLANT_SECRET_FAMILIES))
+                c.family=keys(rd(pm_pve::PLANT_SECRET_FAMILIES,id));
             if(k.starts_with("plant:")||k.starts_with("secret:")){
                 if(!has({"plant:石块","plant:模仿者","secret:肆意模仿"},k))p.plants.push_back(c);
                 if(k=="plant:水盆"||k=="plant:阳光藤蔓"||k=="plant:忧郁藤蔓")p.defenders.push_back(k);
@@ -156,7 +158,15 @@ void write_save(const std::filesystem::path& path,const J& record){
     auto temp=path;temp+=".tmp";
     {std::ofstream out(temp,std::ios::binary|std::ios::trunc);out.exceptions(std::ios::failbit|std::ios::badbit);out<<record.dump(1);out.close();}
 #ifdef _WIN32
-    if(!MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))throw std::runtime_error("无法替换单机存档");
+    // A reader can briefly hold the previous file without FILE_SHARE_DELETE.
+    // Keep the old file intact and retry only the atomic replacement.
+    for(unsigned attempt=0;;++attempt){
+        if(MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))break;
+        const DWORD error=GetLastError();
+        if(attempt>=5 || (error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION && error!=ERROR_ACCESS_DENIED))
+            throw std::runtime_error("无法替换单机存档 (Win32 "+std::to_string(error)+")");
+        Sleep(2u<<attempt);
+    }
 #else
     std::filesystem::rename(temp,path);
 #endif

@@ -12,18 +12,15 @@ bool has(const Keys& keys,const std::string& key){return std::find(keys.begin(),
 template<class T> void shuffle(std::vector<T>& v,std::mt19937& rng){
     for(size_t n=v.size();n>1;--n)std::swap(v[n-1],v[size_t(rng())%n]);
 }
-bool defender_secret(const Card& c,const Keys& defenders){
-    if(!c.dependency.empty())return has(defenders,c.dependency);
-    static const std::map<std::string,Keys> families{
-        {"secret:三向蓝火",{"plant:裂荚射手","plant:三向射手","plant:豌豆迫击炮"}},
-        {"secret:电疗",{"plant:闪电芦苇","plant:超载芦苇"}},
-        {"secret:豌豆杂交",{"plant:豌豆射手","plant:寒冰射手","plant:双发射手","plant:机枪射手","plant:原始豌豆射手","plant:裂荚射手"}}
-    };
-    const auto f=families.find(c.key);
-    return f==families.end()||std::any_of(f->second.begin(),f->second.end(),[&](const auto& key){return has(defenders,key);});
+bool has_source(const Card& c,const Keys& roster,const Keys& random_plants={}){
+    if(!c.dependency.empty())return has(roster,c.dependency);
+    return c.family.empty()||std::any_of(c.family.begin(),c.family.end(),[&](const auto& key){
+        return has(roster,key)||has(random_plants,key);
+    });
 }
-bool eligible(const Card& c,const Keys& owned){
-    return !has(owned,c.key)&&(c.dependency.empty()||has(owned,c.dependency));
+bool eligible(const Card& c,const Keys& owned,const Pools& pools){
+    // Lottery imitators can draw a family member even before unlocking its card.
+    return !has(owned,c.key)&&(has(owned,"plant:模仿者")?has_source(c,owned,pools.random_plants):has_source(c,owned));
 }
 }
 const Keys& original_maps(){
@@ -90,7 +87,7 @@ void Campaign::stock(const Pools& pools,int price_stage){
     shop.clear();auto list=zombie()?pools.zombies:pools.plants;shuffle(list,rng);
     int units=0,books=0;
     auto add=[&](std::string key,int price){shop.push_back({std::move(key),((price*(price_stage+9)+49)/50)*5,false});};
-    for(const auto& c:list)if(eligible(c,owned)&&!has(rewards,c.key)){
+    for(const auto& c:list)if(eligible(c,owned,pools)&&!has(rewards,c.key)){
         if(c.secret&&books<2&&(!zombie()||pvp76r2::precursor_in_roster(c.key,owned))){++books;add(c.key,250+int(rng()%21)*5);}
         if(!c.secret&&units<3){++units;add(c.key,int(std::round((75+c.cost*1.2)/5.))*5);}
     }
@@ -120,11 +117,11 @@ void Campaign::finish(const Pools& pools,const std::string& match,bool win,int p
         Keys choices;for(const auto& key:pools.defenders)if(!has(defenders,key))choices.push_back(key);
         shuffle(choices,rng);if(!choices.empty())defenders.push_back(choices.front());
         choices.clear();
-        for(const auto& c:pools.plants)if(c.key.starts_with("secret:")&&has(secrets,c.key.substr(7))&&!has(plant_secrets,c.key)&&defender_secret(c,defenders))choices.push_back(c.key);
+        for(const auto& c:pools.plants)if(c.key.starts_with("secret:")&&has(secrets,c.key.substr(7))&&!has(plant_secrets,c.key)&&has_source(c,defenders))choices.push_back(c.key);
         shuffle(choices,rng);if(!choices.empty())plant_secrets.push_back(choices.front());
     }
     const auto& list=zombie()?pools.zombies:pools.plants;
-    for(const auto& c:list)if(eligible(c,owned)&&(!zombie()||!c.secret))rewards.push_back(c.key);
+    for(const auto& c:list)if(eligible(c,owned,pools)&&(!zombie()||!c.secret))rewards.push_back(c.key);
     shuffle(rewards,rng);
     if(zombie()&&!has(owned,"zombie:梯子僵尸")){
         auto it=std::find(rewards.begin(),rewards.end(),"zombie:梯子僵尸");if(it!=rewards.end())std::iter_swap(rewards.begin(),it);

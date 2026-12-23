@@ -135,7 +135,11 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
     const double tile=world_.runtime.tile,raw_row=std::floor(p.y/tile);
     if(raw_row<0.||raw_row>=world_.terrain.rows())return "放置位置超出地图";
     const int row=int(raw_row),col=int(std::floor(mod(p.x,width())/tile));const auto& placed=copied?*copied:card;
-    const bool hybrid_soil=pea_hybrid_plant(placed.base_id) && has(secrets(seat),"secret:豌豆杂交");
+    // Check the resolved card, since lettuce and ice pepper share native proxies.
+    const auto& id=placed.base_id;
+    const bool terrain_soil=row+1<world_.terrain.rows() && ((id=="plant:仙人掌" && native.block(row+1,col)=="沙") ||
+        ((id=="plant:冰冻生菜"||id=="plant:寒冰辣椒"||id=="plant:寒冰射手") && native.block(row+1,col)=="雪"));
+    const bool hybrid_soil=terrain_soil || (pea_hybrid_plant(id) && has(secrets(seat),"secret:豌豆杂交"));
     bool special_legal=false;
     if(text(placed.content)=="水盆"){
         if(!native.plants_at(row,col).empty()||!native.accepts("花盆",row,col))return "水盆需要符合花盆放置要求的空格";special_legal=true;
