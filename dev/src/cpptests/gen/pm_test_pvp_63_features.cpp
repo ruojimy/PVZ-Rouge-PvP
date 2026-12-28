@@ -645,7 +645,7 @@ V C_RuntimeTests::m_test_lily_native_draw_survives_water_stacking_and_json_repla
     L_replay = pm_native_animation::new_DrawReplay(Args({a_pg}, {{SY("asset_resolver"), V::func([=, this](const Args& A) -> V { V L_key = A.get(0, SY("key"), nullptr); return rd(pvz::getattr(pvz::getattr(L_b, SY("graphics")), SY("sources")), L_key); })}}));
     (void)(callm(L_replay, SY("render"), Args({L_screen, L_lily}, {{SY("layer"), SV("foreground")}})));
     (void)(m_assertGreater(Args{pvz::getattr(callm(L_screen, SY("get_bounding_rect"), Args{}), SY("w")), V(0.0)}));
-    (void)(m_assertEqual(Args{V(18.0), rdm(L_p, &Obj::植物血, SV("植物血"))}));
+    (void)(m_assertEqual(Args{V(12.0), rdm(L_p, &Obj::植物血, SV("植物血"))}));
     L_out = (pm_test_pvp_63_features::ROOT / SV("对战/测试结果/pvp63"));
     (void)(callm(L_out, SY("mkdir"), Args({}, {{SY("parents"), V(true)}, {SY("exist_ok"), V(true)}})));
     (void)(callm(pvz::getattr(a_pg, SY("image")), SY("save"), Args{L_screen, py::str((L_out / SV("lily-replay.png")))}));
@@ -712,8 +712,8 @@ void init() {
     py::note_module_loaded("pvp.test_pvp_63_features");
     py::init_deps_test_pvp_63_features();
     pm_test_pvp_63_features::ROOT = rd(pvz::getattr(callm(py::stdlib_call(SV("pathlib.Path"), Args{py::module_file(SV("test_pvp_63_features"))}), SY("resolve"), Args{}), SY("parents")), V(1.0));
-    pm_test_pvp_63_features::PLANT_COSTS = py_dict({{SV("萝卜伞"), V(100.0)}, {SV("路灯花"), V(40.0)}, {SV("三叶草"), V(75.0)}, {SV("大嘴花"), V(100.0)}, {SV("金盏花"), V(60.0)}, {SV("磁力菇"), V(25.0)}, {SV("吸金磁"), V(100.0)}, {SV("玉米加农炮"), V(300.0)}});
-    pm_test_pvp_63_features::ZOMBIE_COSTS = py_dict({{SV("稻草人"), V(25.0)}, {SV("撑杆跳僵尸"), V(25.0)}, {SV("黑撑杆僵尸"), V(150.0)}, {SV("铁桶钢门僵尸"), V(125.0)}, {SV("黑铁桶僵尸"), V(175.0)}, {SV("橄榄球僵尸"), V(150.0)}, {SV("报纸僵尸"), V(250.0)}, {SV("墓碑吞噬者僵尸"), V(225.0)}, {SV("黑橄榄僵尸"), V(300.0)}, {SV("飞贼僵尸"), V(75.0)}, {SV("蹦蹦僵尸"), V(90.0)}, {SV("气球僵尸"), V(0.0)}, {SV("矿工僵尸"), V(60.0)}, {SV("高坚果僵尸"), V(250.0)}, {SV("巨人僵尸"), V(300.0)}, {SV("角斗士巨人"), V(450.0)}});
+    pm_test_pvp_63_features::PLANT_COSTS = py_dict({{SV("萝卜伞"), V(100.0)}, {SV("路灯花"), V(40.0)}, {SV("三叶草"), V(75.0)}, {SV("大嘴花"), V(100.0)}, {SV("金盏花"), V(60.0)}, {SV("磁力菇"), V(15.0)}, {SV("吸金磁"), V(100.0)}, {SV("玉米加农炮"), V(300.0)}});
+    pm_test_pvp_63_features::ZOMBIE_COSTS = py_dict({{SV("稻草人"), V(25.0)}, {SV("撑杆跳僵尸"), V(25.0)}, {SV("黑撑杆僵尸"), V(150.0)}, {SV("铁桶钢门僵尸"), V(125.0)}, {SV("黑铁桶僵尸"), V(150.0)}, {SV("橄榄球僵尸"), V(150.0)}, {SV("报纸僵尸"), V(250.0)}, {SV("墓碑吞噬者僵尸"), V(225.0)}, {SV("黑橄榄僵尸"), V(300.0)}, {SV("飞贼僵尸"), V(75.0)}, {SV("蹦蹦僵尸"), V(90.0)}, {SV("气球僵尸"), V(0.0)}, {SV("矿工僵尸"), V(40.0)}, {SV("高坚果僵尸"), V(250.0)}, {SV("巨人僵尸"), V(300.0)}, {SV("角斗士巨人"), V(450.0)}});
     if ((SV("pvp.test_pvp_63_features") == SV("__main__"))) {
         (void)(pm_pvzunit::f_main(Args{}));
     }

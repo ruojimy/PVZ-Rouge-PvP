@@ -13,6 +13,7 @@ if '--generate' in sys.argv:
         (ROOT/f'src/ui/gen/pm_touch.{ext}').write_bytes((target/f'pm_touch.{ext}').read_bytes())
     from pvp79_ui_hooks import apply as apply_rally_hooks
     apply_rally_hooks(only="pm_touch.cpp")
+    subprocess.run([sys.executable,'-B',str(ROOT/'tools/pvp84_ui_hooks.py'),'--touch-only'],check=True,cwd=ROOT)
     MANIFEST.write_text(json.dumps({f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in files},indent=2)+'\n','utf-8')
 
 path=ROOT/'src/ui/gen/pm_app.cpp'

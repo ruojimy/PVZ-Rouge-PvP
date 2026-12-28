@@ -215,7 +215,18 @@ V C_NativeMenuScreens::m_test_home_original_long_cards_preserve_all_entry_action
             (void)(pm_menu_view::f_draw_home(Args{L_r, py_dict({{SV("message"), SV("")}})}));
             (void)(m_bounds(Args{L_r}));
             L_actions = [&]() -> V { V out_ = V::set(); V L_action; V L_rect; { V it3_ = py::iter_list(pvz::getattr(L_r, SY("controls"))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { { V ut4_ = py::as_seq(it3_.idx(int64_t(i3_))); L_rect = ut4_.idx(0); L_action = ut4_.idx(1); } py::set_add(out_, L_action); }}return out_; }();
-            { V it5_ = py::iter_list(V::tuple({SV("host"), SV("join_form"), SV("local"), SV("almanac"), SV("help"), SV("settings"), SV("exit")}));
+            (void)(m_assertIn(Args{V::tuple({SV("menu"), SV("exit")}), L_actions}));
+            (void)(m_assertIn(Args{V::tuple({SV("menu"), SV("settings")}), L_actions}));
+            (void)(m_assertIn(Args{V::tuple({SV("solo77"), SV("modes")}), L_actions}));
+            (void)(m_assertIn(Args{V::tuple({SV("pvp84"), SV("versus")}), L_actions}));
+            (void)(m_assertNotIn(Args{V::tuple({SV("menu"), SV("host")}), L_actions}));
+            L_r = m_renderer(Args{L_size});
+            (void)(pm_menu_view::f_draw_home(Args{L_r, py_dict({{SV("message"), SV("")},{SV("versus84"),V(true)}})}));
+            (void)(m_bounds(Args{L_r}));
+            L_actions = [&]() -> V { V out_ = V::set(); V L_action; V L_rect; { V it3_ = py::iter_list(pvz::getattr(L_r, SY("controls"))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { { V ut4_ = py::as_seq(it3_.idx(int64_t(i3_))); L_rect = ut4_.idx(0); L_action = ut4_.idx(1); } py::set_add(out_, L_action); }}return out_; }();
+            (void)(m_assertIn(Args{V::tuple({SV("pvp84"), SV("home")}), L_actions}));
+            (void)(m_assertNotIn(Args{V::tuple({SV("menu"), SV("exit")}), L_actions}));
+            { V it5_ = py::iter_list(V::tuple({SV("host"), SV("join_form"), SV("local"), SV("almanac"), SV("help"), SV("settings")}));
             for (size_t i5_ = 0; i5_ < it5_.len(); ++i5_) {
                 L_target = it5_.idx(int64_t(i5_)); 
                 (void)(m_assertIn(Args{V::tuple({SV("menu"), L_target}), L_actions}));

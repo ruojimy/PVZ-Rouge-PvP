@@ -201,6 +201,17 @@ std::string NativeRoomCommands::apply(Seat seat,const NativeCommand& c){
     case NativeCommandKind::detonate:return detonate(seat,c);
     case NativeCommandKind::select_grave:return select_grave(seat,c);
     case NativeCommandKind::seal_view:return seal_view(seat,c);
+    case NativeCommandKind::balloon_cancel:{
+        auto& g=world_.heroes.hero(seat).frame;
+        if(g.balloon.or_missing(0.)>0.) {
+            g.balloon.set(-1.);
+            auto& p=*g.position.get();
+            p.vy=std::max(0.,p.vy);
+            world_.runtime.emit_particles("气球",{p.x,p.y-world_.runtime.tile*2.5},12);
+            world_.runtime.play_sound("气球爆炸");
+        }
+        return {};
+    }
     case NativeCommandKind::teleport:return teleport(seat,c);
     case NativeCommandKind::cannon:case NativeCommandKind::cannon_cancel:return cannon(seat,c);
     case NativeCommandKind::shovel:return shovel(seat,c);

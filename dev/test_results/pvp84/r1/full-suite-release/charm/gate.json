@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "exit": 0,
+  "expected": 470,
+  "errors": [],
+  "raw_report_sha256": "5dd7066938073555dbddf5ab93ec8f0f8610e987571b15f4eb19aa0c1913ff1d",
+  "executable_sha256": "2073ca447b59135a4062425709844d5502206708cb2c6b7fe68d5dddc0445f5d"
+}

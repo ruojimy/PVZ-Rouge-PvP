@@ -323,7 +323,7 @@ V C_PvP70Tests::m_test_catalog_prices_hp_and_almanac_order(const Args& A) {
     V L_keys;
     V L_name;
     V L_side;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, SV("zombie"), V(100.0), V(120.0), V(24.0)}), V::tuple({pm_pvp70_catalog::REAPER, SV("zombie"), V(125.0), V(120.0), V(40.0)}), V::tuple({pm_pvp70_catalog::BASIN, SV("plant"), V(40.0), V(18.0), V(6.0)}), V::tuple({pm_pvp70_catalog::GRABBER, SV("plant"), V(200.0), V(6.0), V(40.0)}), V::tuple({pm_pvp70_catalog::LETTUCE, SV("plant"), V(0.0), V(6.0), V(16.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({pm_pvp70_catalog::HOOK, SV("zombie"), V(100.0), V(120.0), V(24.0)}), V::tuple({pm_pvp70_catalog::REAPER, SV("zombie"), V(125.0), V(120.0), V(40.0)}), V::tuple({pm_pvp70_catalog::BASIN, SV("plant"), V(40.0), V(18.0), V(6.0)}), V::tuple({pm_pvp70_catalog::GRABBER, SV("plant"), V(200.0), V(6.0), V(40.0)}), V::tuple({pm_pvp70_catalog::LETTUCE, SV("plant"), V(0.0), V(6.0), V(20.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_side = ut2_.idx(1); L_cost = ut2_.idx(2); L_hp = ut2_.idx(3); L_cd = ut2_.idx(4); } 
         L_c = pm_catalog::f_actual_card(Args{((L_side + SV(":")) + L_name)});
@@ -415,7 +415,7 @@ V C_PvP70Tests::m_test_brief_almanac_names_precursor_and_side_slot(const Args& A
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_precursor = ut2_.idx(1); L_side = ut2_.idx(2); } 
         L_text = (L_describe).call(Args({L_key}, {{SY("detailed"), V(false)}}));
         (void)(m_assertIn(Args{(SV("需要携带前体：") + L_precursor), L_text}));
-        (void)(m_assertIn(Args{((SV("占1个") + L_side) + SV("卡槽")), L_text}));
+        (void)(m_assertNotIn(Args{((SV("占1个") + L_side) + SV("卡槽")), L_text}));
     }}
     { V it3_ = py::iter_list(V::tuple({(SV("zombie:") + pm_pvp70_catalog::HOOK), (SV("zombie:") + pm_pvp70_catalog::REAPER), (SV("plant:") + pm_pvp70_catalog::BASIN), (SV("plant:") + pm_pvp70_catalog::GRABBER), (SV("plant:") + pm_pvp70_catalog::LETTUCE)}));
     for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) {

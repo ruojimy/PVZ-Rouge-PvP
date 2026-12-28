@@ -35,11 +35,11 @@ ACTION_ROWS = 6
 ACTION_SLOTS = ("cancel", "facing_auto", "facing_left", "facing_right",
                 "shovel", "copy_target", "rally", "command", "teleport", "battle_page")
 HUD_SLOTS = ("own_bank", "mate_bank", "minimap", "timer", "stage_info", "team_info", "battle_menu")
-SLOTS = ("left", "right", "jump", "joystick", "facing_slider") + ACTION_SLOTS + HUD_SLOTS
+SLOTS = ("left", "right", "jump", "joystick", "facing_slider", "hand_card") + ACTION_SLOTS + HUD_SLOTS
 SLOT_NAMES = dict(left="左移", right="右移", jump="跳跃", cancel="取消",
                   facing_auto="自动朝向", facing_left="朝向左", facing_right="朝向右",
                   shovel="铲子", copy_target="模仿", rally="召集", command="调令",
-                  teleport="传送", battle_page="翻面", joystick="移动摇杆", facing_slider="朝向滑条")
+                  teleport="传送", battle_page="翻面", joystick="移动摇杆", facing_slider="朝向滑条", hand_card="放置预览")
 SLOT_NAMES.update(own_bank="自己的卡槽", mate_bank="队友／另一方卡槽", minimap="小地图", timer="计时器", stage_info="波次与僵尸数量", team_info="队友与复活信息", battle_menu="菜单与资助按钮")
 SCALE_MIN, SCALE_MAX = .4, 2.
 
@@ -151,10 +151,12 @@ def default_slots(width, height, state):
     diameter = size * 1.8
     slots['joystick'] = (move[0], height-MARGIN-diameter, diameter, diameter)
     slots['facing_slider'] = (inner, top, cw, ACTION_H)
+    slots['hand_card'] = (MARGIN + cw + 10 if state.get("touch_mirror") else width - MARGIN - cw - 122,
+                          height - 74, 112, 40)
     bank_w = (width-160)//2
     slots.update(own_bank=(8,8,bank_w,100), mate_bank=(16+bank_w,8,bank_w,100),
-                 minimap=(width-188,190,168,62), timer=(width//2-72,114,144,30),
-                 stage_info=(8,150,width-160,30), team_info=(8,186,min(560,width-220),30),
+                 minimap=(width-188,190,168,62), timer=(width-296,150,144,30),
+                 stage_info=(8,150,width-312,30), team_info=(8,186,min(560,width-220),30),
                  battle_menu=(width-130,8,122,166))
     shapes = control_options(state.get('touch_options'))['shapes']
     for slot in shapes:
@@ -283,6 +285,7 @@ class TouchControls:
                     actions.append((("teleport",), label))
                 if len(players.get(side, {}).get("deck", [])) > 7:
                     actions.append((("battle_page",), "翻面"))
+                actions.append((("hand_card",), "切换为模型" if state.get("hand_card") else "手持卡牌"))
             buttons.extend(self._action_buttons(slots, actions))
             # Jump sits at the far bottom corner opposite the move pair.
             buttons.append((slots["jump"], "hold", "jump", "跳"))

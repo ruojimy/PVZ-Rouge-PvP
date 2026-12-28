@@ -348,7 +348,7 @@ J coop_revision(){
 }
 J rules(){
     Fixture f;auto& m=*f.match;
-    near(m.catalog.at("plant:石块").cost,0.,"stone");
+    near(m.catalog.at("plant:石块").cost,15.,"stone");
     for(auto side:{"plant","zombie"})for(int slots:{7,8,13}){
         auto rules=V::dict();setitem(rules,V("local_test_mode"),V(true));
         near(pm_hud::f_bank_page_size(Args{rules,V(side),V(slots),V(false)}).num(),slots,"test bank");

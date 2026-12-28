@@ -16,29 +16,33 @@ if sys.stdin.buffer.read(1) != b'G':
     raise SystemExit('Supervisor handshake missing')
 
 ROOT = Path(__file__).resolve().parents[3]
-R3 = ROOT / 'test_results/ai-pvp83-r3'
+R3 = Path(os.environ.get('PVZ_AI_STUDY', str(ROOT / 'test_results/ai-pvp83-r3'))).resolve()
 mode, planfile = sys.argv[1:3]
 plan = json.loads(Path(planfile).read_text(encoding='utf-8'))
 if mode == 'collect':
     # Freeze each block's league and scratch location; preserve earlier agent status.
     sys.path.insert(0, str(R3/'scripts'))
     sys.modules['sync_status'] = types.SimpleNamespace(refresh=lambda **kwargs: None)
-    import verify_and_collect_r3 as collector
+    if R3.name == 'ai-pvp83-r4':
+        import verify_and_collect_r4 as collector
+    else:
+        import verify_and_collect_r3 as collector
     collector.LEAGUE_DIR = Path(plan['league'])
     collector.LIMITS_PATH = Path(plan['limits'])
     collector.SCRATCH_ROOT = Path(plan['scratch'])
     collector.SCRATCH_ROOT.mkdir(parents=True, exist_ok=True)
     (collector.SCRATCH_ROOT/'isolated-user').mkdir(exist_ok=True)
     collector.do_collect(plan['run_name'], plan['count'], plan['seed_base'], int(sys.argv[3]),
-                         plan['chunk_size'], 'r3-collect', meta_frac=plan['meta_frac'])
+                         plan['chunk_size'], 'r4-collect' if R3.name=='ai-pvp83-r4' else 'r3-collect', meta_frac=plan['meta_frac'],
+                         exploration_profile=plan.get('collection_profile', plan.get('exploration_profile','legacy')))
 elif mode == 'task':
     argv = plan['argv']
     allowed = {'prepare_bundle.py', 'prepare_local_decisions.py', 'trainer_v2.py',
-               'gate0_native_verify.py', 'eval_league_r3.py'}
+               'gate0_native_verify.py', 'eval_league_r3.py', 'eval_league_r4.py'}
     script = Path(argv[0]).resolve()
     if script.name not in allowed or not script.is_relative_to(ROOT.resolve()):
         raise SystemExit(f'Unrecognized campaign task: {script}')
-    if script.name in ('gate0_native_verify.py', 'eval_league_r3.py'):
+    if script.name in ('gate0_native_verify.py', 'eval_league_r3.py', 'eval_league_r4.py'):
         import psutil
         campaign = json.loads((Path(planfile).parent.parent/'plan.json').read_text(encoding='utf-8'))
         process = psutil.Process()

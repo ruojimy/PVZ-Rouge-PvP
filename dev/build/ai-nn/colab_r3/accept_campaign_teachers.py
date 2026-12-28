@@ -21,7 +21,9 @@ def write(path,obj):
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--round',type=Path,required=True);ap.add_argument('--archive',type=Path,required=True);ap.add_argument('--sha256',required=True);ap.add_argument('--jobs',nargs='+',required=True);ap.add_argument('--verify-jobs',nargs='*',default=[]);ap.add_argument('--seconds',type=int,default=3600);ap.add_argument('--queue-id',required=True);a=ap.parse_args()
-    rnd=a.round.resolve();run=rnd.parent;assert rnd.is_relative_to(R3.resolve()) and (run/'plan.json').exists()
+    rnd=a.round.resolve();run=rnd.parent
+    studies=[R3.resolve(),(ROOT/'test_results/ai-pvp83-r4').resolve()]
+    assert any(rnd.is_relative_to(study) for study in studies) and (run/'plan.json').exists()
     assert digest(a.archive)==a.sha256.lower(),'Cloud archive digest mismatch'
     bundle=read(rnd/'input/bundle-receipt.json');payload=rnd/'input/payload'
     sys.path.insert(0,str(payload));from trainer_v2 import configs,teacher_id

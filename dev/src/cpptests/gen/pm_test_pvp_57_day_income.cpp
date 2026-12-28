@@ -348,8 +348,8 @@ V C_DayIncome57Tests::m_test_atlas_matches_the_global_economy_rule(const Args& A
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_card = it1_.idx(int64_t(i1_)); 
         L_text = pm_catalog::f_describe(Args{(SV("zombie:") + L_card)});
-        (void)(m_assertIn(Args{SV("第12秒起，每12秒自动补充25脑光"), L_text}));
-        (void)(m_assertIn(Args{SV("夜晚无补给，死斗不加速"), L_text}));
+        (void)(m_assertIn(Args{SV("秒产出"), L_text}));
+        (void)(m_assertIn(Args{SV("死斗禁止新增"), L_text}));
     }}
     return V::none();
 }

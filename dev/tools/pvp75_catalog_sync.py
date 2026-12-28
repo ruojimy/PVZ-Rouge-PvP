@@ -137,7 +137,7 @@ def balance_table(catalog, name):
             'ZOMBIE_COOLDOWNS': ['zombie:小鬼僵尸', 'zombie:盾卫僵尸', 'zombie:克苏鲁之仆', 'zombie:潜水僵尸'],
             'PLANT_COOLDOWNS': ['plant:巴豆', 'plant:激光豆'],
             'HEALTH': ['zombie:投篮车僵尸', 'zombie:小鬼炮']}[name]
-    keys = dict.fromkeys([*keys, *getattr(catalog, 'PVP79_' + name), *getattr(catalog, 'PVP80_' + name, {}), *getattr(catalog, 'PVP82R3_' + name, {}), *getattr(catalog, 'PVP83_' + name, {}), *getattr(catalog, 'PVP83R2_' + name, {}), *getattr(catalog, 'PVP83R4_' + name, {})])  # PvP83 r2
+    keys = dict.fromkeys([*keys, *getattr(catalog, 'PVP79_' + name), *getattr(catalog, 'PVP80_' + name, {}), *getattr(catalog, 'PVP82R3_' + name, {}), *getattr(catalog, 'PVP83_' + name, {}), *getattr(catalog, 'PVP83R2_' + name, {}), *getattr(catalog, 'PVP83R4_' + name, {}), *getattr(catalog, 'PVP84_' + name, {})])  # PvP83 r2
     table = getattr(catalog, name)
     return {k: table[k] for k in keys}
 
@@ -211,8 +211,11 @@ def main():
     PATCH_CARDS.extend(sorted((catalog.PVP83_COSTS.keys() | catalog.PVP83_PLANT_COOLDOWNS.keys() | catalog.PVP83_ZOMBIE_COOLDOWNS.keys() | catalog.PVP83_TEXT.keys()) - set(PATCH_CARDS) - set(NEW)))
     # PvP83 r2: balance values, secret text updates, and hook metal flag.
     PATCH_CARDS.extend(sorted((catalog.PVP83R2_COSTS.keys() | catalog.PVP83R2_PLANT_COOLDOWNS.keys() | catalog.PVP83R2_ZOMBIE_COOLDOWNS.keys() | catalog.PVP83R2_TEXT.keys()) - set(PATCH_CARDS) - set(NEW)))
+    changed = set().union(*(getattr(catalog, 'PVP84_' + name) for name in
+                            ('COSTS', 'HEALTH', 'PLANT_COOLDOWNS', 'ZOMBIE_COOLDOWNS', 'TEXT')))
+    PATCH_CARDS.extend(sorted((changed & catalog.CARDS.keys()) - set(PATCH_CARDS) - set(NEW)))
     PATCH_EXTRA['zombie:钩索僵尸'] = PATCH_EXTRA.get('zombie:钩索僵尸', ()) + ('metal',)
-    for key in (*catalog.PVP79_REVISED_ZOMBIE_COOLDOWNS,*catalog.PVP80_PLANT_COOLDOWNS,*catalog.PVP80_ZOMBIE_COOLDOWNS,*catalog.PVP82R3_ZOMBIE_COOLDOWNS,*catalog.PVP83_PLANT_COOLDOWNS,*catalog.PVP83_ZOMBIE_COOLDOWNS,*catalog.PVP83R2_PLANT_COOLDOWNS,*catalog.PVP83R2_ZOMBIE_COOLDOWNS,*catalog.PVP83R4_PLANT_COOLDOWNS,'plant:三叶草'):
+    for key in (*catalog.PVP79_REVISED_ZOMBIE_COOLDOWNS,*catalog.PVP80_PLANT_COOLDOWNS,*catalog.PVP80_ZOMBIE_COOLDOWNS,*catalog.PVP82R3_ZOMBIE_COOLDOWNS,*catalog.PVP83_PLANT_COOLDOWNS,*catalog.PVP83_ZOMBIE_COOLDOWNS,*catalog.PVP83R2_PLANT_COOLDOWNS,*catalog.PVP83R2_ZOMBIE_COOLDOWNS,*catalog.PVP83R4_PLANT_COOLDOWNS,*catalog.PVP84_PLANT_COOLDOWNS,*catalog.PVP84_ZOMBIE_COOLDOWNS,'plant:三叶草'):
         PATCH_EXTRA[key]=PATCH_EXTRA.get(key,())+('native_cd','native_deploy_cd')
     text = DATA.read_text(encoding='utf8')
     out = render(text, catalog, balance)
@@ -233,11 +236,13 @@ def main():
     tables['GRAVE_BALANCE'] = {'zombie:成长脑光墓碑':catalog.GRAVE_BALANCE['zombie:成长脑光墓碑']}
     tables['CARDS'] = {k: catalog.CARDS[k] for k in set(PATCH_CARDS) | set(NEW)}
     export_fields('balance', {
-        'COSTS': {'plant:地刺王':balance.COSTS['plant:地刺王'], **{key:balance.COSTS[key] for key in (*catalog.PVP82R3_COSTS, *catalog.PVP83_COSTS, *catalog.PVP83R2_COSTS,*catalog.PVP83R4_COSTS)}},
-        'PLANT_COOLDOWNS': {key:balance.PLANT_COOLDOWNS[key] for key in (*catalog.PVP83_PLANT_COOLDOWNS, *catalog.PVP83R2_PLANT_COOLDOWNS,*catalog.PVP83R4_PLANT_COOLDOWNS)},
-        'ZOMBIE_COOLDOWNS': {key:balance.ZOMBIE_COOLDOWNS[key] for key in (*catalog.PVP80_ZOMBIE_COOLDOWNS, *catalog.PVP82R3_ZOMBIE_COOLDOWNS, *catalog.PVP83_ZOMBIE_COOLDOWNS, *catalog.PVP83R2_ZOMBIE_COOLDOWNS)},
-        'HEALTH': {key:balance.HEALTH[key] for key in catalog.PVP82R3_HEALTH},  # PvP82 r3
+        'COSTS': {'plant:地刺王':balance.COSTS['plant:地刺王'], **{key:balance.COSTS[key] for key in (*catalog.PVP82R3_COSTS, *catalog.PVP83_COSTS, *catalog.PVP83R2_COSTS,*catalog.PVP83R4_COSTS,*catalog.PVP84_COSTS)}},
+        'PLANT_COOLDOWNS': {key:balance.PLANT_COOLDOWNS[key] for key in (*catalog.PVP83_PLANT_COOLDOWNS, *catalog.PVP83R2_PLANT_COOLDOWNS,*catalog.PVP83R4_PLANT_COOLDOWNS,*catalog.PVP84_PLANT_COOLDOWNS)},
+        'ZOMBIE_COOLDOWNS': {key:balance.ZOMBIE_COOLDOWNS[key] for key in (*catalog.PVP80_ZOMBIE_COOLDOWNS, *catalog.PVP82R3_ZOMBIE_COOLDOWNS, *catalog.PVP83_ZOMBIE_COOLDOWNS, *catalog.PVP83R2_ZOMBIE_COOLDOWNS,*catalog.PVP84_ZOMBIE_COOLDOWNS)},
+        'HEALTH': {key:balance.HEALTH[key] for key in (*catalog.PVP82R3_HEALTH,*catalog.PVP84_HEALTH)},  # PvP82 r3
     })
+    tables['SECRET_EFFECTS'] = {k:catalog.SECRET_EFFECTS[k] for k in ('小喷','雷霆')}
+    tables['NATIVE_DESCRIPTIONS'] = {k:catalog.NATIVE_DESCRIPTIONS[k] for k in ('阳光藤蔓','石块')}
     export_fields('catalog', tables)
     export_fields('almanac_text', {'NOTES': NOTES, 'BRIEF': BRIEF})
     from pvp72_sources import zombie_secret_catalog as zsc

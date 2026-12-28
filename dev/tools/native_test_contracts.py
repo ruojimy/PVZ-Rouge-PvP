@@ -389,3 +389,134 @@ REVISIONS.setdefault('test_pvp_tutorial', {}).setdefault('test_zombie_lesson', [
     ('lesson.index > 5', 'lesson.index > 9'),
     ('lesson.index > 6', 'lesson.index > 10'),
 ])
+
+
+# PvP84. Keep the frozen collection and its method identifiers stable.
+REVISIONS.setdefault('test_pvp_57_balance', {}).setdefault('test_card_values_atlas_and_existing_focused_balance', []).extend([
+    ("黑撑杆僵尸',150,40", "黑撑杆僵尸',150,36"),
+    ("旋转芜菁',100", "旋转芜菁',90"),
+    ("黑普通僵尸',50,8", "黑普通僵尸',50,16"),
+    ("伴舞僵尸',75,8", "伴舞僵尸',60,6"),
+    ("('芦笋战机',32),", ''),
+    ('        for name,limit', "        self.assertIn('16格',describe('plant:芦笋战机'))\n        for name,limit"),
+    ("'不享受'", "'只可水面放置'"),
+])
+REVISIONS.setdefault('test_pvp_56_flying_plants', {}).setdefault('test_catalog_air_deploy_imitater_teleport_and_persistent_life', []).extend([
+    ("旋转芜菁', 100", "旋转芜菁', 90"),
+])
+REVISIONS.setdefault('test_pvp_56_zombies', {}).setdefault('test_catalog_and_campaign_boss_are_separate', []).extend([
+    ("40.,CARDS['zombie:黑撑杆", "36.,CARDS['zombie:黑撑杆"),
+])
+REVISIONS.setdefault('test_pvp_59_stack_care', {}).setdefault('test_card_descriptions_include_the_cap_and_awake_care', []).extend([
+    ("'20 秒'", "'休眠时减产'"),
+    ("'尚未休眠'", "'划过墓碑即可唤醒'"),
+])
+REVISIONS.setdefault('test_pvp_57_day_income', {}).setdefault('test_atlas_matches_the_global_economy_rule', []).extend([
+    ("'第12秒起，每12秒自动补充25脑光'", "'秒产出'"),
+    ("'夜晚无补给，死斗不加速'", "'死斗禁止新增'"),
+])
+REVISIONS.setdefault('test_pvp_60_features', {}).setdefault('test_catalog_hud_almanac_and_export_share_prices', []).extend([
+    ('各增加50阳光', '各增加75阳光'),
+    ('开局即开始计时', '休眠时减产'),
+    ('进入死斗立即解除休眠', '划过墓碑即可唤醒'),
+])
+REVISIONS.setdefault('test_pvp_60_features', {}).setdefault('test_secret_forms_charge_250_and_225_without_changing_base_card', []).extend([
+    ("三向射手','三向蓝火',225", "三向射手','三向蓝火',250"),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('PLANT_COSTS', []).extend([
+    ('磁力菇=25', '磁力菇=15'),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('ZOMBIE_COSTS', []).extend([
+    ('黑铁桶僵尸=175', '黑铁桶僵尸=150'),
+    ('矿工僵尸=75', '矿工僵尸=40'),
+])
+REVISIONS.setdefault('test_pvp_63_features', {}).setdefault('test_lily_native_draw_survives_water_stacking_and_json_replay', []).extend([
+    ("18.,p['植物血']", "12.,p['植物血']"),
+])
+REVISIONS.setdefault('test_pvp_61_features', {}).setdefault('test_card_numbers_almanac_and_export', []).extend([
+    ('开局即开始计时', '种植后 6 秒首次生产'),
+    ("self.assertIn('稻草人', describe", "self.assertIn('划过墓碑即可唤醒', describe"),
+])
+REVISIONS.setdefault('test_pvp_58_features', {}).setdefault('test_balance_values', []).extend([
+    ('18, actual_card("plant:睡莲"', '12, actual_card("plant:睡莲"'),
+    ('("plant:阳光藤蔓", 15, 6)', '("plant:阳光藤蔓", 25, 6)'),
+])
+REVISIONS.setdefault('test_pvp_58_features', {}).setdefault('test_lily_pad_is_deployed_with_18_life', []).extend([
+    ('(18., 18.)', '(12., 12.)'),
+])
+REVISIONS.setdefault('test_pvp_65_features', {}).setdefault('test_prices_cooldowns_and_health', []).extend([
+    ("忧郁蘑菇', 175", "忧郁蘑菇', 150"),
+])
+REVISIONS.setdefault('test_pvp_65_features', {}).setdefault('test_sturdy_grave_and_torch_are_not_banned', []).extend([
+    ('死斗期间仍可放置', '死斗仍可放置'),
+])
+REVISIONS.setdefault('test_pvp_59_features', {}).setdefault('test_producing_graves_turn_drowsy_after_20_seconds_at_half_rate', []).extend([
+    ('"20 秒"', '"休眠时减产，划过墓碑即可唤醒"'),
+])
+REVISIONS.setdefault('test_pvp_64_features', {}).setdefault('test_multi_blue_rename_surcharge_and_no_precursor', []).extend([
+    ('base+50', 'base+75'),
+    ("迫击炮', 225", "迫击炮', 200"),
+])
+REVISIONS.setdefault('test_pvp_64_features', {}).setdefault('test_prices_cooldowns_and_health', []).extend([
+    ("甜薯': (90, 48", "甜薯': (90, 60"),
+    ("原始土豆地雷': (75", "原始土豆地雷': (50"),
+    ("豌豆迫击炮': (225", "豌豆迫击炮': (200"),
+    ("传送带僵尸': (175, 24.", "传送带僵尸': (175, 28."),
+])
+REVISIONS.setdefault('test_pvp_64_features', {}).setdefault('test_fast_planting_and_mine_secret_cooldowns', []).extend([
+    ("甜薯', 48", "甜薯', 60"),
+])
+REVISIONS.setdefault('test_pvp_66_pve_ui', {}).setdefault('test_long_descriptions_lose_no_text', []).extend([
+    ('        hits = self.controls(app)', "        from pvp import pve_ui\n        # Force overflow even when every current description fits the full shop panel.\n        with patch.object(pve_ui, 'item_lines', return_value=card_lines(app.campaign.shop[plant]['key'])*3):\n            hits = self.controls(app)"),
+])
+REVISIONS.setdefault('test_pvp_66_zombie_secrets', {}).setdefault('test_kunkun_holds_one_hp_while_balls_remain', []).extend([
+    ("350, actual_card('zombie:投篮车僵尸'", "300, actual_card('zombie:投篮车僵尸'"),
+])
+REVISIONS.setdefault('test_pvp_68006', {}).setdefault('test_prices_cooldowns_and_real_shotgun_body_health', []).extend([
+    ("甜薯',90,48", "甜薯',90,60"),
+])
+REVISIONS.setdefault('test_pvp_69002_balance', {}).setdefault('PRICES', []).extend([
+    ('矿工僵尸=75', '矿工僵尸=40'),
+])
+REVISIONS.setdefault('test_pvp_balance50', {}).setdefault('test_requested_prices_and_cooldowns', []).extend([
+    ("矿工僵尸':75", "矿工僵尸':40"),
+    ("黑路障僵尸':125", "黑路障僵尸':100"),
+    ("黑铁桶僵尸':175", "黑铁桶僵尸':150"),
+    ("投篮车僵尸':275", "投篮车僵尸':200"),
+])
+REVISIONS.setdefault('test_pvp_balance50', {}).setdefault('test_secrets_and_health_match_native_units', []).extend([
+    ("225, actual_card('plant:三向射手'", "250, actual_card('plant:三向射手'"),
+    ("('小喷菇','小喷',25)", "('小喷菇','小喷',0)"),
+    ('PvP64: base +50', 'PvP84: base +75'),
+])
+REVISIONS.setdefault('test_pvp_balance', {}).setdefault('test_exact_costs_cooldowns_original_evidence_and_protected_lily', []).extend([
+    ('潜水僵尸":50', '潜水僵尸":15'),
+    ('投篮车僵尸":275', '投篮车僵尸":200'),
+    ('矿工僵尸":75', '矿工僵尸":40'),
+    ('石块",15', '石块",18'),
+    ('0,actual_card("plant:石块")["cost"]', '15,actual_card("plant:石块")["cost"]'),
+    ('20,actual_card("plant:石块")["cooldown"]', '24,actual_card("plant:石块")["cooldown"]'),
+])
+REVISIONS.setdefault('test_pvp_70_features', {}).setdefault('test_brief_almanac_names_precursor_and_side_slot', []).extend([
+    ("self.assertIn('占1个'+side", "self.assertNotIn('占1个'+side"),
+])
+REVISIONS.setdefault('test_pvp_expansion', {}).setdefault('test_black_native_records_and_cooldowns', []).extend([
+    ("pvp_cost={'黑撑杆", "pvp_cost={'黑路障僵尸':100,'黑铁桶僵尸':150,'黑蹦蹦僵尸':175,'黑撑杆"),
+    ('60 if name=="黑旗帜僵尸" else cd', '{"黑旗帜僵尸":60,"黑普通僵尸":16,"黑撑杆僵尸":36}.get(name,cd)'),
+])
+REVISIONS.setdefault('test_pvp_native_draft_display', {}).setdefault('test_locked_secrets_resolve_bank_grid_and_detail_without_changing_bp_identity', []).extend([
+    ('三向蓝火", "三向射手", 225', '三向蓝火", "三向射手", 250'),
+    ('蓝火", "蓝火树桩", 200', '蓝火", "蓝火树桩", 150'),
+])
+REVISIONS.setdefault('test_pvp_native_menus', {}).setdefault('test_home_original_long_cards_preserve_all_entry_actions', []).extend([
+    ('                for target in ("host","join_form","local","almanac","help","settings","exit"):', '                for action in (("menu","settings"),("menu","exit"),("pvp84","versus"),("solo77","modes")):\n                    self.assertIn(action,actions)\n                self.assertNotIn(("menu","host"),actions)\n                r=self.renderer(size);draw_home(r,dict(message="",versus84=True));self.bounds(r)\n                actions={action for rect,action in r.controls}\n                self.assertIn(("pvp84","home"),actions)\n                self.assertNotIn(("menu","exit"),actions)\n                for target in ("host","join_form","local","almanac","help","settings"):'),
+])
+REVISIONS.setdefault('test_pvp_september_rules', {}).setdefault('test_prices_cooldowns_and_charm_stack', []).extend([
+    ("('plant:草坪',40,8),('plant:石块',0,20)", "('plant:草坪',25,40),('plant:石块',15,24)"),
+])
+REVISIONS.setdefault('test_pvp_ui', {}).setdefault('test_pointer_capture_cancels_drag_and_commits_matching_release', []).extend([
+    ('app = self.make_app();app.render()', 'app = self.make_app();app.render()\n        app.action(("pvp84","versus"));app.render()'),
+])
+REVISIONS.setdefault('test_pvp_ui', {}).setdefault('test_top_layer_keyboard_gamepad_wheel_and_drag_back_cancel', []).extend([
+    ('        self.assertEqual(selected,("menu","host"))', '        self.assertEqual(selected,("pvp84","versus"))\n        self.assertTrue(app.state["versus84"])\n        app.render()\n        app.keyboard(self.pg.event.Event(self.pg.KEYDOWN,key=self.pg.K_TAB,mod=0))\n        selected=app.renderer.controls[app.state["keyboard_focus"]][1]\n        app.keyboard(self.pg.event.Event(self.pg.KEYDOWN,key=self.pg.K_RETURN,mod=0))\n        self.assertEqual(selected,("menu","host"))'),
+])

@@ -111,10 +111,32 @@ bool action(const V& app,const V& input){if(input.is_none()||!input.len()||input
 }
 bool draw(const V& app){if(screen(app)!="test74")return false;if(!enabled(app)){close(app);return false;}catalog();auto r=getattr(app,SY("renderer"));auto surface=getattr(r,SY("screen"));auto* s=pg::surf(surface);int w=s->w(),h=s->h();SDL_FillRect(s->s,nullptr,SDL_MapRGB(s->s->format,232,236,216));setattr(r,SY("controls"),V::list());
  text(r,"本地测试模式",24,18,26);button(r,"返回对局",w-145,15,120,36,"close");button(r,"选卡",24,62,100,34,"tab",V("cards"),panel.tab=="cards");button(r,"作弊器",132,62,100,34,"tab",V("cheats"),panel.tab=="cheats");button(r,"植物方",260,62,110,34,"side",V("plant"),panel.side=="plant");button(r,"僵尸方",380,62,110,34,"side",V("zombie"),panel.side=="zombie");
- if(panel.tab=="cards"){const auto deck=py::m_get(player(app),V("deck"),V::list());int columns=std::min(7,std::max(4,(w-48)/130)),cw=(w-48)/columns;for(int i=0;i<13;++i){std::string name="空";if(i<int(deck.len())&&deck.idx(i).truthy()){auto card=py::m_get(pm_catalog::CARDS,deck.idx(i),py_dict({}));name=py_str(py::m_get(card,V("name"),deck.idx(i)));}button(r,std::to_string(i+1)+" · "+name,24+(i%columns)*cw,112+(i/columns)*40,cw-5,35,"slot",V(i),panel.slot==i);}
-  int top=112+((13+columns-1)/columns)*40;button(r,"参考阵容补齐",24,top,145,32,"reference");button(r,"已存阵容补齐",178,top,145,32,"saved");top+=38;button(r,"搜索："+panel.query,24,top,w-205,34,"focus",V("query"),panel.focus=="query");button(r,"清空此槽",w-170,top,146,34,"card",V(""));
+ if(panel.tab=="cards"){
+    const auto deck=py::m_get(player(app),V("deck"),V::list());
+    auto packet=[&](const V& key,int x,int y,int width,int height,const V& action,bool selected){
+        const auto rect=V::tuple({V(x),V(y),V(width),V(height)});
+        callm(r,SY("seed_packet"),Args({key,rect},{{SY("label"),V(false)},{SY("selected"),V(selected)}}));
+        py::m_append(getattr(r,SY("controls")),V::tuple({callm(getattr(r,SY("pg")),SY("Rect"),Args{rect}),action}));
+    };
+    const int pitch=std::min(82,(w-48)/13),slot_w=pitch-6,slot_h=slot_w*4/3;
+    const int left=(w-pitch*13)/2;
+    for(int i=0;i<13;++i){
+        int x=left+i*pitch;
+        if(i<int(deck.len())&&deck.idx(i).truthy())
+            packet(deck.idx(i),x,110,slot_w,slot_h,command("slot",V(i)),panel.slot==i);
+        else button(r,std::to_string(i+1),x,110,slot_w,slot_h,"slot",V(i),panel.slot==i);
+    }
+  int top=120+slot_h;button(r,"参考阵容补齐",24,top,145,32,"reference");button(r,"已存阵容补齐",178,top,145,32,"saved");top+=38;button(r,"搜索："+panel.query,24,top,w-205,34,"focus",V("query"),panel.focus=="query");button(r,"清空此槽",w-170,top,146,34,"card",V(""));
   std::vector<std::string> keys;auto raw=J::parse(dump(pm_catalog::CARDS));for(const auto& [key,c]:raw.items()){bool boss=false;for(const auto& n:npcs)if(main_npc(n.id)&&key==std::string("zombie:")+n.name)boss=true;if(c.value("side",std::string{})!=panel.side||(!c.value("selectable",false)&&!boss))continue;const std::string name=c.value("name",key);if(!panel.query.empty()&&name.find(panel.query)==std::string::npos)continue;keys.push_back(key);}
-  const int cols=std::max(3,(w-48)/190),rows=std::max(1,(h-top-125)/49),per=rows*cols,pages=std::max(1,int((keys.size()+per-1)/per));panel.page=std::min(panel.page,pages-1);int bw=(w-48)/cols;for(int j=0;j<per&&panel.page*per+j<int(keys.size());++j){const auto& key=keys[panel.page*per+j];const auto& c=raw.at(key);button(r,c.value("name",key),24+(j%cols)*bw,top+45+(j/cols)*49,bw-6,43,"card",V(key));}
+    const int cols=std::max(4,(w-48)/76),bw=(w-48)/cols;
+    const int card_w=std::min(74,bw-6),card_h=card_w*4/3;
+    const int rows=std::max(1,(h-top-118)/(card_h+6)),per=rows*cols;
+    const int pages=std::max(1,int((keys.size()+per-1)/per));
+    panel.page=std::min(panel.page,pages-1);
+    for(int j=0;j<per&&panel.page*per+j<int(keys.size());++j){
+        const V key(keys[panel.page*per+j]);
+        packet(key,24+(j%cols)*bw,top+43+(j/cols)*(card_h+6),card_w,card_h,command("card",key),false);
+    }
   button(r,"上一页",24,h-70,100,32,"page",V(-1));text(r,std::to_string(panel.page+1)+" / "+std::to_string(pages),135,h-64);button(r,"下一页",220,h-70,100,32,"page",V(1));text(r,"先选卡槽，再选卡牌；立即生效，已有单位保留。",340,h-64,14,w-365);
  }else if(panel.tab=="units"){text(r,"选择场上单位后设置属性；Boss 的防御随原版阶段变化。",24,115,17,w-48);button(r,"输入数值："+panel.number,24,150,300,36,"focus",V("number"));button(r,"设单位血量",335,150,150,36,"unit_hp");button(r,"设僵尸防御",495,150,150,36,"unit_defense");button(r,"返回作弊器",660,150,145,36,"tab",V("cheats"));auto view=getattr(app,SY("view"));auto battle=py::m_get(view,V("battle"),py_dict({}));auto units=py::m_get(battle,V("units"),V::list());const int rows=std::max(1,(h-295)/44),per=rows*2,pages=std::max(1,(int(units.len())+per-1)/per);panel.page=std::min(panel.page,pages-1);for(int j=0;j<per&&panel.page*per+j<int(units.len());++j){auto unit=units.idx(panel.page*per+j);auto id=py_str(py::m_get(unit,V("id")));auto card=py::m_get(unit,V("card"),py_dict({}));std::string name=card.is_dict()?py_str(py::m_get(card,V("name"),V(id))):py_str(card);button(r,id+" · "+name+" · HP "+py_str(py::m_get(unit,V("hp"))),24+(j%2)*(w-48)/2,202+(j/2)*44,(w-60)/2,38,"unit_pick",V(id),panel.unit_id==id);}button(r,"上一页",24,h-70,100,32,"page",V(-1));button(r,"下一页",135,h-70,100,32,"page",V(1));text(r,std::to_string(panel.page+1)+" / "+std::to_string(pages),250,h-64);
  }else{auto p=player(app);text(r,"当前经济："+py_str(py::m_get(p,V("resource"),V(0)))+"    血量："+py_str(py::m_get(p,V("hp"),V(0)))+" / "+py_str(py::m_get(p,V("max_hp"),V(0))),24,115,19);button(r,"输入数值："+panel.number,24,155,330,38,"focus",V("number"),panel.focus=="number");button(r,"设为经济",370,155,145,38,"economy");button(r,"设为血量",525,155,145,38,"health");
@@ -123,7 +145,10 @@ bool draw(const V& app){if(screen(app)!="test74")return false;if(!enabled(app)){
  }
  if(!panel.notice.empty())text(r,panel.notice,24,h-28,14,w-48);return true;
 }
-void overlay(const V& app){if(screen(app)!="room"||!enabled(app))return;auto room=getattr(app,SY("room"));if(getattr(room,SY("phase"))!=V("battle"))return;auto r=getattr(app,SY("renderer"));auto* s=pg::surf(getattr(r,SY("screen")));button(r,"测试选卡",s->w()/2-116,162,110,32,"open",V("cards"));button(r,"作弊器",s->w()/2+6,162,110,32,"open",V("cheats"));}
+void overlay(const V& app){if(screen(app)!="room"||!enabled(app))return;auto room=getattr(app,SY("room"));if(getattr(room,SY("phase"))!=V("battle"))return;auto r=getattr(app,SY("renderer"));auto* s=pg::surf(getattr(r,SY("screen")));const bool touch=py::m_get(st(app),V("touch_mode")).truthy();
+    const int top=touch?188:162, height=touch?40:32;
+    button(r,"测试选卡",s->w()/2-116,top,110,height,"open",V("cards"));
+    button(r,"作弊器",s->w()/2+6,top,110,height,"open",V("cheats"));}
 bool sync_text_input(const V& app){
     if(screen(app)!="test74")return false;
     const bool active=!panel.focus.empty();

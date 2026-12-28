@@ -362,8 +362,8 @@ V C_StackCareTests::m_test_card_descriptions_include_the_cap_and_awake_care(cons
     { V it1_ = py::iter_list(V::tuple({SV("zombie:脑光墓碑"), SV("zombie:水上双生脑光墓碑"), SV("zombie:石化藤蔓")}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         L_key = it1_.idx(int64_t(i1_)); 
-        (void)(m_assertIn(Args{SV("20 秒"), pm_catalog::f_describe(Args{L_key})}));
-        (void)(m_assertIn(Args{SV("尚未休眠"), pm_catalog::f_describe(Args{L_key})}));
+        (void)(m_assertIn(Args{SV("休眠时减产"), pm_catalog::f_describe(Args{L_key})}));
+        (void)(m_assertIn(Args{SV("划过墓碑即可唤醒"), pm_catalog::f_describe(Args{L_key})}));
     }}
     return V::none();
 }

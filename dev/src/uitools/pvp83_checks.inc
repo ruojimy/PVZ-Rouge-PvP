@@ -39,7 +39,7 @@ J pvp83_checks(){
         const std::vector<std::tuple<std::string,std::optional<double>,std::optional<double>>> expected{
             {"plant:忧郁蘑菇",150.,28.},
             {"plant:芦笋战机",225.,std::nullopt},
-            {"plant:石块",0.,24.},
+            {"plant:石块",15.,24.},
             {"plant:草坪",25.,40.},
             {"zombie:脑光墓碑",std::nullopt,12.},
             {"zombie:水上脑光墓碑",std::nullopt,8.},

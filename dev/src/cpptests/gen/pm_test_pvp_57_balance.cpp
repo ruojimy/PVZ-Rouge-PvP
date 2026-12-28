@@ -170,7 +170,7 @@ V C_Balance57Tests::m_test_card_values_atlas_and_existing_focused_balance(const 
     V L_key;
     V L_limit;
     V L_name;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:黑普通僵尸"), V(50.0), V(16.0)}), V::tuple({SV("zombie:伴舞僵尸"), V(60.0), V(6.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)}), V::tuple({SV("zombie:舞王僵尸"), V(175.0), V(40.0)}), V::tuple({SV("zombie:黑撑杆僵尸"), V(150.0), V(40.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("zombie:黑普通僵尸"), V(50.0), V(16.0)}), V::tuple({SV("zombie:伴舞僵尸"), V(60.0), V(6.0)}), V::tuple({SV("zombie:倭瓜僵尸"), V(75.0) /* PvP76 r3 */, V(20.0)}), V::tuple({SV("zombie:舞王僵尸"), V(175.0), V(40.0)}), V::tuple({SV("zombie:黑撑杆僵尸"), V(150.0), V(36.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         L_card = pm_catalog::f_actual_card(Args{L_key});
@@ -184,7 +184,7 @@ V C_Balance57Tests::m_test_card_values_atlas_and_existing_focused_balance(const 
         { V ut4_ = py::as_seq(it3_.idx(int64_t(i3_))); L_name = ut4_.idx(0); L_limit = ut4_.idx(1); } 
         (void)(m_assertIn(Args{py::percent(SV("超过%d格"), L_limit), pm_catalog::f_describe(Args{(SV("plant:") + L_name)})}));
     }}
-    { V it5_ = py::iter_list(V::tuple({V::tuple({SV("旋转芜菁"), V(100.0)}), V::tuple({SV("芦笋战机"), V(225.0)})}));
+    { V it5_ = py::iter_list(V::tuple({V::tuple({SV("旋转芜菁"), V(90.0)}), V::tuple({SV("芦笋战机"), V(225.0)})}));
     for (size_t i5_ = 0; i5_ < it5_.len(); ++i5_) {
         { V ut6_ = py::as_seq(it5_.idx(int64_t(i5_))); L_name = ut6_.idx(0); L_cost = ut6_.idx(1); } 
         L_card = pm_catalog::f_actual_card(Args{(SV("plant:") + L_name)});
@@ -194,7 +194,7 @@ V C_Balance57Tests::m_test_card_values_atlas_and_existing_focused_balance(const 
     (void)(m_assertIn(Args{SV("共200"), pm_catalog::f_describe(Args{SV("plant:黄金蓓蕾")})}));
     (void)(m_assertEqual(Args{V::set({SV("zombie:脑光墓碑"), SV("zombie:成长脑光墓碑")}), py::set_it(pm_september_catalog::BASIC_GRAVES)}));
     (void)(m_assertIn(Args{SV("最多禁用一个"), pm_catalog::f_describe(Args{SV("zombie:脑光墓碑")})}));
-    (void)(m_assertIn(Args{SV("不享受"), pm_catalog::f_describe(Args{SV("zombie:水上脑光墓碑")})}));
+    (void)(m_assertIn(Args{SV("只可水面放置"), pm_catalog::f_describe(Args{SV("zombie:水上脑光墓碑")})}));
     return V::none();
 }
 

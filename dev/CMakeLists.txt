@@ -42,6 +42,13 @@ if(PVZ_BUILD_TYPED72_STAGES)
   add_subdirectory(src/sim/typed)
 endif()
 add_library(pvzcore STATIC ${CORE_SRC})
+if(WIN32)
+  add_library(pvp84update STATIC src/update/core.cpp src/update/platform_win.cpp src/update/windows.cpp)
+  target_include_directories(pvp84update PUBLIC src ${TP})
+  target_link_libraries(pvp84update PUBLIC pvzsnapshot_zlib winhttp bcrypt shell32)
+  add_executable(PvPUpdate WIN32 src/update/helper_main.cpp)
+  target_link_libraries(PvPUpdate PRIVATE pvp84update)
+endif()
 target_link_libraries(pvzcore PUBLIC pvzsnapshot_zlib)
 # headless stand-ins for UI modules the simulation touches (world_view, app, asset loaders);
 # the game links the real translations from src/ui/gen instead
@@ -116,6 +123,8 @@ if(UI_SRC)
   target_link_libraries(pvzui PUBLIC pvztyped72app)
   if(WIN32)
     target_link_libraries(pvzui PUBLIC comdlg32)
+    target_sources(pvzui PRIVATE src/update/client.cpp)
+    target_link_libraries(pvzui PUBLIC pvp84update)
   endif()
   add_custom_target(texture74_hooks_check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp74_apply_hooks.py" --check
@@ -130,6 +139,8 @@ if(UI_SRC)
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
   add_dependencies(pvzui pvp744_controls_hooks_check)
   add_custom_target(pvp744_feedback_sources_check
+    COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp84_update/ui_hooks.py" --check
+    COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp84_ui_hooks.py" --check
     COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_SOURCE_DIR}/tools/pvp744_feedback_sources.py" --check
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" VERBATIM)
   add_dependencies(pvzui pvp744_feedback_sources_check)
@@ -190,6 +201,7 @@ if(GAME_SRC)
   add_executable(PvZPvPNative WIN32 ${GAME_SRC})
   if(WIN32)
     enable_language(RC)
+    add_dependencies(PvZPvPNative PvPUpdate)
     target_sources(PvZPvPNative PRIVATE src/app/pvp72.rc)
   endif()
   target_link_libraries(PvZPvPNative PRIVATE pvzui ${SDL2_DIR_ROOT}/lib/x64/SDL2main.lib)

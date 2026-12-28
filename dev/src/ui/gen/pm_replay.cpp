@@ -127,6 +127,8 @@ V f_read_recording(const Args& A) {
     if ((!(V((isinstance(L_data, "dict")))).truthy() || (py::m_get(L_data, SV("format")) != pm_replay::FORMAT))) {
         py::raise(py::make_exc(SV("ValueError"), Args{SV("这是旧审计日志或不支持的格式；缺少完整输入，不能可靠回放")}, ""));
     }
+    if(py::m_get(L_data,SV("simulation"),SV("typed84.1"))!=SV("typed84.1"))
+        py::raise(py::make_exc(SV("ValueError"),Args{SV("回放需要不同的模拟版本，请保留原文件并切换对应版本")}, ""));
     if ((V::tuple({py::m_get(L_data, SV("build")), py::m_get(L_data, SV("catalog_hash")), py::m_get(L_data, SV("rules_hash"))}) != V::tuple({py::data_value("__init__", "BUILD"), pm_catalog::f_catalog_hash(Args{}), pm_catalog::f_rules_hash(Args{})}))) {
         py::raise(py::make_exc(SV("ValueError"), Args{(SV("回放与当前游戏版本/规则不同，请使用记录时的版本：") + py::str(py::m_get(L_data, SV("build"))))}, ""));
     }
@@ -340,6 +342,7 @@ V C_Recording::m_export_(const Args& A) {
     L_path = py::stdlib_call(SV("pathlib.Path"), Args{L_path});
     (void)(callm(pvz::getattr(L_path, SY("parent")), SY("mkdir"), Args({}, {{SY("parents"), V(true)}, {SY("exist_ok"), V(true)}})));
     L_metadata = py_dict({{SV("format"), pm_replay::FORMAT}, {SV("build"), py::data_value("__init__", "BUILD")}, {SV("catalog_hash"), pm_catalog::f_catalog_hash(Args{})}, {SV("rules_hash"), pm_catalog::f_rules_hash(Args{})}, {SV("id"), a_id}, {SV("created"), a_created}, {SV("initial"), a_initial}, {SV("ticks"), pvz::getattr(a_battle, SY("tick"))}, {SV("result"), py::stdlib_call(SV("copy.deepcopy"), Args{py_or(L_result, [&]() -> V { return pvz::getattr(a_battle, SY("result")); })})}, {SV("final_hash"), pm_replay::f_state_hash(Args{a_battle})}});
+    pvz::setitem(L_metadata,SV("simulation"),SV("typed84.1"));
     L_temporary = V::none();
     { auto fin1_ = py::finally([&]() {
         if (((L_temporary).truthy() && (callm(py::stdlib_attr(SV("os"), SV("path")), SY("exists"), Args{L_temporary})).truthy())) {

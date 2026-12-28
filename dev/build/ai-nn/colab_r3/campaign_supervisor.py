@@ -23,7 +23,9 @@ import time
 import psutil
 
 ROOT = Path(__file__).resolve().parents[3]
-R3 = ROOT/'test_results/ai-pvp83-r3'
+LEGACY_STUDY = ROOT/'test_results/ai-pvp83-r3'
+R3 = Path(os.environ.get('PVZ_AI_STUDY', str(LEGACY_STUDY))).resolve()
+COLLECT_FOLDER = 'r4-collect' if R3.name=='ai-pvp83-r4' else 'r3-collect'
 HERE = Path(__file__).resolve().parent
 WORKER = HERE/'campaign_worker.py'
 GIB = 1024**3
@@ -151,11 +153,16 @@ class Job:
             # interpreter before Popen returns. Attach that interpreter too
             # before allowing it to spawn native or training subprocesses.
             deadline = time.monotonic() + 20
-            while not ready_file.is_file() and time.monotonic() < deadline:
+            while True:
                 if self.proc.poll() is not None:
                     raise RuntimeError('Campaign worker exited before its handshake')
-                time.sleep(.05)
-            worker_pid = int(ready_file.read_text(encoding='ascii'))
+                try:
+                    worker_pid = int(ready_file.read_text(encoding='ascii'))
+                    break
+                except (FileNotFoundError, PermissionError):
+                    if time.monotonic() >= deadline:
+                        raise
+                    time.sleep(.05)
             worker = psutil.Process(worker_pid)
             if worker_pid != self.proc.pid and self.proc.pid not in {p.pid for p in worker.parents()}:
                 raise RuntimeError('Campaign worker is not a child of the launcher')
@@ -195,15 +202,17 @@ class Job:
 
 def existing_seeds():
     seeds=set(read(R3/'sealed-seeds.json')['seeds'])
-    for folder in ('r2-backfill','r3-smoke','r3-collect'):
-        for shard in (R3/'shards'/folder).glob('*.jsonl.gz'):
+    folders=[LEGACY_STUDY/'shards'/f for f in ('r2-backfill','r3-smoke','r3-collect')]
+    if R3 != LEGACY_STUDY:folders.append(R3/'shards'/COLLECT_FOLDER)
+    for folder in folders:
+        for shard in folder.glob('*.jsonl.gz'):
             with gzip.open(shard,'rt',encoding='utf-8') as stream:
                 for line in stream:
                     seeds.add(json.loads(line)['seed'])
     return seeds
 
 
-def init(run, deadline):
+def init(run, deadline, profile='legacy'):
     run.mkdir(parents=True,exist_ok=False)
     for folder in ('queue','logs','blocks','league'):
         (run/folder).mkdir()
@@ -212,7 +221,11 @@ def init(run, deadline):
     sources=[('codex-c5.json','local-C4C5-27k-20261222/jobs/C5_d2_h128_2L_l10/candidate-draft.json'),
              ('codex-c3.json','local-C3D2-recovery-27k-20261222/jobs/C3_d2_h192_2L/candidate-draft.json'),
              ('codex-l4-d2.json','cloud-L4-D2-20261222/jobs/D2_r3_only_st5/candidate-draft.json')]
-    for name,path in sources: shutil.copyfile(R3/'cloud-queue/inbox'/path, run/'league'/name)
+    for name,path in sources: shutil.copyfile(LEGACY_STUDY/'cloud-queue/inbox'/path, run/'league'/name)
+    if profile == 'plant_lineup':
+        prior=LEGACY_STUDY/'campaigns/codex-20261223-2200/round02/heads/jobs'
+        for name,job in [('codex-b3-zombie.json','B3_ds5_bw15_l05'),('codex-c4-plant.json','C4_d2_h128_p24')]:
+            shutil.copyfile(prior/job/'candidate-draft.json',run/'league'/name)
     limits=read(R3/'runtime-limits.json'); save(run/'limits.json',limits)
     used=existing_seeds()
     span=40000
@@ -220,10 +233,13 @@ def init(run, deadline):
     while any(base+offset*1000000 <= seed < base+offset*1000000+span for seed in used for offset in range(12)):
         base+=20000000
     assert base+11000000+span < 2**31
-    plan={'deadline':deadline,'version':'1.6.0.83-typed.20261221-r3','start':timestamp(),
-          'seed_base':base,'max_new_games':span,'block_games':250,'chunk_size':50,'meta_frac':.45,
+    pinned=read(R3/'pinned-release.json')
+    prefix=pinned['revision'].replace('-','')+'-campaign-'+run.name.removeprefix('codex-')
+    plan={'deadline':deadline,'version':pinned['version'],'source_version':pinned['revision'],'start':timestamp(),
+          'seed_base':base,'max_new_games':span,'block_games':250,'chunk_size':50,'meta_frac':.25 if profile=='plant_lineup' else .45,
+          'collection_prefix':prefix,'exploration_profile':profile,
           'league':str(run/'league'),'league_sha256':{p.name:file_sha(p) for p in (run/'league').glob('*.json')},
-          'limits':str(run/'limits.json'),'scratch':str(Path(os.environ['LOCALAPPDATA'])/'PVZNativeTestScratch/pvp83-r3/campaign-20261223'),
+          'limits':str(run/'limits.json'),'scratch':str(Path(os.environ['LOCALAPPDATA'])/'PVZNativeTestScratch'/pinned['revision']/run.name),
           'thermal':{'cpu_peak':100,'cpu_sustained':95,'cpu_sustained_seconds':30,'cpu_resume':85,'gpu_peak':90,'gpu_resume':82},
           'storage_cap_gib':25,'free_floor_gib':40,'collection_cpus':limits['logical_cpus'],'cpu_cap_start':16.67}
     save(run/'plan.json',plan)
@@ -238,6 +254,7 @@ def status(run, plan, start_epoch):
     lock=(run/'supervisor.lock').open('a+b'); lock.seek(0)
     msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
     state_path=run/'state.json'
+    prefix=plan.get('collection_prefix','pvp83r3-campaign-20261223')
     state=read(state_path) if state_path.exists() else {'block':0,'completed_blocks':0,'cpu_cap':16.67,'errors':0,'tasks':{}}
     collect=None; task=None; task_spec=None; gpu_temp=None; gpu_time=0; hold=''; cool_since=0; ram_pause=False
     sensor=Sensor(); recent=deque(); last_cpu_stamp=0; last_sample=0; last_disk=0; last_cpu_adjust=0; last_status=0; used_gib=0; free_gib=0
@@ -255,10 +272,10 @@ def status(run, plan, start_epoch):
         if task:
             event('task_stop',reason=reason,id=task_spec['id']); task.stop(); task=None; task_spec=None
     def rec_count(block):
-        name=f'pvp83r3-campaign-20261223-b{block:04d}'
+        name=f'{prefix}-b{block:04d}'
         return len(list((R3/'receipts'/name).glob('*.json')))
     def block_path(block):
-        name=f'pvp83r3-campaign-20261223-b{block:04d}'
+        name=f'{prefix}-b{block:04d}'
         path=run/'blocks'/f'{block:04d}.json'
         if not path.exists():
             spec={**plan,'run_name':name,'count':plan['block_games'],'seed_base':plan['seed_base']+block*plan['block_games']}
@@ -285,7 +302,7 @@ def status(run, plan, start_epoch):
                 except (ValueError,OSError,subprocess.SubprocessError): gpu_temp=None; gpu_time=now
             if now-last_disk>=30:
                 free_gib=shutil.disk_usage(ROOT).free/GIB
-                used_gib=(usage(run)+sum(usage(p) for p in (R3/'receipts').glob('pvp83r3-campaign-20261223-*'))+sum(p.stat().st_size for p in (R3/'shards/r3-collect').glob('pvp83r3-campaign-20261223-*')))/GIB
+                used_gib=(usage(run)+sum(usage(p) for p in (R3/'receipts').glob(prefix+'-*'))+sum(p.stat().st_size for p in (R3/'shards'/COLLECT_FOLDER).glob(prefix+'-*')))/GIB
                 last_disk=now
             avail=psutil.virtual_memory().available/GIB; battery=psutil.sensors_battery(); hot=[c for t,c in recent if now-t<=30]
             reason=''
@@ -355,12 +372,12 @@ def status(run, plan, start_epoch):
         error_reason=repr(exc);event('supervisor_error',error=error_reason);raise
     finally:
         stop_collect('deadline_or_supervisor_exit');stop_task('deadline_or_supervisor_exit');sensor.close();awake(0x80000000)
-        save_state(); count=sum(len(list(p.glob('*.json'))) for p in (R3/'receipts').glob('pvp83r3-campaign-20261223-*'))
+        save_state(); count=sum(len(list(p.glob('*.json'))) for p in (R3/'receipts').glob(prefix+'-*'))
         save(run/'final.json',{'time':timestamp(),'deadline':plan['deadline'],'reason':error_reason,'new_receipts':count,'state':state,'workers_terminated':True})
         save(run/'status.json',{'time':timestamp(),'deadline':plan['deadline'],'state':'stopped','reason':error_reason,'new_receipts':count,'tasks':state['tasks']});event('supervisor_end',reason=error_reason,new_receipts=count);lock.close()
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['init','run']);ap.add_argument('--run',type=Path,required=True);ap.add_argument('--deadline');a=ap.parse_args();run=a.run.resolve()
+    ap=argparse.ArgumentParser();ap.add_argument('mode',choices=['init','run']);ap.add_argument('--run',type=Path,required=True);ap.add_argument('--deadline');ap.add_argument('--profile',choices=['legacy','plant_lineup'],default='legacy');a=ap.parse_args();run=a.run.resolve()
     if not run.is_relative_to(R3.resolve()):raise ValueError('Campaign must remain under project study directory')
-    if a.mode=='init':init(run,a.deadline)
+    if a.mode=='init':init(run,a.deadline,a.profile)
     else:status(run,read(run/'plan.json'),time.time())

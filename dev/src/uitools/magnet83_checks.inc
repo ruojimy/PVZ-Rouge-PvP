@@ -1,6 +1,44 @@
 // PvP83 r4. Exercise production native ticks, including the post-engine clock cap.
 J magnet83_checks(){
     J rows=J::array();
+    rows.push_back(scenario("magnet.bucket_real_time",[](){
+        Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑","zombie:吸金磁僵尸","zombie:普通僵尸"}));
+        auto& m=*f.match;
+        auto source=f.zombie("吸金磁僵尸",1512.);
+        std::vector<ZombieRef> recipients;
+        for(int i=0;i<5;++i)recipients.push_back(f.zombie("普通僵尸",1584.+i*36.));
+        const auto start=m.battle.heroes.tick;
+        J times=J::array();
+        auto advance=[&](int seconds){
+            while(m.battle.heroes.tick-start<seconds*250){
+                // Keep five eligible heads in range. The scheduler owns all clocks.
+                source->body.motion.get()={1512.,960.,0.,0.};
+                for(size_t i=0;i<recipients.size();++i)
+                    recipients[i]->body.motion.get()={1584.+i*36.,960.,0.,0.};
+                const auto before=m.battle.heroes.tick;
+                m.scheduler.step();
+                expect(m.battle.heroes.tick>before,"scheduler stopped");
+                if(m.services.magnet_gifts>times.size()){
+                    times.push_back((m.battle.heroes.tick-start)/250.);
+                    const auto& b=recipients.at(times.size()-1)->body;
+                    expect(b.armor=="铁桶","wrong bucket recipient");
+                    near(b.armor_hp,250.,"bucket HP");
+                }
+            }
+        };
+        advance(46);
+        const auto paused=source->patch.magnet_cooldown.get();
+        advance(52);
+        near(source->patch.magnet_cooldown.get(),paused,"idle countdown");
+        expect(times.size()==4,"expected four gifts before pause, observed "+times.dump()+" remaining="+std::to_string(paused));
+        for(size_t i=0;i<4;++i)near(times.at(i).get<double>(),10.*(i+1),"gift time",.18);
+        expect(source->body.armor.empty(),"self gift");
+        m.chain.damage.ordinary(CombatTarget::zombie(source),1.,1.);
+        advance(58);
+        expect(times.size()==5,"damage did not resume gifts");
+        near(times.at(4).get<double>(),57.,"resume remaining cooldown",.25);
+        return J{{"gift_seconds",times},{"paused_ticks",paused}};
+    }));
     for(const std::string name:{"磁力菇","吸金磁"})for(const bool secret:{false,true}){
         rows.push_back(scenario("83r4.magnet."+name+(secret?".global":".ordinary"),[&](){
             const std::string key="plant:"+name;

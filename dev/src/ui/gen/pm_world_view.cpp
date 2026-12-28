@@ -1074,7 +1074,7 @@ V C_WorldView::m__render_full(const Args& A) {
             L_fraction = py::max_it(V::list({V(0.0), py::min_it(V::list({V(1.0), (rd(L_entity, SV("hp")) / py::max_it(V::list({V(1.0), py::m_get(L_entity, SV("max_hp"), V(1.0))}), py::Key(), V()))}), py::Key(), V())}), py::Key(), V());
             (void)(callm(pvz::getattr(a_pg, SY("draw")), SY("rect"), Args{L_screen, ((py::m_get(L_entity, SV("side")) == SV("plant")) ? V(V::tuple({V(113.0), V(224.0), V(70.0)})) : V(V::tuple({V(194.0), V(132.0), V(225.0)}))), V::tuple({(L_px - (L_w / V(2.0))), L_health_y, (L_w * L_fraction), V(4.0)})}));
         }
-        if ((py::m_get(L_entity, SV("id")) == py::m_get(L_settings, SV("grave")))) {
+        if (py::m_get(L_entity,SV("id"))==(py::m_get(L_settings,SV("placement_preview")).truthy()?py::m_get(rd(L_settings,SV("placement_preview")),SV("grave")):py::m_get(L_settings,SV("grave")))) {
             (void)(callm(pvz::getattr(a_pg, SY("draw")), SY("ellipse"), Args{L_screen, V::tuple({V(255.0), V(228.0), V(40.0)}), V::tuple({(L_px - (L_pixel_tile * V(0.6))), (L_py - (L_pixel_tile * V(0.12))), (L_pixel_tile * V(1.2)), (L_pixel_tile * V(0.25))}), V(2.0)}));
         }
         if (((py::m_get(L_entity, SV("behavior")) == SV("grave")) && py::in(py::m_get(L_entity, SV("id")), L_shielded))) {
@@ -1165,7 +1165,7 @@ V C_WorldView::m__render_full(const Args& A) {
         }
     }}
     L_preview = py::m_get(L_settings, SV("placement_preview"));
-    if ((L_preview).truthy()) {
+    if (L_preview.truthy()&&!py::m_get(L_settings,SV("hand_card")).truthy()) {
         { V ut23_ = py::as_seq(callm(self(), SY("point"), Args{rdm(L_preview, &Obj::x, SV("x")), rdm(L_preview, &Obj::y, SV("y"))})); L_px = ut23_.idx(0); L_py = ut23_.idx(1); } 
         L_key = py::m_get(L_settings, SV("selected_card"));
         if ((L_key).truthy()) {

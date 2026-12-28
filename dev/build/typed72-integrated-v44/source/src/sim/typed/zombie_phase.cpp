@@ -1,4 +1,5 @@
 #include "sim/typed/zombie_phase.h"
+#include "sim/typed/magnet_rules.h"
 #include "sim/typed/phase_context.h"
 
 namespace pvz::typed72 {
@@ -64,6 +65,14 @@ std::vector<ZombieRef> ZombiePhase::run(std::span<const Seat> present,bool multi
     for(const auto& target:*original) {
         if(!target.unit){mobiles->push_back(target);continue;}
         const auto& unit=target.unit;
+        // One decrement per native tick, independent of the irregular bonus scan.
+        // Charmed magnets use their original scan-based absorption cooldown.
+        auto& gift=unit->patch.magnet_cooldown;
+        if(gift.present()&&!gift.is_null()&&gift.get()>0.&&!unit->source.charmed.present()){
+            const auto& hurt=unit->protection.reaper_hurt;
+            if(hurt.present()&&!hurt.is_null()&&world_.heroes.tick-hurt.get()<magnet_rules::gift_idle_ticks)
+                gift.get()-=1.;
+        }
         if(unit->orphan_barrel && unit->body.hp>0.)barrels.push_back(unit);
         if(unit->protection.grave) {
             if(unit->body.hp>0. && !unit->body.ash.present())graves.push_back(unit);

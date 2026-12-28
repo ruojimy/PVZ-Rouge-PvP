@@ -44,7 +44,7 @@ for d in 图片 音乐 音效; do cp -R "$SRC/build/Release/$d" "$A/"; done
 cp "$SRC/build/Release/relay.json" "$A/relay.json"
 cp "$STAGING/fonts/cjk.ttf" "$A/fonts/cjk.ttf"
 cp "$SRC/fonts/"* "$A/fonts/"
-(cd "$A"; { printf '%s\n' "$VNAME-$VCODE-$RUN"; find . -type f ! -name manifest.txt | sed 's|^\./||' | sort; } > manifest.txt)
+python3 "$SRC/android/asset_index.py" "$A" "$VNAME-$VCODE-$RUN"
 cp -R "$SRC/android/project/." "$P/"
 cp -R "$DIST/src/main/res/"drawable* "$P/res/"
 python3 "$SRC/android/prepare_sdl_java.py" \

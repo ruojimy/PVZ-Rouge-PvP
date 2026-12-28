@@ -1593,7 +1593,7 @@ V C_CombatSecretTests::m_test_kunkun_holds_one_hp_while_balls_remain(const Args&
     V L_b;
     V L_z;
     L_b = m_lane(Args({}, {{SY("zombies"), V::list({SV("zombie:投篮车僵尸"), pm_zombie_secret_catalog::f_key(Args{SV("坤坤")})})}}));
-    (void)(m_assertEqual(Args{V(350.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:投篮车僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("坤坤")})})}), SV("cost"))}));
+    (void)(m_assertEqual(Args{V(300.0), rd(pm_catalog::f_actual_card(Args{SV("zombie:投篮车僵尸"), V::list({pm_zombie_secret_catalog::f_key(Args{SV("坤坤")})})}), SV("cost"))}));
     L_z = m_zombie(Args{L_b, SV("zombie:投篮车僵尸"), V(22.0)});
     setm(L_z, &Obj::血量, SV("血量"), V(50.0));
     (void)(V::func([](const Args& A) -> V {

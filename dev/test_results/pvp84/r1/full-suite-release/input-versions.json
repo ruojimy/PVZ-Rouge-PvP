@@ -1,0 +1,9 @@
+{
+  "build": {
+    "BUILD": "1.6.0.84-typed.20261228-r1",
+    "PROTOCOL": 1
+  },
+  "reference": "C:\\Users\\xiech\\Downloads\\PVZ-Rouge-v1.4.8\\next-pvp71",
+  "source_test_origin": "frozen 71 collection; project-owned current assertions in tools/native_test_contracts.py",
+  "ruleset": "pvp76"
+}

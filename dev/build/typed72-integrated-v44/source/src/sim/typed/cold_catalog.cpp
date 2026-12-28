@@ -61,7 +61,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
     }
     if(value(c.native_hp))c.hp.set(c.native_hp.get());
     if((data_.health.contains(base)&&c.resolved_id==base)||c.resolved_id=="plant:石果子"||
-       (c.resolved_id=="plant:蓝火树桩"&&data_.health.contains(c.resolved_id))){  // PvP82 r3: blue stump 72
+       ((c.resolved_id=="plant:蓝火树桩"||c.resolved_id=="plant:雷蘑菇")&&data_.health.contains(c.resolved_id))){  // PvP82 r3: blue stump 72
         c.hp.set(data_.health.at(c.resolved_id));
         if(c.side=="plant"&&secret("secret:硬化"))c.hp.set(c.hp.get()>data_.hardening_min_base_hp?c.hp.get()*data_.hardening_hp_factor:c.hp.get()+3.);
     }
@@ -79,7 +79,6 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         c.description+="水兵：无法选中，种植冷却翻倍。";
         c.native_description.set(text(c.native_description)+"水兵：无法选中，种植冷却翻倍。");
     }
-    if(base=="plant:小喷菇"&&secret("secret:小喷"))c.cost+=25.;
     if(base=="plant:抓人草"&&secret("secret:触手"))c.cost+=50.;
     if(data_.plant_cooldowns.contains(base))c.cooldown=data_.plant_cooldowns.at(base)*(secret("secret:速植")?data_.fast_plant_cooldown_factor:1.);
     if(base=="plant:海蘑菇"&&secret("secret:水兵"))c.cooldown*=2.;

@@ -38,6 +38,9 @@ J pvp82r3_checks(){
         near(pvp82r3::ui("plant:火炬树桩","hp",{"secret:蓝火"}),72.,"blue stump UI hp");
         near(m.catalog.resolve("plant:土豆地雷",mine).hp.get(),12.,"mine card hp");
         near(pvp82r3::ui("plant:土豆地雷","hp",{"secret:地雷"}),12.,"mine UI hp");
+        near(m.catalog.resolve("plant:原始土豆地雷",mine).hp.get(),24.,"original mine card hp");
+        near(pvp82r3::ui("plant:原始土豆地雷","hp",mine),24.,"original mine UI hp");
+        near(pvp82r3::ui("plant:原始土豆地雷","hp",{"secret:地雷","secret:硬化"}),30.,"hardened original mine UI hp");
         // 图鉴只写现值：忧郁菇详细版写 1 伤害。
         const auto gloom=py_str(pm_catalog::f_describe(Args({V("plant:忧郁蘑菇")},{{SY("detailed"),V(true)}})));
         expect(gloom.find("造成 1 伤害")!=std::string::npos,"gloom almanac value: "+gloom);
@@ -55,7 +58,7 @@ J pvp82r3_checks(){
             const double factor=hard?m.catalog.data().hardening_hp_factor:1.;
             auto stump=f.plant("火炬树桩",1512.);near(stump->max_hp.get(),72.*factor,"blue stump hp");
             auto mine=f.plant("土豆地雷",1608.);near(mine->max_hp.get(),hard?18.:12.,"mine hp");
-            auto old=f.plant("原始土豆地雷",1704.);near(old->max_hp.get(),hard?18.:12.,"original mine hp");
+            auto old=f.plant("原始土豆地雷",1704.);near(old->max_hp.get(),hard?30.:24.,"original mine hp");
             out[hard?"hardened":"plain"]={{"stump",stump->max_hp.get()},{"mine",mine->max_hp.get()},{"original_mine",old->max_hp.get()}};
         }
         Fixture f(decks({"plant:火炬树桩"},{"zombie:脑光墓碑"}));auto stump=f.plant("火炬树桩",1512.);

@@ -33,8 +33,9 @@ J pvp80_checks(){
     rows.push_back(scenario("80.mine_hp",[](){
         Fixture f(decks({"plant:土豆地雷","plant:原始土豆地雷","secret:地雷","secret:硬化"},{"zombie:普通僵尸","zombie:脑光墓碑"}));
         J result;for(const char* name:{"土豆地雷","原始土豆地雷"}){
-            // PvP82 r3: mine HP (6+3) x2 with 地雷 + 硬化.
-            auto p=f.plant(name);near(p->hp.get(),18.,name);near(p->max_hp.get(),18.,name);result[name]=p->max_hp.get();
+            // 硬化先按基础血量生效，再由地雷秘籍翻倍。
+            const double expected=std::string(name)=="原始土豆地雷"?30.:18.;
+            auto p=f.plant(name);near(p->hp.get(),expected,name);near(p->max_hp.get(),expected,name);result[name]=p->max_hp.get();
         }
         return result;
     }));

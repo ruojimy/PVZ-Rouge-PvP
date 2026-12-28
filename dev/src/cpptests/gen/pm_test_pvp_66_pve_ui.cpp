@@ -751,7 +751,12 @@ V C_PveOriginalLayout::m_test_long_descriptions_lose_no_text(const Args& A) {
     L_plant = py::next([&]() -> V { V out_ = V::list(); V L_i; V L_item; { V it9_ = py::iter_list(pvz::getattr(pvz::getattr(L_app, SY("campaign")), SY("shop"))); const double st9_ = 0.0; for (size_t i9_ = 0; i9_ < it9_.len(); ++i9_) { L_i = V(st9_ + double(i9_)); L_item = it9_.idx(int64_t(i9_)); if (!((rd(L_item, SV("kind")) == SV("plant")))) continue; out_.append(L_i); }}return out_; }());
     pvz::setitem(rd(pvz::getattr(pvz::getattr(L_app, SY("campaign")), SY("shop")), L_plant), SV("key"), py::max_it(L_keys, py::keyfn(V::func([=, this](const Args& A) -> V { V L_k = A.get(0, SY("k"), nullptr); return py::len((L_card_lines).call(Args{L_k})); })), V()));
     (void)(callm(L_app, SY("action"), Args{V::tuple({SV("pve_item"), L_plant})}));
-    L_hits = callm(self(), SY("controls"), Args{L_app});
+    // Exercise overflow even when every current shop description fits on screen.
+    V L_pve_ui = pm_pve_ui::module_ns();
+    {
+      py::WithGuard wg10_(py::stdlib_call(SV("unittest.mock.patch.object"), Args({L_pve_ui, SV("item_lines")}, {{SY("return_value"), ((L_card_lines).call(Args{rd(rd(pvz::getattr(pvz::getattr(L_app, SY("campaign")), SY("shop")), L_plant), SV("key"))}) * V(3.0))}})));
+        L_hits = callm(self(), SY("controls"), Args{L_app});
+    }
     (void)(callm(self(), SY("assertIn"), Args{V::tuple({SV("pve_scroll"), SV("pve_detail_scroll"), py_and(L_hits, [&]() -> V { return py::next([&]() -> V { V out_ = V::list(); V L_a; { V it10_ = py::iter_list(L_hits); for (size_t i10_ = 0; i10_ < it10_.len(); ++i10_) { L_a = it10_.idx(int64_t(i10_)); if (!(((py::slice(L_a, V::none(), V(2.0)) == V::tuple({SV("pve_scroll"), SV("pve_detail_scroll")})) && (rd(L_a, V(2.0)) > V(0.0))))) continue; out_.append(rd(L_a, V(2.0))); }}return out_; }()); })}), L_hits}));
     (void)(callm(self(), SY("assertLessEqual"), Args{L_HOVER_LINES, V(5.0)}));
     return V::none();

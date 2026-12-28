@@ -230,7 +230,7 @@ V C_FlyingPlantsTests::m_test_catalog_air_deploy_imitater_teleport_and_persisten
     V L_name;
     V L_new_;
     V L_p;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("旋转芜菁"), V(100.0), V(12.0)}), V::tuple({SV("芦笋战机"), V(225.0), V(24.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("旋转芜菁"), V(90.0), V(12.0)}), V::tuple({SV("芦笋战机"), V(225.0), V(24.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         L_key = (SV("plant:") + L_name);

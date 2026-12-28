@@ -12,7 +12,7 @@ from torch.nn import functional as F
 
 
 class ValueNet(nn.Module):
-    def __init__(self, attributes, architecture="deepsets", width=64):
+    def __init__(self, attributes, architecture="deepsets", width=64, plant_aux=False):
         super().__init__()
         self.register_buffer("attributes", torch.as_tensor(attributes))
         self.embedding = nn.Embedding(attributes.shape[1], 16)
@@ -29,8 +29,10 @@ class ValueNet(nn.Module):
             self.attention = nn.TransformerEncoder(layer, num_layers=2, enable_nested_tensor=False)
         self.deck = nn.ModuleList([nn.Sequential(nn.GELU(), nn.Linear(width, width), nn.GELU()) for _ in range(2)])
         self.head = nn.Sequential(nn.Linear(3 * width + 8, width), nn.GELU(), nn.Dropout(0.1), nn.Linear(width, 3))
+        aux_width = 3 if plant_aux == "functional" else 2
+        self.plant_aux = nn.Sequential(nn.Linear(3 * width + 8, width), nn.GELU(), nn.Linear(width, aux_width)) if plant_aux else None
 
-    def forward(self, decks, version):
+    def forward(self, decks, version, with_aux=False):
         decks = decks.long()
         version = version.long()
         attr = self.attributes[version[:, None, None], decks]
@@ -43,7 +45,9 @@ class ValueNet(nn.Module):
             tokens = self.attention((tokens + self.seat[None, :, None]).flatten(1, 2))
             tokens = tokens.reshape(len(decks), 2, 7, -1)
         p, z = (self.deck[s](tokens[:, s].sum(1)) for s in range(2))
-        return self.head(torch.cat([p, z, p * z, self.version(version)], dim=-1))
+        features = torch.cat([p, z, p * z, self.version(version)], dim=-1)
+        outcome = self.head(features)
+        return (outcome, self.plant_aux(features)) if with_aux else outcome
 
 
 def as_layer(layer, activation):
@@ -56,6 +60,14 @@ def as_layer(layer, activation):
 
 def legacy_layer(source, activation):
     return {"weights": source["weights"], "bias": source["bias"], "activation": activation}
+
+
+def single_layer(source):
+    if "layers" not in source:
+        return source
+    if len(source["layers"]) != 1:
+        raise ValueError("Draft initialization requires a single-layer anchor")
+    return source["layers"][0]
 
 
 def convert_anchor(base, mode="prior24_cov"):
@@ -98,18 +110,21 @@ class DraftHead(nn.Module):
             ws = self.score[0]
             wc.weight[:old].zero_()
             ws.weight[:old].zero_()
-            context = torch.tensor(base["context"]["weights"])
-            score = torch.tensor(base["score"]["weights"])
+            base_context = single_layer(base["context"])
+            base_score = single_layer(base["score"])
+            base_output = single_layer(base["output"])
+            context = torch.tensor(base_context["weights"])
+            score = torch.tensor(base_score["weights"])
             for group in range(4):
                 wc.weight[:old, group * width:group * width + old].copy_(context[:, group * old:(group + 1) * old])
             wc.weight[:old, 4 * width:].copy_(context[:, 4 * old:])
-            wc.bias[:old].copy_(torch.tensor(base["context"]["bias"]))
+            wc.bias[:old].copy_(torch.tensor(base_context["bias"]))
             ws.weight[:old, :old].copy_(score[:, :old])
             ws.weight[:old, width:width + old].copy_(score[:, old:])
-            ws.bias[:old].copy_(torch.tensor(base["score"]["bias"]))
+            ws.bias[:old].copy_(torch.tensor(base_score["bias"]))
             self.output.weight.zero_()
-            self.output.weight[:, :old].copy_(torch.tensor(base["output"]["weights"]))
-            self.output.bias.copy_(torch.tensor(base["output"]["bias"]))
+            self.output.weight[:, :old].copy_(torch.tensor(base_output["weights"]))
+            self.output.bias.copy_(torch.tensor(base_output["bias"]))
             for layer in [*self.context[1:], *self.score[1:]]:
                 nn.init.eye_(layer.weight)
                 nn.init.zeros_(layer.bias)

@@ -8,6 +8,8 @@
 #include "ui/gen/pm_userdata.h"
 #include "data/datastore.h"
 #include "core/fsutil.h"
+#include "update/core.h"
+#include "ui/hand/update84.h"
 #include "core/save_upgrade72.h"
 #include "app/diagnostic72.h"
 #include "core/trace.h"
@@ -107,8 +109,7 @@ static void report_fatal(const std::string& raw,bool interactive=true) {
 }
 
 #ifdef __ANDROID__
-// assets/manifest.txt: first line = build stamp, then one relative path per line (written by
-// android/prepare_assets.py). Unpacked again whenever the stamp changes (an updated APK).
+// APK base manifest contains SHA-256, byte size and path for each packaged asset.
 // SDL_RWFromFile prefers files already unpacked in internal storage. During
 // an upgrade that silently reads the old resource and writes it back. Read
 // this APK's AssetManager directly; keep its Java owner alive for the copy.
@@ -131,6 +132,28 @@ public:
     ~ApkAssets() {
         if (assets_) env_->DeleteLocalRef(assets_);
         if (activity_) env_->DeleteLocalRef(activity_);
+    }
+    void install(const std::string& rel,const std::string& expected,const std::filesystem::path& root) {
+        using namespace pvz::update84;
+        std::unique_ptr<AAsset, decltype(&AAsset_close)> asset(
+            AAssetManager_open(manager_, rel.c_str(), AASSET_MODE_STREAMING), AAsset_close);
+        require(bool(asset),"APK asset missing");
+        auto tmp=safe_path(root,"updates84/base.partial"),dest=safe_path(root,rel);
+        std::filesystem::create_directories(tmp.parent_path());
+        std::filesystem::create_directories(dest.parent_path());
+        if(std::filesystem::exists(tmp))std::filesystem::remove(tmp);
+        std::ofstream out(tmp,std::ios::binary);
+        char buf[65536];
+        for(;;){
+            int n=AAsset_read(asset.get(),buf,sizeof(buf));
+            require(n>=0,"APK asset read failed");
+            if(!n)break;
+            require(bool(out.write(buf,n)),"APK asset write failed");
+        }
+        out.close();
+        require(bool(out)&&file_hash(tmp)==expected,"APK asset digest mismatch");
+        persist(tmp);
+        replace_file(tmp,dest);
     }
     bool read(const std::string& rel, std::string& out) {
         std::unique_ptr<AAsset, decltype(&AAsset_close)> asset(
@@ -155,71 +178,37 @@ static void unpack_assets(const std::string& root) {
     std::string manifest;
     if (!apk.read("manifest.txt", manifest)) throw std::runtime_error("APK asset manifest missing");
     size_t nl = manifest.find('\n');
-    // Invalidate stamps written by the old filesystem-first installer.
-    std::string stamp = "apk-only-v1:" + manifest.substr(0, nl);
-    std::string have;
-    { std::ifstream f(root + "/.assets_stamp", std::ios::binary); std::getline(f, have); }
-    if (have == stamp) { SDL_Log("pvz: assets up to date (%s)", stamp.c_str()); return; }
-    SDL_Log("pvz: unpacking assets %s -> %s (%zu bytes manifest)", stamp.c_str(), root.c_str(), manifest.size());
-    int written = 0, failed = 0, missing = 0;
-    size_t pos = nl == std::string::npos ? manifest.size() : nl + 1;
-    std::string buf;
-    while (pos < manifest.size()) {
-        size_t e = manifest.find('\n', pos);
-        std::string rel = manifest.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
-        pos = e == std::string::npos ? manifest.size() : e + 1;
-        if (!rel.empty() && rel.back() == '\r') rel.pop_back();
-        if (rel.empty()) continue;
-        if (!apk.read(rel, buf)) { if (++missing < 5) SDL_Log("pvz: APK asset missing: %s", rel.c_str()); continue; }
-        fs::path dst = fs::path(root) / u8p(rel);
-        std::error_code ec;
-        fs::create_directories(dst.parent_path(), ec);
-        std::ofstream o(dst, std::ios::binary);
-        o.write(buf.data(), std::streamsize(buf.size()));
-        if (o) ++written; else if (++failed < 5) SDL_Log("pvz: write failed %s (%s)", dst.c_str(), ec.message().c_str());
+    using namespace pvz::update84;
+    require(nl!=manifest.npos,"APK asset manifest invalid");
+    const auto stamp="apk-digest-v2:"+manifest.substr(0,nl);
+    const auto marker=fs::path(root)/".assets_stamp";
+    if(fs::is_regular_file(marker)&&read_small(marker,4096)==stamp)return;
+    std::vector<std::pair<std::string,std::string>> changed;
+    uint64_t extra=0,peak=0;
+    for(size_t pos=nl+1;pos<manifest.size();){
+        const auto end=manifest.find('\n',pos);
+        const auto line=manifest.substr(pos,end-pos);
+        pos=end==manifest.npos?manifest.size():end+1;
+        auto sep=line.find('\t',65);
+        require(line.find('\t')==64&&sep!=line.npos,"APK asset row invalid");
+        auto rel=line.substr(sep+1),sha=line.substr(0,64);
+        auto size=std::stoull(line.substr(65,sep-65));
+        const auto dest=safe_path(root,rel);
+        uint64_t old=fs::is_regular_file(dest)?fs::file_size(dest):0;
+        if(old==size&&fs::is_regular_file(dest)&&file_hash(dest)==sha)continue;
+        changed.emplace_back(rel,sha);
+        if(size>old)extra+=size-old;
+        peak=std::max<uint64_t>(peak,size);
     }
-    SDL_Log("pvz: unpacked %d files, %d missing, %d failed", written, missing, failed);
-    if (failed || missing) throw std::runtime_error("APK asset upgrade incomplete; refusing stale resources");
-    std::ofstream marker(root + "/.assets_stamp", std::ios::binary);
-    marker << stamp << "\n";marker.close();
-    if (marker.fail()) throw std::runtime_error("Cannot record APK asset upgrade");
+    require(fs::space(root).available>=extra+peak+8*block,"更新资源空间不足，请释放空间后重新打开游戏");
+    for(const auto& [rel,sha]:changed)apk.install(rel,sha,root);
+    atomic_write(marker,stamp);
 }
 #endif
 
 #ifdef _WIN32
-// PvP73 PC upgrade: the release zip has one fixed top folder (PvZ-PvP-Native), so a new version is
-// installed by extracting it over the old folder. Files the old version shipped and the new one no
-// longer does would linger and could shadow renamed assets; SHA256SUMS lists every shipped file.
-// Only the shipped asset trees are swept; saves live in %APPDATA% and are never touched here.
-// Returns the number of removed files (or -1 when there is no usable manifest).
-static int sweep_stale_release_files(const std::filesystem::path& dir, std::vector<std::string>& removed) {
-    namespace fs = std::filesystem;
-    std::ifstream sums(dir / "SHA256SUMS", std::ios::binary);
-    if (!sums) return -1;
-    std::vector<std::string> listed; std::string line;
-    while (std::getline(sums, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        const auto star = line.find(" *./");
-        if (star == 64) listed.push_back(line.substr(star + 4));
-    }
-    if (listed.size() < 1000) return -1;            // not a release manifest: do nothing
-    std::sort(listed.begin(), listed.end());
-    int count = 0;
-    for (const char* tree : {"extract", "图片", "音乐", "音效", "fonts"}) {
-        const fs::path root = dir / u8p(tree); std::error_code ec;
-        if (!fs::is_directory(root, ec)) continue;
-        std::vector<fs::path> stale;
-        for (auto it = fs::recursive_directory_iterator(root, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
-            if (!it->is_regular_file(ec)) continue;
-            std::string rel = p8(fs::relative(it->path(), dir, ec)); if (ec) break;
-            for (auto& c : rel) if (c == '\\') c = '/';
-            if (!std::binary_search(listed.begin(), listed.end(), rel)) stale.push_back(it->path());
-        }
-        for (const auto& path : stale) if (fs::remove(path, ec)) { ++count; removed.push_back(p8(fs::relative(path, dir, ec))); }
-    }
-    return count;
-}
-// Once per installed build: sweep, then tell the player the upgrade finished (saves untouched).
+// Only the signed updater may delete a retired asset after checking its old digest.
+// A manually extracted archive supplies no evidence about unlisted local files.
 static void release_upgrade_check(const std::filesystem::path& exe_dir, const std::string& userdata) {
     namespace fs = std::filesystem;
     if (!fs::is_regular_file(exe_dir / "SHA256SUMS")) return;
@@ -236,18 +225,10 @@ static void release_upgrade_check(const std::filesystem::path& exe_dir, const st
     // PvP72 and older never wrote the marker: existing saves mean this is an upgrade, not a fresh install.
     const bool had_saves = previous.empty() && fs::is_regular_file(u8p(userdata) / "player.json");
     if (previous == build) return;
-    std::vector<std::string> removed;
-    const int count = sweep_stale_release_files(exe_dir, removed);
     std::error_code ec; fs::create_directories(marker.parent_path(), ec);
     { std::ofstream out(marker, std::ios::binary); out << build << "\n"; }
-    if (count > 0) {
-        std::ofstream log(u8p(userdata) / "upgrade-cleanup.txt", std::ios::binary | std::ios::app);
-        log << "build " << build << " (from " << (previous.empty() ? "unknown" : previous) << "): removed " << count << " stale files\n";
-        for (const auto& r : removed) log << "  " << r << "\n";
-    }
     if (!previous.empty() || had_saves) {
-        const std::string text = "已升级到 " + build + "（原版本 " + (previous.empty() ? std::string("PvP72 或更早") : previous) + "）。\n存档、设置与回放保持不变" +
-            (count > 0 ? "；已清理旧版本残留文件 " + std::to_string(count) + " 个。" : "。");
+        const std::string text = "已升级到 " + build + "（原版本 " + (previous.empty() ? std::string("PvP72 或更早") : previous) + "）。\n存档、设置与回放保持不变。";
         { std::ofstream log(u8p(userdata) / "upgrade-cleanup.txt", std::ios::binary | std::ios::app); log << "notice: " << text << "\n"; }
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "PvZ PvP Native", text.c_str(), nullptr);
     }
@@ -300,11 +281,16 @@ int main(int argc, char** argv) {
     }
 #endif
 #endif
+    const bool normal_launch=!diagnostic_mode&&!(argc>1&&(std::string(argv[1])=="--developer-tools"||std::string(argv[1])=="--smoke-report"));
+    try {
+        if(normal_launch&&!update84::startup())return 0;
+    }catch(const std::exception& e){report_fatal(e.what());return 3;}
     data::set_data_dir("extract/data");
     py::g_real_clock = true;
     pg::install_pygame();
     try {
         init_pvp_modules();
+        if(normal_launch)update84::apply_text();
         pm_app::init();
 #ifdef __ANDROID__
         // PvP73: native perf_boost provider (ADPF hint, big-core binding, 30 fps while slowed, diagnostics).
@@ -351,6 +337,7 @@ int main(int argc, char** argv) {
 #endif
             }
             pm_app::f_run(Args{});
+            update84::finish();
         }
     } catch (PyError& e) {
         release_crash_reserve();

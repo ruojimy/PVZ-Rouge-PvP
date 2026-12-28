@@ -524,7 +524,7 @@ V C_PvP59Tests::m_test_producing_graves_turn_drowsy_after_20_seconds_at_half_rat
             (void)(m_assertEqual(Args{V(0.25), rdm(L_grave, &Obj::_pvp_production_rate, SV("_pvp_production_rate"))}));
         }
     }}
-    (void)(m_assertIn(Args{SV("20 秒"), pm_catalog::f_describe(Args{SV("zombie:双生脑光墓碑")})}));
+    (void)(m_assertIn(Args{SV("休眠时减产，划过墓碑即可唤醒"), pm_catalog::f_describe(Args{SV("zombie:双生脑光墓碑")})}));
     return V::none();
 }
 

@@ -189,6 +189,7 @@ inline std::optional<Bundle> load_configured(){
         }
     }
     const auto source=!path.empty()?path:
+        !official_content::ranked.empty()?official_content::ranked:
         native_workspace()/"extract"/"data"/"pvp"/"ai"/"ranked-fast-heads.json";
     std::ifstream file(source,std::ios::binary);
     if(!file)return {};

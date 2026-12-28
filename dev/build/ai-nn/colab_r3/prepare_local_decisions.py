@@ -80,7 +80,9 @@ def main():
         # Feature semantics and card identifiers must match exactly across both freezes.
         old_corpus=old_manifest['files']['corpus.py'];new_corpus=manifest['files']['corpus.py']
         assert old_corpus==new_corpus or {old_corpus,new_corpus}==HISTORY_RETENTION_REVISIONS, 'Decision packing source changed: corpus.py'
-        for name in ('base.json','catalog-pvp83-r2.json','catalog-pvp83-r3.json'):
+        versions=manifest.get('rule_versions',['pvp83-r2','pvp83-r3'])
+        assert versions==old_manifest.get('rule_versions',['pvp83-r2','pvp83-r3']), 'Decision cache rules changed'
+        for name in ('base.json',*(f'catalog-{version}.json' for version in versions)):
             assert old_manifest['files'][name]==manifest['files'][name],f'Decision packing source changed: {name}'
         old_ranges=ranges(args.reuse,old_manifest);current_ranges=ranges(root,manifest)
     receipt={'manifest_sha256':manifest_sha,'games':len(data.rows),'files':{},'decisions':{},'reuse':str(args.reuse) if args.reuse else None}

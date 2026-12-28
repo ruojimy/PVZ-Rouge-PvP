@@ -1,0 +1,93 @@
+{
+  "checks": [
+    {
+      "name": "pvp84",
+      "evidence": [
+        {
+          "id": "magnet.bucket_real_time",
+          "gift_seconds": [
+            10.032,
+            20.032,
+            30.032,
+            40.032,
+            57.032
+          ],
+          "paused_ticks": 1256.0,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.磁力菇.ordinary",
+          "skill": 8993.0,
+          "card_ready": 16.033333333333335,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.磁力菇.global",
+          "skill": 4492.0,
+          "card_ready": 8.066666666666668,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.吸金磁.ordinary",
+          "skill": 5993.0,
+          "card_ready": 16.033333333333335,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.吸金磁.global",
+          "skill": 2992.0,
+          "card_ready": 8.066666666666668,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.charmed_ordinary",
+          "skill": 500.0,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.charmed_global",
+          "skill": 249.0,
+          "passed": true
+        },
+        {
+          "id": "83r4.magnet.duo_seat_and_imp",
+          "owner_ready": 8.05,
+          "passed": true
+        },
+        {
+          "id": "84.catalog",
+          "thunder": "雷蘑菇",
+          "day": 0,
+          "night": 25,
+          "passed": true
+        },
+        {
+          "id": "84.puff",
+          "partial": 6.5075,
+          "full": 15.0,
+          "passed": true
+        },
+        {
+          "id": "84.balloon",
+          "command": {
+            "seq": 1,
+            "type": "balloon_cancel"
+          },
+          "passed": true
+        },
+        {
+          "id": "84.graves",
+          "grave": "new",
+          "passed": true
+        },
+        {
+          "id": "84.ui",
+          "zoom": 1.5,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

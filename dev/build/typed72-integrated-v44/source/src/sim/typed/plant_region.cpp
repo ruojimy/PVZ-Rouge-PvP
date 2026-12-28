@@ -159,7 +159,11 @@ void PlantRegion::puff(const Frame& frame) {
             if(frame.name=="海蘑菇")cooldown=100.;
             if(frame.name=="胆小菇")cooldown=150.;
             if(plant(index).small_puff.present()) {
-                cooldown=30.;if(--plant(index).small_puff.get()==0.)plant(index).small_puff.erase();
+                auto& charge=plant(index).small_puff.get();
+                // A fractional last charge shortens only that fraction of the interval.
+                cooldown-=std::round(170.*std::clamp(charge,0.,1.));
+                charge=std::max(0.,charge-1.);
+                plant(index).last_fired.set(double(world_.heroes.tick));
             }
             if(plant(index).shoot_cd.get()==-1.)plant(index).shoot_cd.set(double(runtime.rng.randint(0,200)));
             plant(index).shoot_cd.get()+=cooldown;
@@ -661,6 +665,14 @@ void PlantRegion::run() {
         Frame frame{index,plant(index).cell,{}};
         if(plant(index).hurt.get()>0. && ++plant(index).hurt.get()==50.)plant(index).hurt.set(0.);
         if(needs_support(index) && world_.terrain.native_at(frame.cell.y+1,frame.cell.x).block.get()=="空")plant(index).dead.set(DeathMarker(0.));
+        // Retain the empty field to distinguish a spent secret from an ordinary puff.
+        // Each native tick is 1/250 s. Quantize to avoid drift across partial bursts.
+        auto& puff_plant=plant(index);
+        if(puff_plant.small_puff.present() && puff_plant.small_puff.get()<15. &&
+           puff_plant.last_fired.present() && world_.heroes.tick-puff_plant.last_fired.get()>500.) {
+            auto& charge=puff_plant.small_puff.get();
+            charge=std::min(15.,(std::round(charge*2000.)+15.)/2000.);
+        }
         if(plant(index).sleep.present()) {
             if(++plant(index).sleep.get()==400.)plant(index).sleep.set(0.);
             const auto sleep=plant(index).sleep.get();

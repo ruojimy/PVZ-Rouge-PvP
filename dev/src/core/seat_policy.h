@@ -1,5 +1,6 @@
 #pragma once
 #include "core/resource_paths.h"
+#include "core/official_content.h"
 #include "core/fsutil.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -315,6 +316,7 @@ inline std::vector<std::pair<std::filesystem::path,bool>> candidate_paths(){
     }
     if(auto p=environment_path("PVZ_AI_POLICY_DIR");!p.empty())push_dir(p,true);
     if(auto p=environment_path("PVP_USERDATA");!p.empty())push_dir(p/"ai",true);
+    if(!official_content::policy.empty())paths.emplace_back(official_content::policy,false);
     push_dir(native_workspace()/"extract"/"data"/"pvp"/"ai",false);
     return paths;
 }

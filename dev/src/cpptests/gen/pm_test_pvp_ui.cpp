@@ -683,6 +683,8 @@ V C_PvpUITests::m_test_pointer_capture_cancels_drag_and_commits_matching_release
     V L_rect;
     L_app = m_make_app(Args{});
     (void)(callm(L_app, SY("render"), Args{}));
+    (void)(callm(L_app, SY("action"), Args{V::tuple({SV("pvp84"), SV("versus")})}));
+    (void)(callm(L_app, SY("render"), Args{}));
     L_rect = py::next([&]() -> V { V out_ = V::list(); V L_action; V L_rect; { V it1_ = py::iter_list(pvz::getattr(pvz::getattr(L_app, SY("renderer")), SY("controls"))); for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) { { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_rect = ut2_.idx(0); L_action = ut2_.idx(1); } if (!((L_action == V::tuple({SV("menu"), SV("local")})))) continue; out_.append(L_rect); }}return out_; }());
     L_point = py::tuple_it([&]() -> V { V out_ = V::list(); V L_v; { V it3_ = py::iter_list(pvz::getattr(L_rect, SY("center"))); for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) { L_v = it3_.idx(int64_t(i3_)); out_.append(py::int_(L_v)); }}return out_; }());
     L_events = V::list({callm(pvz::getattr(a_pg, SY("event")), SY("Event"), Args({pvz::getattr(a_pg, SY("MOUSEBUTTONDOWN"))}, {{SY("button"), V(1.0)}, {SY("pos"), L_point}})), callm(pvz::getattr(a_pg, SY("event")), SY("Event"), Args({pvz::getattr(a_pg, SY("MOUSEBUTTONUP"))}, {{SY("button"), V(1.0)}, {SY("pos"), V::tuple({V(1.0), V(1.0)})}}))});
@@ -1293,6 +1295,12 @@ V C_PvpUITests::m_test_top_layer_keyboard_gamepad_wheel_and_drag_back_cancel(con
     V L_rect;
     V L_selected;
     L_app = m_make_app(Args{});
+    (void)(callm(L_app, SY("render"), Args{}));
+    (void)(callm(L_app, SY("keyboard"), Args{callm(pvz::getattr(a_pg, SY("event")), SY("Event"), Args({pvz::getattr(a_pg, SY("KEYDOWN"))}, {{SY("key"), pvz::getattr(a_pg, SY("K_TAB"))}, {SY("mod"), V(0.0)}}))}));
+    L_selected = rd(rd(pvz::getattr(pvz::getattr(L_app, SY("renderer")), SY("controls")), rd(pvz::getattr(L_app, SY("state")), SV("keyboard_focus"))), V(1.0));
+    (void)(callm(L_app, SY("keyboard"), Args{callm(pvz::getattr(a_pg, SY("event")), SY("Event"), Args({pvz::getattr(a_pg, SY("KEYDOWN"))}, {{SY("key"), pvz::getattr(a_pg, SY("K_RETURN"))}, {SY("mod"), V(0.0)}}))}));
+    (void)(m_assertEqual(Args{L_selected, V::tuple({SV("pvp84"), SV("versus")})}));
+    (void)(m_assertTrue(Args{rd(pvz::getattr(L_app, SY("state")), SV("versus84"))}));
     (void)(callm(L_app, SY("render"), Args{}));
     (void)(callm(L_app, SY("keyboard"), Args{callm(pvz::getattr(a_pg, SY("event")), SY("Event"), Args({pvz::getattr(a_pg, SY("KEYDOWN"))}, {{SY("key"), pvz::getattr(a_pg, SY("K_TAB"))}, {SY("mod"), V(0.0)}}))}));
     L_selected = rd(rd(pvz::getattr(pvz::getattr(L_app, SY("renderer")), SY("controls")), rd(pvz::getattr(L_app, SY("state")), SV("keyboard_focus"))), V(1.0));

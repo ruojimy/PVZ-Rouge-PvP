@@ -221,7 +221,7 @@ V C_PvP56ZombieTests::m_test_catalog_and_campaign_boss_are_separate(const Args& 
       }
       if (!raises_caught1_) callm(raises_mgr1_, SY("__exit__"), Args{V::none(), V::none(), V::none()});
     }
-    (void)(m_assertEqual(Args{V(40.0), rd(rd(pm_catalog::CARDS, SV("zombie:黑撑杆僵尸")), SV("cooldown"))}));
+    (void)(m_assertEqual(Args{V(36.0), rd(rd(pm_catalog::CARDS, SV("zombie:黑撑杆僵尸")), SV("cooldown"))}));
     (void)(m_assertEqual(Args{V::tuple({V(175.0), V(40.0)}), V::tuple({rd(rd(pm_catalog::CARDS, SV("zombie:舞王僵尸")), SV("cost")), rd(rd(pm_catalog::CARDS, SV("zombie:舞王僵尸")), SV("cooldown"))})}));
     return V::none();
 }

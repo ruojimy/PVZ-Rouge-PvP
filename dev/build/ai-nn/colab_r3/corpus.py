@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import os
 import sys
 from collections import Counter
 from dataclasses import dataclass
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 
-import deckvalue_attr
 
 
 SIDES = ("plant", "zombie")
@@ -24,6 +24,14 @@ CHANGED = {"zombie:矿工僵尸", "zombie:投篮车僵尸"}
 
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def sha256(path):
@@ -63,7 +71,7 @@ class Groups:
             self.parent[max(i, j)] = min(i, j)
 
 
-def split_rows(rows, seed, folds=5, holdout=0.12):
+def split_rows(rows, seed, folds=5, holdout=0.12, latest_version=VERSIONS[1]):
     """A shared seed OR exact final matchup keeps all linked rows in one group."""
     groups = Groups(len(rows))
     seed_index, matchup_index = {}, {}
@@ -79,14 +87,14 @@ def split_rows(rows, seed, folds=5, holdout=0.12):
     rng = np.random.default_rng(seed)
     grouped = list(members.values())
     rng.shuffle(grouped)
-    target = max(1, round(sum(row["source_version"] == VERSIONS[1] for row in rows) * holdout))
-    if not any(row["source_version"] == VERSIONS[1] for row in rows):
-        raise ValueError("A pure r3 validation sample is required")
+    target = max(1, round(sum(row["source_version"] == latest_version for row in rows) * holdout))
+    if not any(row["source_version"] == latest_version for row in rows):
+        raise ValueError(f"A pure {latest_version} validation sample is required")
     counts = np.zeros(folds, dtype=np.int64)
     assigned = np.full(len(rows), -2, dtype=np.int16)
     held_r3 = 0
     for group in grouped:
-        n_r3 = sum(rows[i]["source_version"] == VERSIONS[1] for i in group)
+        n_r3 = sum(rows[i]["source_version"] == latest_version for i in group)
         if n_r3 and held_r3 < target:
             assigned[group] = -1
             held_r3 += n_r3
@@ -116,6 +124,7 @@ class Corpus:
     fold: np.ndarray
     attributes: np.ndarray
     ids: dict
+    changed_cards: set | None = None
 
     def weights(self, blind_weight, old_weight, changed_weight):
         frequency = Counter(matchup(row) for row in self.rows)
@@ -123,7 +132,8 @@ class Corpus:
         for i, row in enumerate(self.rows):
             w = 1.0
             if self.versions[i] == 0:
-                w = changed_weight if any(c in CHANGED for side in SIDES for c in row["decks"][side]) else old_weight
+                changed = self.changed_cards if self.changed_cards is not None else CHANGED
+                w = changed_weight if any(c in changed for side in SIDES for c in row["decks"][side]) else old_weight
             if row["sample_kind"] == "historical_gate":
                 w *= blind_weight / np.sqrt(frequency[matchup(row)])
             values.append(w)
@@ -131,16 +141,20 @@ class Corpus:
 
 
 def load(root, seed=83261221, folds=5, limit=None, retain_history=True):
+    import deckvalue_attr
     root = Path(root)
     manifest = read_json(root / "manifest.json")
+    rule_versions = tuple(manifest.get("rule_versions", VERSIONS))
+    if len(rule_versions) != 2:
+        raise ValueError("Expected historical and current rules in the training manifest")
     for name, expected in manifest["files"].items():
         if sha256(root / name) != expected:
             raise ValueError(f"Input fingerprint mismatch: {name}")
     base = read_json(root / "base.json")
     keys = base["keys"]
-    if keys != sorted(set(keys)) or base["build"] != "1.6.0.83-typed.20261221-r3":
-        raise ValueError("Wrong r3 draft anchor")
-    catalogs = [read_json(root / f"catalog-{version}.json")["cards"] for version in VERSIONS]
+    if keys != sorted(set(keys)) or base["build"] != manifest["version"]:
+        raise ValueError("Wrong draft anchor for frozen rules")
+    catalogs = [read_json(root / f"catalog-{version}.json")["cards"] for version in rule_versions]
     ids = {k: i for i, k in enumerate(keys)}
     owner = np.asarray([SIDES.index(side) for side in base["sides"]], dtype=np.int8)
     rows = []
@@ -151,7 +165,7 @@ def load(root, seed=83261221, folds=5, limit=None, retain_history=True):
                 continue
             if row["seed"] in sealed:
                 raise ValueError(f"Sealed seed in training shard: {row['seed']}")
-            validate_row(row, ids, owner)
+            validate_row(row, ids, owner, rule_versions)
             columns = ("seed", "decks", "game", "source_version", "source_run", "split_role", "sample_kind")
             if retain_history:
                 # Native legal masks repeat card strings tens of millions of times.
@@ -163,29 +177,30 @@ def load(root, seed=83261221, folds=5, limit=None, retain_history=True):
     if limit and len(rows) > limit:
         # Stratify by rule version rather than accidentally starving r3 validation.
         rng = np.random.default_rng(seed)
-        r3 = [i for i, row in enumerate(rows) if row["source_version"] == VERSIONS[1]]
-        old = [i for i, row in enumerate(rows) if row["source_version"] == VERSIONS[0]]
+        r3 = [i for i, row in enumerate(rows) if row["source_version"] == rule_versions[1]]
+        old = [i for i, row in enumerate(rows) if row["source_version"] == rule_versions[0]]
         n3 = min(len(r3), max(min(limit // 2, len(r3)), limit - len(old)))
         chosen = [*rng.choice(r3, n3, replace=False), *rng.choice(old, limit - n3, replace=False)]
         rows = [rows[i] for i in sorted(chosen)]
-    groups = split_rows(rows, seed, folds=folds)
+    groups = split_rows(rows, seed, folds=folds, latest_version=rule_versions[1])
     decks = np.asarray([[[ids[k] for k in row["decks"][s]] for s in SIDES] for row in rows], dtype=np.int16)
-    versions = np.asarray([VERSIONS.index(row["source_version"]) for row in rows], dtype=np.int8)
+    versions = np.asarray([rule_versions.index(row["source_version"]) for row in rows], dtype=np.int8)
     outcomes = np.asarray([OUTCOMES.index(row["game"]["regular"]) for row in rows], dtype=np.int8)
     # Fit catalog normalization jointly with distinct version-specific attribute rows.
     version_cards = {f"{v}:{k}": catalog[k] for v, catalog in enumerate(catalogs) for k in keys if k in catalog}
     akeys, _, matrix, _ = deckvalue_attr.attributes(version_cards)
     attr_ids = {key: i for i, key in enumerate(akeys)}
-    attrs = np.zeros((len(VERSIONS), len(keys), matrix.shape[1]), dtype=np.float32)
-    for v in range(len(VERSIONS)):
+    attrs = np.zeros((len(rule_versions), len(keys), matrix.shape[1]), dtype=np.float32)
+    for v in range(len(rule_versions)):
         for i, k in enumerate(keys):
             if f"{v}:{k}" in attr_ids:
                 attrs[v, i] = matrix[attr_ids[f"{v}:{k}"]]
-    return Corpus(rows, base, catalogs, keys, owner, decks, versions, outcomes, groups, attrs, ids)
+    return Corpus(rows, base, catalogs, keys, owner, decks, versions, outcomes, groups, attrs, ids,
+                  set(manifest["historical_changed_cards"]) if "historical_changed_cards" in manifest else None)
 
 
-def validate_row(row, ids, owner):
-    if row["source_version"] not in VERSIONS or row["sample_kind"] not in ("collect", "historical_gate"):
+def validate_row(row, ids, owner, rule_versions=VERSIONS):
+    if row["source_version"] not in rule_versions or row["sample_kind"] not in ("collect", "historical_gate"):
         raise ValueError("Unrecognized data provenance")
     if row["game"]["regular"] not in OUTCOMES or len(row["history"]) != 30:
         raise ValueError(f"Invalid native match row {row['seed']}")

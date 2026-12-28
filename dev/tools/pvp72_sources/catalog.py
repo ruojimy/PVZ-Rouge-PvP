@@ -165,7 +165,7 @@ SECRET_EFFECTS = {
     "光疗":("路灯花", "路灯花治疗效果翻倍，生命翻倍。", "heal"),
     "龙蒺藜":("大嘴花", "大嘴花替换为龙蒺藜，费用变为 150；咀嚼时间减少 80%。", "native_replace"),
     "咖啡":("咖啡豆", "咖啡豆费用降为 50，冷却缩短 75%。", "coffee"),
-    "小喷":("小喷菇", "小喷菇基础费用增加 25 阳光，刚种下时攻击速度提高。", "puff"),
+    "小喷":("小喷菇", "小喷菇膨胀后快速发射，停火后恢复体型。", "puff"),
     "大帝":("杨桃", "场上僵尸越多，杨桃攻击速度越快。", "star"),
     "三向蓝火":("三向射手", "多向红火：三向射手、裂荚射手、豌豆迫击炮发射红火豌豆；费用各增加50；对僵尸戴夫直击6、敌方英雄溅射1.5，不叠加直击目标。", "tripea_blue"),
 }
@@ -332,7 +332,7 @@ NATIVE_DESCRIPTIONS = {'花盆': '要是没有花盆，我只能老老实实地�
  '南瓜头': '保护同格植物，可与输出植物叠种；南瓜头害怕机枪僵尸。',
  '辣椒僵尸': '死亡时按新版火爆辣椒生成贴地火焰，敌方自爆只改伤害对象：植物、戴夫与魅惑僵尸。被魅惑后完全套用新版火爆辣椒打僵尸。',
  '三向射手': '三个豌豆头各自瞄准僵尸，优先攻击不同目标，并沿头部方向直射。',
- '石块': '放置一块原生石头，不会自然消失。八邻域需有实体方块；可被炸毁。上方可放花盆。放置费用为0。',
+ '石块': '放置一块原生石头，不会自然消失。八邻域需有实体方块；可被炸毁。上方可放花盆。放置费用为15阳光。',
  '倭瓜僵尸': '两格内有目标时抛出头顶倭瓜，砸向面朝方向的植物、魅惑僵尸或戴夫。投出后本体死亡；魅惑后按原倭瓜攻击僵尸。',
  '毁灭菇僵尸': '死亡时触发毁灭菇爆炸，基础生命150，移速与跳跃高度跟三叶草僵尸一致。魅惑后只改变阵营，死亡爆炸不改变。',
  '三叶草僵尸': '每隔较长时间旋转三叶草，按原版三叶草吹飞前方僵尸、气球和雨。魅惑后只改变阵营，吹风机制不改变。',
@@ -1095,6 +1095,37 @@ for _id in ("plant:寒冰辣椒","plant:寒冰射手","plant:仙人掌"):
 for _id,_text in PVP83R4_TEXT.items():
     CARDS[_id].update(description=_text,native_description=_text)
 
+PVP84_COSTS = {
+    "plant:阳光藤蔓": 25, "plant:石块": 15, "zombie:潜水僵尸": 15,
+    "zombie:黑路障僵尸": 100, "zombie:黑铁桶僵尸": 150, "zombie:毁灭菇僵尸": 150,
+}
+PVP84_HEALTH = {f"plant:{name}": 12 for name in ("睡莲", "原始土豆地雷", "火炬树桩", "雷蘑菇")}
+PVP84_PLANT_COOLDOWNS = {"plant:缠绕海草": 12}
+PVP84_ZOMBIE_COOLDOWNS = {"zombie:潜水僵尸": 8, "zombie:海豚僵尸": 8, "zombie:黑撑杆僵尸": 36}
+COSTS.update(PVP84_COSTS)
+HEALTH.update(PVP84_HEALTH)
+PLANT_COOLDOWNS.update(PVP84_PLANT_COOLDOWNS)
+ZOMBIE_COOLDOWNS.update(PVP84_ZOMBIE_COOLDOWNS)
+for _id, _price in PVP84_COSTS.items():
+    CARDS[_id]["cost"] = _price
+for _id, _hp in PVP84_HEALTH.items():
+    if _id in CARDS:
+        CARDS[_id]["hp"] = _hp
+for _id, _seconds in {**PVP84_PLANT_COOLDOWNS, **PVP84_ZOMBIE_COOLDOWNS}.items():
+    CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
+PVP84_TEXT = {
+    "plant:阳光藤蔓": CARDS["plant:阳光藤蔓"]["description"].replace("15阳光，16秒冷却", "25阳光，16秒冷却"),
+    "secret:小喷": "小喷菇初始为最大体型，快速发射时逐渐缩小。停火2秒后重新膨胀，从最小到最大需要8秒。夜晚仍增加25阳光。",
+    "secret:雷霆": CARDS["secret:雷霆"]["description"].replace("替换为雷蘑菇", "替换为12生命的雷蘑菇"),
+}
+for _id, _text in PVP84_TEXT.items():
+    CARDS[_id].update(description=_text, native_description=_text)
+    if _id.startswith("secret:"):
+        _name = _id.split(":", 1)[1]
+        _base, _, _mode = SECRET_EFFECTS[_name]
+        SECRET_EFFECTS[_name] = (_base, _text, _mode)
+NATIVE_DESCRIPTIONS["阳光藤蔓"] = PVP84_TEXT["plant:阳光藤蔓"]
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False).encode("utf-8")).hexdigest()
 
@@ -1256,7 +1287,7 @@ def actual_card(card_id, secrets=(), night=False):
     # the deployed object gets HEALTH x factor from `_apply_pvp_health`, so
     # letting the override overwrite the hardened number would leave the
     # catalogue showing 18 for a plant that fights at 22.5.
-    if base_id in HEALTH and c["resolved_id"]==base_id or c["resolved_id"]=="plant:石果子" or (c["resolved_id"]=="plant:蓝火树桩" and "plant:蓝火树桩" in HEALTH):  # PvP82 r3
+    if base_id in HEALTH and c["resolved_id"]==base_id or c["resolved_id"]=="plant:石果子" or (c["resolved_id"] in ("plant:蓝火树桩","plant:雷蘑菇") and c["resolved_id"] in HEALTH):  # PvP82 r3
         c["hp"]=HEALTH[c["resolved_id"]]
         if c['side']=='plant' and "secret:硬化" in s:
             c["hp"]=c["hp"]*HARDENING_HP_FACTOR if c["hp"]>HARDENING_MIN_BASE_HP else c["hp"]+3
@@ -1281,8 +1312,6 @@ def actual_card(card_id, secrets=(), night=False):
         c["cost"]+=SEA_SHROOM_SURCHARGE
         for field in ('description','native_description'):
             c[field]=c.get(field,'')+'水兵：无法选中，种植冷却翻倍。'
-    if base_id=="plant:小喷菇" and "secret:小喷" in s:
-        c["cost"]+=25
     if base_id=="plant:抓人草" and "secret:触手" in s:
         c["cost"]+=50       # 触手秘籍 (three tentacles) surcharge
     if base_id in PLANT_COOLDOWNS:

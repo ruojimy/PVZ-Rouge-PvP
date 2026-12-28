@@ -443,8 +443,8 @@ V C_BalanceAndCatalogTests::m_test_card_numbers_almanac_and_export(const Args& A
     (void)(m_assertIsNone(Args{rd(rd(pm_catalog::CARDS, SV("secret:电疗")), SV("dependency"))}));
     (void)(m_assertIn(Args{SV("眩晕"), pm_catalog::f_describe(Args{SV("secret:麻痹")})}));
     (void)(m_assertNotIn(Args{SV("冰冻"), rd(rd(pm_catalog::CARDS, SV("secret:麻痹")), SV("description"))}));
-    (void)(m_assertIn(Args{SV("开局即开始计时"), pm_catalog::f_describe(Args{SV("zombie:脑光墓碑")})}));
-    (void)(m_assertIn(Args{SV("稻草人"), pm_catalog::f_describe(Args{SV("zombie:脑光墓碑")})}));
+    (void)(m_assertIn(Args{SV("种植后 6 秒首次生产"), pm_catalog::f_describe(Args{SV("zombie:脑光墓碑")})}));
+    (void)(m_assertIn(Args{SV("划过墓碑即可唤醒"), pm_catalog::f_describe(Args{SV("zombie:脑光墓碑")})}));
     return V::none();
 }
 

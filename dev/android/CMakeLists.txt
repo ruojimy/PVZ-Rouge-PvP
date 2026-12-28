@@ -49,6 +49,8 @@ target_include_directories(pvztyped72app PRIVATE ${SRC_ROOT}/src ${SRC_ROOT}/thi
 target_compile_options(pvztyped72app PRIVATE ${TYPED72_FLAGS})
 
 add_library(main SHARED ${SRC})
+target_sources(main PRIVATE ${SRC_ROOT}/src/update/core.cpp ${SRC_ROOT}/src/update/client.cpp
+  ${SRC_ROOT}/src/update/platform_android.cpp)
 target_include_directories(main PRIVATE ${SRC_ROOT}/src ${SRC_ROOT}/third_party
   ${SDL_JNI}/SDL/include ${SDL_JNI}/SDL2_image/include ${SDL_JNI}/SDL2_mixer/include ${SDL_JNI}/SDL2_ttf)
 # float results must equal the desktop build / CPython: no fused multiply-add contraction

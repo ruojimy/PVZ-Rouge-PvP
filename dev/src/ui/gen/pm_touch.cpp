@@ -217,8 +217,9 @@ V f_default_slots(const Args& A) {
     L_diameter = (L_size * V(1.8));
     pvz::setitem(L_slots, SV("joystick"), V::tuple({rd(L_move, V(0.0)), ((L_height - pm_touch::MARGIN) - L_diameter), L_diameter, L_diameter}));
     pvz::setitem(L_slots, SV("facing_slider"), V::tuple({L_inner, L_top, L_cw, pm_touch::ACTION_H}));
+    pvz::setitem(L_slots, SV("hand_card"), V::tuple({((py::m_get(L_state, SV("touch_mirror"))).truthy() ? V(((pm_touch::MARGIN + L_cw) + V(10.0))) : V((((L_width - pm_touch::MARGIN) - L_cw) - V(122.0)))), (L_height - V(74.0)), V(112.0), V(40.0)}));
     L_bank_w = floordiv((L_width - V(160.0)), V(2.0));
-    (void)(callm(L_slots, SY("update"), Args({}, {{SY("own_bank"), V::tuple({V(8.0), V(8.0), L_bank_w, V(100.0)})}, {SY("mate_bank"), V::tuple({(V(16.0) + L_bank_w), V(8.0), L_bank_w, V(100.0)})}, {SY("minimap"), V::tuple({(L_width - V(188.0)), V(190.0), V(168.0), V(62.0)})}, {SY("timer"), V::tuple({(floordiv(L_width, V(2.0)) - V(72.0)), V(114.0), V(144.0), V(30.0)})}, {SY("stage_info"), V::tuple({V(8.0), V(150.0), (L_width - V(160.0)), V(30.0)})}, {SY("team_info"), V::tuple({V(8.0), V(186.0), py::min_it(V::list({V(560.0), (L_width - V(220.0))}), py::Key(), V()), V(30.0)})}, {SY("battle_menu"), V::tuple({(L_width - V(130.0)), V(8.0), V(122.0), V(166.0)})}})));
+    (void)(callm(L_slots, SY("update"), Args({}, {{SY("own_bank"), V::tuple({V(8.0), V(8.0), L_bank_w, V(100.0)})}, {SY("mate_bank"), V::tuple({(V(16.0) + L_bank_w), V(8.0), L_bank_w, V(100.0)})}, {SY("minimap"), V::tuple({(L_width - V(188.0)), V(190.0), V(168.0), V(62.0)})}, {SY("timer"), V::tuple({(L_width - V(296.0)), V(150.0), V(144.0), V(30.0)})}, {SY("stage_info"), V::tuple({V(8.0), V(150.0), (L_width - V(312.0)), V(30.0)})}, {SY("team_info"), V::tuple({V(8.0), V(186.0), py::min_it(V::list({V(560.0), (L_width - V(220.0))}), py::Key(), V()), V(30.0)})}, {SY("battle_menu"), V::tuple({(L_width - V(130.0)), V(8.0), V(122.0), V(166.0)})}})));
     L_shapes = rd(callm(pm_touch::module_ns(), SY("control_options"), Args{py::m_get(L_state, SV("touch_options"))}), SV("shapes"));
     { V it5_ = py::iter_list(L_shapes);
     for (size_t i5_ = 0; i5_ < it5_.len(); ++i5_) {
@@ -543,6 +544,7 @@ V C_TouchControls::m_layout(const Args& A) {
             if ((py::len(py::m_get(py::m_get(L_players, L_side, py_dict({})), SV("deck"), V::list({}))) > V(7.0))) {
                 (void)(py::m_append(L_actions, V::tuple({V::tuple({SV("battle_page")}), SV("翻面")})));
             }
+            (void)(py::m_append(L_actions, V::tuple({V::tuple({SV("hand_card")}), ((py::m_get(L_state, SV("hand_card"))).truthy() ? V(SV("切换为模型")) : V(SV("手持卡牌")))})));
         }
         (void)(callm(L_buttons, SY("extend"), Args{callm(self(), SY("_action_buttons"), Args{L_slots, L_actions})}));
         (void)(py::m_append(L_buttons, V::tuple({rd(L_slots, SV("jump")), SV("hold"), SV("jump"), SV("跳")})));
@@ -884,6 +886,14 @@ V C_TouchControls::m__down(const Args& A) {
         L_facing = py::m_get(py::m_get(py::m_get(py_or(py::m_get(pvz::getattr(a_app, SY("view")), SV("battle")), [&]() -> V { return py_dict({}); }), SV("players"), py_dict({})), L_side, py_dict({})), SV("facing"), V(-1.0));
     }
     L_button = ((!(L_editor).truthy() && (py::m_get(pvz::getattr(a_app, SY("view")), SV("phase")) == SV("battle")) && py_is(callm(pvz::getattr(a_app, SY("renderer")), SY("hit"), Args{L_pos}), V::none()) && (!(py::m_get(pvz::getattr(a_app, SY("state")), SV("touch_quick_plant"), V(true))).truthy() || (py::m_get(pvz::getattr(a_app, SY("state")), SV("shovel"))).truthy()) && (L_facing > V(0.0))) ? V(V(3.0)) : V(V(1.0)));
+    const V state84=pvz::getattr(a_app,SY("state"));
+    if(py::m_get(state84,SV("screen"))=="room"&&py::m_get(state84,SV("hand_card")).truthy()&&
+       py::m_get(state84,SV("selected_card")).truthy()&&py::m_get(pvz::getattr(a_app,SY("view")),SV("phase"))=="battle"&&
+       callm(pvz::getattr(a_app,SY("renderer")),SY("hit"),Args{L_pos}).is_none()){
+        a__hover=L_pos;
+        pvz::setitem(a_fingers,L_fid,V::tuple({SV("hand84"),rd(state84,SV("selected_card")),L_button,rd(state84,SV("active_side"))}));
+        return V::none();
+    }
     pvz::setitem(a_fingers, L_fid, V::list({SV("screen"), L_pos, L_pos, V(0.0), V(false), L_button}));
     a__hover = L_pos;
     a__scroll = V(0.0);
@@ -900,6 +910,7 @@ V C_TouchControls::m__motion(const Args& A) {
     if (py_is(L_role, V::none())) {
         return V::none();
     }
+    if(L_role.truthy()&&L_role.idx(0)=="hand84"){a__hover=L_pos;return V::none();}
     if ((rd(L_role, V(0.0)) == SV("stick"))) {
         (void)(callm(self(), SY("_stick_motion"), Args{L_role, L_pos}));
         return V::none();
@@ -977,6 +988,16 @@ V C_TouchControls::m__up(const Args& A) {
     if (py_is(L_role, V::none())) {
         return V::none();
     }
+    if(L_role.truthy()&&L_role.idx(0)=="hand84"){
+        const auto state84=pvz::getattr(a_app,SY("state"));
+        a__hover=V::none();
+        if(py::m_get(state84,SV("screen"))=="room"&&py::m_get(state84,SV("selected_card"))==L_role.idx(1)&&
+           py::m_get(state84,SV("active_side"))==L_role.idx(3)&&!py::m_get(state84,SV("confirm_leave")).truthy()&&
+           py::m_get(pvz::getattr(a_app,SY("view")),SV("phase"))=="battle"&&m__hit(Args{L_pos}).is_none()&&
+           callm(pvz::getattr(a_app,SY("renderer")),SY("hit"),Args{L_pos}).is_none())
+            callm(a_app,SY("world_click"),Args{L_pos,V(L_role.idx(2)==V(3))});
+        return V::none();
+    }
     if (py::in(rd(L_role, V(0.0)), V::tuple({SV("stick"), SV("slider")}))) {
         (void)(callm(self(), SY("_sync_virtual"), Args{}));
         return V::none();
@@ -1045,7 +1066,7 @@ V C_TouchControls::m_update(const Args& A) {
         if (((V((isinstance(L_role, "list")))).truthy() && (rd(L_role, V(0.0)) == SV("screen")) && !(rd(L_role, V(4.0))).truthy())) {
             { V ab2_ = L_role; V ak2_ = V(3.0); pvz::setitem(ab2_, ak2_, py::iadd(rd(ab2_, ak2_), L_dt)); }
             { V tv3_0 = rd(L_role, V(1.0)); V tv3_1 = rd(L_role, V(2.0)); L_start = std::move(tv3_0); L_pos = std::move(tv3_1); }
-            if (((rd(L_role, V(3.0)) >= pm_touch::LONG_PRESS_SECONDS) && ((py::abs((rd(L_pos, V(0.0)) - rd(L_start, V(0.0)))) + py::abs((rd(L_pos, V(1.0)) - rd(L_start, V(1.0))))) < pm_touch::LONG_PRESS_SLACK) && (rd(L_role, V(5.0)) == V(1.0)) && !(py::m_get(pvz::getattr(a_app, SY("state")), SV("selected_card"))).truthy())) {
+            if (py::m_get(pvz::getattr(a_app,SY("state")),SV("screen"))!="settings"&&((rd(L_role, V(3.0)) >= pm_touch::LONG_PRESS_SECONDS) && ((py::abs((rd(L_pos, V(0.0)) - rd(L_start, V(0.0)))) + py::abs((rd(L_pos, V(1.0)) - rd(L_start, V(1.0))))) < pm_touch::LONG_PRESS_SLACK) && (rd(L_role, V(5.0)) == V(1.0)) && !(py::m_get(pvz::getattr(a_app, SY("state")), SV("selected_card"))).truthy())) {
                 pvz::setitem(L_role, V(4.0), V(true));
                 pvz::setattr(a_app, SY("pointer_capture"), V::none());
                 (void)(callm(a_app, SY("pointer_down"), Args{L_start, V(3.0)}));
@@ -1555,8 +1576,8 @@ void init() {
     pm_touch::ACTION_ROWS = V(6.0);
     pm_touch::ACTION_SLOTS = V::tuple({SV("cancel"), SV("facing_auto"), SV("facing_left"), SV("facing_right"), SV("shovel"), SV("copy_target"), SV("rally"), SV("command"), SV("teleport"), SV("battle_page")});
     pm_touch::HUD_SLOTS = V::tuple({SV("own_bank"), SV("mate_bank"), SV("minimap"), SV("timer"), SV("stage_info"), SV("team_info"), SV("battle_menu")});
-    pm_touch::SLOTS = ((V::tuple({SV("left"), SV("right"), SV("jump"), SV("joystick"), SV("facing_slider")}) + pm_touch::ACTION_SLOTS) + pm_touch::HUD_SLOTS);
-    pm_touch::SLOT_NAMES = py_dict({{SV("left"), SV("左移")}, {SV("right"), SV("右移")}, {SV("jump"), SV("跳跃")}, {SV("cancel"), SV("取消")}, {SV("facing_auto"), SV("自动朝向")}, {SV("facing_left"), SV("朝向左")}, {SV("facing_right"), SV("朝向右")}, {SV("shovel"), SV("铲子")}, {SV("copy_target"), SV("模仿")}, {SV("rally"), SV("召集")}, {SV("command"), SV("调令")}, {SV("teleport"), SV("传送")}, {SV("battle_page"), SV("翻面")}, {SV("joystick"), SV("移动摇杆")}, {SV("facing_slider"), SV("朝向滑条")}});
+    pm_touch::SLOTS = ((V::tuple({SV("left"), SV("right"), SV("jump"), SV("joystick"), SV("facing_slider"), SV("hand_card")}) + pm_touch::ACTION_SLOTS) + pm_touch::HUD_SLOTS);
+    pm_touch::SLOT_NAMES = py_dict({{SV("left"), SV("左移")}, {SV("right"), SV("右移")}, {SV("jump"), SV("跳跃")}, {SV("cancel"), SV("取消")}, {SV("facing_auto"), SV("自动朝向")}, {SV("facing_left"), SV("朝向左")}, {SV("facing_right"), SV("朝向右")}, {SV("shovel"), SV("铲子")}, {SV("copy_target"), SV("模仿")}, {SV("rally"), SV("召集")}, {SV("command"), SV("调令")}, {SV("teleport"), SV("传送")}, {SV("battle_page"), SV("翻面")}, {SV("joystick"), SV("移动摇杆")}, {SV("facing_slider"), SV("朝向滑条")}, {SV("hand_card"), SV("放置预览")}});
     (void)(callm(pm_touch::SLOT_NAMES, SY("update"), Args({}, {{SY("own_bank"), SV("自己的卡槽")}, {SY("mate_bank"), SV("队友／另一方卡槽")}, {SY("minimap"), SV("小地图")}, {SY("timer"), SV("计时器")}, {SY("stage_info"), SV("波次与僵尸数量")}, {SY("team_info"), SV("队友与复活信息")}, {SY("battle_menu"), SV("菜单与资助按钮")}})));
     { V tv1_0 = V(0.4); V tv1_1 = V(2.0); pm_touch::SCALE_MIN = std::move(tv1_0); pm_touch::SCALE_MAX = std::move(tv1_1); }
 }

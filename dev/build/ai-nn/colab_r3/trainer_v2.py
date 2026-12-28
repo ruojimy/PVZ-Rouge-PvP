@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from corpus import SIDES, load, pack_decisions, read_json, sha256, Decisions
+from corpus import SIDES, load, pack_decisions, read_json, sha256, Decisions, write_json
 from networks import DraftHead, ValueNet, convert_anchor, export_forward
 
 STOP_AT = float("inf")
@@ -47,14 +48,6 @@ def durable_copy(source, target):
     if sha256(tmp) != sha256(source):
         raise IOError(f"Durable copy hash mismatch: {target}")
     os.replace(tmp, target)
-
-
-def write_json(path, data):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")), encoding="utf-8")
-    os.replace(tmp, path)
 
 
 def sync(device):
@@ -122,15 +115,59 @@ def autocast(device, precision):
     return contextlib.nullcontext()
 
 
-def fit_value(data, training, weights, architecture, epochs, batch, precision, device, seed):
+def plant_aux_targets(data, functional=False):
+    """Learn early defeat and observed expensive-attacker use with a missing-data mask."""
+    continuous = {"shoot", "laser", "cannon", "mortar", "reed61", "torch", "flying56", "chomp", "spike"}
+    functions = {"wall", "spring", "ice_contact", "taunt", "mine", "squash", "garlic", "ash",
+                 "doom", "chili", "croton", "wind", "umbrella", "lantern", "freeze", "charm", "gravebuster"}
+    targets = np.zeros((len(data.rows), 3 if functional else 2), dtype=np.float32)
+    masks = np.ones_like(targets)
+    masks[:, 1:] = 0
+    for i, row in enumerate(data.rows):
+        game = row["game"]
+        if game.get("end") is None and game["regular"] == "zombie":
+            masks[i, 0] = 0
+        else:
+            targets[i, 0] = game["regular"] == "zombie" and game["end"] <= 120
+        deployed = game.get("deployments", {}).get("plant")
+        if deployed is None:
+            continue
+        catalog = data.catalogs[data.versions[i]]
+        expensive = [k for k in row["decks"]["plant"] if catalog[k].get("behavior") in continuous
+                     and (catalog[k].get("cost") or 0) >= 200]
+        if functional:
+            # Absolute unused slots keep the third unused attacker costly. The
+            # target also includes observed lineups with no expensive attacker.
+            targets[i, 1] = sum(k not in deployed for k in expensive) / 7
+            metal = any(catalog[k].get("metal") for k in row["decks"]["zombie"])
+            complement = [
+                k for k in row["decks"]["plant"]
+                if catalog[k].get("behavior") in functions
+                or (catalog[k].get("behavior") in continuous
+                    and ((catalog[k].get("cost") or 0) <= 150 or bool(catalog[k].get("splash"))))
+                or (metal and catalog[k].get("behavior") == "magnet")
+            ]
+            targets[i, 2] = sum(k in deployed for k in complement) / 7
+            masks[i, 1:] = 1
+        elif expensive:
+            targets[i, 1] = sum(k in deployed for k in expensive) / len(expensive)
+            masks[i, 1] = 1
+    return targets, masks
+
+
+def fit_value(data, training, weights, architecture, epochs, batch, precision, device, seed, plant_aux=False):
     set_seed(seed)
-    model = ValueNet(data.attributes, architecture).to(device)
+    model = ValueNet(data.attributes, architecture, plant_aux=plant_aux).to(device)
     optim = torch.optim.AdamW(model.parameters(), lr=.003, weight_decay=.001)
     decks = torch.as_tensor(data.decks, device=device)
     version = torch.as_tensor(data.versions, device=device)
     outcomes = torch.as_tensor(data.outcomes, device=device).long()
     ws = torch.as_tensor(weights, device=device)
     ids = torch.as_tensor(training, device=device)
+    if plant_aux:
+        labels = data.plant_aux_data[plant_aux]
+        aux_targets, aux_masks = (torch.as_tensor(x, device=device) for x in labels)
+        aux_weights = torch.tensor([.25, .16, .10] if plant_aux == "functional" else [.25, .10], device=device)
     losses = []
     sync(device)
     start = time.monotonic()
@@ -144,8 +181,13 @@ def fit_value(data, training, weights, architecture, epochs, batch, precision, d
                 check_deadline()
                 optim.zero_grad(set_to_none=True)
                 with autocast(device, precision):
-                    pred = model(decks[indexes], version[indexes])
+                    pred = model(decks[indexes], version[indexes], with_aux=plant_aux)
+                    if plant_aux:
+                        pred, auxiliary = pred
                     per = F.cross_entropy(pred.float(), outcomes[indexes], reduction="none")
+                    if plant_aux:
+                        aux_loss = F.binary_cross_entropy_with_logits(auxiliary.float(), aux_targets[indexes], reduction="none")
+                        per = per + (aux_loss * aux_masks[indexes] * aux_weights).sum(1)
                     loss = (per * ws[indexes]).sum() / ws[indexes].sum()
                 if not torch.isfinite(loss):
                     raise RuntimeError("Nonfinite value-net loss")
@@ -161,14 +203,20 @@ def fit_value(data, training, weights, architecture, epochs, batch, precision, d
 
 
 @torch.inference_mode()
-def probabilities(model, decks, versions, device, batch=4096):
+def probabilities(model, decks, versions, device, batch=4096, include_aux=False):
     model.eval()
     result = []
     for left in range(0, len(decks), batch):
         check_deadline()
         x = torch.as_tensor(decks[left:left + batch], device=device)
         v = torch.as_tensor(versions[left:left + batch], device=device)
-        result.append(torch.softmax(model(x, v).float(), dim=1).cpu().numpy())
+        pred = model(x, v, with_aux=include_aux)
+        if include_aux:
+            outcome, aux = pred
+            pred = torch.cat([torch.softmax(outcome.float(), dim=1), torch.sigmoid(aux.float())], dim=1)
+        else:
+            pred = torch.softmax(pred.float(), dim=1)
+        result.append(pred.cpu().numpy())
     return np.concatenate(result, axis=0)
 
 
@@ -189,6 +237,8 @@ def teacher_id(config):
     fields = {k: config[k] for k in ("architecture", "members", "blind_weight", "old_weight", "changed_weight",
                                       "value_epochs", "batch", "precision", "seed")}
     fields["batch"] = config.get("teacher_batch", config["batch"])
+    if config.get("plant_aux"):
+        fields["plant_aux"] = config["plant_aux"]
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -221,7 +271,7 @@ def teacher_ensemble(data, config, device, path, manifest_sha):
         if len(states) != config["members"]:
             raise ValueError("Teacher checkpoint has the wrong number of members")
         for state in states:
-            model = ValueNet(data.attributes, config["architecture"]).to(device)
+            model = ValueNet(data.attributes, config["architecture"], plant_aux=config.get("plant_aux", False)).to(device)
             model.load_state_dict(state)
             members.append(model.eval())
         return members, excluded_folds, weights, receipt
@@ -239,12 +289,12 @@ def teacher_ensemble(data, config, device, path, manifest_sha):
             rep = read_json(member_report)
             if rep["input_sha256"] != manifest_sha or rep["checkpoint_sha256"] != sha256(member_file):
                 raise ValueError("Stale teacher member checkpoint")
-            model = ValueNet(data.attributes, config["architecture"]).to(device)
+            model = ValueNet(data.attributes, config["architecture"], plant_aux=config.get("plant_aux", False)).to(device)
             model.load_state_dict(torch.load(member_file, map_location="cpu", weights_only=True))
         else:
             model, rep = fit_value(data, training, weights, config["architecture"], config["value_epochs"],
                                    config.get("teacher_batch", config["batch"]), config["precision"], device,
-                                   config["seed"] + 101 * k)
+                                   config["seed"] + 101 * k, plant_aux=config.get("plant_aux", False))
             tmp = member_file.with_suffix(".tmp")
             torch.save({key: value.detach().cpu() for key, value in model.state_dict().items()}, tmp)
             os.replace(tmp, member_file)
@@ -262,7 +312,8 @@ def teacher_ensemble(data, config, device, path, manifest_sha):
     torch.save([{k: v.detach().cpu() for k, v in model.state_dict().items()} for model in members], tmp)
     os.replace(tmp, checkpoint)
     receipt = {"teacher": name, "input_sha256": manifest_sha, "config": config, "members": train_report,
-               "validation_r3": pure_r3_metrics, "excluded_folds": excluded_folds, "checkpoint_sha256": sha256(checkpoint)}
+               "validation_r3": pure_r3_metrics, "validation_rules_version": data.base["build"],
+               "excluded_folds": excluded_folds, "checkpoint_sha256": sha256(checkpoint)}
     write_json(report_path, receipt)
     if PERSIST_DIR is not None:
         for item in (checkpoint, report_path):
@@ -302,9 +353,14 @@ def choose_counterfactuals(pack, anchor, cap, seed):
     return selected
 
 
-def utility(prob, side, penalty):
+def utility(prob, side, penalty, early_penalty=0., unused_penalty=0., complement_reward=0.):
     sign = 1 if side == 0 else -1
-    return sign * (prob[:, 0] - prob[:, 2]) - penalty * prob[:, 1]
+    value = sign * (prob[:, 0] - prob[:, 2]) - penalty * prob[:, 1]
+    if side == 0 and early_penalty:
+        value -= early_penalty * prob[:, 3]
+    if side == 0 and (unused_penalty or complement_reward):
+        value += complement_reward * prob[:, 5] - unused_penalty * prob[:, 4]
+    return value
 
 
 def finalize_q_moments(sums, squares, counts):
@@ -336,9 +392,13 @@ def teacher_q(data, pack, anchor, members, exclusions, side, config, device, wei
     # For deep-set and attention teachers, evaluate distinct candidate matchups
     # in chunks. The actual match utility is subtracted as a local advantage.
     start = time.monotonic()
+    include_aux = config.get("plant_aux", False)
+    modifiers = (config.get("plant_early_penalty", 0.), config.get("plant_unused_penalty", 0.),
+                 config.get("plant_complement_reward", 0.))
     for model, exclude in zip(members, exclusions):
         check_deadline()
-        original = utility(probabilities(model, data.decks, data.versions, device), side, config["timeout_penalty"])
+        original = utility(probabilities(model, data.decks, data.versions, device, include_aux=include_aux),
+                           side, config["timeout_penalty"], *modifiers)
         eligible = np.isin(data.fold[pack.row], exclude) | (data.fold[pack.row] == -1)
         for low in range(0, len(pack.row), 512):
             check_deadline()
@@ -356,8 +416,8 @@ def teacher_q(data, pack, anchor, members, exclusions, side, config, device, wei
             combined = np.concatenate([data.versions[games, None], deck.reshape(-1, 14)], 1)
             unique, inv = np.unique(combined, axis=0, return_inverse=True)
             pred = probabilities(model, unique[:, 1:].reshape(-1, 2, 7), unique[:, 0], device,
-                                 batch=config.get("q_batch", 4096))
-            adv = utility(pred, side, config["timeout_penalty"])[inv] - original[games]
+                                 batch=config.get("q_batch", 4096), include_aux=include_aux)
+            adv = utility(pred, side, config["timeout_penalty"], *modifiers)[inv] - original[games]
             sums[rr, cc] += adv
             squares[rr, cc] += adv * adv
             counts[rr, cc] += 1
@@ -560,6 +620,19 @@ def configs():
         job_config("C5_d2_h128_2L_l10", "all_legal", architecture="set_transformer", members=5, lam=1., width=128, depth=2),
         job_config("D1_r3_only", "all_legal", old_weight=0.),
         job_config("D2_r3_only_st5", "all_legal", architecture="set_transformer", members=5, old_weight=0.),
+        dict(job_config("P0_lineup_control", "all_legal", architecture="set_transformer", members=5, old_weight=.20),
+             plant_only=True),
+        dict(job_config("P1_lineup_st5", "all_legal", architecture="set_transformer", members=5, old_weight=.20),
+             plant_only=True, plant_aux=True, plant_early_penalty=.18),
+        dict(job_config("P2_lineup_st5_p24", "prior24_cov", architecture="set_transformer", members=5,
+                        old_weight=.20, width=128, depth=2), plant_only=True, plant_aux=True, plant_early_penalty=.18),
+        dict(job_config("P3_r4_focus_st5", "all_legal", architecture="set_transformer", members=5, old_weight=.08),
+             plant_only=True, plant_aux=True, plant_early_penalty=.18),
+        dict(job_config("P4_r4_unused_slots", "all_legal", architecture="set_transformer", members=5, old_weight=.08),
+             plant_only=True, plant_aux="functional", plant_early_penalty=.18, plant_unused_penalty=.24),
+        dict(job_config("P5_r4_functional_coverage", "all_legal", architecture="set_transformer", members=5, old_weight=.08),
+             plant_only=True, plant_aux="functional", plant_early_penalty=.18, plant_unused_penalty=.24,
+             plant_complement_reward=.12),
     ]
 
 
@@ -584,6 +657,11 @@ def packed(root, data, max_games):
     return result
 
 
+def q_key(config):
+    return (teacher_id(config), config["q_cap"], config["timeout_penalty"], config.get("plant_early_penalty", 0.),
+            config.get("plant_unused_penalty", 0.), config.get("plant_complement_reward", 0.), config.get("plant_only", False))
+
+
 def run_batch(data, packs, cfgs, output, device, manifest_sha, deadline):
     teacher_cache_dir = output / "teachers"
     anchors = [base_logits(data, pack, side, device, min(cfgs[0]["batch"], 1024)) for side, pack in enumerate(packs)]
@@ -591,8 +669,7 @@ def run_batch(data, packs, cfgs, output, device, manifest_sha, deadline):
     # group so the A2/A3 exact ablation still uses its completed source model.
     groups = {}
     for config in cfgs:
-        key = (config["id"],) if config["id"].startswith(("A0_", "A1_")) else (
-            teacher_id(config), config["q_cap"], config["timeout_penalty"])
+        key = (config["id"],) if config["id"].startswith(("A0_", "A1_")) else q_key(config)
         groups.setdefault(key, []).append(config)
     cfgs = [config for group in groups.values() for config in group]
     # Persist finished models independently so interruption loses only the
@@ -624,21 +701,27 @@ def run_batch(data, packs, cfgs, output, device, manifest_sha, deadline):
             report = {"ablation": "A2 weights unchanged; all_legal only",
                       "source_candidate_sha256": sha256(source / "candidate-draft.json")}
         else:
-            key = (teacher_id(config), config["q_cap"], config["timeout_penalty"])
+            plant_only = config.get("plant_only", False)
+            key = q_key(config)
             if key != last_key:
                 q_cache = None
                 members, exclusions, weights, teacher_receipt = teacher_ensemble(
                     data, config, device, teacher_cache_dir, manifest_sha)
                 q_cache = [teacher_q(data, p, a, members, exclusions, s, config, device, weights=weights)
-                           for s, (p, a) in enumerate(zip(packs, anchors))]
+                           for s, (p, a) in enumerate(zip(packs, anchors)) if not plant_only or s == 0]
                 del members
                 if device.type == "cuda":
                     torch.cuda.empty_cache()
                 last_key = key
             model = convert_anchor(data.base, config["mode"])
-            model["revision"] = "pvp83r3-" + config["id"]
+            model["revision"] = data.base.get("build", "pvp83r3") + "-" + config["id"]
             report = {"teacher": teacher_receipt, "head": {}}
             for s, side in enumerate(SIDES):
+                if plant_only and side == "zombie":
+                    model[side] = deepcopy(data.base[side])
+                    model[side].setdefault("shortlist_mode", data.base.get("shortlist_mode", "prior24_cov"))
+                    report["head"][side] = {"retained_from_anchor": True}
+                    continue
                 mean, std, evaluated = q_cache[s]
                 calibration = None
                 if config["mode"] == "all_legal" and config.get("calibrate_unseen_anchor", True):
@@ -775,7 +858,10 @@ def main():
                 retain_history=args.mode != "teachers" and not verified_cache_available)
     packs = [] if args.mode == "teachers" else packed(root, data, args.max_games)
     # Native histories have been checked during loading and decision packing.
-    # Only the final decks and sample provenance remain necessary for weights.
+    # Extract the compact auxiliary targets before dropping game histories.
+    aux_modes = {job["plant_aux"] for job in configs()
+                 if job.get("plant_aux") and (not args.jobs or job["id"] in args.jobs)}
+    data.plant_aux_data = {mode: plant_aux_targets(data, mode == "functional") for mode in aux_modes}
     data.rows = [{"decks": row["decks"], "sample_kind": row["sample_kind"]} for row in data.rows]
     print("loaded", len(data.rows), "decisions", [len(p.row) for p in packs], "seconds", time.monotonic() - start, flush=True)
     if args.mode == "benchmark":

@@ -144,7 +144,7 @@ V C_PvP50BalanceTests::m_test_requested_prices_and_cooldowns(const Args& A) {
     V L_key;
     V L_prices;
     V L_value;
-    L_prices = py_dict({{SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("plant:大喷菇"), V(50.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:忧郁蘑菇"), V(150.0)}, {SV("plant:玉米投手"), V(125.0)}, {SV("plant:大蒜"), V(75.0)}, {SV("plant:火炬树桩"), V(100.0)}, {SV("plant:吸金磁"), V(100.0)}, {SV("plant:玉米加农炮"), V(300.0)}, {SV("plant:路灯花"), V(40.0)}, {SV("plant:萝卜伞"), V(100.0)}, {SV("plant:金盏花"), V(60.0)}, {SV("zombie:铁桶僵尸"), V(75.0)}, {SV("zombie:钢门普通僵尸"), V(90.0)}, {SV("zombie:铁桶钢门僵尸"), V(125.0)}, {SV("zombie:蹦蹦僵尸"), V(90.0)}, {SV("zombie:矿工僵尸"), V(60.0)}, {SV("zombie:巨人僵尸"), V(300.0)}, {SV("zombie:雪橇车僵尸"), V(300.0)}, {SV("zombie:投篮车僵尸"), V(275.0)}, {SV("zombie:机枪僵尸"), V(275.0)}, {SV("zombie:坚果僵尸"), V(125.0)}, {SV("zombie:高坚果僵尸"), V(250.0)}, {SV("zombie:三叶草僵尸"), V(175.0)}, {SV("zombie:路灯花僵尸"), V(150.0)}, {SV("zombie:萝卜伞僵尸"), V(150.0)}, {SV("zombie:吸金磁僵尸"), V(200.0)}, {SV("zombie:黑路障僵尸"), V(125.0)}, {SV("zombie:黑铁桶僵尸"), V(175.0)}, {SV("zombie:黑旗帜僵尸"), V(250.0)}, {SV("zombie:黑撑杆僵尸"), V(150.0)}, {SV("zombie:角斗士巨人"), V(450.0)}, {SV("zombie:海盗船长"), V(250.0)}, {SV("zombie:海盗鹦鹉"), V(75.0)}});
+    L_prices = py_dict({{SV("plant:原始豌豆射手"), V(150.0)}, {SV("plant:机枪射手"), V(175.0)}, {SV("plant:大喷菇"), V(50.0)}, {SV("plant:裂荚射手"), V(125.0)}, {SV("plant:三向射手"), V(175.0)}, {SV("plant:忧郁蘑菇"), V(150.0)}, {SV("plant:玉米投手"), V(125.0)}, {SV("plant:大蒜"), V(75.0)}, {SV("plant:火炬树桩"), V(100.0)}, {SV("plant:吸金磁"), V(100.0)}, {SV("plant:玉米加农炮"), V(300.0)}, {SV("plant:路灯花"), V(40.0)}, {SV("plant:萝卜伞"), V(100.0)}, {SV("plant:金盏花"), V(60.0)}, {SV("zombie:铁桶僵尸"), V(75.0)}, {SV("zombie:钢门普通僵尸"), V(90.0)}, {SV("zombie:铁桶钢门僵尸"), V(125.0)}, {SV("zombie:蹦蹦僵尸"), V(90.0)}, {SV("zombie:矿工僵尸"), V(40.0)}, {SV("zombie:巨人僵尸"), V(300.0)}, {SV("zombie:雪橇车僵尸"), V(300.0)}, {SV("zombie:投篮车僵尸"), V(200.0)}, {SV("zombie:机枪僵尸"), V(275.0)}, {SV("zombie:坚果僵尸"), V(125.0)}, {SV("zombie:高坚果僵尸"), V(250.0)}, {SV("zombie:三叶草僵尸"), V(175.0)}, {SV("zombie:路灯花僵尸"), V(150.0)}, {SV("zombie:萝卜伞僵尸"), V(150.0)}, {SV("zombie:吸金磁僵尸"), V(200.0)}, {SV("zombie:黑路障僵尸"), V(100.0)}, {SV("zombie:黑铁桶僵尸"), V(150.0)}, {SV("zombie:黑旗帜僵尸"), V(250.0)}, {SV("zombie:黑撑杆僵尸"), V(150.0)}, {SV("zombie:角斗士巨人"), V(450.0)}, {SV("zombie:海盗船长"), V(250.0)}, {SV("zombie:海盗鹦鹉"), V(75.0)}});
     L_cooldowns = py_dict({{SV("plant:裂荚射手"), V(20.0)}, {SV("plant:寒冰辣椒"), V(48.0)}, {SV("plant:三叶草"), V(40.0)}, {SV("zombie:鸭子普通僵尸"), V(6.0)}, {SV("zombie:鸭子路障僵尸"), V(8.0)}, {SV("zombie:鸭子铁桶僵尸"), V(16.0)}, {SV("zombie:巨人僵尸"), V(60.0)}, {SV("zombie:高坚果僵尸"), V(60.0)}, {SV("zombie:三叶草僵尸"), V(12.0)}});
     { auto it1_ = py::items_vec(L_prices);
     for (size_t i1_ = 0; i1_ < it1_.size(); ++i1_) {
@@ -179,8 +179,8 @@ V C_PvP50BalanceTests::m_test_secrets_and_health_match_native_units(const Args& 
     V L_x;
     V L_z;
     (void)(m_assertEqual(Args{V(175.0), rd(pm_catalog::f_actual_card(Args{SV("plant:高坚果"), V::list({SV("secret:石果")})}), SV("cost"))}));
-    (void)(m_assertEqual(Args{V(225.0), rd(pm_catalog::f_actual_card(Args{SV("plant:三向射手"), V::list({SV("secret:三向蓝火")})}), SV("cost"))}));
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("胆小菇"), SV("胆大"), V(50.0)}), V::tuple({SV("小喷菇"), SV("小喷"), V(25.0)})}));
+    (void)(m_assertEqual(Args{V(250.0), rd(pm_catalog::f_actual_card(Args{SV("plant:三向射手"), V::list({SV("secret:三向蓝火")})}), SV("cost"))}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("胆小菇"), SV("胆大"), V(50.0)}), V::tuple({SV("小喷菇"), SV("小喷"), V(0.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_name = ut2_.idx(0); L_secret = ut2_.idx(1); L_price = ut2_.idx(2); } 
         L_key = (SV("plant:") + L_name);

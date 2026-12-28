@@ -181,13 +181,13 @@ V C_PvP60Tests::m_test_catalog_hud_almanac_and_export_share_prices(const Args& A
     }}
     (void)(m_assertIn(Args{SV("冷却 32.0 秒"), pm_catalog::f_describe(Args{SV("zombie:雪橇车小队")})}));
     (void)(m_assertIn(Args{SV("开局冷却 16.0 秒"), pm_catalog::f_describe(Args{SV("zombie:雪橇车小队")})}));
-    (void)(m_assertIn(Args{SV("各增加50阳光"), pm_catalog::f_describe(Args{SV("secret:三向蓝火")})}));
+    (void)(m_assertIn(Args{SV("各增加75阳光"), pm_catalog::f_describe(Args{SV("secret:三向蓝火")})}));
     (void)(m_assertIn(Args{SV("225阳光"), pm_catalog::f_describe(Args{SV("secret:毒镖")})}));
     { V it3_ = py::iter_list(pm_test_pvp_60_features::GRAVES);
     for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) {
         L_key = it3_.idx(int64_t(i3_)); 
-        (void)(m_assertIn(Args{SV("开局即开始计时"), pm_catalog::f_describe(Args{L_key})}));
-        (void)(m_assertIn(Args{SV("进入死斗立即解除休眠"), pm_catalog::f_describe(Args{L_key})}));
+        (void)(m_assertIn(Args{SV("休眠时减产"), pm_catalog::f_describe(Args{L_key})}));
+        (void)(m_assertIn(Args{SV("划过墓碑即可唤醒"), pm_catalog::f_describe(Args{L_key})}));
     }}
     return V::none();
 }
@@ -224,7 +224,7 @@ V C_PvP60Tests::m_test_secret_forms_charge_250_and_225_without_changing_base_car
     V L_plant;
     V L_price;
     V L_secret;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("三向射手"), SV("三向蓝火"), V(225.0), SV("三向射手")}), V::tuple({SV("回旋镖射手"), SV("毒镖"), V(225.0), SV("毒镖射手")})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("三向射手"), SV("三向蓝火"), V(250.0), SV("三向射手")}), V::tuple({SV("回旋镖射手"), SV("毒镖"), V(225.0), SV("毒镖射手")})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_base = ut2_.idx(0); L_secret = ut2_.idx(1); L_price = ut2_.idx(2); L_name = ut2_.idx(3); } 
         {

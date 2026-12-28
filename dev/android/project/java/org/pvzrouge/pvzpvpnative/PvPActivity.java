@@ -4,6 +4,9 @@ import org.libsdl.app.SDLActivity;
 
 /** The whole game is libmain.so (src/app/main.cpp, SDL_main); this only names the native libraries. */
 public class PvPActivity extends SDLActivity {
+    public byte[] update84(String operation, byte[] data) {
+        return Update84.request(this, operation, data);
+    }
     private volatile String texturePicked = "";
     private String textureExport = "";
     public void chooseTextureFile(final boolean pack) {

@@ -143,7 +143,15 @@ bool action(const V& app,const V& input){if(!input.has()||input.is_none()||!inpu
  }catch(const std::exception& e){set_notice(std::string("操作未完成：")+e.what());}return true;
 }
 bool draw(const V& app){auto& s=state();V st=getattr(app,Sym("state"));auto screen=py_str(py::m_get(st,V("screen"),V("")));if(screen!="texture_library"&&screen!="texture_editor")return false;initialize(app);V r=getattr(app,Sym("renderer")),target=getattr(r,Sym("screen"));auto* im=pg::surf(target);if(screen=="texture_editor"&&s.canvas.w)draw_editor(app,r,im->s,im->w(),im->h());else draw_library(app,r,im->s,im->w(),im->h());draw_pending(r,im->s,im->w(),im->h());return true;}
-void overlay(const V& app){auto& s=state();V st=getattr(app,Sym("state"));if(py::m_get(st,V("screen"))!=V("room"))return;V renderer=getattr(app,Sym("renderer"));auto* im=pg::surf(getattr(renderer,Sym("screen")));std::string label;
+void overlay(const V& app){auto& s=state();V st=getattr(app,Sym("state"));if(py::m_get(st,V("screen"))!=V("room"))return;
+    // The material picker belongs to room configuration. The battle toolbar,
+    // touch controls and BP footer need the full lower edge.
+    const V view=getattr(app,Sym("view"),V::none());
+    if(view.is_dict()){
+        const auto phase=py::m_get(view,V("phase"));
+        if(phase=="battle"||phase=="banning"||phase=="picking"){s.room_picker=false;return;}
+    }
+    V renderer=getattr(app,Sym("renderer"));auto* im=pg::surf(getattr(renderer,Sym("screen")));std::string label;
  if(getattr(app,Sym("mode"),V::none())==V("guest"))label=py_str(py::m_get(st,V("texture_pack_status"),V("正在同步房主材质")));
  else {int acked=int(std::count_if(s.acked.begin(),s.acked.end(),[&](const auto& e){return e.second==s.wire_hash;}));label="材质："+s.active_name+(acked?" · 已同步 "+std::to_string(acked)+" 位":s.offered.empty()?"":" · 共享中");}
  SDL_Rect box{std::max(0,im->w()-332),im->h()-38,322,34};if(can_room_pick(app))button(renderer,label+" ▼",box,"room_packs",V::none(),s.room_picker,13);else{s.room_picker=false;fill(im->s,box,{40,42,51,255});text(renderer,label,box.x+8,box.y+8,12,{230,217,181,255},box.w-16);}if(s.room_picker)draw_pack_choices(renderer,im->s,im->w(),im->h(),true);

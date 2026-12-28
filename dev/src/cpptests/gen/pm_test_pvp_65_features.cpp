@@ -156,7 +156,7 @@ V C_CatalogTests::m_test_prices_cooldowns_and_health(const Args& A) {
     V L_cost;
     V L_dancer;
     V L_key;
-    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:忧郁蘑菇"), V(150.0), V::none()}), V::tuple({SV("plant:墓碑吞噬者"), V(75.0), V(32.0)}), V::tuple({SV("plant:弹簧草"), V(50.0), V(16.0)}), V::tuple({SV("zombie:掷弹兵僵尸"), V(60.0), V(24.0)})}));
+    { V it1_ = py::iter_list(V::tuple({V::tuple({SV("plant:忧郁蘑菇"), V(150.0), V::none()}), V::tuple({SV("plant:墓碑吞噬者"), V(75.0), V(32.0)}), V::tuple({SV("plant:弹簧草"), V(60.0), V(16.0)}), V::tuple({SV("zombie:掷弹兵僵尸"), V(60.0), V(24.0)})}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cooldown = ut2_.idx(2); } 
         {
@@ -613,7 +613,7 @@ V C_DeathmatchTests::m_test_sturdy_grave_and_torch_are_not_banned(const Args& A)
     (void)(m_assertIsNotNone(Args{m_deploy(Args{L_b, SV("zombie"), pm_test_pvp_65_features::TORCH, V(20.0)})}));
     L_error = m_cmd(Args({L_b, SV("zombie"), SV("deploy")}, {{SY("card"), SV("zombie:脑光墓碑")}, {SY("x"), (V(26.5) * pvz::getattr(L_b, SY("tile")))}, {SY("y"), (V(9.5) * pvz::getattr(L_b, SY("tile")))}}));
     (void)(m_assertIn(Args{SV("死斗"), L_error}));
-    (void)(m_assertIn(Args{SV("死斗期间仍可放置"), pm_catalog::f_describe(Args{pm_test_pvp_65_features::STURDY})}));
+    (void)(m_assertIn(Args{SV("死斗仍可放置"), pm_catalog::f_describe(Args{pm_test_pvp_65_features::STURDY})}));
     return V::none();
 }
 

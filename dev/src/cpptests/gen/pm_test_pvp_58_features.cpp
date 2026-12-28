@@ -288,14 +288,14 @@ V C_PvP58Tests::m_test_balance_values(const Args& A) {
         { V ut2_ = py::as_seq(it1_.idx(int64_t(i1_))); L_key = ut2_.idx(0); L_cost = ut2_.idx(1); L_cd = ut2_.idx(2); } 
         (void)(m_assertEqual(Args{V::tuple({L_cost, L_cd}), V::tuple({rd(pm_catalog::f_actual_card(Args{L_key}), SV("cost")), rd(pm_catalog::f_actual_card(Args{L_key}), SV("cooldown"))}), L_key}));
     }}
-    (void)(m_assertEqual(Args{V(18.0), rd(pm_catalog::f_actual_card(Args{SV("plant:睡莲")}), SV("hp"))}));
+    (void)(m_assertEqual(Args{V(12.0), rd(pm_catalog::f_actual_card(Args{SV("plant:睡莲")}), SV("hp"))}));
     { V it3_ = py::iter_list(V::tuple({SV("zombie:成长脑光墓碑"), SV("zombie:水上成长脑光墓碑")}));
     for (size_t i3_ = 0; i3_ < it3_.len(); ++i3_) {
         L_key = it3_.idx(int64_t(i3_)); 
         L_card = pm_catalog::f_actual_card(Args{L_key});
         (void)(m_assertEqual(Args{V::tuple({V(20.0), V(40.0)}), V::tuple({rd(L_card, SV("yield_amount")), rd(L_card, SV("mature_yield"))})}));
     }}
-    { V it4_ = py::iter_list(V::tuple({V::tuple({SV("plant:阳光藤蔓"), V(15.0), V(6.0)}), V::tuple({SV("plant:忧郁藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("zombie:石化藤蔓"), V(25.0), V(30.0)})}));
+    { V it4_ = py::iter_list(V::tuple({V::tuple({SV("plant:阳光藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("plant:忧郁藤蔓"), V(25.0), V(6.0)}), V::tuple({SV("zombie:石化藤蔓"), V(25.0), V(30.0)})}));
     for (size_t i4_ = 0; i4_ < it4_.len(); ++i4_) {
         { V ut5_ = py::as_seq(it4_.idx(int64_t(i4_))); L_key = ut5_.idx(0); L_cost = ut5_.idx(1); L_hp = ut5_.idx(2); } 
         L_card = pm_catalog::f_actual_card(Args{L_key});
@@ -319,7 +319,7 @@ V C_PvP58Tests::m_test_lily_pad_is_deployed_with_18_life(const Args& A) {
     L_b = m_battle(Args({}, {{SY("plants"), V::list({SV("plant:睡莲")})}, {SY("water"), V(true)}}));
     (void)(m_assertEqual(Args{SV(""), m_dep(Args{L_b, SV("plant"), SV("plant:睡莲"), V(8.0), V(7.0)})}));
     L_lily = rd(m_at(Args{L_b, V(8.0), V(7.0)}), V(0.0));
-    (void)(m_assertEqual(Args{V::tuple({V(18.0), V(18.0)}), V::tuple({rdm(L_lily, &Obj::植物血, SV("植物血")), rdm(L_lily, &Obj::植物血上限, SV("植物血上限"))})}));
+    (void)(m_assertEqual(Args{V::tuple({V(12.0), V(12.0)}), V::tuple({rdm(L_lily, &Obj::植物血, SV("植物血")), rdm(L_lily, &Obj::植物血上限, SV("植物血上限"))})}));
     return V::none();
 }
 
