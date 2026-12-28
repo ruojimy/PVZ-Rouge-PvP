@@ -123,10 +123,10 @@ def render(text, catalog, balance):
         'd.zombie_hp_factor.push_back({"体育生",{{"zombie:撑杆跳僵尸",1.25},{"zombie:橄榄球僵尸",1.25},{"zombie:黑撑杆僵尸",1.25},{"zombie:黑橄榄僵尸",1.25}}});',
         'd.zombie_hp_factor.push_back({"体育生",{{"zombie:撑杆跳僵尸",1.5},{"zombie:橄榄球僵尸",1.5},{"zombie:黑撑杆僵尸",1.5},{"zombie:黑橄榄僵尸",1.5}}});',
     )
-    rest = rest.replace(
-        'd.zombie_cost_set.push_back({"坤坤",{{"zombie:投篮车僵尸",350.0}}});',
-        'd.zombie_cost_set.push_back({"坤坤",{{"zombie:投篮车僵尸",300.0}}});',
-    )
+    from pvp72_sources.zombie_secret_catalog import COST_SET
+    price = cpp(COST_SET["坤坤"]["zombie:投篮车僵尸"])
+    rest, count = re.subn(r'(d\.zombie_cost_set\.push_back\(\{"坤坤",\{\{"zombie:投篮车僵尸",)[\d.]+', lambda m:m[1]+price,rest)
+    assert count==1
     return head + ''.join(cards) + rest
 
 
@@ -195,8 +195,10 @@ def v_render(text, catalog):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); a = ap.parse_args()
+    sys.path.insert(0, str(ROOT / 'tools'))
     catalog, balance = load()
     PATCH_EXTRA["secret:磁力"]=("dependency",)
+    PATCH_EXTRA["zombie:机枪僵尸"]=("defense",)
     PATCH_CARDS.extend(sorted(set(catalog.PVP83R4_TEXT)-set(PATCH_CARDS)-set(NEW)))
     PATCH_CARDS.append("secret:疾行")
     PATCH_CARDS.extend(sorted((catalog.PVP80_COSTS.keys() | catalog.PVP80_TEXT.keys() | catalog.PVP80_HEALTH.keys() | catalog.PVP80_PLANT_COOLDOWNS.keys() | catalog.PVP80_ZOMBIE_COOLDOWNS.keys()) - set(PATCH_CARDS) - set(NEW)))
@@ -221,7 +223,6 @@ def main():
     out = render(text, catalog, balance)
     v_text = V_CATALOG.read_bytes().decode('utf8')
     v_out = v_render(v_text, catalog)
-    sys.path.insert(0, str(ROOT / 'tools'))
     from pvp72_sources.almanac_text import NOTES, BRIEF
     def export_fields(name, updates):
         path = ROOT / 'extract/data' / (name + '.json')
@@ -249,7 +250,7 @@ def main():
     export_fields('zombie_secret_catalog', {
         'COST_SET': {'坤坤': zsc.COST_SET['坤坤']},
         'HP_FACTOR': {'体育生': zsc.HP_FACTOR['体育生']},
-        'ZOMBIE_SECRETS': {'坤坤': zsc.ZOMBIE_SECRETS['坤坤']},
+        'ZOMBIE_SECRETS': {k:zsc.ZOMBIE_SECRETS[k] for k in ('坤坤','散弹攻击','狂野舞步','远离诱惑')},
     })
     if a.check:
         if out != text: raise SystemExit('cold_catalog_data.cpp is not in sync with the PvP75 Python catalog')

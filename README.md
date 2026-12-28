@@ -1,51 +1,48 @@
 # PVZ-Rouge · 对战模式（PvP）
 
-中文版最新正式版为 **PvP84 r1**（`1.6.0.84-typed.20261228-r1`）。Android versionCode 为 **1228100**。英文版为 PvP64。
+中文版最新正式版为 **PvP84 r2**（`1.6.0.84-typed.20261229-r2`）。Android versionCode 为 **1229100**。英文版为 PvP64。
 
 ## 下载
 
-[PvP84 r1 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.84-pvp84-r1) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
+[PvP84 r2 正式发布页](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/tag/v1.6.0.84-pvp84-r2) · [历史版本](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/)
 
 | 附件 | 用途 |
 | --- | --- |
-| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r1/PvZ-PvP-Native-20261228-pvp84-r1.zip) | 完整解压后运行“启动PvP.cmd” |
-| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r1/PvZ-PvP-Native-1.6.0.84-typed.20261228-r1-1228100-pvp84r1-20261228-b.apk) | 同签名旧版可覆盖安装 |
-| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r1/develop-PvZ-PvP-Native-20261228-pvp84-r1.zip) | 源码、生成器、冻结生产阶段与验证记录 |
-| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r1/PvZ-PvP84-AI-r1.zip) | 与内置版本一致，沿用 PvP83 r4 的策略权重 |
-| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r1/zh-SHA256SUMS.txt) | 核对上述四个包 |
+| [Windows 玩家包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r2/PvZ-PvP-Native-20261229-pvp84-r2.zip) | 完整解压后运行“启动PvP.cmd” |
+| [Android ARM64](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r2/PvZ-PvP-Native-1.6.0.84-typed.20261229-r2-1229100-pvp84r2-20261229-a.apk) | 同签名旧版可覆盖安装 |
+| [完整开发者包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r2/develop-PvZ-PvP-Native-20261229-pvp84-r2.zip) | 源码、生成器、冻结生产阶段与验证记录 |
+| [独立 AI 策略包](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r2/PvZ-PvP84-AI-r2.zip) | 与内置版本一致，沿用 PvP84 r1 的策略权重 |
+| [SHA-256 清单](https://github.com/ruojimy/PVZ-Rouge-PvP/releases/download/v1.6.0.84-pvp84-r2/zh-SHA256SUMS.txt) | 核对上述四个包 |
 
 ## 本次更新
 
-联机双方请一起更新到 PvP84。安装前保留存档和回放。Windows 版完整解压后运行“启动PvP.cmd”，Android 版使用 ARM64 安装包。
+联机双方请一起更新到 r2。Windows 版完整解压后运行「启动PvP.cmd」。Android 版提供 ARM64 安装包。更新前请保留存档和回放。
 
-## 战斗与操作
+## 植物
 
-- 修复吸金磁僵尸发放铁桶的计时问题，恢复正常行动后按剩余时间继续计时。
-- 点击新墓碑时，出兵目标和预览优先使用当前指向的墓碑。可在设置中关闭“记住出兵墓碑”。
-- 放置预览可在单位模型和手持卡牌之间切换。手持模式在指针或触摸位置显示卡牌名片，适配窗口缩放和战场视距。教程补充了对应操作。
-- 戴夫因生命值降至阈值而升空气球时，可以按取消键解除飞行。
+- 裂荚射手冷却 24 秒，旋转菠萝冷却 48 秒。
+- 地刺王生命提高到 12。
 
-## 数值与秘籍
+## 僵尸
 
-- 阳光藤蔓 25 阳光，石块 15 阳光。睡莲、原始土豆地雷、火炬树桩各 12 血。缠绕海草冷却 12 秒。
-- 「小喷」去掉额外 25 阳光消耗，夜晚仍加 25 阳光。小喷菇停火 2 秒后开始膨胀，从最小体型再用 8 秒回满。中途开火消耗已恢复的连射时间，击杀后保留余量。
-- 「雷霆」的雷蘑菇为 12 血。
-- 潜水僵尸 15 脑光，冷却 8 秒。海豚僵尸冷却 8 秒。黑路障僵尸 100 脑光，黑铁桶僵尸和毁灭菇僵尸各 150 脑光。黑撑杆僵尸冷却 36 秒。
+- 克苏鲁之仆冷却 48 秒，墓碑吞噬者僵尸冷却 28 秒。
+- 撑杆跳僵尸消耗 40 脑光，冷却 12 秒。
+- 机枪僵尸获得 8 点防御力，携带「散弹攻击」时提高到 16 点。
+- 舞王僵尸连续 30 秒未受伤会停止召唤伴舞，受伤后恢复召唤。已有伴舞保留，「狂野舞步」同样适用。
 
-## 界面与触屏
+## 秘籍与操作
 
-- 首页分为对战模式和闯关模式。开房、加入、本地演练等入口在对战模式内，返回可重新选择模式。
-- 资源不足时卡牌保持暗色。BP 选卡后卡牌移向卡槽，倒计时下移到翻页按钮一行。
-- 测试模式用卡牌图标选卡。补齐准备界面植物名片左侧边框，修复闯关移除末张卡后重复点击空槽引起的异常。
-- 界面尺度、战场视距、音效和音乐音量支持拖动滑块与小步微调。调整安卓触屏按钮、左右手布局和放置操作。
+- 「坤坤」将投篮车僵尸的消耗设为 250 脑光。叠加「大运！小子」后为 300 脑光。
+- 「远离诱惑」保留原有效果。僵尸戴夫在水中、扶梯或传送带上受到的死斗与三叶草环境伤害减半。三叶草的吹动效果保持不变。
+- 触控模式移除局内常驻的预览切换键。可在「设置 → 放置预览」切换单位模型与手持卡牌，鼠标模式保留局内快捷键。
 
-本版继续使用 PvP83 r4 的 AI 策略。应用内更新的签名信任配置尚未启用，请从 GitHub 发布页下载完整安装包。
+AI 策略权重沿用 PvP84 r1。应用内增量更新的签名信任配置尚未启用，请从发布页下载完整安装包。
 
 ## 验证范围
 
-Windows 全量回归覆盖 204 个模块、2366 项用例。2351 项通过，3 项断言失败，12 项报错。其中 15 项命中原有豁免，未豁免异常为 0，跳过和缺失均为 0。五项附加检查通过，发布包专项 18 组共 639 项通过。Android 已核验版本号、包名、签名连续性及资源，未在安卓真机上验收。
+本次为小版本更新，Windows 定向验证共 11 组、587 个场景，全部通过。覆盖卡牌数值、秘籍叠加、伤害结算、舞王召唤、地形伤害与触控交互。未重跑全量回归。已核对 Android 版本、包名、签名连续性、原生库及资源，未在安卓真机上验收。
 
-[版本说明](dev/更新说明-PvP84.md) · [验证摘要](docs/pvp84-r1-validation.json)
+[版本说明](dev/更新说明-PvP84.md) · [验证摘要](docs/pvp84-r2-validation.json)
 
 ## 神经网络 AI 研究
 
@@ -59,7 +56,7 @@ Windows 全量回归覆盖 204 个模块、2366 项用例。2351 项通过，3 �
 
 从 Git 克隆后如需运行全量回归，请将[物理测试参考数据](docs/pvp84-r1-physics-reference.zip)解压到仓库根目录，得到 `dev/references/bytecode/test_pvp_native_physics.json`。完整开发者包已包含解压后的文件。
 
-`dev/` 对应 PvP84 r1 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP84.json](dev/MANIFEST-PvP84.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
+`dev/` 对应 PvP84 r2 开发者包，研究数据等 Git 忽略项随相应下载发布。发行清单和逐文件 SHA-256 见 [MANIFEST-PvP84.json](dev/MANIFEST-PvP84.json) 和 [SHA256SUMS.txt](dev/SHA256SUMS.txt)。
 
 生产内核位于 `dev/build/typed72-integrated-v44/source/src/sim/typed/`，组合层源位于 `dev/build/typed72-match-v1/`。Windows 默认使用 `%APPDATA%/PVZ-PvP-Native/pvp_userdata`。
 

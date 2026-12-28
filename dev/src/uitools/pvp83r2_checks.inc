@@ -54,14 +54,14 @@ J pvp83r2_checks(){
             near(m.catalog.resolve(key,ath).hp.get(),base*1.5,std::string(key)+" athlete HP +50%");
             near(pvp83::ui_field(key,"hp",ath),base*1.5,std::string(key)+" UI athlete HP +50%");
         }
-        // 投篮车僵尸: 200 base, +50 with 大运！小子 (250), 300 with 坤坤, 350 with 坤坤 + 大运！小子.
+        // 投篮车僵尸: 200 base, +50 with 大运！小子 (250), 250 with 坤坤, 300 with 坤坤 + 大运！小子.
         const std::vector<std::string> sprint{"zsecret:大运！小子"},kunkun{"zsecret:坤坤"},both{"zsecret:坤坤","zsecret:大运！小子"};
         near(m.catalog.resolve("zombie:投篮车僵尸",sprint).cost,250.,"catapult + 大运 = 250");
         near(pvp83::ui_field("zombie:投篮车僵尸","cost",sprint),250.,"catapult + 大运 UI = 250");
-        near(m.catalog.resolve("zombie:投篮车僵尸",kunkun).cost,300.,"catapult + 坤坤 = 300");
-        near(pvp83::ui_field("zombie:投篮车僵尸","cost",kunkun),300.,"catapult + 坤坤 UI = 300");
-        near(m.catalog.resolve("zombie:投篮车僵尸",both).cost,350.,"catapult + 坤坤 + 大运 = 350");
-        near(pvp83::ui_field("zombie:投篮车僵尸","cost",both),350.,"catapult + 坤坤 + 大运 UI = 350");
+        near(m.catalog.resolve("zombie:投篮车僵尸",kunkun).cost,250.,"catapult + 坤坤 = 250");
+        near(pvp83::ui_field("zombie:投篮车僵尸","cost",kunkun),250.,"catapult + 坤坤 UI = 250");
+        near(m.catalog.resolve("zombie:投篮车僵尸",both).cost,300.,"catapult + 坤坤 + 大运 = 300");
+        near(pvp83::ui_field("zombie:投篮车僵尸","cost",both),300.,"catapult + 坤坤 + 大运 UI = 300");
         expect(m.catalog.at("zombie:钩索僵尸").metal.or_missing(false),"hook zombie metal flag");
         // Almanac wording sanity checks.
         auto desc=[](const char* id){return py_str(rd(pm_catalog::f_actual_card(Args{V(id),V::list()}),V("description")));};
@@ -77,7 +77,7 @@ J pvp83r2_checks(){
         expect(desc("zsecret:豌豆").find("二段跳")==std::string::npos&&brief("zsecret:豌豆").find("二段跳")==std::string::npos,"豌豆 desc");
         expect(desc("zsecret:威压").find("豌豆")==std::string::npos,"威压 desc");
         expect(desc("zombie:钩索僵尸").find("钩子")!=std::string::npos&&desc("zsecret:船锚").find("钩子")!=std::string::npos,"hook desc");
-        expect(desc("zsecret:坤坤").find("300")!=std::string::npos,"坤坤 desc");
+        expect(desc("zsecret:坤坤").find("250")!=std::string::npos,"坤坤 desc");
         return J{{"balance_cards",9},{"multi_blue_surcharge",75},{"athlete_factor",1.5}};
     }));
 

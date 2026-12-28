@@ -76,8 +76,8 @@ J catalog(){
         Fixture f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:克苏鲁之仆"}));auto& m=*f.match;
         const auto plain=m.catalog.resolve("zombie:克苏鲁之仆",{},{},false);
         const std::vector<std::string> rush{"zsecret:加急"};const auto fast=m.catalog.resolve("zombie:克苏鲁之仆",rush,{},false);
-        near(plain.cooldown,32.,"servant cooldown");near(fast.cooldown,24.,"servant cooldown with 加急");
-        const V card=rd(pm_catalog::CARDS,V("zombie:克苏鲁之仆"));near(rd(card,V("cooldown")).num(),32.,"V servant cooldown");
+        near(plain.cooldown,48.,"servant cooldown");near(fast.cooldown,38.4,"servant cooldown with 加急");
+        const V card=rd(pm_catalog::CARDS,V("zombie:克苏鲁之仆"));near(rd(card,V("cooldown")).num(),48.,"V servant cooldown");
         return J{{"typed",plain.cooldown},{"rush",fast.cooldown}};
     }));
     rows.push_back(scenario("sprint.carts_cost",[](){
@@ -88,7 +88,7 @@ J catalog(){
             near(with-base,50.,std::string(key)+" 大运 surcharge");out[key]={base,with};
         }
         const std::vector<std::string> both{"zsecret:大运！小子","zsecret:坤坤"};
-        near(m.catalog.resolve("zombie:投篮车僵尸",both,{},false).cost,350.,"坤坤 300 + 大运 50");
+        near(m.catalog.resolve("zombie:投篮车僵尸",both,{},false).cost,300.,"坤坤 250 + 大运 50");
         // V (UI) catalogue agrees.
         const V secrets=V::list({V("zsecret:大运！小子")});
         for(const char* key:{"zombie:投篮车僵尸","zombie:小鬼炮"})
@@ -104,7 +104,7 @@ J catalog(){
             const auto plain=m.catalog.resolve(card.id,{},{},false),fast=m.catalog.resolve(card.id,rush,{},false);
             if(card.behavior=="grave"){near(fast.cooldown,plain.cooldown,card.id+" grave unaffected");graves.push_back(card.id);continue;}
             if(plain.cooldown<=0.)continue;
-            near(fast.cooldown,plain.cooldown*.75,card.id+" 加急",1e-9);covered.push_back(card.id);
+            near(fast.cooldown,plain.cooldown*.8,card.id+" 加急",1e-9);covered.push_back(card.id);
         }
         for(const char* key:{"zombie:盾卫僵尸","zombie:克苏鲁之仆"})expect(std::find(covered.begin(),covered.end(),J(key))!=covered.end(),std::string("加急 misses ")+key);
         return J{{"covered",covered.size()},{"graves_exempt",graves.size()},{"cards",covered}};

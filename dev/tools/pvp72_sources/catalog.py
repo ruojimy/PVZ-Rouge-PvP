@@ -928,7 +928,6 @@ PVP82_TEXT={
     "zsecret:石更！":"僵尸戴夫生命 +20，倒地期间获得25%免伤。",
     "zsecret:解除封印":"僵尸戴夫初始生命 -16。放置僵尸不再受距离限制。联机时可用方向键移动视角，也可点击小地图把视角移到该处（手机端点击小地图）；按取消键回到僵尸戴夫。视野窗口内的己方僵尸与墓碑获得15%免伤（不含僵尸戴夫）。",
     "zsecret:遗骸":CARDS["zsecret:遗骸"]["description"]+"己方墓碑生产者的开局免伤不再限于前80秒。",
-    "zsecret:散弹攻击":CARDS["zsecret:散弹攻击"]["description"].replace("机枪僵尸生命翻倍，","机枪僵尸生命翻倍、移速提高50%，"),
     "zsecret:萝卜伞":CARDS["zsecret:萝卜伞"]["description"].replace("萝卜伞僵尸生命值翻倍，","萝卜伞僵尸生命值翻倍、移速提高50%，").replace("这两项强化","这些强化"),
     "zsecret:植物僵尸":"僵尸方（含僵尸戴夫）击倒植物时，若该卡有专属植物僵尸，则在原地生成该僵尸，生命值折半；火爆辣椒、毁灭菇、倭瓜自身生效后同样转化。借用其他植物底层的卡（如寒冰辣椒、幽灵辣椒、回旋镖射手、水盆）不会转化。",
 }
@@ -1063,7 +1062,6 @@ PVP83R2_TEXT = {
     "zsecret:体育生": "撑杆跳、橄榄球、黑撑杆、黑橄榄僵尸生命与移速 +50%（移速与其他移速加成加算）；黑橄榄冲刺冷却减半。",
     "zsecret:狂暴": "进入死斗后所有僵尸获得 25% 减伤、100% 攻速与 25% 移速加成（移速与其他移速加成加算，新释放的僵尸同样享受）。",
     "zsecret:立棍！小子": "撑杆跳僵尸与黑撑杆僵尸部署冷却缩短25%，起跳后用杆子砸击前方两格，对植物与戴夫造成4伤害，对敌对僵尸造成40伤害。",
-    "zsecret:狂野舞步": "舞王僵尸生成的伴舞成为独立的伴舞僵尸，不再固定队形。舞王脑光消耗 250，部署冷却缩短25%。锁定前体：舞王僵尸。",
     "zsecret:豌豆": "僵尸戴夫头顶豌豆僵尸的脑袋，自动向前方射击豌豆。",
     "zsecret:威压": "僵尸戴夫解锁三段跳，第三跳纵向强化25%。半径 6 格内的植物，攻击、生产等所有间隔延长 30%。",
     "plant:甜薯": CARDS["plant:甜薯"]["description"].replace("48秒冷却", "60秒冷却"),
@@ -1098,10 +1096,13 @@ for _id,_text in PVP83R4_TEXT.items():
 PVP84_COSTS = {
     "plant:阳光藤蔓": 25, "plant:石块": 15, "zombie:潜水僵尸": 15,
     "zombie:黑路障僵尸": 100, "zombie:黑铁桶僵尸": 150, "zombie:毁灭菇僵尸": 150,
+    "zombie:撑杆跳僵尸": 40,
 }
-PVP84_HEALTH = {f"plant:{name}": 12 for name in ("睡莲", "原始土豆地雷", "火炬树桩", "雷蘑菇")}
-PVP84_PLANT_COOLDOWNS = {"plant:缠绕海草": 12}
-PVP84_ZOMBIE_COOLDOWNS = {"zombie:潜水僵尸": 8, "zombie:海豚僵尸": 8, "zombie:黑撑杆僵尸": 36}
+PVP84_HEALTH = {f"plant:{name}": 12 for name in ("睡莲", "原始土豆地雷", "火炬树桩", "雷蘑菇", "地刺王")}
+PVP84_PLANT_COOLDOWNS = {"plant:缠绕海草": 12, "plant:裂荚射手": 24, "plant:旋转菠萝": 48}
+PVP84_ZOMBIE_COOLDOWNS = {"zombie:潜水僵尸": 8, "zombie:海豚僵尸": 8, "zombie:黑撑杆僵尸": 36,
+                          "zombie:撑杆跳僵尸": 12, "zombie:克苏鲁之仆": 48, "zombie:墓碑吞噬者僵尸": 28}
+CARDS["zombie:机枪僵尸"]["defense"] = 8
 COSTS.update(PVP84_COSTS)
 HEALTH.update(PVP84_HEALTH)
 PLANT_COOLDOWNS.update(PVP84_PLANT_COOLDOWNS)
@@ -1114,6 +1115,9 @@ for _id, _hp in PVP84_HEALTH.items():
 for _id, _seconds in {**PVP84_PLANT_COOLDOWNS, **PVP84_ZOMBIE_COOLDOWNS}.items():
     CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
 PVP84_TEXT = {
+    "zombie:舞王僵尸": CARDS["zombie:舞王僵尸"]["description"] + "连续30秒未受伤时停止召唤，受伤后恢复。已有伴舞不受影响，狂野舞步同样适用。",
+    "zombie:机枪僵尸": "基础防御力为8。携带散弹攻击时防御力提高到16。",
+    "zsecret:远离诱惑": CARDS["zsecret:远离诱惑"]["description"],
     "plant:阳光藤蔓": CARDS["plant:阳光藤蔓"]["description"].replace("15阳光，16秒冷却", "25阳光，16秒冷却"),
     "secret:小喷": "小喷菇初始为最大体型，快速发射时逐渐缩小。停火2秒后重新膨胀，从最小到最大需要8秒。夜晚仍增加25阳光。",
     "secret:雷霆": CARDS["secret:雷霆"]["description"].replace("替换为雷蘑菇", "替换为12生命的雷蘑菇"),

@@ -377,9 +377,7 @@ REVISIONS.setdefault('test_pvp_69002_balance', {}).setdefault('PRICES', []).exte
     ('报纸僵尸=275', '报纸僵尸=250'),
     ('黑橄榄僵尸=325', '黑橄榄僵尸=300'),
 ])
-REVISIONS.setdefault('test_pvp_balance50', {}).setdefault('test_requested_prices_and_cooldowns', []).extend([
-    ("'plant:裂荚射手':24", "'plant:裂荚射手':20"),
-])
+REVISIONS['test_pvp_63_features']['ZOMBIE_COSTS'].append(('撑杆跳僵尸=60', '撑杆跳僵尸=40'))
 REVISIONS.setdefault('test_pvp_expansion', {}).setdefault('test_black_native_records_and_cooldowns', []).extend([
     ("'黑橄榄僵尸':325", "'黑橄榄僵尸':300"),
 ])

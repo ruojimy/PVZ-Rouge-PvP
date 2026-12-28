@@ -11,6 +11,10 @@ constexpr std::array<double,4> slots{-4.,-2.,2.,4.};
 bool yes(const Field<bool>& value){return value.present() && !value.is_null() && value.get();}
 bool text(const Field<std::string>& value){return value.present() && !value.is_null() && !value.get().empty();}
 bool leader(const ZombieRef& unit){return text(unit->source.content) && unit->source.content.get()=="舞王僵尸";}
+bool dance_idle(const ZombieRef& unit,int64_t tick) {
+    const auto& hurt=unit->protection.reaper_hurt;
+    return hurt.present() && !hurt.is_null() && double(tick)-hurt.get()>=30.*250.;
+}
 struct Exemption {int& count;explicit Exemption(int& value):count(value){++count;}~Exemption(){--count;}};
 ScriptedSpawnOrigin public_parent(const Field<std::string>& id) {
     ScriptedSpawnOrigin parent;parent.source=std::make_shared<AttackSource>();parent.public_id=id;return parent;
@@ -45,6 +49,7 @@ bool ContentZombies56::configure(const ZombieRef& unit,std::string_view name,dou
     unit->base_speed=unit->native.move_speed;
     if(name=="舞王僵尸") {
         const auto owner=world_.heroes.owner(source_ref(unit)).value();auto& state=unit->content56;
+        unit->protection.reaper_hurt.set(double(world_.heroes.tick));
         unit->body.dancing.set(1.);state.dance_clock.set(0.);state.dancing.set(true);state.dance_side.set(owner);started(unit,owner);
     }else if(name=="雪橇车小队")spawn_squad(unit);
     return true;
@@ -104,7 +109,9 @@ void ContentZombies56::gate(const ZombieRef& unit) {
             if(!state.dance_side.present() || state.dance_side.is_null() || owner!=state.dance_side.get()) {
                 state.dance_side.set(owner);state.dancing.set(false);state.dance_clock.set(0.);
             }
-            if(!yes(state.dancing) && children(unit).size()+children(unit,true).size()<=2) {
+            if(dance_idle(unit,world_.heroes.tick)) {
+                state.dancing.set(false);state.dance_clock.set(0.);
+            }else if(!yes(state.dancing) && children(unit).size()+children(unit,true).size()<=2) {
                 state.dancing.set(true);state.dance_clock.set(0.);started(unit,owner);
             }
             state.dance_rate.set(CartLifecycle::action_rate(*unit));
@@ -120,7 +127,7 @@ void ContentZombies56::finish(const ZombieRef& unit) {
     auto& state=unit->content56;
     if(state.saved_speed.present()){unit->native.move_speed=state.saved_speed;state.saved_speed.erase();}
     if(leader(unit) && alive(unit)) {
-        if(yes(state.dancing)) {
+        if(yes(state.dancing) && !dance_idle(unit,world_.heroes.tick)) {
             state.dance_clock.get()+=state.dance_rate.or_missing(0.);
             if(state.dance_clock.get()>=1000.) {
                 if((budget_.enabled && state.dance_rate.or_missing(0.)==0.) || budget_.pending_for_source(unit->source,"dancer56") ||
@@ -161,6 +168,8 @@ void ContentZombies56::fill_group(const ZombieRef& unit) {
 bool ContentZombies56::deferred_dancer(const ScriptedSpawnOrigin& source,double slot,bool free) {
     const auto owner=world_.heroes.owner(source.source).value();auto start=source.position.get();
     const auto unit=lookup(source.source->id);const bool attached=alive(unit) && world_.heroes.owner(source_ref(unit))==owner;
+    // Consume expired requests instead of spawning a late dancer when the cap lifts.
+    if(unit && dance_idle(unit,world_.heroes.tick))return true;
     if(attached){start.x=unit->body.motion.get().x;start.y=unit->body.motion.get().y;}
     ZombieRef child;
     {HeroContext scope(world_.heroes,{Seat::zombie,owner,CombatPhase::summon,source.source,{}});Exemption exemption(world_.spawn_ban_exempt);

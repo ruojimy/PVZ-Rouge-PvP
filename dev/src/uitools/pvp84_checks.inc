@@ -97,6 +97,16 @@ J pvp84_checks(){
         draw("home");action(V::tuple({V("pvp84"),V("versus")}));draw("vs");
         action(V::tuple({V("menu"),V("settings")}));draw("settings");
         auto pointer=[&](int x,int y){return V::tuple({V(x),V(y)});};
+        V touch=getattr(app,SY("touch"));
+        setitem(state,V("touch_mode"),V(true));
+        for(bool held:{true,false}){
+            callm(app,SY("render"),Args{});
+            auto option=pointer(460,316);
+            callm(touch,SY("_down"),Args{V(77),option});
+            callm(touch,SY("_up"),Args{V(77),option});
+            expect(rd(state,V("hand_card")).truthy()==held,"touch settings preview toggle");
+        }
+        setitem(state,V("touch_mode"),V(false));
         callm(app,SY("pointer_down"),Args{pointer(260,410),V(1)});
         callm(app,SY("pointer_motion"),Args{pointer(360,410)});
         callm(app,SY("pointer_up"),Args{pointer(370,410),V(1)});
@@ -122,22 +132,28 @@ J pvp84_checks(){
         action(V::tuple({V("test74"),V("open"),V("cards")}));draw("cards");
         expect(rd(state,V("screen"))=="test74","test mode");
         action(V::tuple({V("test74"),V("close")}));
-        setitem(state,V("touch_mode"),V(true));setitem(state,V("hand_card"),V(true));
+        setitem(state,V("touch_mode"),V(true));setitem(state,V("touch_size"),V(1));
+        auto oldLayout=py_dict({{V("hand_card"),V::tuple({V(.4),V(.5),V(1)})},
+                                {V("jump"),V::tuple({V(.8),V(.8),V(1)})}});
+        auto layout=pm_touch::f_layout_overrides(Args{oldLayout});
+        expect(!py::in(V("hand_card"),layout)&&py::in(V("jump"),layout),"legacy layout keeps other controls");
         for(bool mirror:{true,false}){
             setitem(state,V("touch_mirror"),V(mirror));
+            expect(!py::in(V("hand_card"),pm_touch::f_visible_slots(Args{state,V(true)})),"no preview slot in editor");
+            expect(!py::in(V("hand_card"),pm_touch::f_placed_slots(Args{V(960),V(640),state})),"no hidden preview slot");
+            for(bool held:{false,true}){
+                setitem(state,V("hand_card"),V(held));
+                auto buttons=callm(touch,SY("layout"),Args{});
+                expect(buttons.truthy(),"touch layout must be active");
+                for(size_t i=0;i<buttons.len();++i)
+                    expect(buttons.idx(i).idx(2)!=V::tuple({V("hand_card")}),"unexpected touch preview action");
+                expect(callm(touch,SY("_hit"),Args{pointer(mirror?210:750,584)}).is_none(),"old preview button blocks play");
+            }
             setitem(state,V("selected_card"),V("plant:阳光藤蔓"));
             setitem(state,V("placement_preview"),py_dict({{V("x"),V(100)},{V("y"),V(100)},{V("error"),V("")}}));
             setitem(state,V("pointer_pos"),pointer(460,365));
             draw(mirror?"touch-left":"touch-right");
         }
-        V touch=getattr(app,SY("touch"));
-        auto hit=pointer(750,584);
-        callm(touch,SY("_down"),Args{V(77),hit});
-        callm(touch,SY("_up"),Args{V(77),hit});
-        expect(!rd(state,V("hand_card")).truthy(),"touch hand button");
-        callm(touch,SY("_down"),Args{V(78),hit});
-        callm(touch,SY("_up"),Args{V(78),hit});
-        expect(rd(state,V("hand_card")).truthy(),"touch model button");
         setitem(state,V("ui_scale"),V(.8));setitem(state,V("zoom"),V(.65));callm(app,SY("apply_scale"),Args{});
         callm(app,SY("render"),Args{});
         auto start=pointer(480,380),end=pointer(510,416);

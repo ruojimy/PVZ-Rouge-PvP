@@ -144,8 +144,9 @@ void WindEffects::after_plants() {
                 ticks=previous==exposure_.end()?1:previous->second+1;
                 if(ticks>=100) {
                     ticks=0;
-                    hero.frame.hp.set(std::max(0.,hero.frame.hp.get()-5.));
-                    world_.runtime.events.emplace_back(EnvironmentalDamageEvent{Seat(i),5.});
+                    const double amount=terrain_hazard_damage(world_,Seat(i),5.);
+                    hero.frame.hp.set(std::max(0.,hero.frame.hp.get()-amount));
+                    world_.runtime.events.emplace_back(EnvironmentalDamageEvent{Seat(i),amount});
                 }
             }
         }

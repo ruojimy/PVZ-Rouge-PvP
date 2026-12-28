@@ -217,7 +217,6 @@ V f_default_slots(const Args& A) {
     L_diameter = (L_size * V(1.8));
     pvz::setitem(L_slots, SV("joystick"), V::tuple({rd(L_move, V(0.0)), ((L_height - pm_touch::MARGIN) - L_diameter), L_diameter, L_diameter}));
     pvz::setitem(L_slots, SV("facing_slider"), V::tuple({L_inner, L_top, L_cw, pm_touch::ACTION_H}));
-    pvz::setitem(L_slots, SV("hand_card"), V::tuple({((py::m_get(L_state, SV("touch_mirror"))).truthy() ? V(((pm_touch::MARGIN + L_cw) + V(10.0))) : V((((L_width - pm_touch::MARGIN) - L_cw) - V(122.0)))), (L_height - V(74.0)), V(112.0), V(40.0)}));
     L_bank_w = floordiv((L_width - V(160.0)), V(2.0));
     (void)(callm(L_slots, SY("update"), Args({}, {{SY("own_bank"), V::tuple({V(8.0), V(8.0), L_bank_w, V(100.0)})}, {SY("mate_bank"), V::tuple({(V(16.0) + L_bank_w), V(8.0), L_bank_w, V(100.0)})}, {SY("minimap"), V::tuple({(L_width - V(188.0)), V(190.0), V(168.0), V(62.0)})}, {SY("timer"), V::tuple({(L_width - V(296.0)), V(150.0), V(144.0), V(30.0)})}, {SY("stage_info"), V::tuple({V(8.0), V(150.0), (L_width - V(312.0)), V(30.0)})}, {SY("team_info"), V::tuple({V(8.0), V(186.0), py::min_it(V::list({V(560.0), (L_width - V(220.0))}), py::Key(), V()), V(30.0)})}, {SY("battle_menu"), V::tuple({(L_width - V(130.0)), V(8.0), V(122.0), V(166.0)})}})));
     L_shapes = rd(callm(pm_touch::module_ns(), SY("control_options"), Args{py::m_get(L_state, SV("touch_options"))}), SV("shapes"));
@@ -544,7 +543,6 @@ V C_TouchControls::m_layout(const Args& A) {
             if ((py::len(py::m_get(py::m_get(L_players, L_side, py_dict({})), SV("deck"), V::list({}))) > V(7.0))) {
                 (void)(py::m_append(L_actions, V::tuple({V::tuple({SV("battle_page")}), SV("翻面")})));
             }
-            (void)(py::m_append(L_actions, V::tuple({V::tuple({SV("hand_card")}), ((py::m_get(L_state, SV("hand_card"))).truthy() ? V(SV("切换为模型")) : V(SV("手持卡牌")))})));
         }
         (void)(callm(L_buttons, SY("extend"), Args{callm(self(), SY("_action_buttons"), Args{L_slots, L_actions})}));
         (void)(py::m_append(L_buttons, V::tuple({rd(L_slots, SV("jump")), SV("hold"), SV("jump"), SV("跳")})));
@@ -1576,8 +1574,8 @@ void init() {
     pm_touch::ACTION_ROWS = V(6.0);
     pm_touch::ACTION_SLOTS = V::tuple({SV("cancel"), SV("facing_auto"), SV("facing_left"), SV("facing_right"), SV("shovel"), SV("copy_target"), SV("rally"), SV("command"), SV("teleport"), SV("battle_page")});
     pm_touch::HUD_SLOTS = V::tuple({SV("own_bank"), SV("mate_bank"), SV("minimap"), SV("timer"), SV("stage_info"), SV("team_info"), SV("battle_menu")});
-    pm_touch::SLOTS = ((V::tuple({SV("left"), SV("right"), SV("jump"), SV("joystick"), SV("facing_slider"), SV("hand_card")}) + pm_touch::ACTION_SLOTS) + pm_touch::HUD_SLOTS);
-    pm_touch::SLOT_NAMES = py_dict({{SV("left"), SV("左移")}, {SV("right"), SV("右移")}, {SV("jump"), SV("跳跃")}, {SV("cancel"), SV("取消")}, {SV("facing_auto"), SV("自动朝向")}, {SV("facing_left"), SV("朝向左")}, {SV("facing_right"), SV("朝向右")}, {SV("shovel"), SV("铲子")}, {SV("copy_target"), SV("模仿")}, {SV("rally"), SV("召集")}, {SV("command"), SV("调令")}, {SV("teleport"), SV("传送")}, {SV("battle_page"), SV("翻面")}, {SV("joystick"), SV("移动摇杆")}, {SV("facing_slider"), SV("朝向滑条")}, {SV("hand_card"), SV("放置预览")}});
+    pm_touch::SLOTS = ((V::tuple({SV("left"), SV("right"), SV("jump"), SV("joystick"), SV("facing_slider")}) + pm_touch::ACTION_SLOTS) + pm_touch::HUD_SLOTS);
+    pm_touch::SLOT_NAMES = py_dict({{SV("left"), SV("左移")}, {SV("right"), SV("右移")}, {SV("jump"), SV("跳跃")}, {SV("cancel"), SV("取消")}, {SV("facing_auto"), SV("自动朝向")}, {SV("facing_left"), SV("朝向左")}, {SV("facing_right"), SV("朝向右")}, {SV("shovel"), SV("铲子")}, {SV("copy_target"), SV("模仿")}, {SV("rally"), SV("召集")}, {SV("command"), SV("调令")}, {SV("teleport"), SV("传送")}, {SV("battle_page"), SV("翻面")}, {SV("joystick"), SV("移动摇杆")}, {SV("facing_slider"), SV("朝向滑条")}});
     (void)(callm(pm_touch::SLOT_NAMES, SY("update"), Args({}, {{SY("own_bank"), SV("自己的卡槽")}, {SY("mate_bank"), SV("队友／另一方卡槽")}, {SY("minimap"), SV("小地图")}, {SY("timer"), SV("计时器")}, {SY("stage_info"), SV("波次与僵尸数量")}, {SY("team_info"), SV("队友与复活信息")}, {SY("battle_menu"), SV("菜单与资助按钮")}})));
     { V tv1_0 = V(0.4); V tv1_1 = V(2.0); pm_touch::SCALE_MIN = std::move(tv1_0); pm_touch::SCALE_MAX = std::move(tv1_1); }
 }

@@ -16,7 +16,10 @@ void HeroRecovery::water_damage(std::span<const Seat> seats,double elapsed,bool 
         double progress=wet?a.water_damage_clock.or_missing(0.)+elapsed:0.;
         auto& hp=a.frame.hp.get();
         if(wet && hp>0. && progress+1e-9>=1.){
-            const double amount=std::trunc(progress+1e-9);progress-=amount;hp=std::max(0.,hp-amount);
+            const double pulses=std::trunc(progress+1e-9);
+            progress-=pulses;
+            const double amount=terrain_hazard_damage(world_,side,pulses);
+            hp=std::max(0.,hp-amount);
             world_.runtime.events.emplace_back(EnvironmentalDamageEvent{side,amount});
         }
         a.water_damage_clock.set(progress);

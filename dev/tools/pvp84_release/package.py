@@ -31,6 +31,17 @@ APK_DIR = ROOT / 'dist/apk-pvp84-r1-20261228'
 AI_NAME = 'PvZ-PvP84-AI-r1.zip'
 GROUPS = ('pvp84','pvp83r4','pvp83r3','pvp83r2','pvp83','pvp82r5','pvp82r4','pvp82r3',
           'pvp82','pvp81','timeout81','pvp80','flying80','pvp78ai','pvp78','pvp79','pvp79_r5','charm79')
+R2 = '--r2' in sys.argv
+if R2:
+    OUT = ROOT / 'test_results/pvp84/r2/release'
+    STAGE = ROOT / 'dist/PvZ-PvP-Native-20261229-pvp84-r2'
+    VERSION,REV,CODE = '1.6.0.84-typed.20261229-r2','pvp84-r2',1229100
+    NATIVE_RUN = os.environ.get('PVZ_NATIVE_RUN_ID', 'pvp84r2-20261229-a')
+    PREVIOUS_REV = 'pvp84-r1'
+    APK_DIR = ROOT / 'dist/apk-pvp84-r2-20261229'
+    AI_NAME = 'PvZ-PvP84-AI-r2.zip'
+    GROUPS = ('pvp84r2','pvp84','pvp83r4','pvp83r3','pvp83r2','pvp83','pvp82r3','pvp82','pvp80','pvp79','charm79')
+LABEL = 'PvP84 r2' if R2 else 'PvP84 r1'
 WSL = Path(r'\\wsl.localhost\Ubuntu\home\ruojimy\pvz-native-android')
 
 def module(name, path):
@@ -49,7 +60,10 @@ def prepare():
     assert previous['revision'] == PREVIOUS_REV
     dest = ROOT/'PVZ_rougePvP_native'
     current = sha(dest/'PvZPvPNative.exe')
-    assert current in (previous['exe_sha256'], read(OUT.parents[1]/'local-20261228-170229/empty-slot-fix/launcher-verified.json')['exe_sha256'])
+    if R2:
+        assert current == previous['exe_sha256']
+    else:
+        assert current in (previous['exe_sha256'], read(OUT.parents[1]/'local-20261228-170229/empty-slot-fix/launcher-verified.json')['exe_sha256'])
     launchers=[ROOT/'启动PvP.cmd',dest/'launch_pvp.cmd']
     before=dict(previous=previous,users=users(),launchers={str(p):sha(p) for p in launchers},
                 current_exe_sha256=current,local_manifest=sha(dest/'SHA256SUMS'))
@@ -88,6 +102,25 @@ def prepare():
     print('Verified previous release, single backup and local launcher snapshot',flush=True)
 
 def regression_status():
+    if R2:
+        audits = read(OUT/'packaged-feature-verification.json')
+        assert audits['passed'] and {v['case'] for v in audits['cases']}==set(GROUPS)
+        assert sha(BUILD/'PvZPvPNative.exe')==sha(STAGE/'PvZPvPNative.exe')==read(OUT/'stage.json')['exe_sha256']
+        assert read(STAGE/'extract/data/__init__.json')['BUILD']==VERSION
+        assert read(OUT/'pc-smoke-verification.json')['passed']
+        assert all(sha(ROOT/k)==v for k,v in read(OUT/'source-hashes.json').items())
+        binary=sha(BUILD/'pvp76r3_audit.exe')
+        for v in audits['cases']:
+            assert v['passed'] and v['executable_sha256']==binary
+            report=read(Path(v['report']))
+            assert not report['failures'] and len(report['checks'])==1
+            check=report['checks'][0]
+            assert check['name']==v['case'] and check['passed'] and len(check['evidence'])==v['checks']>0
+            assert all(e.get('passed',True) for e in check['evidence'] if isinstance(e,dict))
+        return dict(full_regression_rerun=False, full_regression_passed=None, targeted_verification_passed=True,
+                    targeted_audit_groups=list(GROUPS),targeted_scenarios=sum(v['checks'] for v in audits['cases']),
+                    targeted_verification_report=str(OUT/'packaged-feature-verification.json'))
+
     summary=OUT.parent/'full-suite-release/summary.json'
     result=read(summary)
     ids=full_inventory(result,summary.parent)
@@ -143,7 +176,7 @@ def stage():
     (STAGE/'启动PvP.cmd').write_bytes(b'@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\n"%~dp0PvZPvPNative.exe" %*\r\nexit /b %errorlevel%\r\n')
     (STAGE/'启动说明.txt').write_text('PvP84 正式版\n\n完整解压后双击 启动PvP.cmd 或 PvZPvPNative.exe，无需 Python。\n默认存档与设置：%APPDATA%\\PVZ-PvP-Native\\pvp_userdata。\n保持 extract、图片、音乐、音效、fonts、relay.json 和 DLL 与 EXE 同目录。\n对战模式 → 本地演练 → 测试模式 可体验三个 Boss 和作弊器；合作第 8/16/24 关新增 Boss。\n联机请双方使用本次 '+REV+'。详细功能与验证范围见 更新说明-PvP84.md。\n异常退出请保留 crash-native.txt 和 reports 反馈。\n', 'utf-8-sig')
     dump(STAGE/'release-revision.json', dict(compatibility_build=VERSION, delivery_revision=REV,
-         simulation="typed84.1", exe_sha256=sha(STAGE/"PvZPvPNative.exe"), formal_release=True, release_authorized_by_user=True, android_real_device_verified=False,
+         simulation=("typed84.2" if R2 else "typed84.1"), exe_sha256=sha(STAGE/"PvZPvPNative.exe"), formal_release=True, release_authorized_by_user=True, android_real_device_verified=False,
          default_performance_options={**{k:1 for k in helpers.FLAGS}, 'PVP744_STEP_BUDGET_MS':8}))
     dump(OUT/'stage.json', dict(exe_sha256=sha(STAGE/'PvZPvPNative.exe'), files=len(tree(STAGE))))
     print('PC release staged', flush=True)
@@ -159,7 +192,7 @@ def smoke():
     import tempfile
     scratch=ROOT if 'LOCALAPPDATA' not in os.environ else Path(os.environ['LOCALAPPDATA'])/'PVZNativeTestScratch'
     scratch.mkdir(exist_ok=True)
-    scratch=Path(tempfile.mkdtemp(prefix='pvp84r1-',dir=scratch))
+    scratch=Path(tempfile.mkdtemp(prefix=REV+'-',dir=scratch))
     dump(OUT/'scratch-paths.json',dict(path=str(scratch)))
     def audit(case):
         name,label=case
@@ -178,7 +211,17 @@ def smoke():
         return dict(case=label, checks=len(evidence) if isinstance(evidence,list) else 1, passed=True,
                             executable_sha256=sha(BUILD/(name+'.exe')), report=str(folder/'results.json'))
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(audit,cases))
+    if R2:
+        import time
+        results=[]
+        for case in cases:
+            print('Checking',case[1],flush=True)
+            result=audit(case)
+            results.append(result)
+            if not result['passed']:print('Failed',case[1],flush=True)
+            time.sleep(3)
+    else:
+        with ThreadPoolExecutor(max_workers=2) as pool: results=list(pool.map(audit,cases))
     assert not (STAGE/'pvp_userdata').exists()
     failures=[c for c in results if not c['passed']]
     if failures: raise AssertionError(failures)
@@ -235,13 +278,13 @@ def apk():
 def ai():
     model=STAGE/'extract/data/pvp/ai/seat-policy-v1.json'
     old=Path(read(OUT/'promotion-before.json')['previous']['release'])/'extract/data/pvp/ai/seat-policy-v1.json'
-    assert model.read_text('utf8')==old.read_text('utf8').replace('1.6.0.83-typed.20261223-r4',VERSION)
+    assert model.read_text('utf8')==old.read_text('utf8').replace(read(OUT/'promotion-before.json')['previous']['version'],VERSION)
     path=ROOT/'dist'/AI_NAME
     assert not path.exists()
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
         z.write(model,'ai/seat-policy-v1.json')
         z.writestr('ai/seat-policy-v1.json.sha256',sha(model)+'  seat-policy-v1.json\n')
-        z.writestr('使用说明.txt','PvP84 r1 独立 AI 包\n与本版本内置策略相同，沿用 PvP83 r4 的权重。将 ai 文件夹复制到游戏存档目录。已有自定义策略时请先保留原文件。\n')
+        z.writestr('使用说明.txt',LABEL+' 独立 AI 包\n与本版本内置策略相同，沿用上一版的权重。将 ai 文件夹复制到游戏存档目录。已有自定义策略时请先保留原文件。\n')
     with zipfile.ZipFile(path) as z:
         assert z.testzip() is None and z.read('ai/seat-policy-v1.json')==model.read_bytes()
         assert z.read('ai/seat-policy-v1.json.sha256').decode().startswith(sha(model))
@@ -276,7 +319,7 @@ def packages():
             if info.is_dir(): continue
             rel=info.filename.split('/',1)[1]
             if '.venv-cuda' in Path(rel).parts: continue
-            if rel in ('SHA256SUMS.txt','MANIFEST-PvP74.3.json','MANIFEST-PvP74.4.json','MANIFEST-PvP76.json','MANIFEST-PvP77.json','MANIFEST-PvP78.json','MANIFEST-PvP79.json','MANIFEST-PvP80.json','MANIFEST-PvP81.json','MANIFEST-PvP82.json','MANIFEST-PvP83.json','STAGING_STATUS.json'): continue
+            if rel in ('SHA256SUMS.txt','MANIFEST-PvP74.3.json','MANIFEST-PvP74.4.json','MANIFEST-PvP76.json','MANIFEST-PvP77.json','MANIFEST-PvP78.json','MANIFEST-PvP79.json','MANIFEST-PvP80.json','MANIFEST-PvP81.json','MANIFEST-PvP82.json','MANIFEST-PvP83.json','MANIFEST-PvP84.json','STAGING_STATUS.json'): continue
             p=(ROOT/rel).resolve(); assert p.is_relative_to(ROOT.resolve())
             if p.is_file(): entries[rel]=p
             else: entries[rel]=z.read(info); inherited.append(rel)
@@ -293,17 +336,18 @@ def packages():
     for rel in ['build/pvp743-tools/package_dev743.py','test_results/pvp743/t24-queue-20261116/package_release.py']:
         entries[rel]=ROOT/rel
     suite=OUT.parent/'full-suite-release'
-    for f in [suite/n for n in ('summary.json','waivers-applied.json','failure-triage.json','input-versions.json','source-hashes.json',
+    suite_files=[OUT/'source-hashes.json'] if R2 else [suite/n for n in ('summary.json','waivers-applied.json','failure-triage.json','input-versions.json','source-hashes.json',
               'collection.json','pure-typed-gate/pure-typed-gate.json','combat-r4/results.json','combat-r4/fire-matrix.json',
-              'charm/gate.json','flying/gate.json')]+[OUT/n for n in ('pc-smoke-verification.json','packaged-feature-verification.json',
+              'charm/gate.json','flying/gate.json')]
+    for f in suite_files+[OUT/n for n in ('pc-smoke-verification.json','packaged-feature-verification.json',
               'android-package-verification.json','ai-package-verification.json')]+[Path(c['report']) for c in read(OUT/'packaged-feature-verification.json')['cases']]:
         assert f.is_file(), f
         entries[f.relative_to(ROOT).as_posix()]=f
-    for rel,expected in read(suite/'source-hashes.json').items():
+    for rel,expected in read((OUT if R2 else suite)/'source-hashes.json').items():
         path=ROOT/rel
         assert sha(path)==expected
         entries[path.relative_to(ROOT).as_posix()]=path
-    entries['README.md']=('# PvP84 r1 开发者包\n\n完整生产源码、生成器、冻结生产内核和组合层及资源均在包内。变更见更新说明-PvP84.md。\n'
+    entries['README.md']=('# '+LABEL+' 开发者包\n\n完整生产源码、生成器、冻结生产内核和组合层及资源均在包内。变更见更新说明-PvP84.md。\n'
                           '构建步骤见 AGENTS.md 和 build/pvp743-tools/README-PvP74.3-dev.md。历史说明和证据按版本保留。\n'
                           'Android 使用本机 SDK、SDL 和独立签名配置。私钥不随包提供。\n').encode('utf8')
     assert all(not set(Path(n).parts).intersection({'.venv-cuda','pvp_userdata','.git','__pycache__'}) for n in entries)
@@ -368,7 +412,7 @@ def promote():
         shipped_files_verified=len(pc['payload']),changed_managed_files=changed,launcher_files_preserved=True,
         root_launcher_executed=True,pc_packaged_exe_run=True,defaults_verified=True,release_authorized_by_user=True,
         backup_revisions=[previous['revision']],backup_folder=str(ROOT/'backup-latest'),
-        ai_policy_archive=str(ROOT/'dist/PvZ-PvP84-AI-r1.zip'),ai_policy_archive_sha256=sha(ROOT/'dist/PvZ-PvP84-AI-r1.zip'),
+        ai_policy_archive=str(ROOT/'dist'/AI_NAME),ai_policy_archive_sha256=sha(ROOT/'dist'/AI_NAME),
         **regression,product_acceptance_passed=False,
         github='not_published_this_revision',release_notes=str(ROOT/'更新说明-PvP84.md'),
         verification=str(OUT/'local-delivery-verification.json'))
@@ -379,6 +423,7 @@ def promote():
 if __name__=='__main__':
     if not __debug__: raise SystemExit('Assertions are required')
     parser=argparse.ArgumentParser()
+    parser.add_argument('--r2',action='store_true',help='PvP84 r2 with targeted checks')
     parser.add_argument('phase',choices=['prepare','stage','smoke','apk','ai','pc','packages','promote'])
     OUT.mkdir(exist_ok=True,parents=True)
     globals()[parser.parse_args().phase]()

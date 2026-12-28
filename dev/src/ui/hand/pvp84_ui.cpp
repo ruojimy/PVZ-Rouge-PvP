@@ -26,7 +26,6 @@ double now(){
 
 bool action(const V& app,const V& a){
     if(!a.truthy())return false;
-    if(a.idx(0)=="hand_card")return action(app,V::tuple({V("pvp84"),V("hand_card")}));
     if(a.idx(0)!="pvp84")return false;
     V state=getattr(app,SY("state"));
     const auto op=a.idx(1);

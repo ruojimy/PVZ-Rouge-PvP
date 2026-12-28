@@ -167,7 +167,7 @@ J pvp79_checks(){
         expect(black,"commander black pogo");
         for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
             {"zombie:垃圾桶僵尸",25,20},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
-            {"plant:裂荚射手",125,20},{"plant:阳光藤蔓",25,16},{"plant:旋转菠萝",100,40},{"zombie:黑蹦蹦僵尸",175,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
+            {"plant:裂荚射手",125,24},{"plant:阳光藤蔓",25,16},{"plant:旋转菠萝",100,48},{"zombie:黑蹦蹦僵尸",175,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
             {"zombie:鸭子铁桶僵尸",75,16},{"zombie:钢门普通僵尸",90,24}}){
             const auto c=m.catalog.resolve(id,{},{},false);
             near(c.cost,cost,id+" deployment cost");near(c.cooldown,cd,id+" deployment cooldown");
@@ -720,7 +720,7 @@ J pvp79_followup_checks(){
         Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));
         const auto& catalog=f.match->catalog;
         const auto actual=[](const std::string& key){return pm_catalog::f_actual_card(Args{V(key)});};
-        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",40},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",32}};
+        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",48},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",32}};
         for(const auto& [name,seconds]:cooldowns){
             const auto key="zombie:"+name;const auto card=catalog.resolve(key);
             near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");

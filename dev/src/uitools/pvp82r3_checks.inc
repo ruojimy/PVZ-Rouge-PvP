@@ -24,7 +24,7 @@ J pvp82r3_checks(){
     // 费用与冷却：类型化内核与界面卡牌同值。
     rows.push_back(scenario("82r3.catalog_values",[](){
         Fixture f(decks({"plant:豌豆射手"},{"zombie:脑光墓碑"}));auto& m=*f.match;J out=J::object();
-        for(const auto& [key,price]:std::map<std::string,double>{{"plant:玉米加农炮",300},{"plant:向日葵",60},{"zombie:伴舞僵尸",60},{"zombie:撑杆跳僵尸",25},{"zombie:海豚僵尸",25}}){
+        for(const auto& [key,price]:std::map<std::string,double>{{"plant:玉米加农炮",300},{"plant:向日葵",60},{"zombie:伴舞僵尸",60},{"zombie:撑杆跳僵尸",40},{"zombie:海豚僵尸",25}}){
             near(m.catalog.resolve(key,{}).cost,price,key+" cost");near(pvp82r3::ui(key,"cost"),price,key+" UI cost");out[key]=price;
         }
         for(const auto& [key,seconds]:std::map<std::string,double>{{"zombie:雪人僵尸",48},{"zombie:死神僵尸",40}}){

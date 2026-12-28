@@ -1,5 +1,5 @@
 {
-  "tools/pvp72_sources/touch.py": "b23c85efbbb8a7a4248b29cede7c2319657f97648d11c61e5d23a6bf1a289f14",
-  "src/ui/gen/pm_touch.cpp": "8928d39d29f989511e84884c88ba76f99c13413adc03e201c28c95c1362f0d87",
+  "tools/pvp72_sources/touch.py": "b9425a77b468039df8a195756648e99cee4287db744491ea8a30af0862040f33",
+  "src/ui/gen/pm_touch.cpp": "aa0117a47904d31fd33b321067f6a21ef737595a8e21f207c9bf2944b23faa96",
   "src/ui/gen/pm_touch.h": "09b203012e6972028ebec004b125652c9d052812c409f9210f733d0b7706f4c3"
 }

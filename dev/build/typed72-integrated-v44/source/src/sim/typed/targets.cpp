@@ -75,6 +75,8 @@ HitResult TargetDamage::unit_damage(Callback callback,const ZombieRef& target,do
     }
     if(failure)std::rethrow_exception(failure);
     const double loss=body_hp-std::max(0.,target->body.hp)+std::max(0.,head_hp)-std::max(0.,target->body.armor_hp)+std::max(0.,hand_hp)-std::max(0.,target->body.hand_hp);
+    if(loss>0. && name(target->source.content)=="舞王僵尸")
+        target->protection.reaper_hurt.set(double(heroes_.tick));
     attention_damage(attacker,CombatTarget::zombie(target),loss,heroes_.time);return result;
 }
 HitResult TargetDamage::ash(CombatTarget target) {

@@ -94,6 +94,7 @@ ColdCard ColdCatalog::actual(const std::string& key,std::span<const std::string>
         for(const auto& table:data_.zombie_cost_set)if(secret("zsecret:"+table.secret))for(const auto& [id,amount]:table.values)if(id==base)c.cost=amount;
         for(const auto& table:data_.zombie_cost_add)if(secret("zsecret:"+table.secret))for(const auto& [id,amount]:table.values)if(id==base)c.cost=std::max(0.,c.cost+amount);
         for(const auto& table:data_.zombie_hp_factor)if(secret("zsecret:"+table.secret))for(const auto& [id,factor]:table.values)if(id==base&&value(c.hp))c.hp.get()*=factor;
+        if(secret("zsecret:散弹攻击")&&base=="zombie:机枪僵尸")c.defense.set(16.);
         if(secret("zsecret:加急")&&c.behavior!="grave"&&c.cooldown)c.cooldown*=data_.rush_cooldown;
         if(secret("zsecret:蹦蹦")&&(base=="zombie:蹦蹦僵尸"||base=="zombie:黑蹦蹦僵尸"))c.cooldown*=.75;
         if(secret("zsecret:斩首行动")&&base=="zombie:雪人僵尸")c.cooldown*=.75;  // PvP82 r3
