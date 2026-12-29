@@ -154,7 +154,7 @@ std::optional<double> NativeContentDamage::player_damage(double amount,const Zom
         if(!unit)throw std::logic_error("flyer hero damage requires its explicit source");
         const auto target=world_.heroes.active.value().target;world_.heroes.proxy(target);
         const auto& secrets=world_.heroes.players.at(seat_index(target)).value().secrets;
-        if(std::find(secrets.begin(),secrets.end(),"secret:体香")!=secrets.end())unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),125.));
+        if(std::find(secrets.begin(),secrets.end(),"secret:体香")!=secrets.end())unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),187.5));
     }
     return result;
 }

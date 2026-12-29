@@ -65,7 +65,7 @@ J pvp82r3_checks(){
         expect(stump->max_hp.get()!=72.,"plain torch keeps its own hp");out["plain_torch"]=stump->max_hp.get();
         return out;
     }));
-    // 斩首行动：雪人僵尸生命翻倍、移速 +25%。
+    // 斩首行动：雪人僵尸生命翻倍、移速 +50%。
     rows.push_back(scenario("82r3.headhunt_snowman",[](){
         double speeds[2]={0.,0.},hps[2]={0.,0.};
         for(int with=0;with<2;++with){
@@ -73,7 +73,7 @@ J pvp82r3_checks(){
             auto z=f.zombie("雪人僵尸");speeds[with]=z->native.move_speed.or_missing(0.);hps[with]=z->body.hp;
         }
         expect(speeds[0]>0.,"snowman base speed");
-        near(speeds[1]/speeds[0],1.25,"snowman speed with 斩首行动");near(hps[1]/hps[0],2.,"snowman hp with 斩首行动");
+        near(speeds[1]/speeds[0],1.5,"snowman speed with 斩首行动");near(hps[1]/hps[0],2.,"snowman hp with 斩首行动");
         return J{{"speed_ratio",speeds[1]/speeds[0]},{"hp_ratio",hps[1]/hps[0]}};
     }));
     // 龙蒺藜吞巨人：三种巨人可吞，吞后咀嚼 7000（大嘴花时长）；普通僵尸仍为 1400；大嘴花不吞巨人。

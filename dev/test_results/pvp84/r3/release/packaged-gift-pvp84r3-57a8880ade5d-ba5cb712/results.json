@@ -1,0 +1,179 @@
+{
+  "checks": [
+    {
+      "name": "pvp84r3",
+      "evidence": [
+        {
+          "id": "84r3.cards",
+          "plant:毁灭菇": {
+            "cost": 125
+          },
+          "plant:海蘑菇": {
+            "cost": 15,
+            "with_book": [
+              40,
+              65
+            ]
+          },
+          "plant:胆小菇": {
+            "cost": 15
+          },
+          "zombie:传送带僵尸": {
+            "cost": 125,
+            "cd": 32
+          },
+          "zombie:垃圾桶僵尸": {
+            "cost": 40,
+            "cd": 28
+          },
+          "zombie:梯子僵尸": {
+            "cost": 100
+          },
+          "zombie:稻草人": {
+            "cost": 40
+          },
+          "plant:黄金蓓蕾": {
+            "cd": 36
+          },
+          "zombie:气球僵尸": {
+            "cd": 32
+          },
+          "plant:大喷菇": {
+            "with_book": [
+              75,
+              100
+            ]
+          },
+          "passed": true
+        },
+        {
+          "id": "84r3.armor.plain",
+          "base_bucket": 250.0,
+          "factor": 1.0,
+          "secondhand": 187.5,
+          "bonus": 0.0,
+          "passed": true
+        },
+        {
+          "id": "84r3.armor.king",
+          "base_bucket": 250.0,
+          "factor": 1.3,
+          "secondhand": 243.75,
+          "bonus": 6.0,
+          "passed": true
+        },
+        {
+          "id": "84r3.rally.both_flags",
+          "overlap": 3,
+          "refund": 15,
+          "maximum": 25,
+          "passed": true
+        },
+        {
+          "id": "84r3.explosion.0",
+          "ice": 0.0,
+          "clown": true,
+          "doom": true,
+          "manual": "",
+          "passed": true
+        },
+        {
+          "id": "84r3.explosion.180",
+          "ice": 180.0,
+          "clown": false,
+          "doom": false,
+          "manual": "冰冻或减速期间无法引爆",
+          "passed": true
+        },
+        {
+          "id": "84r3.explosion.1800",
+          "ice": 1800.0,
+          "clown": false,
+          "doom": false,
+          "manual": "冰冻或减速期间无法引爆",
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.乌鸦.大蒜",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.乌鸦.体香",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.乌鸦.雷霆",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.海盗鹦鹉.大蒜",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.海盗鹦鹉.体香",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.bite.海盗鹦鹉.雷霆",
+          "stun_ticks_after_frame": 180.5,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.off.",
+          "fire": "",
+          "block": "草",
+          "corrupt": false,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.off.fire",
+          "fire": "fire",
+          "block": "草",
+          "corrupt": false,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.off.blue",
+          "fire": "blue",
+          "block": "石",
+          "corrupt": false,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.on.",
+          "fire": "",
+          "block": "空",
+          "corrupt": true,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.on.fire",
+          "fire": "fire",
+          "block": "空",
+          "corrupt": true,
+          "passed": true
+        },
+        {
+          "id": "84r3.dave_pea.on.blue",
+          "fire": "blue",
+          "block": "空",
+          "corrupt": true,
+          "passed": true
+        },
+        {
+          "id": "84r3.update.screen",
+          "pages": 4,
+          "sizes": 2,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

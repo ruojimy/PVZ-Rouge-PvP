@@ -355,7 +355,8 @@ bool ZombieActions::death(const ZombieMotionFrame& f){
     b.hurt=0.;--b.hp;
     double lean=b.kind=="旗帜僵尸" || b.kind=="小丑僵尸"?std::abs(std::min(0.,b.hp+800.)):std::abs(b.hp);
     if(b.hand=="玩偶匣" && !b.ash.present()){
-        if(b.hp==-300.){explode(u,origin,f.cell,false);b.hp=-1025.;b.hand.clear();}
+        if(active(b.ice)){b.hand.clear();}
+        else if(b.hp==-300.){explode(u,origin,f.cell,false);b.hp=-1025.;b.hand.clear();}
         lean=std::abs(std::min(0.,b.hp+300.));
     }
     if(b.kind=="巨人僵尸"){

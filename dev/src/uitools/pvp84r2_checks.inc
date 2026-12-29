@@ -32,11 +32,11 @@ J pvp84r2_checks(){
             J z={"zombie:脑光墓碑","zombie:机枪僵尸"};std::vector<std::string> secrets;
             if(secret){z.push_back("zsecret:散弹攻击");secrets.push_back("zsecret:散弹攻击");}
             Fixture f(decks({"plant:向日葵"},z));auto& m=*f.match;
-            const double defense=secret?16.:8.;
+            const double defense=secret?16.:0.;
             auto unit=f.zombie("机枪僵尸");
-            near(m.catalog.resolve("zombie:机枪僵尸",secrets).defense.get(),defense,"defense catalog");
-            near(pvp83::ui_field("zombie:机枪僵尸","defense",secrets),defense,"defense UI");
-            near(unit->body.defense.get(),defense,"defense actual");
+            near(m.catalog.resolve("zombie:机枪僵尸",secrets).defense.or_missing(0.),defense,"defense catalog");
+            if(secret)near(pvp83::ui_field("zombie:机枪僵尸","defense",secrets),defense,"defense UI");
+            near(unit->body.defense.or_missing(0.),defense,"defense actual");
             const auto hp=unit->body.hp;
             near(hp,secret?200.:100.,"gatling hp");
             m.chain.damage.ordinary(CombatTarget::zombie(unit),1.,20.);

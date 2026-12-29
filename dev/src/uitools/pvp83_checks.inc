@@ -52,7 +52,7 @@ J pvp83_checks(){
             {"zombie:雪人僵尸",std::nullopt,48.},
             {"zombie:铁桶僵尸",std::nullopt,32.},
             {"zombie:鸭子铁桶僵尸",std::nullopt,16.},
-            {"zombie:垃圾桶僵尸",std::nullopt,20.},
+            {"zombie:垃圾桶僵尸",std::nullopt,28.},
             {"zombie:铁桶钢门僵尸",std::nullopt,36.},
         };
         J out=J::object();

@@ -138,7 +138,7 @@ ColdPlacementResult ColdPlacement::plant(Seat seat,const std::string& key,Point 
     // Check the resolved card, since lettuce and ice pepper share native proxies.
     const auto& id=placed.base_id;
     const bool terrain_soil=row+1<world_.terrain.rows() && ((id=="plant:仙人掌" && native.block(row+1,col)=="沙") ||
-        ((id=="plant:冰冻生菜"||id=="plant:寒冰辣椒"||id=="plant:寒冰射手") && native.block(row+1,col)=="雪"));
+        ((id=="plant:冰冻生菜"||id=="plant:寒冰辣椒"||id=="plant:寒冰射手"||id=="plant:冰瓜投手"||id=="plant:寒冰菇") && native.block(row+1,col)=="雪"));
     const bool hybrid_soil=terrain_soil || (pea_hybrid_plant(id) && has(secrets(seat),"secret:豌豆杂交"));
     bool special_legal=false;
     if(text(placed.content)=="水盆"){

@@ -952,7 +952,7 @@ V C_Application::m___init__(const Args& A) {
     a_result_seen_peers = py::set_it();
     a_result_ack = V::none();
     a_identity = py_dict({{SV("protocol"), V(1.0)}, {SV("build"), rd(pm_catalog::RULES, SV("build"))}, {SV("rules_hash"), callm(pm_app::module_ns(), SY("rules_hash"), Args{})}, {SV("catalog_hash"), callm(pm_app::module_ns(), SY("catalog_hash"), Args{})}, {SV("generator"), pvz::getattr(L_bridge, SY("generator_revision"))}, {SV("map_adapter"), pm_maps::ADAPTER_REVISION}});
-    pvz::setitem(a_identity,SV("simulation"),SV("typed84.2"));
+    pvz::setitem(a_identity,SV("simulation"),SV("typed84.3"));
     a_received_snapshots = V(0.0);
     a_coalesced_snapshots = V(0.0);
     a_frames = V(0.0);

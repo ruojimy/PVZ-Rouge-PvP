@@ -10,7 +10,7 @@
 namespace pvz::typed72 {
 namespace {
 constexpr double CROWD_RADIUS=6.,CROWD_STEP=.15,CROWD_MAX=.75,HEAL_PERIOD=12.,HEAL_RADIUS=8.,HEAL_AMOUNT=40.,HEAL_DAVE=4.;
-constexpr double TACO_PERIOD=20.,RALLY_RADIUS=6.,RALLY_REFUND=25./*PvP76 r3*/,RALLY_DAVE_SPEED=1.25,PICKUP_SECONDS=60.,PICKUP_REACH=.7;
+constexpr double TACO_PERIOD=20.,RALLY_RADIUS=6.,RALLY_REFUND=15.,PICKUP_SECONDS=60.,PICKUP_REACH=.7;
 constexpr double PEA_PERIOD=2.,POLE_REACH=2.,POLE_DAMAGE=4.;
 const std::array<const char*,3> GIANTS{"zombie:巨人僵尸","zombie:红眼巨人","zombie:角斗士巨人"};
 const std::array<const char*,7> HEAD_ARMORS{"路障","铁桶","黑路障","黑铁桶","橄榄球头盔","黑橄榄球头盔","南瓜头防具"};
@@ -43,13 +43,22 @@ std::optional<Point> ZombieSecretRuntime::hero_spot(Seat seat)const{
 }
 bool ZombieSecretRuntime::berserk()const{return secrets_.has("狂暴")&&(world_.protection.deathmatch||!world_.heroes.last_stand_order.empty());}
 // __init__: 豌豆 holders carry the pea head from the lock.
-void ZombieSecretRuntime::lock(){for(const auto seat:holders("豌豆"))world_.heroes.hero(seat).secret.pea_head.set(true);}
+void ZombieSecretRuntime::lock(){
+    for(const auto seat:holders("豌豆"))world_.heroes.hero(seat).secret.pea_head.set(true);
+    const bool king=secrets_.has("僵王出品"),rally=secrets_.has("汇流");
+    world_.protection.defense_bonus={};
+    if(king||rally)world_.protection.defense_bonus=[this,king,rally](const CombatZombie& z){
+        const auto& b=z.body;
+        const bool equipped=(!b.armor.empty()&&b.armor_hp>0.)||(b.hand_hp>0.&&UnitProtection::class_two_armor(b.hand));
+        const bool protected_unit=king&&equipped&&!z.protection.grave&&!z.protection.hero&&text(z.source.owner)=="zombie"&&!z.source.charmed.present();
+        return (protected_unit?6.:0.)+(rally&&in_rally(z)?3.:0.);
+    };
+}
 void ZombieSecretRuntime::step(double dt){
     if(!secrets_.enabled())return;
     if(secrets_.has("三五成群"))crowd();
     if(secrets_.has("不可撼动"))steady_giants();
     if(secrets_.has("远离诱惑"))slow_charmed();
-    if(secrets_.has("汇流"))rally_dave_speed();
     for(const auto seat:holders("生生不息"))if(tick(std::string(seat_name(seat))+":heal",dt,HEAL_PERIOD))heal(seat);
     for(const auto seat:holders("玉米卷"))if(tick(std::string(seat_name(seat))+":taco",dt,TACO_PERIOD))taco(seat);
     if(secrets_.has("狂暴")||secrets_.has("坤坤"))fast_shots();
@@ -103,27 +112,16 @@ void ZombieSecretRuntime::steady_giants(){
 void ZombieSecretRuntime::slow_charmed(){
     for(const auto& t:*world_.targets)if(t.unit&&t.unit->source.charmed.present()&&zombie(*t.unit)&&t.unit->body.ice.or_missing(0.)<100.)t.unit->body.ice.set(100.);
 }
-// _rally_dave_speed
-void ZombieSecretRuntime::rally_dave_speed(){
-    const double reach=RALLY_RADIUS*world_.runtime.tile;
-    for(const auto& target:*world_.targets){
-        if(!target.unit||target.is_hero()||target.unit->protection.grave)continue;
-        const auto& unit=target.unit;
-        const auto& flag=rally_.for_owner(world_.mode,unit->source.seat.value_or(Seat::zombie));
-        const auto& pos=unit->body.motion.get();
-        const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,pos.x,pos.y)<=reach;};
-        const bool near=zombie(*unit)&&own(unit)&&!unit->source.charmed.present()&&
-            (inside(flag)||(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))));
-        ColdZombieSecrets::scale_speed(unit,"汇流",near?.25:0.);
+// Resolve both circles as one area, at the instant of a hit or death.
+bool ZombieSecretRuntime::in_rally(const CombatZombie& z)const{
+    if(z.protection.grave||z.protection.hero||z.orphan_barrel||text(z.source.content)=="抓人草触手"||
+       text(z.source.owner)!="zombie"||z.source.charmed.present())return false;
+    const auto& pos=z.body.motion.get();
+    for(const auto seat:{Seat::zombie,Seat::zombie2}){
+        const auto& point=rally_.for_owner(world_.mode,seat);
+        if(point&&distance(point->x,point->y,pos.x,pos.y)<=RALLY_RADIUS*world_.runtime.tile)return true;
     }
-    for(const auto seat:present){
-        if(team_of(seat)!=Seat::zombie)continue;auto& h=world_.heroes.hero(seat);auto& base=h.secret.base_speedmax;
-        if(!base.present())base=h.frame.speed_max;if(!base.present()||base.is_null())continue;
-        const auto& point=rally_.for_owner(world_.mode,seat);const auto& spot=*h.frame.position.get();
-        const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,spot.x,spot.y)<=reach;};
-        const bool near=h.frame.hp.or_missing(0.)>0.&&(inside(point)||(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))));
-        h.frame.speed_max.set(near?base.get()*RALLY_DAVE_SPEED:base.get());
-    }
+    return false;
 }
 // _heal
 void ZombieSecretRuntime::heal(Seat seat){
@@ -277,7 +275,7 @@ void ZombieSecretRuntime::convert(){
         services_.secret_event({"zsecret_plant_zombie",c.seat,*id,card});
     }
 }
-// on_armor_break (二手): a broken piece leaves a half-life second-hand copy.
+// on_armor_break (二手): a broken piece leaves a copy with 75% of the already reinforced maximum.
 void ZombieSecretRuntime::on_armor_break(const ZombieRef& z,ArmorSlot slot,const std::string& name,double top){
     if(!secrets_.has("二手")||name.empty()||z->protection.hero||z->protection.grave)return;
     if(team_of(parse_seat(z->source.owner.or_missing("zombie")))!=Seat::zombie)return;
@@ -285,7 +283,7 @@ void ZombieSecretRuntime::on_armor_break(const ZombieRef& z,ArmorSlot slot,const
     if(second.present()&&!second.is_null()&&truth(head?second.get().head:second.get().hand))return;
     if(top<=0.)return;
     ++pickup_serial;const auto& m=z->body.motion.get();ZombieSecretPickup item;
-    item.id="zs"+std::to_string(pickup_serial);item.slot=head?"防具":"手持";item.name=name;item.hp=top/2.;
+    item.id="zs"+std::to_string(pickup_serial);item.slot=head?"防具":"手持";item.name=name;item.hp=top*.75;
     if(!head){const auto kind=hand_kind(*z);item.kind=kind.empty()?name:kind;}else item.kind=name;
     item.dropper=z.get();item.dropper_id=text(z->source.id);item.position={m.x,m.y};item.until=world_.heroes.time+PICKUP_SECONDS;
     if(head){const auto black=ExpansionCombat::worn_black_armor(z);if(black&&(*black=="黑路障僵尸"||*black=="黑铁桶僵尸"))item.black=black;}
@@ -341,12 +339,9 @@ void ZombieSecretRuntime::pay(Seat seat,double amount,Point point,const std::str
 // on_unit_gone (汇流): a zombie dying near the rally flag refunds its payer.
 void ZombieSecretRuntime::on_unit_gone(const NativeObject& object){
     if(!secrets_.enabled()||!secrets_.has("汇流"))return;const auto* zp=std::get_if<ZombieRef>(&object);if(!zp)return;const auto& z=**zp;
-    const auto seat=z.source.seat.value_or(Seat::zombie);const auto& point=rally_.for_owner(world_.mode,seat);
-    if(z.protection.grave||z.protection.hero)return;
-    if(z.source.owner.or_missing("")!="zombie"||z.source.charmed.present()||z.body.hp>0.)return;
+    if(z.body.hp>0.||!in_rally(z))return;
+    const auto seat=z.source.seat.value_or(Seat::zombie);
     const auto& m=z.body.motion.get();
-    const auto inside=[&](const std::optional<Point>& p){return p&&distance(p->x,p->y,m.x,m.y)<=RALLY_RADIUS*world_.runtime.tile;};
-    if(!inside(point)&&!(double_rally(world_.mode)&&inside(rally_.for_owner(world_.mode,Seat::zombie2))))return;
     const auto payer=world_.heroes.players.at(seat_index(seat))?seat:Seat::zombie;
     pay(payer,RALLY_REFUND,{m.x,m.y},"zsecret_rally");
 }

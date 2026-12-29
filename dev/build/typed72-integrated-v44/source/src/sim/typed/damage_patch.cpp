@@ -125,7 +125,7 @@ bool DamagePatch::trigger_chili(const ZombieRef& unit) {
 bool DamagePatch::trigger_doom(const ZombieRef& unit) {
     if(!unit)return false;auto& u=*unit;
     if(name(u.patch.plant_name)!="毁灭菇僵尸"||yes(u.patch.doom_exploded)||!eligible(u))return false;
-    u.patch.doom_exploded.set(true);return effects_.doom_explosion(unit);
+    u.patch.doom_exploded.set(true);if(u.body.ice.or_missing(0.)>0.)return false;return effects_.doom_explosion(unit);
 }
 bool DamagePatch::trigger_grave(const ZombieRef& unit) {
     if(!unit)return false;auto& u=*unit;

@@ -36,7 +36,7 @@ def line(path, start):
 insert(app, [
     ('#include "ui/hand/texture_pack.h"\n', '#include "ui/hand/update84.h"\n', True),
     (line(app,'    a_identity = py_dict('),
-     '    pvz::setitem(a_identity,SV("simulation"),SV("typed84.2"));\n', False),
+     '    pvz::setitem(a_identity,SV("simulation"),SV("typed84.3"));\n', False),
     ('V C_Application::m_close(const Args& A) {\n', '    update84::stop();\n', False),
     ('    V L_action = A.get(0, SY("action"), nullptr, "action");\n', '    if(!L_action.truthy())return V::none();\n', False),
     ('    if(test74::action(self(),L_action))return V::none();\n',
@@ -50,8 +50,8 @@ insert(app, [
 ])
 insert(replay,[
     (line(replay,'    L_metadata = py_dict({{SV("format"), pm_replay::FORMAT}'),
-     '    pvz::setitem(L_metadata,SV("simulation"),SV("typed84.2"));\n',False),
+     '    pvz::setitem(L_metadata,SV("simulation"),SV("typed84.3"));\n',False),
     (line(replay,'    if ((V::tuple({py::m_get(L_data, SV("build"))'),
-     '    if(py::m_get(L_data,SV("simulation"),SV("typed84.2"))!=SV("typed84.2"))\n'
+     '    if(py::m_get(L_data,SV("simulation"),SV("typed84.3"))!=SV("typed84.3"))\n'
      '        py::raise(py::make_exc(SV("ValueError"),Args{SV("回放需要不同的模拟版本，请保留原文件并切换对应版本")}, ""));\n',True)
 ])

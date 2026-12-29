@@ -7,7 +7,7 @@
 | 尖刺 | cactus thorns reflect +200% (5 -> 15; native +100% was 10); attack interval halved |
 | 压顶 | the squash's landing also deals its 500 to enemies within 2.4 tiles |
 | 核平 | the doom-shroom ashes every non-hero unit it hits outright |
-| 雷霆 | thunder shroom costs 100 |
+| 雷霆 | thunder shroom costs 75 |
 | 水兵 | the sea-shroom becomes an air plant: plantable in any idle cell; costs +50 |
 | 光疗 | each lantern heal pulse also deals 12 to enemy units in its reach |
 | 龙蒺藜 | caltrop health 18 |
@@ -35,9 +35,9 @@ SQUASH_DAMAGE = 750.
 LANTERN_DAMAGE = 2.0
 LANTERN_REACH_TILES = 3.
 CALTROP_HP = 18.
-THUNDER_COST = 100
+THUNDER_COST = 75
 STARFRUIT_COST = 300
-SEA_SHROOM_SURCHARGE = 50
+SEA_SHROOM_SURCHARGE = 25
 
 DESCRIPTIONS = {
     "补光": "植物去世时掉落阳光（25）；对战中的临时召唤与重复死亡不重复计奖。",
@@ -46,8 +46,8 @@ DESCRIPTIONS = {
     "尖刺": "仙人掌生命翻倍，反伤增加200%，攻击间隔减半。",
     "压顶": "窝瓜会长时间坐晕普通僵尸，落地时对半径 2.4 格内的敌方单位造成同等伤害；英雄控制仍受限制。",
     "核平": "毁灭菇直接秒杀范围内任何非英雄单位；对英雄仍为原伤害且受单轮上限保护。",
-    "雷霆": "大喷菇替换为雷蘑菇，费用变为 100；攻击麻痹带金属的僵尸。",
-    "水兵": "海蘑菇变为飞行植物：可种在任意闲置格（含空中），在水中仍潜藏于水面之下，无法选中；海蘑菇费用 +50 阳光，种植冷却翻倍。",
+    "雷霆": "大喷菇替换为雷蘑菇，费用变为 75；攻击麻痹带金属的僵尸。",
+    "水兵": "海蘑菇变为飞行植物：可种在任意闲置格（含空中），在水中仍潜藏于水面之下，无法选中；海蘑菇费用 +25 阳光，种植冷却翻倍。",
     "光疗": "路灯花治疗效果翻倍，生命翻倍；路灯花每次生效（约4.8秒一次，无论是否有植物需要治疗）都唤醒横纵3格内沉睡的己方植物，并对范围内敌方单位造成 12 点伤害。",
     "龙蒺藜": "大嘴花替换为龙蒺藜，费用变为 150，生命 18；咀嚼时间减少 80%。",
     "大帝": "场上僵尸越多，杨桃攻击速度越快；杨桃星星可多穿透 1 个单位。",

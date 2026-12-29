@@ -427,7 +427,7 @@ REPLACEMENTS = {
     "plant:高坚果": dict(secret="secret:石果", resolved_id="plant:石果子", native_name="石果子", cost=175,
                        description="石果秘籍替换高坚果：生命 180，普通啃咬不将其吃死，沿用原虚血；"
                                    "六种黑化僵尸每次啃咬造成 3 点伤害。"),
-    "plant:大喷菇": dict(secret="secret:雷霆", resolved_id="plant:雷蘑菇", native_name="雷蘑菇", cost=100,
+    "plant:大喷菇": dict(secret="secret:雷霆", resolved_id="plant:雷蘑菇", native_name="雷蘑菇", cost=75,
                        description="雷霆秘籍替换大喷菇：沿用原喷射及金属僵尸麻痹机制。"),
     "plant:火炬树桩": dict(secret="secret:蓝火", resolved_id="plant:蓝火树桩", native_name="火炬树桩", cost=150,
                          description="蓝火秘籍改变树桩图像与原豌豆转火逻辑；实际原生植物仍为火炬树桩。"),
@@ -519,8 +519,8 @@ EXCLUDED.pop('zombie:舞王僵尸', None)
 for _field in ('description','native_description'):
     CARDS['zombie:投篮车僵尸'][_field] = NATIVE_DESCRIPTIONS['投篮车僵尸']
     CARDS['zombie:路灯花僵尸'][_field] += '移速与吸金磁僵尸相同，不再增强移速与跳跃。'
-    CARDS['zombie:海盗鹦鹉'][_field] += '啃咬大蒜或携带体香秘籍的戴夫后眩晕0.5秒。'
-    CARDS['secret:体香'][_field] += '僵尸啃咬携带者后受到2秒一级中毒。海盗鹦鹉与乌鸦另眩晕0.5秒。'
+    CARDS['zombie:海盗鹦鹉'][_field] += '啃咬大蒜或携带体香秘籍的戴夫后眩晕0.75秒。'
+    CARDS['secret:体香'][_field] += '僵尸啃咬携带者后受到2秒一级中毒。海盗鹦鹉与乌鸦另眩晕0.75秒。'
     CARDS['plant:香蒲'][_field] = '优先追踪最近的敌方目标；僵尸戴夫需已被标记、处于锁定范围且可见，每发2伤害，命中不刷新英雄标记。'
     for _name in ('闪电芦苇','超载芦苇','回旋镖射手','毒镖射手'):
         CARDS['plant:'+_name][_field] += '伤害穿透二类防具，但僵王出品可抵消穿透；中毒效果不可阻挡。'
@@ -543,7 +543,7 @@ for _bird in ('zombie:海盗鹦鹉', 'zombie:乌鸦'):
 for _key,_note in {
         'plant:路灯花': ('对战：约4.6格（标准地图）内、视线无遮挡的敌方僵尸戴夫会被标记，植物可锁定并攻击他。'
                        '站立的植物戴夫靠近僵尸戴夫（标准地图约4.6格内且可见）时同样会标记他。'),
-        'plant:大蒜': '对战：海盗鹦鹉、乌鸦啃咬大蒜后眩晕0.5秒。',
+        'plant:大蒜': '对战：海盗鹦鹉、乌鸦啃咬大蒜后眩晕0.75秒。',
         'plant:南瓜头': ('保护壳：可直接套在己方植物上（含空中的飞行植物），每格限一个南瓜头或藤蔓；'
                        '僵尸啃咬与豌豆优先打保护壳。铲子左键先铲保护壳，右键跳过保护壳。'),
         'plant:咖啡豆': '唤醒同一格内全部沉睡植物（含被催眠的藤蔓等保护壳）；密植时不占主体或保护壳名额。',
@@ -581,7 +581,7 @@ RULES['mechanics72'] = dict(chili_damage=750., chili_hero=16., tentacle_hero=4.,
 for _key, _note in {
     'plant:火爆辣椒':'每次爆炸对普通僵尸造成750伤害，对英雄16伤害；同次火焰不重复结算。',
     'zombie:墓碑吞噬者僵尸':'高于半血每口3伤害，半血及以下每口6伤害；与敌对僵尸互咬时为其10倍。',
-    'secret:雷霆':'雷蘑菇受到啃咬时，使啃食者眩晕1秒。',
+    'secret:雷霆':'雷蘑菇受到啃咬时，使啃食者眩晕0.75秒。',
     'zsecret:玉米卷':'特化移动的植物僵尸同样生效。',
     'zsecret:海陆空':'移速加成与其他秘籍加算。',
 }.items():
@@ -1058,7 +1058,6 @@ PVP83R2_TEXT = {
     "secret:补光": "植物去世时掉落阳光（25）；铲除植物不会触发。对战中的临时召唤与重复死亡不重复计奖。",
     "secret:三向蓝火": CARDS["secret:三向蓝火"]["description"].replace("费用各增加50阳光", "费用各增加75阳光"),
     "secret:豌豆杂交": CARDS["secret:豌豆杂交"]["description"].replace("上述六种前体的伤害增加25%。", ""),
-    "zsecret:二手": CARDS["zsecret:二手"]["description"].replace("（一半防具生命）。", "（一半防具生命），掉落的可拾取防具持续存在60秒。"),
     "zsecret:体育生": "撑杆跳、橄榄球、黑撑杆、黑橄榄僵尸生命与移速 +50%（移速与其他移速加成加算）；黑橄榄冲刺冷却减半。",
     "zsecret:狂暴": "进入死斗后所有僵尸获得 25% 减伤、100% 攻速与 25% 移速加成（移速与其他移速加成加算，新释放的僵尸同样享受）。",
     "zsecret:立棍！小子": "撑杆跳僵尸与黑撑杆僵尸部署冷却缩短25%，起跳后用杆子砸击前方两格，对植物与戴夫造成4伤害，对敌对僵尸造成40伤害。",
@@ -1094,15 +1093,17 @@ for _id,_text in PVP83R4_TEXT.items():
     CARDS[_id].update(description=_text,native_description=_text)
 
 PVP84_COSTS = {
+    "plant:胆小菇": 15, "plant:海蘑菇": 15, "plant:毁灭菇": 125, "plant:雷蘑菇": 75,
+    "zombie:梯子僵尸": 100, "zombie:传送带僵尸": 125, "zombie:稻草人": 40, "zombie:垃圾桶僵尸": 40,
     "plant:阳光藤蔓": 25, "plant:石块": 15, "zombie:潜水僵尸": 15,
     "zombie:黑路障僵尸": 100, "zombie:黑铁桶僵尸": 150, "zombie:毁灭菇僵尸": 150,
     "zombie:撑杆跳僵尸": 40,
 }
-PVP84_HEALTH = {f"plant:{name}": 12 for name in ("睡莲", "原始土豆地雷", "火炬树桩", "雷蘑菇", "地刺王")}
-PVP84_PLANT_COOLDOWNS = {"plant:缠绕海草": 12, "plant:裂荚射手": 24, "plant:旋转菠萝": 48}
-PVP84_ZOMBIE_COOLDOWNS = {"zombie:潜水僵尸": 8, "zombie:海豚僵尸": 8, "zombie:黑撑杆僵尸": 36,
+PVP84_HEALTH = {f"plant:{name}": 12 for name in ("睡莲", "原始土豆地雷", "火炬树桩", "雷蘑菇", "地刺王", "忧郁蘑菇")}
+PVP84_PLANT_COOLDOWNS = {"plant:黄金蓓蕾": 36, "plant:缠绕海草": 12, "plant:裂荚射手": 24, "plant:旋转菠萝": 48}
+PVP84_ZOMBIE_COOLDOWNS = {"zombie:传送带僵尸": 32, "zombie:垃圾桶僵尸": 28, "zombie:气球僵尸": 32,
+                          "zombie:潜水僵尸": 8, "zombie:海豚僵尸": 8, "zombie:黑撑杆僵尸": 36,
                           "zombie:撑杆跳僵尸": 12, "zombie:克苏鲁之仆": 48, "zombie:墓碑吞噬者僵尸": 28}
-CARDS["zombie:机枪僵尸"]["defense"] = 8
 COSTS.update(PVP84_COSTS)
 HEALTH.update(PVP84_HEALTH)
 PLANT_COOLDOWNS.update(PVP84_PLANT_COOLDOWNS)
@@ -1115,12 +1116,35 @@ for _id, _hp in PVP84_HEALTH.items():
 for _id, _seconds in {**PVP84_PLANT_COOLDOWNS, **PVP84_ZOMBIE_COOLDOWNS}.items():
     CARDS[_id].update(cooldown=_seconds, native_cd=250 * _seconds, native_deploy_cd=250 * _seconds)
 PVP84_TEXT = {
+    "zombie:海盗鹦鹉": "飞向最近的植物或戴夫啃咬，跟随和集结时也会攻击沿途目标。啃咬大蒜或体香戴夫后眩晕0.75秒。",
+    "zombie:乌鸦": "飞速为海盗鹦鹉的一半。啃咬植物或戴夫造成3伤害，咬大蒜或体香戴夫后眩晕0.75秒。出兵时最远的己方稻草人也放出一只。",
+    "plant:雷蘑菇": "攻击麻痹带金属的僵尸，啃咬者眩晕0.75秒。",
     "zombie:舞王僵尸": CARDS["zombie:舞王僵尸"]["description"] + "连续30秒未受伤时停止召唤，受伤后恢复。已有伴舞不受影响，狂野舞步同样适用。",
-    "zombie:机枪僵尸": "基础防御力为8。携带散弹攻击时防御力提高到16。",
+    "zombie:机枪僵尸": "携带散弹攻击时获得16点防御力。",
     "zsecret:远离诱惑": CARDS["zsecret:远离诱惑"]["description"],
     "plant:阳光藤蔓": CARDS["plant:阳光藤蔓"]["description"].replace("15阳光，16秒冷却", "25阳光，16秒冷却"),
     "secret:小喷": "小喷菇初始为最大体型，快速发射时逐渐缩小。停火2秒后重新膨胀，从最小到最大需要8秒。夜晚仍增加25阳光。",
-    "secret:雷霆": CARDS["secret:雷霆"]["description"].replace("替换为雷蘑菇", "替换为12生命的雷蘑菇"),
+    "plant:黄金蓓蕾": "开局冷却18秒。产8颗阳光，前2分钟每颗15，之后25。携带时须戴夫拾取，阳光秘籍生效后解除。死斗不能新增，胜率模式放置后戴夫感冒12秒。",
+    "plant:大蒜": "海盗鹦鹉与乌鸦啃咬后眩晕0.75秒。",
+    "plant:冰瓜投手": "可直接种在雪上。对僵尸戴夫直击16、溅射4，不叠加。",
+    "plant:寒冰菇": "可直接种在雪上。对僵尸戴夫造成8点伤害。",
+    "secret:体香": "啃咬戴夫的僵尸中一级毒2秒，海盗鹦鹉和乌鸦另眩晕0.75秒。",
+    "secret:雷霆": "大喷菇变为雷蘑菇，75阳光、12生命。攻击麻痹金属目标，被啃咬时使对方眩晕0.75秒。",
+    "secret:水兵": "海蘑菇可种在空中，无法被选中。额外消耗25阳光，种植冷却翻倍。",
+    "zombie:稻草人": "守在最近的墓碑旁，不听调令。6格内己方墓碑不休眠，周围7×7格内敌方植物间隔延长15%。可被吹走或弹开。",
+    "zombie:传送带僵尸": "遇墙架设金属传送带。带上僵尸获得向上加速，免疫冰冻、黄油、减速和眩晕。",
+    "zombie:小丑僵尸": "可点按引爆。冰冻或减速时无法引爆，死亡也不爆炸。",
+    "zombie:毁灭菇僵尸": "到时或死亡时自爆，冰冻或减速时不爆炸。",
+    "zsecret:体育生": "两种撑杆和两种橄榄球僵尸生命提高50%，移速提高25%。黑橄榄冲刺冷却减半。",
+    "zsecret:汇流": "任一召集旗6格内的己方僵尸防御+3，死亡自动收集15脑光。双旗重叠不叠加。",
+    "zsecret:斩首行动": "雪人僵尸生命翻倍，移速提高50%，冷却缩短25%，只追植物戴夫。",
+    "zsecret:威压": "僵尸戴夫可三段跳，第三跳高度提高25%。6格内植物攻击、生产等间隔延长15%。",
+    "zsecret:阿姆斯特朗": "报纸僵尸冷却缩短25%，失去报纸后减伤50%。",
+    "zsecret:蹦蹦": "两种蹦蹦僵尸防御+10，持杆起跳初速翻倍，冷却缩短25%。",
+    "zsecret:僵王出品": "防具生命提高30%，穿戴时防御+6，二类防具阻挡穿透。新获防具同样生效。",
+    "zsecret:二手": "防具破损后可在60秒内拾取，保留75%防具生命。僵王出品只计算一次，二手防具不再掉落。",
+    "zsecret:腐化": "僵尸与僵尸戴夫的豌豆、红火和蓝火豌豆可破坏天然或种下的草坪、石块。",
+    "zsecret:豌豆": "僵尸戴夫自动向前发射豌豆，过火前后均可触发腐化。",
 }
 for _id, _text in PVP84_TEXT.items():
     CARDS[_id].update(description=_text, native_description=_text)

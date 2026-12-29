@@ -166,7 +166,7 @@ J pvp79_checks(){
             expect(c.key!="zombie:乌鸦"&&c.key!="zombie:海盗鹦鹉"&&c.key!="zsecret:三五成群","commander pool "+c.key);}
         expect(black,"commander black pogo");
         for(auto [id,cost,cd]:std::vector<std::tuple<std::string,int,int>>{
-            {"zombie:垃圾桶僵尸",25,20},{"zombie:稻草人",25,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
+            {"zombie:垃圾桶僵尸",40,28},{"zombie:稻草人",40,12},{"zombie:报纸僵尸",250,48},{"zombie:黑橄榄僵尸",300,36},
             {"plant:裂荚射手",125,24},{"plant:阳光藤蔓",25,16},{"plant:旋转菠萝",100,48},{"zombie:黑蹦蹦僵尸",175,36},{"plant:墓碑吞噬者",75,32},{"zombie:黑旗帜僵尸",250,60},
             {"zombie:鸭子铁桶僵尸",75,16},{"zombie:钢门普通僵尸",90,24}}){
             const auto c=m.catalog.resolve(id,{},{},false);
@@ -176,7 +176,7 @@ J pvp79_checks(){
         return J{{"defenders",pools.defenders.size()},{"zombie_cards",pools.zombies.size()}};
     }));
     rows.push_back(scenario("pvp79r2.deployment_prices",[](){
-        const std::vector<std::pair<std::string,int>> cards={{"zombie:垃圾桶僵尸",25},{"zombie:稻草人",25},{"zombie:报纸僵尸",250},{"zombie:黑橄榄僵尸",300}};
+        const std::vector<std::pair<std::string,int>> cards={{"zombie:垃圾桶僵尸",40},{"zombie:稻草人",40},{"zombie:报纸僵尸",250},{"zombie:黑橄榄僵尸",300}};
         J hand={"zombie:脑光墓碑"};for(const auto& [card,cost]:cards)hand.push_back(card);
         auto h=battle_from_scenario({{"fixture_flat",true},{"clear_cooldowns",true},{"decks",decks({"plant:坚果"},hand)}});
         auto session=typed72app::Session::create(typed72app::export_cold(h.battle,791),"性能固定场景");
@@ -281,10 +281,12 @@ J pvp79_checks(){
         ColdZombieSecrets::scale_speed(unit,"其他",.5);
         auto& avatar=m.world.hero(Seat::zombie).frame;const double base=avatar.speed_max.get();
         m.hero_flags.shared=Point{pos.x,pos.y};f.hero_at(Seat::zombie,pos.x,pos.y);
-        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.75,"rally additive");near(avatar.speed_max.get(),base*1.25,"Dave rally");
-        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.75,"rally double counted");
+        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.5,"rally preserves other speed buffs");near(avatar.speed_max.get(),base,"Dave rally");
+        near(m.battle.protection.bonus(*unit),3.,"rally protection");
+        m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.5,"rally must not speed up on next tick");
         m.hero_flags.shared=Point{pos.x+tile*6.01,pos.y};
         m.zruntime.step(.04);near(unit->native.move_speed.get(),speed*1.5,"rally left");near(avatar.speed_max.get(),base,"Dave left");
+        near(m.battle.protection.bonus(*unit),0.,"rally protection ends outside six tiles");
         auto target=f.plant("坚果",2300.);const double x=(target->cell.x+.5)*tile,y=(target->cell.y+1.)*tile;
         const double hp=target->hp.get();
         for(double distance:{3.601,3.599}){
@@ -292,7 +294,7 @@ J pvp79_checks(){
             expect(m.self_destruct(Seat::zombie,z->source.id.get()).empty(),"self destruct rejected");
             if(distance>3.6)near(target->hp.get(),hp,"outside blast");else expect(target->hp.get()<hp,"inside blast");
         }
-        return J{{"taunt_tiles",3},{"blast_tiles",3.6},{"additive_factor",1.75},{"dave_factor",1.25}};
+        return J{{"taunt_tiles",3},{"blast_tiles",3.6},{"other_speed_factor",1.5},{"dave_factor",1.0},{"rally_defense",3.}};
     }));
     rows.push_back(scenario("pvp79r2.lethal_animations",[](){
         for(bool ice:{false,true}){
@@ -720,7 +722,7 @@ J pvp79_followup_checks(){
         Fixture f(decks({"plant:坚果"},{"zombie:脑光墓碑"}));
         const auto& catalog=f.match->catalog;
         const auto actual=[](const std::string& key){return pm_catalog::f_actual_card(Args{V(key)});};
-        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",20},{"克苏鲁之仆",48},{"坚果僵尸",24},{"传送带僵尸",28},{"史莱姆僵尸",32}};
+        const std::vector<std::pair<std::string,int>> cooldowns={{"普通僵尸",12},{"鸭子普通僵尸",6},{"伴舞僵尸",6},{"黑普通僵尸",16},{"路障僵尸",16},{"鸭子路障僵尸",8},{"铁桶僵尸",32},{"鸭子铁桶僵尸",16},{"垃圾桶僵尸",28},{"克苏鲁之仆",48},{"坚果僵尸",24},{"传送带僵尸",32},{"史莱姆僵尸",32}};
         for(const auto& [name,seconds]:cooldowns){
             const auto key="zombie:"+name;const auto card=catalog.resolve(key);
             near(card.cooldown,seconds,key);near(catalog.at(key).native_cd.get(),250*seconds,key+" base native cd");

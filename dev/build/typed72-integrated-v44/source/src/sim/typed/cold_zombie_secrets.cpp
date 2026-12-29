@@ -52,11 +52,17 @@ void ColdZombieSecrets::on_spawn(const ZombieRef& z,const ColdCard& card,const C
     if(has("散弹攻击")&&key=="zombie:机枪僵尸"){z->body.defense.set(16.);scale_hp(z,2.);scale_speed(z,"散弹攻击",.5);}  // PvP82: +50% speed
     if(has("大运！小子")&&one(key,{"zombie:雪橇车僵尸","zombie:滚桶僵尸","zombie:投篮车僵尸","zombie:小鬼炮"}))scale_speed(z,"大运",1.);  // PvP76 r2: carts
     if(has("体育生")&&one(key,{"zombie:撑杆跳僵尸","zombie:橄榄球僵尸","zombie:黑撑杆僵尸","zombie:黑橄榄僵尸"})){
-        scale_hp(z,1.5);scale_speed(z,"体育生",.5);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);
+        scale_hp(z,1.5);scale_speed(z,"体育生",.25);if(key=="zombie:黑橄榄僵尸")z->expansion.charge_cd.set(750.);
     }
-    if(has("斩首行动")&&key=="zombie:雪人僵尸"){scale_hp(z,2.);z->source.no_hero_attack.erase();z->content.headhunt.set(true);scale_speed(z,"斩首行动",.25);}  // PvP82 r3: +25% speed
+    if(has("斩首行动")&&key=="zombie:雪人僵尸"){scale_hp(z,2.);z->source.no_hero_attack.erase();z->content.headhunt.set(true);scale_speed(z,"斩首行动",.5);}
     z->protection.hurt_tick.set(double(world_.heroes.tick));
-    if(has("僵王出品")){if(z->body.armor_hp>0.)z->body.armor_hp*=1.25;if(z->body.hand_hp>0.)z->body.hand_hp*=1.25;if(z->armor_max.present()&&!z->armor_max.is_null()&&z->armor_max.get()!=0.)z->armor_max.get()*=1.25;}
+    if(has("蹦蹦")&&one(key,{"zombie:蹦蹦僵尸","zombie:黑蹦蹦僵尸"}))z->body.defense.set(10.);
+    if(has("僵王出品")){
+        if(z->body.armor_hp>0.){z->body.armor_hp*=UnitProtection::equipment_factor;z->armor_max.set(z->body.armor_hp);}
+        if(z->body.hand_hp>0.&&UnitProtection::class_two_armor(z->body.hand)){
+            z->body.hand_hp*=UnitProtection::equipment_factor;z->hand_max.set(z->body.hand_hp);
+        }
+    }
     if(one(z->body.hand,{"报纸","钢门","梯子","铁栅门","传送带"})){z->registration.secret_hand.set(z->body.hand);z->hand_max.set(z->body.hand_hp);}
     if(has("立棍！小子")&&one(key,{"zombie:撑杆跳僵尸","zombie:黑撑杆僵尸"}))z->registration.secret_pole.set(z->body.hand=="撑杆");
     if(trinity_[seat_index(seat)]&&(water(key)||air_zombie_card(key))){scale_hp(z,1.5);scale_speed(z,"海陆空",.25);}

@@ -397,7 +397,7 @@ V C_ZombieSecrets::m_on_spawn(const Args& A) {
         (void)(pm_zombie_secrets::f_scale_speed(Args{L_native, SV("大运"), V(1.0)}));
     }
     if (((m_has(Args{SV("体育生")})).truthy() && py::in(L_key, pm_zombie_secrets::ATHLETES))) {
-        (void)(pm_zombie_secrets::f_scale_hp(Args{L_native, V(1.25)}));
+        (void)(pm_zombie_secrets::f_scale_hp(Args{L_native, V(1.5)}));
         (void)(pm_zombie_secrets::f_scale_speed(Args{L_native, SV("体育生"), V(0.25)}));
         if ((L_key == SV("zombie:黑橄榄僵尸"))) {
             pvz::setitem(L_native, SV("_pvp_charge_cd"), V(750.0));
@@ -407,6 +407,7 @@ V C_ZombieSecrets::m_on_spawn(const Args& A) {
         (void)(pm_zombie_secrets::f_scale_hp(Args{L_native, V(2.0)}));
         (void)(callm(L_native, SY("pop"), Args{SV("_pvp_no_hero_attack"), V::none()}));
         pvz::setitem(L_native, SV("_pvp_zs_headhunt"), V(true));
+        (void)(pm_zombie_secrets::f_scale_speed(Args{L_native, SV("斩首行动"), V(.5)}));
     }
     setm(L_native, &Obj::_pvp_zs_hurt, SV("_pvp_zs_hurt"), pvz::getattr(pvz::getattr(a_b, SY("engine")), SY("native_tick")));
     if ((m_has(Args{SV("僵王出品")})).truthy()) {
@@ -566,9 +567,6 @@ V C_ZombieSecrets::m_step(const Args& A) {
     }
     if ((m_has(Args{SV("远离诱惑")})).truthy()) {
         (void)(m__slow_charmed(Args{}));
-    }
-    if ((m_has(Args{SV("汇流")})).truthy()) {
-        (void)(m__rally_dave_speed(Args{}));
     }
     { V it1_ = py::iter_list(m_holders(Args{SV("生生不息")}));
     for (size_t i1_ = 0; i1_ < it1_.len(); ++i1_) {
@@ -1099,7 +1097,7 @@ V C_ZombieSecrets::m_on_armor_break(const Args& A) {
     a_pickup_serial = py::iadd(a_pickup_serial, V(1.0));
     { V ut1_ = py::as_seq(py::slice(rdm(L_z, &Obj::位置, SV("位置")), V::none(), V(2.0))); L_x = ut1_.idx(0); L_y = ut1_.idx(1); } 
     L_black = ((L_slot == SV("防具")) ? V(pm_native_expansion::f_worn_black_armor(Args{L_z})) : V(V::none()));
-    (void)(py::m_append(a_pickups, py_dict({{SV("id"), py::percent(SV("zs%d"), a_pickup_serial)}, {SV("slot"), L_slot}, {SV("name"), L_name}, {SV("hp"), (L_top / V(2.0))}, {SV("kind"), ((L_slot == SV("手持")) ? V(py_or(pm_zombie_secrets::f_hand_kind(Args{L_z}), [&]() -> V { return L_name; })) : V(L_name))}, {SV("dropper"), py::id(L_z)}, {SV("_native_dropper_uid"),py::m_get_slot(L_z,&Obj::_pvp_id,SV("_pvp_id"))}, {SV("x"), L_x}, {SV("y"), L_y}, {SV("until"), (pvz::getattr(a_b, SY("time")) + pm_zombie_secrets::PICKUP_SECONDS)}, {SV("black"), (py::in(L_black, V::tuple({SV("黑路障僵尸"), SV("黑铁桶僵尸")})) ? V(L_black) : V(V::none()))}})));
+    (void)(py::m_append(a_pickups, py_dict({{SV("id"), py::percent(SV("zs%d"), a_pickup_serial)}, {SV("slot"), L_slot}, {SV("name"), L_name}, {SV("hp"), (L_top * V(.75))}, {SV("kind"), ((L_slot == SV("手持")) ? V(py_or(pm_zombie_secrets::f_hand_kind(Args{L_z}), [&]() -> V { return L_name; })) : V(L_name))}, {SV("dropper"), py::id(L_z)}, {SV("_native_dropper_uid"),py::m_get_slot(L_z,&Obj::_pvp_id,SV("_pvp_id"))}, {SV("x"), L_x}, {SV("y"), L_y}, {SV("until"), (pvz::getattr(a_b, SY("time")) + pm_zombie_secrets::PICKUP_SECONDS)}, {SV("black"), (py::in(L_black, V::tuple({SV("黑路障僵尸"), SV("黑铁桶僵尸")})) ? V(L_black) : V(V::none()))}})));
     (void)(callm(a_b, SY("_emit"), Args({SV("zsecret_armor_drop")}, {{SY("name"), L_name}, {SY("slot"), L_slot}})));
     return V::none();
 }
@@ -1830,8 +1828,8 @@ void init() {
     pm_zombie_secrets::TACO_PERIOD = V(20.0);
     pm_zombie_secrets::BRAIN_PER_KILL = V(15.0);
     pm_zombie_secrets::RALLY_RADIUS = V(6.0);
-    pm_zombie_secrets::RALLY_REFUND = V(25.0);  // PvP76 r3
-    pm_zombie_secrets::RALLY_DAVE_SPEED = V(1.25);
+    pm_zombie_secrets::RALLY_REFUND = V(15.0);
+    pm_zombie_secrets::RALLY_DAVE_SPEED = V(1.0);
     pm_zombie_secrets::WAKE_RADIUS = V(2.4);
     pm_zombie_secrets::WAKE_HEAL = V(4.0);
     pm_zombie_secrets::CROW_SURCHARGE = V(50.0);
@@ -1842,7 +1840,7 @@ void init() {
     pm_zombie_secrets::LAST_STAND_SECONDS = V(60.0);
     pm_zombie_secrets::VOLLEY_TICKS = V(200.0);
     pm_zombie_secrets::SHOTGUN_FAN = V::tuple({V(-30.0), V(-18.0), V(-6.0), V(6.0), V(18.0), V(30.0)});
-    pm_zombie_secrets::PICKUP_SECONDS = V(30.0);
+    pm_zombie_secrets::PICKUP_SECONDS = V(60.0);
     pm_zombie_secrets::PICKUP_REACH = V(0.7);
     pm_zombie_secrets::PEA_PERIOD = V(2.0);
     pm_zombie_secrets::PEA_RANGE = V(8.0);
@@ -1850,10 +1848,10 @@ void init() {
     pm_zombie_secrets::BLAST_RADIUS = V(3.6);
     pm_zombie_secrets::BLAST_SHARE = (V(1.0) / V(25.0));
     pm_zombie_secrets::PRESSURE_RADIUS = V(6.0);
-    pm_zombie_secrets::PRESSURE_FACTOR = (V(1.0) / V(1.3));
+    pm_zombie_secrets::PRESSURE_FACTOR = (V(1.0) / V(1.15));
     pm_zombie_secrets::POLE_REACH = V(2.0);
     pm_zombie_secrets::POLE_DAMAGE = V(4.0);
-    pm_zombie_secrets::KING_ARMOR = V(1.25);
+    pm_zombie_secrets::KING_ARMOR = V(1.3);
     pm_zombie_secrets::TYPE2 = V::tuple({SV("报纸"), SV("钢门"), SV("梯子"), SV("铁栅门"), SV("传送带"), SV("垃圾桶"), SV("滚桶")});  // PvP76
     pm_zombie_secrets::SHARED_HAND_ARMOR = V::tuple({SV("钢门"), SV("垃圾桶"), SV("梯子"), SV("传送带")});
     pm_zombie_secrets::SHOT_TIMERS = V::tuple({SV("植物僵尸射cd"), SV("篮球cd")});

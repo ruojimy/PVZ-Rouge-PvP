@@ -286,7 +286,7 @@ def validate_native_placement(battle, native, side, key, x, y,
     tiles=native.g["ditu"]
     if row+1<len(tiles):
         below=tiles[row+1][col].get("方块")
-        if (below=="沙" and placed["base_id"]=="plant:仙人掌") or (below=="雪" and placed["base_id"] in ("plant:冰冻生菜","plant:寒冰辣椒","plant:寒冰射手")):
+        if (below=="沙" and placed["base_id"]=="plant:仙人掌") or (below=="雪" and placed["base_id"] in ("plant:冰冻生菜","plant:寒冰辣椒","plant:寒冰射手","plant:冰瓜投手","plant:寒冰菇")):
             hybrid_soil=True
     special_legal=False
     if special=='水盆':

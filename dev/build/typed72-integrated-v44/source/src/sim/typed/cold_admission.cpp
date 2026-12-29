@@ -64,8 +64,10 @@ ZombieRef ColdAdmission::native_zombie(const std::string& name,Motion& position,
     if(!budget_.can_spawn(1,source)){if(native)throw std::runtime_error("Unguarded native campaign spawn");return {};}
     const auto before=world_.targets->size();auto created=factory_.zombie(name,position,facing);
     if(world_.targets->size()>before){const auto child=world_.targets->back().unit;if(!child)throw std::logic_error("native factory appended a hero proxy");
-        if(carrier){inherit_carried_imp_armor(child,carrier);ColdParent parent;parent.id=id(carrier->source);
+        if(carrier){ColdParent parent;parent.id=id(carrier->source);
             registration_.register_unit(child,placement_.unit_card(Seat::zombie,key),Seat::zombie,true,context(),&parent);
+            // The imp takes an existing piece, whose HP already includes equipment modifiers.
+            if(inherit_carried_imp_armor(child,carrier))child->armor_max.set(child->body.armor_hp);
         }else if(native&&source){ColdParent parent;parent.id=id(*source);registration_.register_unit(child,placement_.unit_card(Seat::zombie,key),Seat::zombie,true,context(),&parent);}
         if(source)ScriptedSpawnBudget::inherit(child->source,source.get());
     }return created;

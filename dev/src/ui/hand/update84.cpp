@@ -31,6 +31,31 @@ struct View {
     std::string message,summary,notes;
 };
 View view;
+struct ChangePage {const char* title;const char* lines[4];};
+constexpr ChangePage changes[]={
+    {"植物与种植",{
+        "胆小菇、海蘑菇各15阳光，毁灭菇125阳光。忧郁蘑菇12生命。",
+        "黄金蓓蕾冷却36秒。冰瓜投手、寒冰菇可直接种在雪上。",
+        "水兵额外消耗25阳光。雷蘑菇75阳光，啃咬者眩晕0.75秒。",
+        "鹦鹉与乌鸦啃咬大蒜或携带体香的戴夫，眩晕0.75秒。"}},
+    {"僵尸与自爆",{
+        "梯子僵尸100脑光。传送带僵尸125脑光，冷却32秒。",
+        "稻草人和垃圾桶各40脑光。垃圾桶冷却28秒，气球冷却32秒。",
+        "机枪僵尸移除基础防御，携带散弹攻击时仍有16点防御。",
+        "毁灭菇僵尸和小丑僵尸被冰冻或减速时无法自爆。"}},
+    {"僵尸秘籍",{
+        "威压使植物间隔延长15%。体育生加速25%，斩首行动加速50%。",
+        "蹦蹦让两种蹦蹦僵尸获得10点防御。",
+        "阿姆斯特朗使报纸僵尸冷却缩短25%。",
+        "腐化也适用于僵尸戴夫的普通、红火和蓝火豌豆。"}},
+    {"防具与召集旗",{
+        "僵王出品提高30%防具生命，穿戴时防御+6，破损后失效。",
+        "新获防具也受强化。二手保留75%防具生命，强化只计算一次。",
+        "汇流改为召集旗6格内防御+3，死亡自动收集15脑光。",
+        "两面旗都生效，重叠处只计算一次。汇流不再加速。"}}
+};
+constexpr int page_count=int(sizeof(changes)/sizeof(changes[0]));
+int change_page=0;
 std::mutex mutex;
 std::thread work;
 std::atomic_bool cancelled=false;
@@ -150,21 +175,41 @@ void draw(const V& r){
     int w=int(size.idx(0).num()),h=int(size.idx(1).num());
     auto s=snapshot();
     pm_menu_view::f__backdrop(Args{r});
-    line(r,"游戏更新",h/10,w,30,true);
+    const int small=std::clamp((w-60)/36,13,17);
+    line(r,"游戏更新与平衡调整",h/30,w,27,true);
     const auto build=paths.build.empty()?py_str(rd(pm_catalog::RULES,V("build"))):paths.build;
     line(r,"当前程序 "+build+(content.version.empty()?"":"   内容 "+content.version)+
-        (ai_source.empty()?"":"   AI 来源 "+ai_source),h/5,w,16);
-    line(r,s.summary,h*31/100,w,23,true);
-    line(r,s.notes,h*41/100,w,17);
-    line(r,s.message,h*55/100,w,19);
-    auto y=h*72/100;
+        (ai_source.empty()?"":"   AI 来源 "+ai_source),h/30+34,w,small);
+    const auto& page=changes[change_page];
+    const int top=std::max(h/5,84),gap=std::clamp(h/17,23,40);
+    const int bw=std::clamp(w/7,86,136);
+    const int mid=w/2,span=std::min(240,mid-bw-14);
+    const int panel_width=std::min(w-28,std::max(2*(span+bw)+52,small*36+64));
+    const int msg_y=std::min(h-std::max(56,h/8)-37,top+47+6*gap);
+    callm(r,SY("box"),Args{bounds(mid-panel_width/2,top-19,panel_width,106+3*gap)});
+    button(r,"上一页",mid-span-bw,top,bw,"previous");
+    line(r,std::string("PvP84 r3  ·  ")+page.title+"    "+std::to_string(change_page+1)+" / "+std::to_string(page_count),top+2,w,small+2,true);
+    button(r,"下一页",mid+span,top,bw,"next");
+    const int first=top+43;
+    for(int i=0;i<4;++i)line(r,page.lines[i],first+i*gap,w,small);
+    int y=h-std::max(56,h/8);
+    const int status=first+4*gap+4;
+    if(!s.summary.empty())line(r,s.summary,status,w,small+1,true);
+    if(!s.notes.empty())line(r,s.notes,status+gap,w,small);
+    if(!s.message.empty()){
+        if(!enabled&&s.summary.empty()&&s.notes.empty()){
+            const int strip=std::min(panel_width,small*30+32);
+            callm(r,SY("box"),Args{bounds(mid-strip/2,msg_y-9,strip,52)});
+        }
+        line(r,s.message,msg_y,w,small);
+    }
     if(s.busy){
         button(r,"暂停并保留进度",w/2-95,y,190,"pause");
         return;
     }
+    if(!enabled){button(r,"返回主菜单",mid-95,y,190,"back");return;}
     const auto width=std::min(190,(w-80)/3);
     button(r,"返回主菜单",w/2-width/2-width-12,y,width,"back");
-    if(!enabled)return;
     button(r,"重新检查",w/2-width/2,y,width,"check");
     int x=w/2+width/2+12;
     if(s.step==Step::offer)button(r,"下载更新",x,y,width,"download");
@@ -174,7 +219,7 @@ void draw(const V& r){
         button(r,"保存并重启",x,y,width,"restart");
 #else
         button(r,"保存并退出",x,y,width,"restart");
-        line(r,"退出后请再次打开游戏",h*83/100,w,16);
+        line(r,"退出后请再次打开游戏",y-68,w,16);
 #endif
     }
 #ifdef __ANDROID__
@@ -188,12 +233,17 @@ bool action(const V& app,const V& input){
     if(screen==V("home")&&op==V("open")){
         for(auto key:{"room","transport","playback","tutorial","ai_room"})
             if(getattr(app,Sym(key),V::none()).truthy())return true;
+        change_page=0;
         pvz::setitem(state,V("screen"),V("update84"));
-        if(!enabled){if(snapshot().message.empty())message("当前构建尚未启用更新渠道");}
+        if(!enabled){if(snapshot().message.empty())message("此版本需手动更新，可从 GitHub 发布页下载。");}
         else if(snapshot().step==Step::idle)run_job("check");
         return true;
     }
     if(screen!=V("update84"))return true;
+    if(op==V("previous")||op==V("next")){
+        change_page=(change_page+(op==V("next")?1:page_count-1))%page_count;
+        return true;
+    }
     auto s=snapshot();
     if(s.busy){
         if(op==V("back")||op==V("pause")){cancelled=true;message("等待当前请求结束…");}

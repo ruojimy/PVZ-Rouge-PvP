@@ -127,6 +127,7 @@ def render(text, catalog, balance):
     price = cpp(COST_SET["坤坤"]["zombie:投篮车僵尸"])
     rest, count = re.subn(r'(d\.zombie_cost_set\.push_back\(\{"坤坤",\{\{"zombie:投篮车僵尸",)[\d.]+', lambda m:m[1]+price,rest)
     assert count==1
+    rest = re.sub(r'd\.sea_shroom_surcharge=[\d.]+;', 'd.sea_shroom_surcharge=%s;' % float(catalog.SEA_SHROOM_SURCHARGE), rest)
     return head + ''.join(cards) + rest
 
 
@@ -198,7 +199,6 @@ def main():
     sys.path.insert(0, str(ROOT / 'tools'))
     catalog, balance = load()
     PATCH_EXTRA["secret:磁力"]=("dependency",)
-    PATCH_EXTRA["zombie:机枪僵尸"]=("defense",)
     PATCH_CARDS.extend(sorted(set(catalog.PVP83R4_TEXT)-set(PATCH_CARDS)-set(NEW)))
     PATCH_CARDS.append("secret:疾行")
     PATCH_CARDS.extend(sorted((catalog.PVP80_COSTS.keys() | catalog.PVP80_TEXT.keys() | catalog.PVP80_HEALTH.keys() | catalog.PVP80_PLANT_COOLDOWNS.keys() | catalog.PVP80_ZOMBIE_COOLDOWNS.keys()) - set(PATCH_CARDS) - set(NEW)))
@@ -228,7 +228,10 @@ def main():
         path = ROOT / 'extract/data' / (name + '.json')
         packaged = json.loads(path.read_text(encoding='utf8'))
         for table, entries in updates.items():
-            packaged.setdefault(table, {}).update(entries)
+            if isinstance(entries, dict):
+                packaged.setdefault(table, {}).update(entries)
+            else:
+                packaged[table] = entries
         rendered = json.dumps(packaged, ensure_ascii=False, indent=1)
         if path.read_text(encoding='utf8') != rendered:
             if a.check: raise SystemExit('Stale packaged ' + name + ' fields')
@@ -242,15 +245,23 @@ def main():
         'ZOMBIE_COOLDOWNS': {key:balance.ZOMBIE_COOLDOWNS[key] for key in (*catalog.PVP80_ZOMBIE_COOLDOWNS, *catalog.PVP82R3_ZOMBIE_COOLDOWNS, *catalog.PVP83_ZOMBIE_COOLDOWNS, *catalog.PVP83R2_ZOMBIE_COOLDOWNS,*catalog.PVP84_ZOMBIE_COOLDOWNS)},
         'HEALTH': {key:balance.HEALTH[key] for key in (*catalog.PVP82R3_HEALTH,*catalog.PVP84_HEALTH)},  # PvP82 r3
     })
-    tables['SECRET_EFFECTS'] = {k:catalog.SECRET_EFFECTS[k] for k in ('小喷','雷霆')}
+    tables['SECRET_EFFECTS'] = {k:catalog.SECRET_EFFECTS[k] for k in ('小喷','雷霆','水兵','体香')}
     tables['NATIVE_DESCRIPTIONS'] = {k:catalog.NATIVE_DESCRIPTIONS[k] for k in ('阳光藤蔓','石块')}
+    tables['REPLACEMENTS'] = {'plant:大喷菇': catalog.REPLACEMENTS['plant:大喷菇']}
     export_fields('catalog', tables)
+    from pvp72_sources import pvp66_secrets as ps
+    export_fields('pvp66_secrets', {'SEA_SHROOM_SURCHARGE':ps.SEA_SHROOM_SURCHARGE, 'THUNDER_COST':ps.THUNDER_COST,
+                                   'DESCRIPTIONS':{k:ps.DESCRIPTIONS[k] for k in ('雷霆','水兵')}})
     export_fields('almanac_text', {'NOTES': NOTES, 'BRIEF': BRIEF})
+    export_fields('zombie_secrets', {'RALLY_REFUND':15, 'RALLY_DAVE_SPEED':1., 'PICKUP_SECONDS':60.,
+                                     'PRESSURE_FACTOR':1./1.15, 'KING_ARMOR':1.30})
     from pvp72_sources import zombie_secret_catalog as zsc
+    zombie_text = {k[8:]:[text, *zsc.ZOMBIE_SECRETS[k[8:]][1:]] for k,text in catalog.PVP84_TEXT.items()
+                   if k.startswith('zsecret:') and k[8:] in zsc.ZOMBIE_SECRETS}
     export_fields('zombie_secret_catalog', {
         'COST_SET': {'坤坤': zsc.COST_SET['坤坤']},
         'HP_FACTOR': {'体育生': zsc.HP_FACTOR['体育生']},
-        'ZOMBIE_SECRETS': {k:zsc.ZOMBIE_SECRETS[k] for k in ('坤坤','散弹攻击','狂野舞步','远离诱惑')},
+        'ZOMBIE_SECRETS': {**{k:zsc.ZOMBIE_SECRETS[k] for k in ('坤坤','散弹攻击','狂野舞步')}, **zombie_text},
     })
     if a.check:
         if out != text: raise SystemExit('cold_catalog_data.cpp is not in sync with the PvP75 Python catalog')

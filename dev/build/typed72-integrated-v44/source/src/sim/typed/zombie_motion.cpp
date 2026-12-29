@@ -204,7 +204,7 @@ void ZombieMotion::bite_hero(const ZombieRef& u){
         if(std::find(secrets.begin(),secrets.end(),"secret:体香")!=secrets.end()){
             callbacks_.fragrance_poison(u);
             if(field_is(u->source.content,"海盗鹦鹉")||field_is(u->source.content,"乌鸦"))
-                u->body.stun.set(std::max(value(u->body.stun),125.));
+                u->body.stun.set(std::max(value(u->body.stun),187.5));
         }
     }
 }
@@ -215,9 +215,9 @@ void ZombieMotion::bite_write(size_t l,size_t z,double damage){
     auto& hp=p->hp.get();
     hp-=world_.protection.amount({hp,no_hand,p->source,p->protection},damage*(plant_bite(u)*bite_rate(u)));
     if(p->kind=="雷蘑菇" || field_is(p->protection.card,"plant:雷蘑菇") || (p->kind=="大喷菇"&&secret("雷霆")))
-        u->body.stun.set(std::max(value(u->body.stun),250.));
+        u->body.stun.set(std::max(value(u->body.stun),187.5));
     if((field_is(u->source.content,"海盗鹦鹉") || field_is(u->source.content,"乌鸦")) && p->kind=="大蒜")
-        u->body.stun.set(std::max(value(u->body.stun),125.));
+        u->body.stun.set(std::max(value(u->body.stun),187.5));
 }
 void ZombieMotion::bite_plant(ZombieMotionFrame& f,size_t z) {
     const auto l=f.index;auto& w=world_.runtime;

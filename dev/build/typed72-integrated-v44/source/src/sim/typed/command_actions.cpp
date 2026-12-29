@@ -65,6 +65,7 @@ std::string NativeRoomCommands::detonate(Seat seat,const NativeCommand& c){
     if(!ptr||(*ptr)->body.kind!="小丑僵尸"||(*ptr)->body.hp<=0.||(*ptr)->body.ash.present())return "只能引爆存活的小丑僵尸";
     if(world_.heroes.owner(source_ref(*ptr))!=team_of(seat))return "只能引爆己方小丑僵尸";
     if((*ptr)->body.hand!="玩偶匣")return "这只小丑僵尸已没有玩偶匣";
+    if((*ptr)->body.ice.or_missing(0.)>0.)return "冰冻或减速期间无法引爆";
     (*ptr)->body.hp=-299.;services_.emit(RoomActionEvent{RoomActionKind::clown_detonate,seat,c.target.value});services_.sync_public();return {};
 }
 std::string NativeRoomCommands::teleport(Seat seat,const NativeCommand& c){

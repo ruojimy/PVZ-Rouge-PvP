@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "pvp84r2",
+      "evidence": [
+        {
+          "id": "84r2.cards",
+          "spikerock": 12,
+          "pole": 40,
+          "cooldowns": 5,
+          "basket": [
+            200,
+            250,
+            250,
+            300
+          ],
+          "passed": true
+        },
+        {
+          "id": "84r2.gatling.basic",
+          "defense": 0.0,
+          "hp": 100.0,
+          "loss": 20.0,
+          "passed": true
+        },
+        {
+          "id": "84r2.dancer.normal",
+          "wild": false,
+          "idle_ticks": 7500,
+          "after_hit": 4,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.水.normal",
+          "deathmatch": 1.0,
+          "clover": 5.0,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.梯子块.normal",
+          "deathmatch": 1.0,
+          "clover": 5.0,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.传送带.normal",
+          "deathmatch": 1.0,
+          "clover": 5.0,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.gatling.scatter",
+          "defense": 16.0,
+          "hp": 200.0,
+          "loss": 12.0,
+          "passed": true
+        },
+        {
+          "id": "84r2.dancer.wild",
+          "wild": true,
+          "idle_ticks": 7500,
+          "after_hit": 4,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.水.resist",
+          "deathmatch": 0.5,
+          "clover": 2.5,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.梯子块.resist",
+          "deathmatch": 0.5,
+          "clover": 2.5,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.传送带.resist",
+          "deathmatch": 0.5,
+          "clover": 2.5,
+          "push": true,
+          "passed": true
+        },
+        {
+          "id": "84r2.hazard.team",
+          "zombie2": 39.5,
+          "plant2": 39.0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "failures": 0
+}

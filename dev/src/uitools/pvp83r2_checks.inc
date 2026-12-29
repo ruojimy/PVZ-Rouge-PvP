@@ -150,7 +150,7 @@ J pvp83r2_checks(){
         return J{{"pickup_seconds",60.}};
     }));
 
-    // 5) 体育生 (+50% HP & +50% speed) + 狂暴 (+25% speed in deathmatch) + strictly additive speed stacking.
+    // 5) 体育生 (+50% HP & +25% speed) + 狂暴 (+25% speed in deathmatch) + strictly additive speed stacking.
     rows.push_back(scenario("83r2.athlete_berserk_additive_speed",[](){
         Fixture base_f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:普通僵尸"}));
         Fixture buff_f(decks({"plant:向日葵"},{"zombie:脑光墓碑","zombie:普通僵尸","zsecret:体育生","zsecret:狂暴","zsecret:汇流"}));
@@ -161,33 +161,33 @@ J pvp83r2_checks(){
         for(const char* name:{"撑杆跳僵尸","橄榄球僵尸","黑撑杆僵尸","黑橄榄僵尸"}){
             auto zb=base_f.zombie(name);auto zf=buff_f.zombie(name);
             near(zf->body.hp,zb->body.hp*1.5,std::string(name)+" HP +50%");
-            near(speed_factor(zf),1.5,std::string(name)+" athlete speed +50%");
+            near(speed_factor(zf),1.25,std::string(name)+" athlete speed +25%");
         }
         auto pole=buff_f.zombie("撑杆跳僵尸",1600.);
         auto norm=buff_f.zombie("普通僵尸",1620.);
         const double pole_v_before=pole->native.move_speed.get(),norm_v_before=norm->native.move_speed.get();
         // Before deathmatch: 狂暴 adds 0 speed.
         fm.zruntime.step(1./30.);
-        near(speed_factor(pole),1.5,"pre-dm pole factor");
+        near(speed_factor(pole),1.25,"pre-dm pole factor");
         near(speed_factor(norm),1.0,"pre-dm norm factor");
-        // Enter deathmatch: 狂暴 adds +0.25 ADDITIVELY -> pole 1.5 -> 1.75, norm 1.0 -> 1.25.
+        // Enter deathmatch: 狂暴 adds +0.25 ADDITIVELY -> pole 1.25 -> 1.5, norm 1.0 -> 1.25.
         fm.battle.protection.deathmatch=true;
         fm.zruntime.step(1./30.);
-        near(speed_factor(pole),1.75,"dm pole additive 1.5+0.25=1.75");
-        near(pole->native.move_speed.get(),pole_v_before*(1.75/1.5),"dm pole move_speed exact additive");
+        near(speed_factor(pole),1.5,"dm pole additive 1.25+0.25=1.5");
+        near(pole->native.move_speed.get(),pole_v_before*(1.5/1.25),"dm pole move_speed exact additive");
         near(speed_factor(norm),1.25,"dm norm 1.0+0.25=1.25");
         near(norm->native.move_speed.get(),norm_v_before*1.25,"dm norm move_speed exact");
-        // Add 汇流 rally point right on them -> +0.25 ADDITIVELY -> pole 2.0, norm 1.5!
+        // 汇流 now grants defense only.
         fm.hero_flags.shared=Point{1600.,960.};
         fm.zruntime.step(1./30.);
-        near(speed_factor(pole),2.0,"dm+rally pole additive 1.5+0.25+0.25=2.0");
-        near(pole->native.move_speed.get(),pole_v_before*(2.0/1.5),"dm+rally pole move_speed");
-        near(speed_factor(norm),1.5,"dm+rally norm additive 1.0+0.25+0.25=1.5");
+        near(speed_factor(pole),1.5,"dm+rally pole additive 1.25+0.25=1.5");
+        near(pole->native.move_speed.get(),pole_v_before*(1.5/1.25),"dm+rally pole move_speed");
+        near(speed_factor(norm),1.25,"dm+rally norm additive 1.0+0.25=1.25");
         // Charmed zombie loses berserk speed boost.
         norm->source.charmed.set(200.);
         fm.zruntime.step(1./30.);
         near(speed_factor(norm),1.0,"charmed loses berserk+rally speed");
-        return J{{"athlete_factor",1.5},{"athlete_plus_berserk",1.75},{"athlete_plus_berserk_plus_rally",2.0}};
+        return J{{"athlete_factor",1.25},{"athlete_plus_berserk",1.5},{"athlete_plus_berserk_plus_rally",1.5}};
     }));
 
     // 6) 豌豆秘籍 no longer forbids double jump (2 jumps alone, 3 jumps with 威压).

@@ -42,10 +42,14 @@ struct ProducerPolicy {
     Field<double> period,yield_amount,mature_at,mature_hp,mature_yield;
 };
 
+struct CombatZombie;
 class UnitProtection {
 public:
     explicit UnitProtection(HeroCombat& heroes) : events(heroes.events),heroes_(heroes) {}
     DamageSecrets secrets;
+    static constexpr double equipment_factor=1.30;
+    std::function<double(const CombatZombie&)> defense_bonus;
+    double bonus(const CombatZombie& z)const{return defense_bonus?defense_bonus(z):0.;}
     std::unordered_map<std::string,ProducerPolicy> cards;
     // NativeBattle._card(side,key): the card resolved with that side's secrets, the bans and the
     // CURRENT map night (co-op daylight flips it; night 向日葵/脑光墓碑 produce every 20 s).

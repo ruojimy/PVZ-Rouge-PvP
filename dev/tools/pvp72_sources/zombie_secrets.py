@@ -50,8 +50,8 @@ HEAL_DAVE = 4.                       # 生生不息: the holder Dave, up to its 
 TACO_PERIOD = 20.
 BRAIN_PER_KILL = 15
 RALLY_RADIUS = 6.
-RALLY_REFUND = 25  # PvP76 r3
-RALLY_DAVE_SPEED = 1.25              # 汇流: a zombie Dave inside the rally reach
+RALLY_REFUND = 15
+RALLY_DAVE_SPEED = 1.0               # PvP84 r3 has no rally speed modifier
 WAKE_RADIUS = 2.4
 WAKE_HEAL = 4.                       # 起床！: per teleport, may pass the cap
 CROW_SURCHARGE = 50
@@ -62,7 +62,7 @@ RELIC_DEATHMATCH_SECONDS = 60.0
 LAST_STAND_SECONDS = 60.0
 VOLLEY_TICKS = 200                   # 散弹攻击: one machine-gun burst
 SHOTGUN_FAN = (-30., -18., -6., 6., 18., 30.)
-PICKUP_SECONDS = 30.                 # 二手: a dropped piece lies this long
+PICKUP_SECONDS = 60.                 # 二手: a dropped piece lies this long
 PICKUP_REACH = .7                    # tiles, feet to the piece
 PEA_PERIOD = 2.                      # 豌豆: the pea-zombie head's cadence
 PEA_RANGE = 8.                       # tiles ahead of the Dave
@@ -70,10 +70,10 @@ HEAD_ARMOR = ("路障", "铁桶", "黑路障", "黑铁桶", "橄榄球头盔", "
 BLAST_RADIUS = 3.6                   # 自爆
 BLAST_SHARE = 1. / 25.
 PRESSURE_RADIUS = 6.                 # 威压
-PRESSURE_FACTOR = 1. / 1.3           # intervals x1.3 -> progress /1.3
+PRESSURE_FACTOR = 1. / 1.15          # intervals x1.15
 POLE_REACH = 2.                      # 立棍！小子: two tiles ahead
 POLE_DAMAGE = 4.
-KING_ARMOR = 1.25                    # 僵王出品
+KING_ARMOR = 1.30                    # 僵王出品
 TYPE2 = ("报纸", "钢门", "梯子", "铁栅门", "传送带", "垃圾桶", "滚桶")  # PvP76: trash can (incl. 二手) and barrel
 SHARED_HAND_ARMOR = ("钢门", "垃圾桶", "梯子", "传送带")
 SHOT_TIMERS = ("植物僵尸射cd", "篮球cd")
@@ -190,7 +190,7 @@ class ZombieSecrets(object):
         if self.has("大运！小子") and key in SPRINT:
             scale_speed(native, "大运", 1.)
         if self.has("体育生") and key in ATHLETES:
-            scale_hp(native, 1.25)
+            scale_hp(native, 1.5)
             scale_speed(native, "体育生", .25)
             if key == "zombie:黑橄榄僵尸":
                 native["_pvp_charge_cd"] = 750
@@ -198,6 +198,7 @@ class ZombieSecrets(object):
             scale_hp(native, 2.)
             native.pop("_pvp_no_hero_attack", None)
             native["_pvp_zs_headhunt"] = True
+            scale_speed(native, "斩首行动", .5)
         native["_pvp_zs_hurt"] = self.b.engine.native_tick
         if self.has("僵王出品"):
             for slot in ("防具血量", "手持血量"):
@@ -302,8 +303,6 @@ class ZombieSecrets(object):
             self._steady_giants()
         if self.has("远离诱惑"):
             self._slow_charmed()
-        if self.has("汇流"):
-            self._rally_dave_speed()
         for seat in self.holders("生生不息"):
             if self._tick(seat + ":heal", dt, HEAL_PERIOD):
                 self._heal(seat)
@@ -595,7 +594,7 @@ class ZombieSecrets(object):
         self.pickup_serial += 1
         x, y = z["位置"][:2]
         black = worn_black_armor(z) if slot == "防具" else None
-        self.pickups.append(dict(id="zs%d" % self.pickup_serial, slot=slot, name=name, hp=top / 2.,
+        self.pickups.append(dict(id="zs%d" % self.pickup_serial, slot=slot, name=name, hp=top * .75,
                                  kind=(hand_kind(z) or name) if slot == '手持' else name,
                                  dropper=id(z),
                                  x=x, y=y, until=self.b.time + PICKUP_SECONDS,

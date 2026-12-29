@@ -31,7 +31,8 @@ APK_DIR = ROOT / 'dist/apk-pvp84-r1-20261228'
 AI_NAME = 'PvZ-PvP84-AI-r1.zip'
 GROUPS = ('pvp84','pvp83r4','pvp83r3','pvp83r2','pvp83','pvp82r5','pvp82r4','pvp82r3',
           'pvp82','pvp81','timeout81','pvp80','flying80','pvp78ai','pvp78','pvp79','pvp79_r5','charm79')
-R2 = '--r2' in sys.argv
+R3 = '--r3' in sys.argv
+R2 = '--r2' in sys.argv or R3
 if R2:
     OUT = ROOT / 'test_results/pvp84/r2/release'
     STAGE = ROOT / 'dist/PvZ-PvP-Native-20261229-pvp84-r2'
@@ -41,7 +42,16 @@ if R2:
     APK_DIR = ROOT / 'dist/apk-pvp84-r2-20261229'
     AI_NAME = 'PvZ-PvP84-AI-r2.zip'
     GROUPS = ('pvp84r2','pvp84','pvp83r4','pvp83r3','pvp83r2','pvp83','pvp82r3','pvp82','pvp80','pvp79','charm79')
-LABEL = 'PvP84 r2' if R2 else 'PvP84 r1'
+if R3:
+    OUT = ROOT / 'test_results/pvp84/r3/release'
+    STAGE = ROOT / 'dist/PvZ-PvP-Native-20261229-pvp84-r3'
+    VERSION,REV,CODE = '1.6.0.84-typed.20261229-r3','pvp84-r3',1229101
+    NATIVE_RUN = os.environ.get('PVZ_NATIVE_RUN_ID', 'pvp84r3-20261229-a')
+    PREVIOUS_REV = 'pvp84-r2'
+    APK_DIR = ROOT / 'dist/apk-pvp84-r3-20261229'
+    AI_NAME = 'PvZ-PvP84-AI-r3.zip'
+    GROUPS = ('pvp84r3', *GROUPS, 'flying80', 'pvp81')
+LABEL = 'PvP84 r3' if R3 else 'PvP84 r2' if R2 else 'PvP84 r1'
 WSL = Path(r'\\wsl.localhost\Ubuntu\home\ruojimy\pvz-native-android')
 
 def module(name, path):
@@ -176,7 +186,7 @@ def stage():
     (STAGE/'启动PvP.cmd').write_bytes(b'@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\n"%~dp0PvZPvPNative.exe" %*\r\nexit /b %errorlevel%\r\n')
     (STAGE/'启动说明.txt').write_text('PvP84 正式版\n\n完整解压后双击 启动PvP.cmd 或 PvZPvPNative.exe，无需 Python。\n默认存档与设置：%APPDATA%\\PVZ-PvP-Native\\pvp_userdata。\n保持 extract、图片、音乐、音效、fonts、relay.json 和 DLL 与 EXE 同目录。\n对战模式 → 本地演练 → 测试模式 可体验三个 Boss 和作弊器；合作第 8/16/24 关新增 Boss。\n联机请双方使用本次 '+REV+'。详细功能与验证范围见 更新说明-PvP84.md。\n异常退出请保留 crash-native.txt 和 reports 反馈。\n', 'utf-8-sig')
     dump(STAGE/'release-revision.json', dict(compatibility_build=VERSION, delivery_revision=REV,
-         simulation=("typed84.2" if R2 else "typed84.1"), exe_sha256=sha(STAGE/"PvZPvPNative.exe"), formal_release=True, release_authorized_by_user=True, android_real_device_verified=False,
+         simulation=("typed84.3" if R3 else "typed84.2" if R2 else "typed84.1"), exe_sha256=sha(STAGE/"PvZPvPNative.exe"), formal_release=True, release_authorized_by_user=True, android_real_device_verified=False,
          default_performance_options={**{k:1 for k in helpers.FLAGS}, 'PVP744_STEP_BUDGET_MS':8}))
     dump(OUT/'stage.json', dict(exe_sha256=sha(STAGE/'PvZPvPNative.exe'), files=len(tree(STAGE))))
     print('PC release staged', flush=True)
@@ -423,6 +433,7 @@ def promote():
 if __name__=='__main__':
     if not __debug__: raise SystemExit('Assertions are required')
     parser=argparse.ArgumentParser()
+    parser.add_argument('--r3',action='store_true',help='PvP84 r3 with targeted checks')
     parser.add_argument('--r2',action='store_true',help='PvP84 r2 with targeted checks')
     parser.add_argument('phase',choices=['prepare','stage','smoke','apk','ai','pc','packages','promote'])
     OUT.mkdir(exist_ok=True,parents=True)

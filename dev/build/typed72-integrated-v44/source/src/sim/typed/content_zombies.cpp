@@ -169,12 +169,12 @@ void ContentZombies::flyer_bite_effect(const ZombieRef& unit,const ContentTarget
         const auto& secrets=*world_.heroes.globals.secrets.get();
         if((*plant)->kind=="雷蘑菇" || named((*plant)->protection.card,"plant:雷蘑菇") ||
            ((*plant)->kind=="大喷菇" && std::find(secrets.begin(),secrets.end(),"雷霆")!=secrets.end()))
-            unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),250.));
-        if((*plant)->kind=="大蒜")unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),125.));
+            unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),187.5));
+        if((*plant)->kind=="大蒜")unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),187.5));
     }else if(const auto body=std::get<CombatTarget>(target);body.is_hero()) {
         const auto& secrets=world_.heroes.players.at(seat_index(body.hero)).value().secrets;
         if(std::find(secrets.begin(),secrets.end(),"secret:体香")!=secrets.end())
-            unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),125.));
+            unit->body.stun.set(std::max(unit->body.stun.or_missing(0.),187.5));
     }
 }
 void ContentZombies::finish_flyer(const ZombieRef& unit,std::string_view name,double factor,std::optional<ContentTarget> target) {

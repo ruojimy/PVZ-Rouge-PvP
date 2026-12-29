@@ -2,7 +2,7 @@ J pvp80_checks(){
     J rows=J::array();
     rows.push_back(scenario("80.catalog",[](){
         Fixture f(decks({"plant:芦笋战机"},{"zombie:普通僵尸","zombie:脑光墓碑"}));auto& m=*f.match;
-        std::map<std::string,double> prices={{"plant:大蒜",75},{"plant:毁灭菇",75},{"plant:弹簧草",60},{"plant:忧郁蘑菇",150},{"plant:甜椒投手",175},
+        std::map<std::string,double> prices={{"plant:大蒜",75},{"plant:毁灭菇",125},{"plant:弹簧草",60},{"plant:忧郁蘑菇",150},{"plant:甜椒投手",175},
             {"plant:豌豆迫击炮",200},{"plant:西瓜投手",250},{"plant:杨桃",275},{"plant:冰瓜投手",300},{"plant:芦笋战机",225},{"plant:地刺王",125},{"zombie:盾卫僵尸",175}};
         for(const auto& [id,cost]:prices){
             near(m.catalog.resolve(id,{}).cost,cost,id);

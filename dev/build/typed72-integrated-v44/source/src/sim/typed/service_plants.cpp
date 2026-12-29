@@ -160,6 +160,12 @@ bool ServicePlants::gift(const CombatTarget& t,Point center) {
     }
     auto& b=body(t);const std::string before_armor=t.is_hero()?std::string{}:b.armor;const double before_hp=t.is_hero()?0.:b.armor_hp;
     if(!t.is_hero()){b.armor="铁桶";b.armor_hp=std::max(0.,std::trunc(bucket_hp*multiplier));
+        if(world_.protection.secrets.has(DamageSecret::king_shield))b.armor_hp*=UnitProtection::equipment_factor;
+        auto& second=t.unit->registration.secondhand;
+        if(second.present()&&!second.is_null()){
+            if(imp_armor_hooks&&!before_armor.empty()&&before_hp>0.)second.get().carried_imp.erase();
+            else second.get().head.erase();
+        }
         // gift_bucket: an already armed head means this gift was for the riding imp.
         if(!imp_armor_hooks){}
         else if(!before_armor.empty()&&before_hp>0.){t.unit->poison.imp_armor.set(b.armor);t.unit->poison.imp_armor_hp.set(b.armor_hp);b.armor=before_armor;b.armor_hp=before_hp;}

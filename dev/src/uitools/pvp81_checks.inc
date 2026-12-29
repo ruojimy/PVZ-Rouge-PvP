@@ -53,9 +53,9 @@ J pvp81_checks(){
             expect(hand>0.,"door fixture");
             m.content_lantern.burn(lamp);
             near(z->body.hp,hp-(reinforced?0.:2.),"body after pulse");
-            near(z->body.hand_hp,hand-(reinforced?2.:0.),"door after pulse");
+            near(z->body.hand_hp,hand-(reinforced?.5:0.),"door after pulse with defense floor");
         }
-        return J{{"captain_seconds",32},{"ordinary_door_body_damage",2},{"reinforced_door_damage",2}};
+        return J{{"captain_seconds",32},{"ordinary_door_body_damage",2},{"reinforced_door_damage",.5}};
     }));
     rows.push_back(scenario("81.flight_rest",[](){
         J results=J::array();
@@ -66,7 +66,7 @@ J pvp81_checks(){
             auto flyer=f.plant(host);const double tile=f.tile();
             if(mask&1)f.plant("金盏花",1512.+tile);
             f.hero_at(Seat::zombie,(flyer->cell.x+.5)*tile,(flyer->cell.y+1.5)*tile);
-            const double factor=((mask&1)?.8:1.)*((mask&2)?1.3:1.);
+            const double factor=((mask&1)?.8:1.)*((mask&2)?1.15:1.);
             flyer->flying.mode.set("rest");flyer->flying.rest.set(100.);
             m.garden.configure_locked_secrets();
             m.garden.before_plants(m.path_rules.producers);

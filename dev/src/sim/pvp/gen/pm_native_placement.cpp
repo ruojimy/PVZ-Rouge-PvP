@@ -221,7 +221,7 @@ V f_validate_native_placement(const Args& A) {
     if(L_row+V(1.0)<py::len(terrain_rows)){
         const V below=py::m_get(rd(rd(terrain_rows,L_row+V(1.0)),L_col),SV("方块"));
         const V id=rd(L_placed,SV("base_id"));
-        if((below==SV("沙")&&id==SV("plant:仙人掌"))||(below==SV("雪")&&(id==SV("plant:冰冻生菜")||id==SV("plant:寒冰辣椒")||id==SV("plant:寒冰射手"))))L_hybrid_soil=V(true);
+        if((below==SV("沙")&&id==SV("plant:仙人掌"))||(below==SV("雪")&&(id==SV("plant:冰冻生菜")||id==SV("plant:寒冰辣椒")||id==SV("plant:寒冰射手")||id==SV("plant:冰瓜投手")||id==SV("plant:寒冰菇"))))L_hybrid_soil=V(true);
     }
     L_special_legal = V(false);
     if ((L_special == SV("水盆"))) {
